@@ -1,0 +1,33 @@
+/* One HTML file with the whole editor in it: page, engine, planner, pictures. It needs no network and no server, and opens from a disk, in a mail, or inside a sandboxed frame.
+
+     node tools/bundle.cjs [OUT.html]          (default: dist/limner-editor.html)
+     require('./bundle.cjs').parts()           the same pieces apart, for `limner edit` (editor/server.cjs)
+
+   No bundler from outside: `pack` follows require('./x') through our own CommonJS files, and gives the planner a small stand-in for the three parts of Node it uses (fs, path, crypto; editor/shims.cjs).
+   Heavy pieces are packed with gzip and written as base64; the page unpacks them itself (DecompressionStream). */
+const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib')
+const ROOT=path.join(__dirname,'..'),ENGINE=require('../lib/engine-files.cjs'),at=(...p)=>path.join(ROOT,...p),text=f=>fs.readFileSync(f,'utf8'),name=f=>'/'+path.relative(ROOT,f).split(path.sep).join('/')
+/* Pieces another team writes are used as soon as they are there; until then a small one of the same form stands in. */
+const CHOICE={'limner:shapes':['world/shapes.cjs','editor/stand-in/shapes.cjs'],'limner:parts':['lib/parts.cjs','editor/stand-in/parts.cjs']}
+const NODE={'node:fs':'fs','node:path':'path','node:crypto':'crypto',fs:'fs',path:'path',crypto:'crypto'}
+/* pack(entry, {files, as}) -> {code, inputs}: the entry and all it needs in one script. files: {'/world/x.json': text} for programs that read files. as: the name on globalThis that holds the entry's exports. */
+function pack(entry,{files={},as}={}){const got=new Map(),inputs=[],add=f=>{const id=name(f);if(got.has(id))return id;got.set(id,'');inputs.push(f);if(f.endsWith('.json')){got.set(id,'module.exports='+text(f));return id}
+  const code=text(f).replace(/\brequire\((['"])([^'"]+)\1\)/g,(all,q,want)=>{if(NODE[want])return`require('${NODE[want]}')`;if(CHOICE[want])return`require('${add(at(CHOICE[want].find(p=>fs.existsSync(at(p))&&fs.statSync(at(p)).size>200)))}')`;if(!want.startsWith('.'))return all;let g=path.resolve(path.dirname(f),want);if(!fs.existsSync(g)||fs.statSync(g).isDirectory())g=[g+'.cjs',g+'.js',g+'.json',path.join(g,'index.cjs')].find(x=>fs.existsSync(x));if(!g)throw Error(`${id} asks for ${want}, which is not there`);return`require('${add(g)}')`})
+  got.set(id,code);return id}
+ const first=add(entry),list=[...got].map(([id,code])=>`${JSON.stringify(id)}:function(module,exports,require,__dirname,__filename){${code}\n}`).join(',\n')
+ return{inputs,code:`;(()=>{const F=${JSON.stringify(files)};const S=(${text(at('editor/shims.cjs')).replace(/^[\s\S]*?module\.exports=/,'').trim().replace(/;$/,'')})(F);const M={${list}},C={};const R=id=>{if(S[id])return S[id];if(C[id])return C[id].exports;if(!M[id])throw Error('Not packed: '+id);const m=C[id]={exports:{}};M[id].call(m.exports,m,m.exports,R,id.replace(/\\/[^/]*$/,'')||'/',id);return m.exports};${as?`globalThis[${JSON.stringify(as)}]=`:''}R(${JSON.stringify(first)})})();\n`}}
+/* What the planner reads from the disk: the cultures, the looks, and which media the engine can draw (only their names are kept). */
+function plannerFiles(){const out={},dir=at('world/cultures');for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.json')).sort())out['/world/cultures/'+f]=JSON.stringify(JSON.parse(text(path.join(dir,f))));for(const[k,fit]of[['world/body',require('../lib/body-art.cjs').slim/* the engine has the drawing */],['world/body/things',x=>x]])for(const f of fs.readdirSync(at(k)).filter(f=>f.endsWith('.json')).sort())out[`/${k}/${f}`]=JSON.stringify(JSON.parse(text(path.join(at(k),f))).map(fit));for(const f of['world/looks.json','world/settled.json','world/parts.json'])if(fs.existsSync(at(f)))out['/'+f]=JSON.stringify(JSON.parse(text(at(f))))
+ for(const f of ENGINE.files()){const code=text(path.join(ENGINE.ENGINE,f));if(f.startsWith('media-'))out['/engine/'+f]=[...code.matchAll(/SI\.media(?:\.(\w+)|\['(\w+)'\])\s*=/g)].map(m=>`SI.media.${m[1]||m[2]}=`).join('\n');else if(f==='light.js'||f==='ground.js')out['/engine/'+f]=code;else out['/engine/'+f]=''}return out}
+/* The pictures of the choosers in one lump: length of the index, index {id: [from, length]}, then the pictures one after the other. */
+function thumbs(){const dir=at('editor/thumbs'),index={},list=[];let n=0;const walk=(d,p)=>{if(!fs.existsSync(d))return;for(const f of fs.readdirSync(d).sort()){const g=path.join(d,f);if(fs.statSync(g).isDirectory())walk(g,p+f+'/');else if(f.endsWith('.webp')){const b=fs.readFileSync(g);index[p+f.slice(0,-5)]=[n,b.length];n+=b.length;list.push(b)}}};walk(dir,'');const head=Buffer.from(JSON.stringify(index)),len=Buffer.alloc(4);len.writeUInt32LE(head.length);return Buffer.concat([len,head,...list])}
+/* {html, css, app, assets: {engine, figure, mind, worker, thumbs}}: Buffers, not packed yet. */
+function parts(){const engine=ENGINE.files().map(f=>text(path.join(ENGINE.ENGINE,f))+`\n//# engine/${f}\n`).join(''),app=pack(at('editor/app/main.js')),mind=pack(at('editor/mind.cjs'),{files:plannerFiles(),as:'MIND'})
+ return{html:text(at('editor/index.html')),css:text(at('editor/style.css')),app:app.code,assets:{engine:Buffer.from(engine),figure:fs.readFileSync(path.join(ENGINE.ENGINE,'figure.bin')),mind:Buffer.from(mind.code),worker:Buffer.from(text(at('editor/worker.js'))),thumbs:thumbs()},version:require('../lib/index.cjs').version}}
+const safe=s=>s.replace(/<\/(script)/gi,'<\\/$1').replace(/<!--/g,'<\\!--')
+/* page(parts, {inline}) -> html. inline: everything inside. Otherwise the page fetches ./asset/NAME. */
+function page(p,{inline=false,packed=false}={}){const list=Object.keys(p.assets),sizes=Object.fromEntries(list.map(k=>[k,p.assets[k].length]));const host=`window.LIMNER_HOST=${JSON.stringify({version:p.version,inline,packed,assets:sizes})}`
+ const data=inline?list.map(k=>`<script type="application/x-gzip-base64" id="asset-${k}">${zlib.gzipSync(p.assets[k],{level:9}).toString('base64')}</script>`).join('\n'):''
+ return p.html.replace('<!--css-->',()=>`<style>\n${p.css}\n</style>`).replace('<!--app-->',()=>`${data}\n<script>${safe(host)}</script>\n<script>${safe(p.app)}</script>`)}
+module.exports={pack,parts,page,thumbs,plannerFiles,ROOT,CHOICE}
+if(require.main===module){const out=path.resolve(process.argv[2]||at('dist/limner-editor.html')),p=parts(),html=page(p,{inline:true});fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,html);console.log(`${out}: ${(html.length/1e6).toFixed(1)} MB (${Object.entries(p.assets).map(([k,b])=>`${k} ${(b.length/1e6).toFixed(1)}`).join(', ')} before packing)`)}

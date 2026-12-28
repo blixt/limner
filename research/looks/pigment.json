@@ -1,0 +1,5680 @@
+{
+ "about": {
+  "what": "Skin, hair and eye colour for 56 regions, as means and spreads, for the invented people of Limner.",
+  "rule": "Draw every person from the whole spread, never from the mean. Use within only when a person belongs to one of those peoples.",
+  "honest": "Skin colour is the exception among human traits: far-apart regions really do differ, and one measured estimate puts 88% of its variation among regions and 9% within a people (relethford2002). In this file most neighbours overlap broadly (median 80%), but regions at opposite ends of the scale hardly do, and a few neighbours are far apart too: the Maghreb and the Sahel, Arabia and the Horn, Melanesia and Polynesia. Places in between, such as the oases of Fezzan, fill those steps. Do not widen the spreads to hide that; let light, sun and season add the rest.",
+  "names": "Ids and names match form.json. Regions are named by place, peoples by the names they use.",
+  "notFor": "Not a way to tell where a person comes from, and not a list of types.",
+  "albinism": "Albinism occurs among all peoples and is not part of these shares; no frequency is given because none was sourced region by region.",
+  "made": "2026-12-25"
+ },
+ "method": {
+  "skin": {
+   "site": "L, a and b are CIELAB (D65) of the inner upper arm: the untanned colour. L and b are [mean, SD of single people across the whole region]; the SD is wider than in one village because it also holds the steps between peoples.",
+   "ITA": "Individual typology angle of the mean: atan((L-50)/b) in degrees. For orientation only.",
+   "sd": "Usually wider than the published figures alone. checkSD gives what they imply: between = SD of the published means, within = their own SD (4.2 assumed where none is printed), pooled = both. The set value is higher where few peoples were measured, and because colour meters find more spread than the melanin index implies: 3.4 to 5.5 L* in Europeans and about 10 in African Americans (yang2016, xiao2017).",
+   "span": "Mean plus and minus two SD, cut at 24 and 77: about 95% of people.",
+   "face": "A face is not an inner arm. In four countries the forehead was about 4 to 5 L* darker and about 5 a* redder than the inner arm, with much the same b* (xiao2017).",
+   "tan": "Hand minus underarm, melanin index: Han +10.7, Cambodians +13.1, Tibetans +22 (yang2022). One M is about 0.8 L* in light and mid skin and 0.2 to 0.3 L* in very dark skin. Apply the tan after drawing the inner-arm colour.",
+   "sexes": "Women are on average a little lighter than men: 2.5 L* in Okinawa (yamaguchi2012). European women read 1 to 2 M darker than men in Candille 2012, so do not make it a rule.",
+   "a": "a* is the least certain: from modern readings for light skin (xiao2017, pan2020) and, for mid and dark skin, from old filter spectra lowered by 2. Treat every a as fair at best.",
+   "b": "b* is highest in mid-tone skin (16 to 17) and falls towards both ends. For very dark skin it rests on old spectra and on African American volunteers (13.6, SD 4.0)."
+  },
+  "scales": {
+   "note": "Three instruments were brought onto one modern L* scale by the lines below. The lines were fitted for this file and are not published anywhere; expect an error of about 2 L* for a mean and more at the dark end.",
+   "R685": "Old E.E.L. filter reflectance at 685 nm (jablonski2000). Full nine-filter spectra of 66 samples were turned into L*: L = 19.4 + 0.837 R, scatter 1.2. They read about 5 L* lighter than modern instruments for the same peoples, so L = 14.4 + 0.837 R.",
+   "M": "Melanin index, 100 log10(1/R655), DermaSpectrometer (martin2017 and others). Up to M 56.6: L = 93.5 - 0.8135 M, through paired Han and Cambodian values (yang2016, yang2022). A third pair, European Americans, comes out within 1 M. Above that: L = 47.5 - 66 (0.272 - 10^(-M/100)).",
+   "DSM2": "The newer DSM II reads higher. 7.5 M was taken off for norton2019 light groups and 8 M for dark groups and crawford2017 before converting. This offset is an estimate."
+  },
+  "hair": "Adult shares before greying. black, brown (dark to light brown), fair (blond, dark blond), red (red, auburn, red-blond). They add up to 1. Where one culture says light brown another says dark blond, so the border between brown and fair is soft.",
+  "hairPlaces": "Outside Europe, West Asia, Central Asia and Latin America no counts were found. The shares there are judgements around a genetic prediction of black hair, and are marked thin.",
+  "eyes": "brown (all brown shades), intermediate (green, hazel, mixed), blue (blue, grey). They add up to 1. Hazel is counted as brown by some studies and as intermediate by others.",
+  "eyesAndHair": "Not independent: blue or grey eyes go more often with fair hair, brown or hazel eyes with dark hair (mengelfrom2009).",
+  "irisBrown": {
+   "what": "Brown is a range, not one colour. Mean [min, max] of photographed irises on camera 2 (edwards2016).",
+   "China": {
+    "n": 274,
+    "L": [
+     22.2,
+     14.2,
+     36.7
+    ],
+    "a": [
+     12.9,
+     7.3,
+     20.0
+    ],
+    "b": [
+     7.3,
+     0.3,
+     18.2
+    ]
+   },
+   "Korea": {
+    "n": 52,
+    "L": [
+     21.0,
+     15.8,
+     28.2
+    ],
+    "a": [
+     12.6,
+     6.6,
+     18.1
+    ],
+    "b": [
+     7.1,
+     0.1,
+     18.4
+    ]
+   },
+   "India": {
+    "n": 88,
+    "L": [
+     25.1,
+     15.5,
+     37.9
+    ],
+    "a": [
+     14.2,
+     6.3,
+     21.3
+    ],
+    "b": [
+     8.1,
+     null,
+     19.4
+    ]
+   },
+   "Pakistan": {
+    "n": 36,
+    "L": [
+     27.5,
+     18.3,
+     48.8
+    ],
+    "a": [
+     14.0,
+     1.6,
+     19.8
+    ],
+    "b": [
+     9.1,
+     null,
+     18.1
+    ]
+   },
+   "SriLanka": {
+    "n": 26,
+    "L": [
+     23.5,
+     16.7,
+     40.5
+    ],
+    "a": [
+     11.5,
+     1.7,
+     21.6
+    ],
+    "b": [
+     4.8,
+     null,
+     17.5
+    ]
+   },
+   "note": "null where the minus sign could not be read safely."
+  },
+  "hairMeasured": "Hair of 107 Scots: L* 16 to 53, a* 1 to 13, b* 1 to 20 (mengelfrom2009).",
+  "sure": "good: several samples that agree, at least one of them modern, or a large count. fair: one modern sample, or older ones. thin: interpolated from neighbours and latitude, one small or old sample, or a judgement."
+ },
+ "regions": [
+  {
+   "id": "northern-europe",
+   "name": "Northern Europe (Scandinavia, the Low Countries, Germany)",
+   "skin": {
+    "L": [
+     70,
+     3.8
+    ],
+    "a": [
+     6,
+     1.8
+    ],
+    "b": [
+     14,
+     2.9
+    ],
+    "span": [
+     62.4,
+     77
+    ],
+    "ITA": 55.0,
+    "sure": "thin",
+    "basis": "No instrument values from Scandinavia or Iceland were found; every neighbour on the same latitudes agrees within 2 L*.",
+    "sources": [
+     "jablonski2000",
+     "martin2017",
+     "xiao2017"
+    ],
+    "published": [
+     {
+      "population": "Netherlands (neighbour)",
+      "value": 67.37,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 70.8,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Mainz, Germany (neighbour)",
+      "value": 66.9,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 70.4,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Ireland (neighbour)",
+      "value": 27.1,
+      "sd": 1.95,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 71.5,
+      "Lsd": 1.6,
+      "source": "martin2017"
+     }
+    ],
+    "checkSD": {
+     "between": 0.5,
+     "within": 1.6,
+     "pooled": 1.7,
+     "assumedWithin": false
+    }
+   },
+   "hair": {
+    "black": 0.04,
+    "brown": 0.42,
+    "fair": 0.49,
+    "red": 0.05,
+    "sure": "fair",
+    "sources": [
+     "mengelfrom2009",
+     "lin2015",
+     "rafnsson2004"
+    ],
+    "note": "Danes (n 382): black, brown and dark blond together 49.7%, light blond or fair 45.8%, red or auburn 4.5%. The Dutch, just south (n 20,142): blond 39.4%, brown 52.7%, red 4.5%, black 3.4%. Icelandic red hair 7% of women, 6% of men (abstract)."
+   },
+   "eyes": {
+    "brown": 0.18,
+    "intermediate": 0.11,
+    "blue": 0.71,
+    "sure": "good",
+    "sources": [
+     "mengelfrom2009",
+     "walsh2012",
+     "rafnsson2004"
+    ],
+    "note": "Danes: blue or grey 70.2%, brown or hazel 18.1%, green 11.8%. Bergen, Tallinn and Belfast together: blue 75%, brown 17.8%. Iceland: blue or green 88% (abstract)."
+   }
+  },
+  {
+   "id": "atlantic",
+   "name": "Ireland and Britain",
+   "skin": {
+    "L": [
+     70.5,
+     3.5
+    ],
+    "a": [
+     6,
+     1.8
+    ],
+    "b": [
+     14,
+     2.9
+    ],
+    "span": [
+     63.5,
+     77
+    ],
+    "ITA": 56.0,
+    "sure": "good",
+    "basis": "Modern Irish sample plus eight older ones.",
+    "sources": [
+     "martin2017",
+     "candille2012",
+     "jablonski2000",
+     "xiao2017"
+    ],
+    "published": [
+     {
+      "population": "Ireland (Dublin)",
+      "value": 27.1,
+      "sd": 1.95,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 71.5,
+      "Lsd": 1.6,
+      "source": "martin2017",
+      "note": "men 25.8, women 27.0 in Candille 2012"
+     },
+     {
+      "population": "Ballinlough, Ireland",
+      "value": 65.2,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 69.0,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Carnew, Ireland",
+      "value": 64.5,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 68.4,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Longford, Ireland",
+      "value": 65.0,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 68.8,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Rossmore, Ireland",
+      "value": 64.75,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 68.6,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Wales",
+      "value": 65.0,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 68.8,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Cumberland",
+      "value": 66.75,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 70.3,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Northern Britain",
+      "value": 66.1,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 69.7,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "London",
+      "value": 62.3,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 66.5,
+      "source": "jablonski2000"
+     }
+    ],
+    "checkSD": {
+     "between": 1.3,
+     "within": 1.6,
+     "pooled": 2.1,
+     "assumedWithin": false
+    }
+   },
+   "hair": {
+    "black": 0.07,
+    "brown": 0.73,
+    "fair": 0.135,
+    "red": 0.065,
+    "sure": "good",
+    "sources": [
+     "morgan2018",
+     "mengelfrom2009",
+     "walsh2013"
+    ],
+    "note": "UK Biobank (n 343,884): black 4.2%, dark brown 37.2%, light brown 41.1%, blond 11.5%, red 4.6%. Edinburgh (n 133): black 17%, brown 47%, fair 20%, red 15%. Irish volunteers (n 339): fair 5.9%, red, auburn or blond-red 9.2%, black 5.7%."
+   },
+   "eyes": {
+    "brown": 0.27,
+    "intermediate": 0.19,
+    "blue": 0.54,
+    "sure": "fair",
+    "sources": [
+     "mengelfrom2009",
+     "walsh2012"
+    ],
+    "note": "Studies cut the classes differently. Edinburgh: blue or grey 37.6%, green 18.8%, brown or hazel 43.6%. Belfast is one of three northern centres that average 75% blue and 17.8% brown. The figure here lies between them."
+   }
+  },
+  {
+   "id": "baltic-finland",
+   "name": "Baltic countries and Finland",
+   "skin": {
+    "L": [
+     69.5,
+     3.8
+    ],
+    "a": [
+     6,
+     1.8
+    ],
+    "b": [
+     14,
+     2.9
+    ],
+    "span": [
+     61.9,
+     77
+    ],
+    "ITA": 54.0,
+    "sure": "thin",
+    "basis": "No instrument values from Finland, Estonia, Latvia or Lithuania were found. Set between Poland and Scandinavia.",
+    "sources": [
+     "martin2017",
+     "candille2012"
+    ],
+    "published": [
+     {
+      "population": "Poland (neighbour)",
+      "value": 30.54,
+      "sd": 1.86,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 68.7,
+      "Lsd": 1.5,
+      "source": "martin2017"
+     }
+    ]
+   },
+   "hair": {
+    "black": 0.05,
+    "brown": 0.5,
+    "fair": 0.43,
+    "red": 0.02,
+    "sure": "thin",
+    "sources": [
+     "forsius2012",
+     "walsh2013"
+    ],
+    "note": "Darkest class (dark brown and black, Fischer-Saller U to Y) in 37% of western and 43% of north-eastern Finns, read off a figure. The split of the rest is a judgement."
+   },
+   "eyes": {
+    "brown": 0.17,
+    "intermediate": 0.12,
+    "blue": 0.71,
+    "sure": "fair",
+    "sources": [
+     "walsh2012"
+    ],
+    "note": "Tallinn is one of three centres that average blue 75% (71.5 to 78.8) and brown 17.8% (15.5 to 20.9). No Finnish count found."
+   }
+  },
+  {
+   "id": "sami",
+   "name": "Sami",
+   "skin": {
+    "L": [
+     67,
+     4.5
+    ],
+    "a": [
+     6.5,
+     2
+    ],
+    "b": [
+     14.5,
+     3
+    ],
+    "span": [
+     58.0,
+     76.0
+    ],
+    "ITA": 50.0,
+    "sure": "thin",
+    "basis": "No instrument values found. A judgement: near Finland and Scandinavia, allowed to be a little darker, with a wide spread.",
+    "sources": [
+     "jablonski2000",
+     "martin2017"
+    ],
+    "published": []
+   },
+   "hair": {
+    "black": 0.25,
+    "brown": 0.61,
+    "fair": 0.13,
+    "red": 0.01,
+    "sure": "fair",
+    "sources": [
+     "forsius2012"
+    ],
+    "note": "Darkest class (dark brown and black) in 78% of Skolt, 72% of Mountain and 65% of Fisher Sami adults; fair hair is common in children and darkens. Read off a figure (Skolt n 184). How the darkest class splits into black and brown is a judgement."
+   },
+   "eyes": {
+    "brown": 0.4,
+    "intermediate": 0.28,
+    "blue": 0.32,
+    "sure": "thin",
+    "sources": [
+     "forsius2012"
+    ],
+    "note": "Iris colour was studied in 427 Skolt Sami and varied markedly, lighter in children, but the shares are not printed in the paper that could be opened. A judgement."
+   }
+  },
+  {
+   "id": "east-central-europe",
+   "name": "Central and Eastern Europe (Poland, Czechia, Hungary, Ukraine, Russia)",
+   "skin": {
+    "L": [
+     69,
+     3.7
+    ],
+    "a": [
+     6,
+     1.8
+    ],
+    "b": [
+     14,
+     2.9
+    ],
+    "span": [
+     61.6,
+     76.4
+    ],
+    "ITA": 54.0,
+    "sure": "fair",
+    "basis": "Polish volunteers, and an older German sample. Nothing found for Russia, Ukraine, Hungary or Czechia.",
+    "sources": [
+     "martin2017",
+     "candille2012",
+     "jablonski2000"
+    ],
+    "published": [
+     {
+      "population": "Poland (Warsaw)",
+      "value": 30.54,
+      "sd": 1.86,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 68.7,
+      "Lsd": 1.5,
+      "source": "martin2017"
+     },
+     {
+      "population": "Mainz, Germany (neighbour)",
+      "value": 66.9,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 70.4,
+      "source": "jablonski2000"
+     }
+    ],
+    "checkSD": {
+     "between": 0.9,
+     "within": 1.5,
+     "pooled": 1.7,
+     "assumedWithin": false
+    }
+   },
+   "hair": {
+    "black": 0.11,
+    "brown": 0.47,
+    "fair": 0.38,
+    "red": 0.04,
+    "sure": "fair",
+    "sources": [
+     "walsh2013",
+     "caliebe2026",
+     "balanovska2020"
+    ],
+    "note": "Poland (n 1,093; red hair was deliberately enriched, so shares are not a census): dark blond 44.2%, blond 13.7%, brown 22.6%, black 10.8%. North Germany (n 152): blond 48%, brown 44%, black 5%, red 3%. European Russia (n 94, selected to vary): fair 29%, brown 34%, dark 18%, red 19%. Dark blond counts as fair here."
+   },
+   "eyes": {
+    "brown": 0.3,
+    "intermediate": 0.22,
+    "blue": 0.48,
+    "sure": "fair",
+    "sources": [
+     "caliebe2026",
+     "kastelic2013",
+     "balanovska2020"
+    ],
+    "note": "Slovenia (n 105): brown 29.6%, intermediate 25.7%, blue 44.7%. North Germany (n 152): 25%, 31%, 44%. European Russia (n 94): blue 64%, brown 34%."
+   }
+  },
+  {
+   "id": "iberia",
+   "name": "Iberia (Spain, Portugal)",
+   "skin": {
+    "L": [
+     68,
+     4
+    ],
+    "a": [
+     6.5,
+     1.8
+    ],
+    "b": [
+     14.8,
+     2.9
+    ],
+    "span": [
+     60,
+     76
+    ],
+    "ITA": 51.0,
+    "sure": "good",
+    "basis": "One modern and two older samples agree within 1 L*.",
+    "sources": [
+     "martin2017",
+     "candille2012",
+     "jablonski2000"
+    ],
+    "published": [
+     {
+      "population": "Portugal (Porto)",
+      "value": 30.73,
+      "sd": 2.46,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 68.5,
+      "Lsd": 2.0,
+      "source": "martin2017"
+     },
+     {
+      "population": "Basque Country",
+      "value": 65.7,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 69.4,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Leon",
+      "value": 64.66,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 68.5,
+      "source": "jablonski2000"
+     }
+    ],
+    "checkSD": {
+     "between": 0.4,
+     "within": 2.0,
+     "pooled": 2.0,
+     "assumedWithin": false
+    }
+   },
+   "hair": {
+    "black": 0.25,
+    "brown": 0.645,
+    "fair": 0.095,
+    "red": 0.01,
+    "sure": "good",
+    "sources": [
+     "navarro2024",
+     "candille2012"
+    ],
+    "note": "Spain (n about 380): brown 64.5%, black 25.5%, blond 9.7%, red 0.3%."
+   },
+   "eyes": {
+    "brown": 0.67,
+    "intermediate": 0.21,
+    "blue": 0.12,
+    "sure": "good",
+    "sources": [
+     "navarro2024",
+     "walsh2012",
+     "muinosdiaz2009"
+    ],
+    "note": "Spain: brown 68.8%, intermediate 22.8%, blue 8.5%. Alicante: blue 16%. Another Spanish series (n 221, abstract) called 55% hazel or green, so the middle class depends on who sorts."
+   }
+  },
+  {
+   "id": "italy-balkans-greece",
+   "name": "Italy, the Balkans and Greece",
+   "skin": {
+    "L": [
+     67,
+     4.2
+    ],
+    "a": [
+     6.5,
+     1.8
+    ],
+    "b": [
+     15,
+     2.9
+    ],
+    "span": [
+     58.6,
+     75.4
+    ],
+    "ITA": 49.0,
+    "sure": "fair",
+    "basis": "Italy measured; the Balkans and Greece were not found, so the mean leans slightly towards Anatolia and the spread is wider than in Rome.",
+    "sources": [
+     "martin2017",
+     "candille2012"
+    ],
+    "published": [
+     {
+      "population": "Italy (Rome)",
+      "value": 31.35,
+      "sd": 2.06,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 68.0,
+      "Lsd": 1.7,
+      "source": "martin2017"
+     }
+    ]
+   },
+   "hair": {
+    "black": 0.27,
+    "brown": 0.6,
+    "fair": 0.115,
+    "red": 0.015,
+    "sure": "thin",
+    "sources": [
+     "walsh2013",
+     "candille2012"
+    ],
+    "note": "No clean count found. Hair melanin of Romans is higher than of the Irish or Poles (men 132, women 128, against 107 and 96 in Dublin). A judgement between Spain and Turkey."
+   },
+   "eyes": {
+    "brown": 0.68,
+    "intermediate": 0.17,
+    "blue": 0.15,
+    "sure": "good",
+    "sources": [
+     "paparazzo2022",
+     "walsh2012",
+     "kastelic2013"
+    ],
+    "note": "Southern Italy (n 238): brown 64.7%, intermediate 23.1%, blue 12.2%. Verona: brown 61%, blue 29%. Thessaloniki: brown 81%, blue 12%. The northern Balkans are lighter (Slovenia: blue 44.7%)."
+   }
+  },
+  {
+   "id": "caucasus",
+   "name": "Caucasus (Georgia, Armenia, Azerbaijan, the North Caucasus)",
+   "skin": {
+    "L": [
+     63.5,
+     5
+    ],
+    "a": [
+     6.8,
+     1.9
+    ],
+    "b": [
+     15.8,
+     2.7
+    ],
+    "span": [
+     53.5,
+     73.5
+    ],
+    "ITA": 41.0,
+    "sure": "thin",
+    "basis": "One old sample from the region itself (Chechens); set between it and the neighbours to the south.",
+    "sources": [
+     "jablonski2000"
+    ],
+    "published": [
+     {
+      "population": "Chechens",
+      "value": 53.45,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 59.1,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Kurds, Iraq and Syria (neighbour)",
+      "value": 61.12,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 65.6,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Turkey (neighbour)",
+      "value": 59.15,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 63.9,
+      "source": "jablonski2000"
+     }
+    ],
+    "checkSD": {
+     "between": 2.8,
+     "within": 4.2,
+     "pooled": 5.0,
+     "assumedWithin": true
+    }
+   },
+   "hair": {
+    "black": 0.45,
+    "brown": 0.47,
+    "fair": 0.07,
+    "red": 0.01,
+    "sure": "fair",
+    "sources": [
+     "balanovska2020"
+    ],
+    "note": "Caucasus peoples (n 50, selected for study): dark 50%, brown 40%, blond 10%."
+   },
+   "eyes": {
+    "brown": 0.7,
+    "intermediate": 0.2,
+    "blue": 0.1,
+    "sure": "good",
+    "sources": [
+     "ulivi2013",
+     "balanovska2020"
+    ],
+    "note": "Crimea, Georgia, Armenia and Azerbaijan together (n 496): brown 69.5%, green or grey 21.2%, blue 9.3%. Balanovska 2020 (n 55, selected): blue 27%, brown 69%."
+   }
+  },
+  {
+   "id": "anatolia",
+   "name": "Anatolia (Turks, Kurds, Zaza, Laz and others)",
+   "skin": {
+    "L": [
+     64,
+     4.8
+    ],
+    "a": [
+     6.6,
+     1.9
+    ],
+    "b": [
+     16,
+     2.5
+    ],
+    "span": [
+     54.4,
+     73.6
+    ],
+    "ITA": 41.0,
+    "sure": "good",
+    "basis": "Two older samples and one modern; undertone measured.",
+    "sources": [
+     "jablonski2000",
+     "xiao2017"
+    ],
+    "published": [
+     {
+      "population": "Turkey",
+      "value": 59.15,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 63.9,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Kurds, Iraq and Syria",
+      "value": 61.12,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 65.6,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Kurdish people, Sulaimani",
+      "value": 60.6,
+      "unit": "CIELAB L*",
+      "site": "inner upper arm",
+      "source": "xiao2017",
+      "sd": 4.8,
+      "b": [
+       16.4,
+       2.3
+      ],
+      "a": 6.5,
+      "note": "This paper reads about 4 L* darker than other modern studies of the same peoples; used for spread and undertone, not for the mean."
+     }
+    ],
+    "checkSD": {
+     "between": 0.8,
+     "within": 4.2,
+     "pooled": 4.3,
+     "assumedWithin": true
+    }
+   },
+   "hair": {
+    "black": 0.24,
+    "brown": 0.63,
+    "fair": 0.118,
+    "red": 0.012,
+    "sure": "fair",
+    "sources": [
+     "sari2022"
+    ],
+    "note": "Volunteers in Istanbul with families from all seven regions of Turkey (n 149): brown 63.8%, blond 19.5%, black 14.7%, red 2.7%; the four red-haired people were invited because red is rare. Moved a little towards dark, a judgement."
+   },
+   "eyes": {
+    "brown": 0.65,
+    "intermediate": 0.23,
+    "blue": 0.12,
+    "sure": "fair",
+    "sources": [
+     "sari2022"
+    ],
+    "note": "Volunteers with families from all regions of Turkey (n 149): brown 61.1%, intermediate 25.5%, blue 13.4%."
+   }
+  },
+  {
+   "id": "levant",
+   "name": "Levant (Lebanon, Syria, Palestine, Israel, Jordan)",
+   "skin": {
+    "L": [
+     62,
+     5.2
+    ],
+    "a": [
+     7,
+     2
+    ],
+    "b": [
+     16.2,
+     2.5
+    ],
+    "span": [
+     51.6,
+     72.4
+    ],
+    "ITA": 37.0,
+    "sure": "fair",
+    "basis": "Three older samples; undertone from the Kurdish sample next door.",
+    "sources": [
+     "jablonski2000",
+     "xiao2017"
+    ],
+    "published": [
+     {
+      "population": "Lebanon",
+      "value": 58.2,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 63.1,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Israel and Palestine",
+      "value": 58.2,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 63.1,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Jordan",
+      "value": 53.0,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 58.8,
+      "source": "jablonski2000"
+     }
+    ],
+    "checkSD": {
+     "between": 2.0,
+     "within": 4.2,
+     "pooled": 4.7,
+     "assumedWithin": true
+    }
+   },
+   "hair": {
+    "black": 0.46,
+    "brown": 0.47,
+    "fair": 0.055,
+    "red": 0.015,
+    "sure": "thin",
+    "sources": [
+     "sari2022",
+     "walsh2013"
+    ],
+    "note": "No counts found; between Turkey and Arabia."
+   },
+   "eyes": {
+    "brown": 0.75,
+    "intermediate": 0.18,
+    "blue": 0.07,
+    "sure": "thin",
+    "sources": [
+     "walsh2013",
+     "sari2022",
+     "alrashedi2020"
+    ],
+    "note": "No counts found. Predicted eye colour varies here in the HGDP-CEPH panel. A small Iraqi sample (n 58, seen in a search result only): brown 45%, intermediate 43%, blue 12%."
+   }
+  },
+  {
+   "id": "arabia",
+   "name": "Arabia (Saudi Arabia, Yemen, Oman, the Gulf)",
+   "skin": {
+    "L": [
+     57.5,
+     6.2
+    ],
+    "a": [
+     8,
+     2.2
+    ],
+    "b": [
+     16.2,
+     2.8
+    ],
+    "span": [
+     45.1,
+     69.9
+    ],
+    "ITA": 25.0,
+    "sure": "fair",
+    "basis": "One older Saudi sample. Wide, because the coasts of Yemen, Oman and the Gulf have old ties with East Africa and South Asia.",
+    "sources": [
+     "jablonski2000"
+    ],
+    "published": [
+     {
+      "population": "Saudi Arabia",
+      "value": 52.5,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 58.3,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Jordan (neighbour)",
+      "value": 53.0,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 58.8,
+      "source": "jablonski2000"
+     }
+    ],
+    "checkSD": {
+     "between": 0.2,
+     "within": 4.2,
+     "pooled": 4.2,
+     "assumedWithin": true
+    }
+   },
+   "hair": {
+    "black": 0.74,
+    "brown": 0.245,
+    "fair": 0.01,
+    "red": 0.005,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found; a judgement."
+   },
+   "eyes": {
+    "brown": 0.9,
+    "intermediate": 0.085,
+    "blue": 0.015,
+    "sure": "thin",
+    "sources": [
+     "alghamdi2019",
+     "walsh2013"
+    ],
+    "note": "The only Saudi series (n 60: brown 42%, hazel 28%, intermediate 30%) was picked to contain light eyes, so it is not used as a share."
+   }
+  },
+  {
+   "id": "iran",
+   "name": "Iran (Persians, Kurds, Lurs, Azeris, Baloch and others)",
+   "skin": {
+    "L": [
+     61.5,
+     5.6
+    ],
+    "a": [
+     7,
+     2
+    ],
+    "b": [
+     16,
+     2.6
+    ],
+    "span": [
+     50.3,
+     72.7
+    ],
+    "ITA": 36.0,
+    "sure": "fair",
+    "basis": "Older samples; two sets from the same Caspian town already differ by 8 L*.",
+    "sources": [
+     "jablonski2000",
+     "xiao2017"
+    ],
+    "published": [
+     {
+      "population": "Afghanistan and Iran",
+      "value": 55.7,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 61.0,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Nowshahr, Iran, set 1",
+      "value": 50.0,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 56.2,
+      "source": "jablonski2000",
+      "note": "From the appendix, not table 6."
+     },
+     {
+      "population": "Nowshahr, Iran, set 2",
+      "value": 59.7,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 64.4,
+      "source": "jablonski2000",
+      "note": "From the appendix, not table 6."
+     },
+     {
+      "population": "Kurds, Iraq and Syria",
+      "value": 61.12,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 65.6,
+      "source": "jablonski2000"
+     }
+    ],
+    "checkSD": {
+     "between": 3.6,
+     "within": 4.2,
+     "pooled": 5.6,
+     "assumedWithin": true
+    }
+   },
+   "hair": {
+    "black": 0.55,
+    "brown": 0.415,
+    "fair": 0.025,
+    "red": 0.01,
+    "sure": "thin",
+    "sources": [
+     "sari2022",
+     "walsh2013"
+    ],
+    "note": "No counts found; between Turkey and Pakistan."
+   },
+   "eyes": {
+    "brown": 0.925,
+    "intermediate": 0.055,
+    "blue": 0.02,
+    "sure": "fair",
+    "sources": [
+     "ebrahimi2024"
+    ],
+    "note": "Schoolchildren in Shahroud (n 5,394): dark brown 83.7%, light brown 12.0%, hazel or green 3.4%, blue or grey 0.6%. One city; raised a little for the west and the Caspian coast."
+   }
+  },
+  {
+   "id": "egypt-nubia",
+   "name": "Egypt and Nubia",
+   "skin": {
+    "L": [
+     53.5,
+     7.5
+    ],
+    "a": [
+     9,
+     2.4
+    ],
+    "b": [
+     16,
+     3
+    ],
+    "span": [
+     38.5,
+     68.5
+    ],
+    "ITA": 12.0,
+    "sure": "thin",
+    "basis": "No values from Egypt could be read (one study of Egyptian adults exists; its abstract gives no mean). Interpolated along the Nile.",
+    "sources": [
+     "jablonski2000"
+    ],
+    "published": [
+     {
+      "population": "Cyrenaica, Libya (neighbour)",
+      "value": 53.5,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 59.2,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Fezzan, Libya (neighbour)",
+      "value": 44.0,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 51.2,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Sudan (neighbour)",
+      "value": 35.5,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 44.1,
+      "source": "jablonski2000"
+     }
+    ],
+    "checkSD": {
+     "between": 6.2,
+     "within": 4.2,
+     "pooled": 7.5,
+     "assumedWithin": true
+    },
+    "within": [
+     {
+      "who": "Nile Delta and Cairo",
+      "L": [
+       58,
+       5.5
+      ],
+      "sure": "thin"
+     },
+     {
+      "who": "Upper Egypt",
+      "L": [
+       53,
+       6
+      ],
+      "sure": "thin"
+     },
+     {
+      "who": "Nubia",
+      "L": [
+       45,
+       6
+      ],
+      "sure": "thin"
+     }
+    ]
+   },
+   "hair": {
+    "black": 0.8,
+    "brown": 0.19,
+    "fair": 0.005,
+    "red": 0.005,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found; a judgement."
+   },
+   "eyes": {
+    "brown": 0.93,
+    "intermediate": 0.06,
+    "blue": 0.01,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found; a judgement."
+   }
+  },
+  {
+   "id": "maghreb-amazigh",
+   "name": "Maghreb and Amazigh peoples",
+   "skin": {
+    "L": [
+     60.5,
+     5.9
+    ],
+    "a": [
+     7.2,
+     2
+    ],
+    "b": [
+     16,
+     2.8
+    ],
+    "span": [
+     48.7,
+     72.3
+    ],
+    "ITA": 33.0,
+    "sure": "fair",
+    "basis": "Six older samples. The oases of the south are darker than the coast and mountains.",
+    "sources": [
+     "jablonski2000"
+    ],
+    "published": [
+     {
+      "population": "Chaouia, Aures, Algeria",
+      "value": 58.05,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 63.0,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Morocco",
+      "value": 54.85,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 60.3,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Tunisia",
+      "value": 56.3,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 61.5,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Tripoli, Libya",
+      "value": 54.4,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 59.9,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Cyrenaica, Libya",
+      "value": 53.5,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 59.2,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Fezzan, Libya",
+      "value": 44.0,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 51.2,
+      "source": "jablonski2000"
+     }
+    ],
+    "checkSD": {
+     "between": 3.8,
+     "within": 4.2,
+     "pooled": 5.6,
+     "assumedWithin": true
+    }
+   },
+   "hair": {
+    "black": 0.56,
+    "brown": 0.39,
+    "fair": 0.035,
+    "red": 0.015,
+    "sure": "thin",
+    "sources": [
+     "navarro2024",
+     "walsh2013"
+    ],
+    "note": "No counts found; fair and red hair are known in the Aures, Kabylia and the Rif, but no share could be sourced."
+   },
+   "eyes": {
+    "brown": 0.85,
+    "intermediate": 0.11,
+    "blue": 0.04,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found; a judgement between southern Spain and Egypt."
+   }
+  },
+  {
+   "id": "sahara-sahel",
+   "name": "Sahara and Sahel (Tuareg, Fulani, Hausa, Kanuri, Songhay)",
+   "skin": {
+    "L": [
+     42.5,
+     7.6
+    ],
+    "a": [
+     10.5,
+     2.4
+    ],
+    "b": [
+     13,
+     3.5
+    ],
+    "span": [
+     27.3,
+     57.7
+    ],
+    "ITA": -30.0,
+    "sure": "thin",
+    "basis": "Tuareg, Fulani and Hausa themselves were not found; farming and oasis peoples around them stand in. A wide spread, since the oases of Fezzan and the farms of Chad are 16 L* apart.",
+    "sources": [
+     "jablonski2000"
+    ],
+    "published": [
+     {
+      "population": "Dogon, Mali",
+      "value": 34.1,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 42.9,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Kurumba, Burkina Faso",
+      "value": 28.6,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 38.3,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Sara, Chad",
+      "value": 24.6,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 35.0,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Fezzan, Libya",
+      "value": 44.0,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 51.2,
+      "source": "jablonski2000"
+     }
+    ],
+    "checkSD": {
+     "between": 6.1,
+     "within": 4.2,
+     "pooled": 7.4,
+     "assumedWithin": true
+    },
+    "within": [
+     {
+      "who": "Tuareg, Fulani and Bidan",
+      "L": [
+       46,
+       7
+      ],
+      "sure": "thin"
+     },
+     {
+      "who": "Hausa, Kanuri, Songhay, Mossi",
+      "L": [
+       39,
+       5.5
+      ],
+      "sure": "thin"
+     }
+    ]
+   },
+   "hair": {
+    "black": 0.96,
+    "brown": 0.034,
+    "fair": 0.003,
+    "red": 0.003,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.975,
+    "intermediate": 0.022,
+    "blue": 0.003,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "west-africa-coast",
+   "name": "West African coast (Akan, Ewe, Yoruba, Igbo, Wolof, Mende and others)",
+   "skin": {
+    "L": [
+     37.8,
+     4.8
+    ],
+    "a": [
+     9.5,
+     2.4
+    ],
+    "b": [
+     11.8,
+     3.5
+    ],
+    "span": [
+     28.2,
+     47.4
+    ],
+    "ITA": -46.0,
+    "sure": "good",
+    "basis": "Four samples agree within 3 L*. L* flattens at the dark end, so the same step in melanin looks smaller here; the SD is floored so that people still differ visibly.",
+    "sources": [
+     "jablonski2000",
+     "martin2017",
+     "norton2019"
+    ],
+    "published": [
+     {
+      "population": "Yoruba, Nigeria",
+      "value": 27.4,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 37.3,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Igbo, Nigeria",
+      "value": 28.2,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 38.0,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Liberia and Ghana",
+      "value": 29.4,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 39.0,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Ghana",
+      "value": 96.04,
+      "sd": 10.94,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 36.8,
+      "Lsd": 1.8,
+      "source": "martin2017"
+     }
+    ],
+    "checkSD": {
+     "between": 0.8,
+     "within": 1.8,
+     "pooled": 2.0,
+     "assumedWithin": false
+    }
+   },
+   "hair": {
+    "black": 0.975,
+    "brown": 0.022,
+    "fair": 0.001,
+    "red": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.985,
+    "intermediate": 0.013,
+    "blue": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "central-africa",
+   "name": "Central Africa (Kongo, Luba, Fang, Mongo; also Baka, Aka, Mbuti and Twa)",
+   "skin": {
+    "L": [
+     39,
+     5.5
+    ],
+    "a": [
+     10.5,
+     2.5
+    ],
+    "b": [
+     12.5,
+     3.6
+    ],
+    "span": [
+     28.0,
+     50.0
+    ],
+    "ITA": -41.0,
+    "sure": "fair",
+    "basis": "Three older samples 10 L* apart.",
+    "sources": [
+     "jablonski2000"
+    ],
+    "published": [
+     {
+      "population": "Fali, Cameroon",
+      "value": 21.5,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 32.4,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Congo (Kinshasa)",
+      "value": 33.2,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 42.2,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Konda (Oto and Twa), Congo",
+      "value": 29.4,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 39.0,
+      "source": "jablonski2000"
+     }
+    ],
+    "checkSD": {
+     "between": 4.1,
+     "within": 4.2,
+     "pooled": 5.9,
+     "assumedWithin": true
+    }
+   },
+   "hair": {
+    "black": 0.975,
+    "brown": 0.022,
+    "fair": 0.001,
+    "red": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.985,
+    "intermediate": 0.013,
+    "blue": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "horn",
+   "name": "Ethiopia, Eritrea and Somalia (Amhara, Tigrinya, Oromo, Somali, Afar)",
+   "skin": {
+    "L": [
+     41.8,
+     6.2
+    ],
+    "a": [
+     10,
+     2.4
+    ],
+    "b": [
+     13.5,
+     3.4
+    ],
+    "span": [
+     29.4,
+     54.2
+    ],
+    "ITA": -31.0,
+    "sure": "good",
+    "basis": "Ethiopia measured twice, in good numbers; M runs from 56 to 128 within single language groups. Nothing found for Eritrea or Somalia.",
+    "sources": [
+     "crawford2017",
+     "jablonski2000"
+    ],
+    "published": [
+     {
+      "population": "Semitic speakers, Ethiopia (e.g. Amhara)",
+      "value": 80.6,
+      "sd": 12.2,
+      "unit": "M index (DSM II)",
+      "site": "inner upper arm",
+      "L": 42.0,
+      "Lsd": 3.5,
+      "source": "crawford2017",
+      "note": "Mean and SD read off the histograms in figure 2 by us, about +-1."
+     },
+     {
+      "population": "Cushitic speakers, Ethiopia and Tanzania",
+      "value": 85.5,
+      "sd": 12.6,
+      "unit": "M index (DSM II)",
+      "site": "inner upper arm",
+      "L": 40.6,
+      "Lsd": 3.2,
+      "source": "crawford2017",
+      "note": "Mean and SD read off the histograms in figure 2 by us, about +-1."
+     },
+     {
+      "population": "Omotic speakers, Ethiopia",
+      "value": 99.6,
+      "sd": 15.3,
+      "unit": "M index (DSM II)",
+      "site": "inner upper arm",
+      "L": 37.6,
+      "Lsd": 2.8,
+      "source": "crawford2017",
+      "note": "Mean and SD read off the histograms in figure 2 by us, about +-1."
+     },
+     {
+      "population": "Ethiopia",
+      "value": 31.7,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 40.9,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Ethiopian highlands",
+      "value": 33.55,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 42.5,
+      "source": "jablonski2000"
+     }
+    ],
+    "checkSD": {
+     "between": 1.7,
+     "within": 3.2,
+     "pooled": 3.6,
+     "assumedWithin": false
+    }
+   },
+   "hair": {
+    "black": 0.965,
+    "brown": 0.032,
+    "fair": 0.001,
+    "red": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.98,
+    "intermediate": 0.018,
+    "blue": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "nile",
+   "name": "Upper Nile and Rift (Dinka, Nuer, Shilluk, Maasai)",
+   "skin": {
+    "L": [
+     35.8,
+     4.6
+    ],
+    "a": [
+     8.5,
+     2.3
+    ],
+    "b": [
+     10,
+     3.2
+    ],
+    "span": [
+     26.6,
+     45.0
+    ],
+    "ITA": -55.0,
+    "sure": "fair",
+    "basis": "Dinka, Nuer and Shilluk were not measured by name; people of related languages just across the Ethiopian border stand in. Maasai are lighter than the peoples of the White Nile.",
+    "sources": [
+     "crawford2017",
+     "jablonski2000"
+    ],
+    "published": [
+     {
+      "population": "Nilo-Saharan speakers, Ethiopia",
+      "value": 121.1,
+      "sd": 8.8,
+      "unit": "M index (DSM II)",
+      "site": "inner upper arm",
+      "L": 34.4,
+      "Lsd": 1.0,
+      "source": "crawford2017",
+      "note": "Mean and SD read off the histograms in figure 2 by us, about +-1."
+     },
+     {
+      "population": "Nilo-Saharan speakers, Tanzania (e.g. Maasai)",
+      "value": 101.1,
+      "sd": 9.8,
+      "unit": "M index (DSM II)",
+      "site": "inner upper arm",
+      "L": 37.3,
+      "Lsd": 1.7,
+      "source": "crawford2017",
+      "note": "Mean and SD read off the histograms in figure 2 by us, about +-1."
+     },
+     {
+      "population": "Sara, Chad",
+      "value": 24.6,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 35.0,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Sudan (mixed)",
+      "value": 35.5,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 44.1,
+      "source": "jablonski2000"
+     }
+    ],
+    "checkSD": {
+     "between": 3.9,
+     "within": 1.4,
+     "pooled": 4.1,
+     "assumedWithin": false
+    },
+    "within": [
+     {
+      "who": "Dinka, Nuer, Shilluk, Anuak",
+      "L": [
+       34,
+       4
+      ],
+      "sure": "fair"
+     },
+     {
+      "who": "Maasai, Samburu, Datoga",
+      "L": [
+       37.5,
+       4.8
+      ],
+      "sure": "fair"
+     }
+    ]
+   },
+   "hair": {
+    "black": 0.98,
+    "brown": 0.017,
+    "fair": 0.001,
+    "red": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.988,
+    "intermediate": 0.011,
+    "blue": 0.001,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "swahili-coast",
+   "name": "East African coast and highlands (Swahili, Mijikenda, Kikuyu, Luhya, Taita)",
+   "skin": {
+    "L": [
+     39.5,
+     6.3
+    ],
+    "a": [
+     10.2,
+     2.5
+    ],
+    "b": [
+     12.8,
+     3.5
+    ],
+    "span": [
+     26.9,
+     52.1
+    ],
+    "ITA": -39.0,
+    "sure": "thin",
+    "basis": "Swahili towns themselves were not found. Inland and coastal neighbours; the spread is widened for old ties across the Indian Ocean.",
+    "sources": [
+     "jablonski2000",
+     "crawford2017"
+    ],
+    "published": [
+     {
+      "population": "Kenya",
+      "value": 32.4,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 41.5,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Nyatura, Tanzania",
+      "value": 25.8,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 36.0,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Chopi, Mozambique",
+      "value": 19.45,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 30.7,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Cushitic speakers, Ethiopia and Tanzania",
+      "value": 85.5,
+      "sd": 12.6,
+      "unit": "M index (DSM II)",
+      "site": "inner upper arm",
+      "L": 40.6,
+      "Lsd": 3.2,
+      "source": "crawford2017",
+      "note": "Mean and SD read off the histograms in figure 2 by us, about +-1."
+     }
+    ],
+    "checkSD": {
+     "between": 4.3,
+     "within": 3.2,
+     "pooled": 5.4,
+     "assumedWithin": false
+    }
+   },
+   "hair": {
+    "black": 0.97,
+    "brown": 0.027,
+    "fair": 0.001,
+    "red": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.982,
+    "intermediate": 0.016,
+    "blue": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "southern-africa-nguni-sotho-shona",
+   "name": "Southern Africa: Zulu, Xhosa, Sotho, Tswana, Shona",
+   "skin": {
+    "L": [
+     43,
+     6.3
+    ],
+    "a": [
+     10.5,
+     2.5
+    ],
+    "b": [
+     13.8,
+     3.4
+    ],
+    "span": [
+     30.4,
+     55.6
+    ],
+    "ITA": -27.0,
+    "sure": "good",
+    "basis": "Lighter towards the Cape, darker towards the Zambezi; the spread covers both.",
+    "sources": [
+     "martin2017",
+     "crawford2017",
+     "jablonski2000"
+    ],
+    "published": [
+     {
+      "population": "Xhosa",
+      "value": 67.1,
+      "sd": 7.5,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 43.6,
+      "Lsd": 2.4,
+      "source": "martin2017"
+     },
+     {
+      "population": "Bantu speakers, Botswana",
+      "value": 82.4,
+      "sd": 11.0,
+      "unit": "M index (DSM II)",
+      "site": "inner upper arm",
+      "L": 41.4,
+      "Lsd": 3.0,
+      "source": "crawford2017",
+      "note": "Mean and SD read off the histograms in figure 2 by us, about +-1."
+     },
+     {
+      "population": "South Africa",
+      "value": 42.5,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 50.0,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Eswatini",
+      "value": 35.6,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 44.2,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Malawi",
+      "value": 27.0,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 37.0,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Namibia",
+      "value": 25.55,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 35.8,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Okavango, Namibia",
+      "value": 22.92,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 33.6,
+      "source": "jablonski2000"
+     }
+    ],
+    "checkSD": {
+     "between": 5.3,
+     "within": 2.7,
+     "pooled": 5.9,
+     "assumedWithin": false
+    }
+   },
+   "hair": {
+    "black": 0.97,
+    "brown": 0.027,
+    "fair": 0.001,
+    "red": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.98,
+    "intermediate": 0.018,
+    "blue": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "khoe-san",
+   "name": "Khoe and San peoples",
+   "skin": {
+    "L": [
+     48.8,
+     6.2
+    ],
+    "a": [
+     10,
+     2.3
+    ],
+    "b": [
+     14.8,
+     3
+    ],
+    "span": [
+     36.4,
+     61.2
+    ],
+    "ITA": -5.0,
+    "sure": "good",
+    "basis": "Six samples. The SD inside one community (up to 10 M) is larger than all steps between them.",
+    "sources": [
+     "martin2017",
+     "crawford2017",
+     "jablonski2000"
+    ],
+    "published": [
+     {
+      "population": "Nama",
+      "value": 52.12,
+      "sd": 8.93,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 51.1,
+      "Lsd": 7.3,
+      "source": "martin2017"
+     },
+     {
+      "population": "Khomani San",
+      "value": 57.57,
+      "sd": 10.12,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 47.1,
+      "Lsd": 4.1,
+      "source": "martin2017"
+     },
+     {
+      "population": "San, Botswana",
+      "value": 70.3,
+      "sd": 8.0,
+      "unit": "M index (DSM II)",
+      "site": "inner upper arm",
+      "L": 45.3,
+      "Lsd": 2.9,
+      "source": "crawford2017",
+      "note": "Mean and SD read off the histograms in figure 2 by us, about +-1."
+     },
+     {
+      "population": "San, Botswana",
+      "value": 42.4,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 49.9,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "San, central South Africa",
+      "value": 43.75,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 51.0,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Khoekhoe, Namaqualand",
+      "value": 46.8,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 53.6,
+      "source": "jablonski2000"
+     }
+    ],
+    "checkSD": {
+     "between": 2.7,
+     "within": 5.1,
+     "pooled": 5.8,
+     "assumedWithin": false
+    }
+   },
+   "hair": {
+    "black": 0.95,
+    "brown": 0.045,
+    "fair": 0.002,
+    "red": 0.003,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.97,
+    "intermediate": 0.027,
+    "blue": 0.003,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "madagascar",
+   "name": "Madagascar",
+   "skin": {
+    "L": [
+     47,
+     8
+    ],
+    "a": [
+     9.5,
+     2.5
+    ],
+    "b": [
+     15,
+     3.4
+    ],
+    "span": [
+     31,
+     63
+    ],
+    "ITA": -11.0,
+    "sure": "thin",
+    "basis": "No values found. Between South-East Asia and East Africa, the two origins, with a spread that covers both.",
+    "sources": [
+     "jablonski2000",
+     "crawford2017",
+     "yang2016"
+    ],
+    "published": [],
+    "within": [
+     {
+      "who": "Highlands (Merina, Betsileo)",
+      "L": [
+       51,
+       7
+      ],
+      "sure": "thin"
+     },
+     {
+      "who": "Coasts",
+      "L": [
+       43,
+       7
+      ],
+      "sure": "thin"
+     }
+    ]
+   },
+   "hair": {
+    "black": 0.955,
+    "brown": 0.041,
+    "fair": 0.002,
+    "red": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.982,
+    "intermediate": 0.016,
+    "blue": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "pakistan-nw-india",
+   "name": "Pakistan and north-west India (Punjabi, Sindhi, Pashtun, Baloch, Kashmiri)",
+   "skin": {
+    "L": [
+     59,
+     5.8
+    ],
+    "a": [
+     7.8,
+     2.1
+    ],
+    "b": [
+     16.2,
+     2.8
+    ],
+    "span": [
+     47.4,
+     70.6
+    ],
+    "ITA": 29.0,
+    "sure": "good",
+    "basis": "Four samples within 2 L*. In Pakistan, Pashtun people measured lighter than Punjabi and Baloch, with broad overlap.",
+    "sources": [
+     "jablonski2000",
+     "martin2017",
+     "shan2021",
+     "norton2019"
+    ],
+    "published": [
+     {
+      "population": "Pakistan",
+      "value": 52.3,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 58.2,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Punjab, India",
+      "value": 54.24,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 59.8,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Rajasthan",
+      "value": 52.0,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 57.9,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Ror, Haryana",
+      "value": 42.16,
+      "sd": 4.11,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 59.2,
+      "Lsd": 3.3,
+      "source": "martin2017"
+     }
+    ],
+    "checkSD": {
+     "between": 0.8,
+     "within": 3.3,
+     "pooled": 3.4,
+     "assumedWithin": false
+    }
+   },
+   "hair": {
+    "black": 0.73,
+    "brown": 0.245,
+    "fair": 0.015,
+    "red": 0.01,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found; brown hair is commoner towards the north-west, a judgement."
+   },
+   "eyes": {
+    "brown": 0.87,
+    "intermediate": 0.095,
+    "blue": 0.035,
+    "sure": "fair",
+    "sources": [
+     "rahat2023",
+     "walsh2013"
+    ],
+    "note": "Pashtun of Malakand (n 893): brown 81.6%, intermediate 12.8%, blue 5.6%. Fewer light eyes further south, a judgement."
+   }
+  },
+  {
+   "id": "north-india",
+   "name": "North and central India",
+   "skin": {
+    "L": [
+     54.5,
+     7.5
+    ],
+    "a": [
+     9,
+     2.3
+    ],
+    "b": [
+     15.8,
+     2.8
+    ],
+    "span": [
+     39.5,
+     69.5
+    ],
+    "ITA": 16.0,
+    "sure": "good",
+    "basis": "From the Ganges plain to the hills of Odisha the group means run over 18 L*: no single Indian skin colour exists. Their plain average is 51; the mean is set higher because three of the six are small hill peoples of central and eastern India, a judgement.",
+    "sources": [
+     "jablonski2000",
+     "martin2017",
+     "norton2019",
+     "hourblin2014"
+    ],
+    "published": [
+     {
+      "population": "North India",
+      "value": 53.26,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 59.0,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Nagpur",
+      "value": 41.3,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 49.0,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Gadaba and Paroja, Odisha",
+      "value": 32.05,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 41.2,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Korku, central India",
+      "value": 52.46,
+      "sd": 7.92,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 50.8,
+      "Lsd": 6.4,
+      "source": "martin2017"
+     },
+     {
+      "population": "Nihali, central India",
+      "value": 58.01,
+      "sd": 6.66,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 46.9,
+      "Lsd": 2.7,
+      "source": "martin2017"
+     },
+     {
+      "population": "Ror, Haryana",
+      "value": 42.16,
+      "sd": 4.11,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 59.2,
+      "Lsd": 3.3,
+      "source": "martin2017"
+     }
+    ],
+    "checkSD": {
+     "between": 6.4,
+     "within": 4.4,
+     "pooled": 7.8,
+     "assumedWithin": false
+    }
+   },
+   "hair": {
+    "black": 0.9,
+    "brown": 0.095,
+    "fair": 0.003,
+    "red": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found; a judgement."
+   },
+   "eyes": {
+    "brown": 0.965,
+    "intermediate": 0.03,
+    "blue": 0.005,
+    "sure": "thin",
+    "sources": [
+     "walsh2013",
+     "edwards2016"
+    ],
+    "note": "No counts found. Irises of Indian volunteers (n 181) run from very dark to L* 50, all sorted as brown shades."
+   }
+  },
+  {
+   "id": "bengal",
+   "name": "Bengal (Bangladesh and West Bengal)",
+   "skin": {
+    "L": [
+     55,
+     6
+    ],
+    "a": [
+     9,
+     2.2
+    ],
+    "b": [
+     15.8,
+     2.8
+    ],
+    "span": [
+     43,
+     67
+    ],
+    "ITA": 18.0,
+    "sure": "fair",
+    "basis": "Two older studies, five sets, 51 to 57 L*.",
+    "sources": [
+     "jablonski2000"
+    ],
+    "published": [
+     {
+      "population": "Bengal",
+      "value": 49.73,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 56.0,
+      "source": "jablonski2000"
+     }
+    ]
+   },
+   "hair": {
+    "black": 0.94,
+    "brown": 0.057,
+    "fair": 0.001,
+    "red": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found; a judgement."
+   },
+   "eyes": {
+    "brown": 0.98,
+    "intermediate": 0.018,
+    "blue": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013",
+     "edwards2016"
+    ],
+    "note": "No counts found. Irises of 17 Bangladeshi volunteers were all brown shades."
+   }
+  },
+  {
+   "id": "south-india-sri-lanka",
+   "name": "South India and Sri Lanka (Tamil, Telugu, Malayali, Kannadiga, Sinhala, Vedda)",
+   "skin": {
+    "L": [
+     53,
+     6.6
+    ],
+    "a": [
+     9.2,
+     2.3
+    ],
+    "b": [
+     15.5,
+     2.8
+    ],
+    "span": [
+     39.8,
+     66.2
+    ],
+    "ITA": 11.0,
+    "sure": "good",
+    "basis": "Ten samples from one corner of the world, 13 L* apart. Their plain average is 55; the mean is set 2 lower because seven of the ten are small hill or upper-caste groups, a judgement. Sri Lanka itself was not found.",
+    "sources": [
+     "martin2017",
+     "jablonski2000",
+     "hourblin2014"
+    ],
+    "published": [
+     {
+      "population": "South India",
+      "value": 46.7,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 53.5,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Goa",
+      "value": 46.4,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 53.2,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Brahmin, Tamil Nadu",
+      "value": 41.07,
+      "sd": 5.51,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 60.1,
+      "Lsd": 4.5,
+      "source": "martin2017"
+     },
+     {
+      "population": "Saurashtrian, Tamil Nadu",
+      "value": 42.36,
+      "sd": 4.9,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 59.0,
+      "Lsd": 4.0,
+      "source": "martin2017"
+     },
+     {
+      "population": "Toda, Nilgiri",
+      "value": 42.96,
+      "sd": 4.12,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 58.6,
+      "Lsd": 3.4,
+      "source": "martin2017"
+     },
+     {
+      "population": "Kapu, Andhra Pradesh",
+      "value": 43.41,
+      "sd": 4.87,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 58.2,
+      "Lsd": 4.0,
+      "source": "martin2017"
+     },
+     {
+      "population": "Kota, Nilgiri",
+      "value": 45.13,
+      "sd": 6.3,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 56.8,
+      "Lsd": 5.1,
+      "source": "martin2017"
+     },
+     {
+      "population": "Badaga, Nilgiri",
+      "value": 46.18,
+      "sd": 6.15,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 55.9,
+      "Lsd": 5.0,
+      "source": "martin2017"
+     },
+     {
+      "population": "Kurumba, Nilgiri",
+      "value": 56.41,
+      "sd": 5.29,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 47.6,
+      "Lsd": 4.3,
+      "source": "martin2017"
+     },
+     {
+      "population": "Yadava, Tamil Nadu",
+      "value": 58.21,
+      "sd": 8.03,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 46.8,
+      "Lsd": 3.2,
+      "source": "martin2017"
+     }
+    ],
+    "checkSD": {
+     "between": 4.4,
+     "within": 4.2,
+     "pooled": 6.1,
+     "assumedWithin": false
+    }
+   },
+   "hair": {
+    "black": 0.955,
+    "brown": 0.041,
+    "fair": 0.002,
+    "red": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found; a judgement."
+   },
+   "eyes": {
+    "brown": 0.98,
+    "intermediate": 0.018,
+    "blue": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013",
+     "edwards2016"
+    ],
+    "note": "No counts found. Irises of 49 Sri Lankan volunteers run L* 17 to 43, all brown shades."
+   }
+  },
+  {
+   "id": "nepal-tibet",
+   "name": "Nepal and Tibet (Tibetan, Sherpa, Tamang, Newar, Khas)",
+   "skin": {
+    "L": [
+     59.3,
+     5.2
+    ],
+    "a": [
+     8,
+     2
+    ],
+    "b": [
+     15.8,
+     2.5
+    ],
+    "span": [
+     48.9,
+     69.7
+    ],
+    "ITA": 30.0,
+    "sure": "good",
+    "basis": "Tibetans measured in three valleys; Nepal in one older series. High-altitude sun tans strongly: Tibetan hands were 22 M darker than the underarm, twice the Han figure.",
+    "sources": [
+     "yang2022",
+     "jablonski2000",
+     "williamsblangero1991"
+    ],
+    "published": [
+     {
+      "population": "Tibetans, Linzhi",
+      "value": 38.67,
+      "sd": 3.82,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 62.0,
+      "Lsd": 3.1,
+      "source": "yang2022"
+     },
+     {
+      "population": "Tibetans, Rikaze",
+      "value": 41.52,
+      "sd": 4.32,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 59.7,
+      "Lsd": 3.5,
+      "source": "yang2022"
+     },
+     {
+      "population": "Tibetans, Shannan",
+      "value": 41.5,
+      "sd": 3.65,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 59.7,
+      "Lsd": 3.0,
+      "source": "yang2022"
+     },
+     {
+      "population": "Tibetans",
+      "value": 54.7,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 60.2,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Eastern Nepal",
+      "value": 50.42,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 56.6,
+      "source": "jablonski2000"
+     }
+    ],
+    "checkSD": {
+     "between": 1.7,
+     "within": 3.2,
+     "pooled": 3.6,
+     "assumedWithin": false
+    }
+   },
+   "hair": {
+    "black": 0.95,
+    "brown": 0.047,
+    "fair": 0.001,
+    "red": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.982,
+    "intermediate": 0.016,
+    "blue": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "central-asia",
+   "name": "Central Asia (Uzbek, Kazakh, Turkmen, Kyrgyz, Tajik, Uyghur)",
+   "skin": {
+    "L": [
+     62.5,
+     5
+    ],
+    "a": [
+     7.2,
+     1.9
+    ],
+    "b": [
+     15.8,
+     2.5
+    ],
+    "span": [
+     52.5,
+     72.5
+    ],
+    "ITA": 38.0,
+    "sure": "thin",
+    "basis": "No instrument values found from the region; set between its neighbours.",
+    "sources": [
+     "jablonski2000",
+     "yang2016"
+    ],
+    "published": [
+     {
+      "population": "Afghanistan and Iran (neighbour)",
+      "value": 55.7,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 61.0,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Han, north China (neighbour)",
+      "value": 65.44,
+      "unit": "CIELAB L*",
+      "site": "inner upper arm",
+      "source": "yang2016",
+      "sd": 2.9,
+      "L": 65.44
+     }
+    ],
+    "checkSD": {
+     "between": 2.2,
+     "within": 2.9,
+     "pooled": 3.7,
+     "assumedWithin": false
+    }
+   },
+   "hair": {
+    "black": 0.72,
+    "brown": 0.25,
+    "fair": 0.025,
+    "red": 0.005,
+    "sure": "thin",
+    "sources": [
+     "balanovska2020"
+    ],
+    "note": "No counts found for the region; West Siberian peoples next door (n 44, selected): dark 64%, brown 23%, blond 14%."
+   },
+   "eyes": {
+    "brown": 0.87,
+    "intermediate": 0.095,
+    "blue": 0.035,
+    "sure": "good",
+    "sources": [
+     "ulivi2013",
+     "bukayev2024"
+    ],
+    "note": "Uzbekistan, Tajikistan, Kazakhstan and Kyrgyzstan together (n 519): brown 87.1%, green or grey 6.7%, blue 6.2%. Kazakhs (n 515): brown 86.2%, intermediate 12.8%, blue 1.0%."
+   }
+  },
+  {
+   "id": "mongolia",
+   "name": "Mongolia (Khalkha, Buryat, Inner Mongolia)",
+   "skin": {
+    "L": [
+     62.5,
+     4.8
+    ],
+    "a": [
+     7.4,
+     1.9
+    ],
+    "b": [
+     15.2,
+     2.3
+    ],
+    "span": [
+     52.9,
+     72.1
+    ],
+    "ITA": 39.0,
+    "sure": "thin",
+    "basis": "Measured, but on a scale that cannot be turned into L*. The mean comes from north China, a little darker for open-air life.",
+    "sources": [
+     "yang2016",
+     "paik2012"
+    ],
+    "published": [
+     {
+      "population": "Han, north China (neighbour)",
+      "value": 65.44,
+      "unit": "CIELAB L*",
+      "site": "inner upper arm",
+      "source": "yang2016",
+      "sd": 2.9,
+      "L": 65.44
+     },
+     {
+      "population": "Dashbalbar, Mongolia, women",
+      "value": 255.3,
+      "sd": 111.9,
+      "unit": "Mexameter melanin index",
+      "site": "buttock",
+      "source": "paik2012",
+      "note": "Another scale that cannot be converted; it shows how wide one community is."
+     },
+     {
+      "population": "Dashbalbar, Mongolia, men",
+      "value": 319.5,
+      "sd": 126.4,
+      "unit": "Mexameter melanin index",
+      "site": "buttock",
+      "source": "paik2012"
+     }
+    ]
+   },
+   "hair": {
+    "black": 0.9,
+    "brown": 0.095,
+    "fair": 0.004,
+    "red": 0.001,
+    "sure": "thin",
+    "sources": [
+     "balanovska2020"
+    ],
+    "note": "No counts found; a judgement."
+   },
+   "eyes": {
+    "brown": 0.94,
+    "intermediate": 0.05,
+    "blue": 0.01,
+    "sure": "thin",
+    "sources": [
+     "balanovska2020",
+     "bukayev2024"
+    ],
+    "note": "No counts found. North Asian peoples in one Russian study had few light eyes; the Altai has some."
+   }
+  },
+  {
+   "id": "siberia",
+   "name": "Siberia (Evenk, Sakha, Nanai, Chukchi)",
+   "skin": {
+    "L": [
+     62,
+     4.8
+    ],
+    "a": [
+     7.6,
+     2
+    ],
+    "b": [
+     15,
+     2.4
+    ],
+    "span": [
+     52.4,
+     71.6
+    ],
+    "ITA": 39.0,
+    "sure": "thin",
+    "basis": "No instrument values found for Evenk, Sakha or Chukchi people. Set between north China and Greenland.",
+    "sources": [
+     "yang2016",
+     "jablonski2000",
+     "deng2018"
+    ],
+    "published": [
+     {
+      "population": "Han, north China (neighbour)",
+      "value": 65.44,
+      "unit": "CIELAB L*",
+      "site": "inner upper arm",
+      "source": "yang2016",
+      "sd": 2.9,
+      "L": 65.44
+     },
+     {
+      "population": "Ammassalik, East Greenland (neighbour)",
+      "value": 55.7,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 61.0,
+      "source": "jablonski2000"
+     }
+    ],
+    "checkSD": {
+     "between": 2.2,
+     "within": 2.9,
+     "pooled": 3.7,
+     "assumedWithin": false
+    }
+   },
+   "hair": {
+    "black": 0.86,
+    "brown": 0.13,
+    "fair": 0.009,
+    "red": 0.001,
+    "sure": "thin",
+    "sources": [
+     "balanovska2020"
+    ],
+    "note": "No counts found for these peoples; a judgement."
+   },
+   "eyes": {
+    "brown": 0.95,
+    "intermediate": 0.042,
+    "blue": 0.008,
+    "sure": "thin",
+    "sources": [
+     "balanovska2020"
+    ],
+    "note": "The study of 48 North Eurasian peoples says only that light eyes are rare in North Asia."
+   }
+  },
+  {
+   "id": "north-china",
+   "name": "North China (Han, Hui, Manchu and others)",
+   "skin": {
+    "L": [
+     65,
+     3.8
+    ],
+    "a": [
+     7.5,
+     1.7
+    ],
+    "b": [
+     14.6,
+     2.1
+    ],
+    "span": [
+     57.4,
+     72.6
+    ],
+    "ITA": 46.0,
+    "sure": "good",
+    "basis": "Four modern samples.",
+    "sources": [
+     "yang2016",
+     "pan2020",
+     "yang2022",
+     "xiao2017"
+    ],
+    "published": [
+     {
+      "population": "Han, north China",
+      "value": 65.44,
+      "unit": "CIELAB L*",
+      "site": "inner upper arm",
+      "source": "yang2016",
+      "sd": 2.9,
+      "L": 65.44,
+      "note": "SD read off a figure."
+     },
+     {
+      "population": "Women, Beijing",
+      "value": 64.31,
+      "unit": "CIELAB L*",
+      "site": "forearm",
+      "source": "pan2020",
+      "sd": 2.63,
+      "b": [
+       13.98,
+       1.98
+      ],
+      "a": 8.09,
+      "L": 64.31
+     },
+     {
+      "population": "Chinese volunteers",
+      "value": 60.9,
+      "unit": "CIELAB L*",
+      "site": "inner upper arm",
+      "source": "xiao2017",
+      "sd": 3.4,
+      "b": [
+       15.0,
+       1.8
+      ],
+      "a": 7.0,
+      "note": "This paper reads about 4 L* darker than other modern studies of the same peoples; used for spread and undertone, not for the mean."
+     },
+     {
+      "population": "Han",
+      "value": 34.51,
+      "sd": 2.91,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 65.4,
+      "Lsd": 2.4,
+      "source": "yang2022"
+     }
+    ],
+    "checkSD": {
+     "between": 0.5,
+     "within": 2.7,
+     "pooled": 2.7,
+     "assumedWithin": false
+    }
+   },
+   "hair": {
+    "black": 0.93,
+    "brown": 0.068,
+    "fair": 0.001,
+    "red": 0.001,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.99,
+    "intermediate": 0.0095,
+    "blue": 0.0005,
+    "sure": "fair",
+    "sources": [
+     "walsh2013",
+     "edwards2016"
+    ],
+    "note": "Irises of 361 Chinese volunteers were all sorted as brown shades, L* 14 to 37."
+   }
+  },
+  {
+   "id": "south-china",
+   "name": "South China (Han, Zhuang, Miao, Yao, Tujia, Li)",
+   "skin": {
+    "L": [
+     63.5,
+     4.3
+    ],
+    "a": [
+     7.5,
+     1.8
+    ],
+    "b": [
+     15.5,
+     2.2
+    ],
+    "span": [
+     54.9,
+     72.1
+    ],
+    "ITA": 41.0,
+    "sure": "fair",
+    "basis": "One older sample and one modern comparison with Korea.",
+    "sources": [
+     "jablonski2000",
+     "cho2015",
+     "xiao2017"
+    ],
+    "published": [
+     {
+      "population": "South China",
+      "value": 59.17,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 63.9,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Cantonese women",
+      "value": 66.44,
+      "unit": "CIELAB L*",
+      "site": "back",
+      "source": "cho2015",
+      "sd": 2.47,
+      "b": [
+       19.28,
+       1.97
+      ],
+      "note": "Koreans in the same study 68.47, so 2 L* darker than Korea."
+     }
+    ]
+   },
+   "hair": {
+    "black": 0.945,
+    "brown": 0.053,
+    "fair": 0.001,
+    "red": 0.001,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.99,
+    "intermediate": 0.0095,
+    "blue": 0.0005,
+    "sure": "fair",
+    "sources": [
+     "walsh2013",
+     "edwards2016"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "korea",
+   "name": "Korea",
+   "skin": {
+    "L": [
+     65.3,
+     3.7
+    ],
+    "a": [
+     7.5,
+     1.7
+    ],
+    "b": [
+     15.3,
+     2.1
+    ],
+    "span": [
+     57.9,
+     72.7
+    ],
+    "ITA": 45.0,
+    "sure": "fair",
+    "basis": "Measured on the back; the arm value is set from the neighbours.",
+    "sources": [
+     "cho2015",
+     "yun2010",
+     "yang2016"
+    ],
+    "published": [
+     {
+      "population": "Women, Korea",
+      "value": 68.47,
+      "unit": "CIELAB L*",
+      "site": "back",
+      "source": "cho2015",
+      "sd": 2.66,
+      "b": [
+       20.56,
+       1.71
+      ],
+      "note": "Abstract only. The back reads lighter and yellower than the arm."
+     },
+     {
+      "population": "Han, north China (neighbour)",
+      "value": 65.44,
+      "unit": "CIELAB L*",
+      "site": "inner upper arm",
+      "source": "yang2016",
+      "sd": 2.9,
+      "L": 65.44
+     }
+    ]
+   },
+   "hair": {
+    "black": 0.93,
+    "brown": 0.068,
+    "fair": 0.001,
+    "red": 0.001,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.99,
+    "intermediate": 0.0095,
+    "blue": 0.0005,
+    "sure": "fair",
+    "sources": [
+     "walsh2013",
+     "edwards2016"
+    ],
+    "note": "Irises of 73 Korean volunteers were all brown shades, L* 16 to 39."
+   }
+  },
+  {
+   "id": "japan",
+   "name": "Japan (Honshu, Kyushu, Shikoku)",
+   "skin": {
+    "L": [
+     64.3,
+     4.2
+    ],
+    "a": [
+     7.4,
+     1.8
+    ],
+    "b": [
+     15,
+     2.2
+    ],
+    "span": [
+     55.9,
+     72.7
+    ],
+    "ITA": 44.0,
+    "sure": "good",
+    "basis": "A large modern sample (n about 653; no difference between people of Ryukyu and main-island descent) and three older ones that read 5 L* darker.",
+    "sources": [
+     "yamaguchi2012",
+     "jablonski2000"
+    ],
+    "published": [
+     {
+      "population": "Women, Okinawa",
+      "value": 67.07,
+      "unit": "CIELAB L*",
+      "site": "inner upper arm",
+      "source": "yamaguchi2012",
+      "sd": 2.47,
+      "L": 67.07
+     },
+     {
+      "population": "Men, Okinawa",
+      "value": 64.58,
+      "unit": "CIELAB L*",
+      "site": "inner upper arm",
+      "source": "yamaguchi2012",
+      "sd": 3.3,
+      "L": 64.58
+     },
+     {
+      "population": "Central Japan",
+      "value": 55.42,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 60.8,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Northern Japan",
+      "value": 54.9,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 60.4,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "South-western Japan",
+      "value": 53.55,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 59.2,
+      "source": "jablonski2000"
+     }
+    ],
+    "checkSD": {
+     "between": 2.9,
+     "within": 2.9,
+     "pooled": 4.1,
+     "assumedWithin": false
+    }
+   },
+   "hair": {
+    "black": 0.92,
+    "brown": 0.078,
+    "fair": 0.001,
+    "red": 0.001,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.988,
+    "intermediate": 0.0115,
+    "blue": 0.0005,
+    "sure": "thin",
+    "sources": [
+     "walsh2013",
+     "edwards2016"
+    ],
+    "note": "Only eight Japanese irises in the volunteer study, all brown."
+   }
+  },
+  {
+   "id": "ainu",
+   "name": "Ainu",
+   "skin": {
+    "L": [
+     64,
+     4.4
+    ],
+    "a": [
+     7.2,
+     1.9
+    ],
+    "b": [
+     15,
+     2.4
+    ],
+    "span": [
+     55.2,
+     72.8
+    ],
+    "ITA": 43.0,
+    "sure": "thin",
+    "basis": "One old sample, which read 3 to 4 L* lighter than other samples from Japan by the same method.",
+    "sources": [
+     "jablonski2000"
+    ],
+    "published": [
+     {
+      "population": "Hidaka, Hokkaido",
+      "value": 59.1,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 63.9,
+      "source": "jablonski2000"
+     }
+    ]
+   },
+   "hair": {
+    "black": 0.86,
+    "brown": 0.137,
+    "fair": 0.002,
+    "red": 0.001,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found; a judgement: dark, with room for brown."
+   },
+   "eyes": {
+    "brown": 0.95,
+    "intermediate": 0.047,
+    "blue": 0.003,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found; a judgement."
+   }
+  },
+  {
+   "id": "mainland-southeast-asia",
+   "name": "Mainland South-East Asia (Thai, Lao, Khmer, Kinh, Burmese, Dai, Khmu, Wa)",
+   "skin": {
+    "L": [
+     59,
+     5.8
+    ],
+    "a": [
+     8,
+     2
+    ],
+    "b": [
+     16.8,
+     2.3
+    ],
+    "span": [
+     47.4,
+     70.6
+    ],
+    "ITA": 28.0,
+    "sure": "good",
+    "basis": "Bangkok and Hanoi volunteers are lighter than Cambodian villagers by 8 L* or more. Undertone the most golden measured here.",
+    "sources": [
+     "yang2016",
+     "yang2022",
+     "xiao2017",
+     "jablonski2000"
+    ],
+    "published": [
+     {
+      "population": "Austroasiatic speakers, Cambodia",
+      "value": 53.84,
+      "unit": "CIELAB L*",
+      "site": "inner upper arm",
+      "source": "yang2016",
+      "sd": 4.3,
+      "L": 53.84,
+      "note": "SD read off a figure."
+     },
+     {
+      "population": "Austroasiatic speakers, Cambodia",
+      "value": 48.77,
+      "sd": 5.44,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 53.8,
+      "Lsd": 4.4,
+      "source": "yang2022",
+      "note": "The same people as the row above, on the other scale."
+     },
+     {
+      "population": "Thai volunteers",
+      "value": 61.9,
+      "unit": "CIELAB L*",
+      "site": "inner upper arm",
+      "source": "xiao2017",
+      "sd": 3.7,
+      "b": [
+       17.4,
+       2.0
+      ],
+      "a": 7.1,
+      "note": "This paper reads about 4 L* darker than other modern studies of the same peoples; used for spread and undertone, not for the mean."
+     },
+     {
+      "population": "Khmer, Cambodia",
+      "value": 54.0,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 59.6,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Vietnam",
+      "value": 55.9,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 61.2,
+      "source": "jablonski2000"
+     }
+    ],
+    "checkSD": {
+     "between": 3.3,
+     "within": 4.4,
+     "pooled": 5.5,
+     "assumedWithin": false
+    }
+   },
+   "hair": {
+    "black": 0.95,
+    "brown": 0.048,
+    "fair": 0.001,
+    "red": 0.001,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.988,
+    "intermediate": 0.011,
+    "blue": 0.001,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "island-southeast-asia",
+   "name": "Island South-East Asia (Java, Sumatra, Borneo, Bali, Sulawesi, Malaysia, Indigenous Taiwan)",
+   "skin": {
+    "L": [
+     55.5,
+     7.6
+    ],
+    "a": [
+     8.6,
+     2.1
+    ],
+    "b": [
+     16.5,
+     2.5
+    ],
+    "span": [
+     40.3,
+     70.7
+    ],
+    "ITA": 18.0,
+    "sure": "thin",
+    "basis": "Manila stands for the many Malay-speaking and lowland peoples, who were not measured, so the mean lies nearer to it. No values from Indonesia, Taiwan or Malay people. The Orang Asli of Malaysia (n 492) run from 28 to 75 on their own scale; both extremes were Senoi.",
+    "sources": [
+     "jablonski2000",
+     "ang2012",
+     "yang2016"
+    ],
+    "published": [
+     {
+      "population": "Manila (neighbour)",
+      "value": 54.1,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 59.7,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Orang Asli, southern Malay-speaking groups",
+      "value": 42,
+      "unit": "M index, own scale",
+      "site": "inner upper arm",
+      "source": "ang2012",
+      "L": 51,
+      "note": "Placed roughly by the same instrument's readings of East Asians (25), South Asians (40) and Africans (56)."
+     },
+     {
+      "population": "Orang Asli, Senoi (Semai, Temiar and others)",
+      "value": 46,
+      "unit": "M index, own scale",
+      "site": "inner upper arm",
+      "source": "ang2012",
+      "L": 48,
+      "note": "Placed roughly by the same instrument's readings of East Asians (25), South Asians (40) and Africans (56)."
+     },
+     {
+      "population": "Orang Asli, northern forest peoples (Batek, Jahai and others)",
+      "value": 56,
+      "unit": "M index, own scale",
+      "site": "inner upper arm",
+      "source": "ang2012",
+      "L": 40.5,
+      "note": "Placed roughly by the same instrument's readings of East Asians (25), South Asians (40) and Africans (56)."
+     }
+    ],
+    "checkSD": {
+     "between": 6.9,
+     "within": 4.2,
+     "pooled": 8.1,
+     "assumedWithin": true
+    },
+    "within": [
+     {
+      "who": "Java, Sumatra, Bali, Borneo",
+      "L": [
+       57.5,
+       5.5
+      ],
+      "sure": "thin"
+     },
+     {
+      "who": "Moluccas, Flores, Timor",
+      "L": [
+       48,
+       6.5
+      ],
+      "sure": "thin"
+     },
+     {
+      "who": "Orang Asli of Malaysia (Batek, Jahai, Semai, Temiar and others)",
+      "L": [
+       46.5,
+       6.5
+      ],
+      "sure": "thin"
+     }
+    ]
+   },
+   "hair": {
+    "black": 0.955,
+    "brown": 0.043,
+    "fair": 0.001,
+    "red": 0.001,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.988,
+    "intermediate": 0.011,
+    "blue": 0.001,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "philippines",
+   "name": "Philippines (Tagalog, Visayan, Ilocano, Ifugao; also Aeta and Agta)",
+   "skin": {
+    "L": [
+     56.5,
+     6.6
+    ],
+    "a": [
+     8.5,
+     2.1
+    ],
+    "b": [
+     16.3,
+     2.5
+    ],
+    "span": [
+     43.3,
+     69.7
+    ],
+    "ITA": 22.0,
+    "sure": "fair",
+    "basis": "One older sample, from the capital. Aeta and Agta peoples were not found; their value is a judgement, using the northern forest peoples of Malaysia as the nearest measured group.",
+    "sources": [
+     "jablonski2000",
+     "ang2012"
+    ],
+    "published": [
+     {
+      "population": "Manila",
+      "value": 54.1,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 59.7,
+      "source": "jablonski2000"
+     }
+    ],
+    "within": [
+     {
+      "who": "Lowland and Cordillera peoples",
+      "L": [
+       58,
+       5.5
+      ],
+      "sure": "fair"
+     },
+     {
+      "who": "Aeta, Agta, Ati",
+      "L": [
+       43,
+       5.5
+      ],
+      "sure": "thin"
+     }
+    ]
+   },
+   "hair": {
+    "black": 0.955,
+    "brown": 0.042,
+    "fair": 0.002,
+    "red": 0.001,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.988,
+    "intermediate": 0.011,
+    "blue": 0.001,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "new-guinea-melanesia",
+   "name": "New Guinea and Melanesia (Papuan and Austronesian peoples, Solomon Islands, Vanuatu, Fiji, Kanaky)",
+   "skin": {
+    "L": [
+     42.3,
+     5.8
+    ],
+    "a": [
+     10.3,
+     2.4
+    ],
+    "b": [
+     13.2,
+     3.4
+    ],
+    "span": [
+     30.7,
+     53.9
+    ],
+    "ITA": -30.0,
+    "sure": "good",
+    "basis": "Eleven samples. Neighbouring islands differ by up to 24 M: Bougainville is as dark as anywhere, the Papuan coast far lighter. Undertone from people of like depth elsewhere.",
+    "sources": [
+     "martin2017",
+     "norton2015",
+     "jablonski2000",
+     "norton2006"
+    ],
+    "published": [
+     {
+      "population": "Papua New Guinea",
+      "value": 67.94,
+      "sd": 9.42,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 43.4,
+      "Lsd": 3.0,
+      "source": "martin2017"
+     },
+     {
+      "population": "New Britain",
+      "value": 67.92,
+      "sd": 6.8,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 43.4,
+      "Lsd": 2.2,
+      "source": "martin2017"
+     },
+     {
+      "population": "Mussau",
+      "value": 65.48,
+      "sd": 7.95,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 44.2,
+      "Lsd": 2.7,
+      "source": "martin2017"
+     },
+     {
+      "population": "New Ireland",
+      "value": 74.22,
+      "sd": 8.06,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 41.5,
+      "Lsd": 2.2,
+      "source": "martin2017"
+     },
+     {
+      "population": "Lavongai (New Hanover)",
+      "value": 77.12,
+      "sd": 7.51,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 40.7,
+      "Lsd": 1.9,
+      "source": "martin2017"
+     },
+     {
+      "population": "Bougainville",
+      "value": 89.84,
+      "sd": 9.52,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 37.9,
+      "Lsd": 1.8,
+      "source": "martin2017"
+     },
+     {
+      "population": "Port Moresby",
+      "value": 41.0,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 48.7,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Mount Hagen",
+      "value": 35.35,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 44.0,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Goroka",
+      "value": 33.3,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 42.3,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Karkar",
+      "value": 32.0,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 41.2,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Lufa",
+      "value": 31.2,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 40.5,
+      "source": "jablonski2000"
+     }
+    ],
+    "checkSD": {
+     "between": 2.6,
+     "within": 2.3,
+     "pooled": 3.5,
+     "assumedWithin": false
+    },
+    "within": [
+     {
+      "who": "Bougainville and the western Solomons",
+      "L": [
+       37.9,
+       4
+      ],
+      "sure": "good"
+     },
+     {
+      "who": "New Guinea highlands",
+      "L": [
+       42.5,
+       5.5
+      ],
+      "sure": "good"
+     },
+     {
+      "who": "Papuan coast",
+      "L": [
+       46,
+       5.5
+      ],
+      "sure": "fair"
+     }
+    ]
+   },
+   "hair": {
+    "black": 0.84,
+    "brown": 0.12,
+    "fair": 0.035,
+    "red": 0.005,
+    "sure": "fair",
+    "sources": [
+     "kenny2012",
+     "norton2014",
+     "norton2015"
+    ],
+    "note": "Dark skin and golden hair together, from a local change in the gene TYRP1. Solomon Islands: 5 to 10% blond (gene copy frequency 0.26); elsewhere in Island Melanesia 0.12, most in New Ireland and New Hanover, almost none in New Britain; absent outside Oceania. The regional share here is a judgement. Use .07 fair for the Solomon Islands and .005 for the New Guinea highlands."
+   },
+   "eyes": {
+    "brown": 0.988,
+    "intermediate": 0.011,
+    "blue": 0.001,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "aboriginal-australia",
+   "name": "Aboriginal Australia and Tasmania",
+   "skin": {
+    "L": [
+     37.5,
+     6.2
+    ],
+    "a": [
+     9.5,
+     2.4
+    ],
+    "b": [
+     12,
+     3.4
+    ],
+    "span": [
+     25.1,
+     49.9
+    ],
+    "ITA": -46.0,
+    "sure": "thin",
+    "basis": "One old sample from the far north. The south and Tasmania were not found; the mean is moved lighter for them, towards the value latitude predicts (44.7 L*).",
+    "sources": [
+     "jablonski2000"
+    ],
+    "published": [
+     {
+      "population": "Darwin",
+      "value": 19.3,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 30.6,
+      "source": "jablonski2000",
+      "note": "Men only; the red value was estimated, not measured."
+     }
+    ],
+    "within": [
+     {
+      "who": "Arnhem Land and the north",
+      "L": [
+       33,
+       4.5
+      ],
+      "sure": "thin"
+     },
+     {
+      "who": "Central desert",
+      "L": [
+       37,
+       5.5
+      ],
+      "sure": "thin"
+     },
+     {
+      "who": "South-east and Tasmania",
+      "L": [
+       42.5,
+       6
+      ],
+      "sure": "thin"
+     }
+    ]
+   },
+   "hair": {
+    "black": 0.8,
+    "brown": 0.15,
+    "fair": 0.045,
+    "red": 0.005,
+    "sure": "thin",
+    "sources": [
+     "abbie1953"
+    ],
+    "note": "Golden and light brown hair in children, darkening with age, is described for peoples of the central desert; the paper could not be opened and no share is quoted. For children in the desert use far more fair hair than for adults."
+   },
+   "eyes": {
+    "brown": 0.985,
+    "intermediate": 0.013,
+    "blue": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "polynesia-maori",
+   "name": "Polynesia, including Maori (Samoa, Tonga, Hawaii, Tahiti, Rapa Nui, Aotearoa)",
+   "skin": {
+    "L": [
+     56,
+     6
+    ],
+    "a": [
+     8.8,
+     2.1
+    ],
+    "b": [
+     16.3,
+     2.6
+    ],
+    "span": [
+     44,
+     68
+    ],
+    "ITA": 20.0,
+    "sure": "fair",
+    "basis": "One modern sample. Samoa, Tonga, Tahiti, Hawaii and Aotearoa were not found (a New Zealand study measured 87 Pacific people, values not seen).",
+    "sources": [
+     "martin2017",
+     "rockell2008"
+    ],
+    "published": [
+     {
+      "population": "Rapa Nui",
+      "value": 44.27,
+      "sd": 5.57,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 57.5,
+      "Lsd": 4.5,
+      "source": "martin2017"
+     }
+    ]
+   },
+   "hair": {
+    "black": 0.91,
+    "brown": 0.08,
+    "fair": 0.005,
+    "red": 0.005,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Reddish-brown hair among Maori (urukehu) is spoken of in their own tradition; no share could be sourced."
+   },
+   "eyes": {
+    "brown": 0.982,
+    "intermediate": 0.016,
+    "blue": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "micronesia",
+   "name": "Micronesia (CHamoru, Chuuk, Palau, Marshall Islands, Kiribati)",
+   "skin": {
+    "L": [
+     52.5,
+     6
+    ],
+    "a": [
+     9,
+     2.2
+    ],
+    "b": [
+     16,
+     2.7
+    ],
+    "span": [
+     40.5,
+     64.5
+    ],
+    "ITA": 9.0,
+    "sure": "thin",
+    "basis": "No values found. Between the Philippines, Polynesia and Island Melanesia.",
+    "sources": [
+     "martin2017",
+     "jablonski2000"
+    ],
+    "published": [
+     {
+      "population": "Rapa Nui (neighbour)",
+      "value": 44.27,
+      "sd": 5.57,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 57.5,
+      "Lsd": 4.5,
+      "source": "martin2017"
+     },
+     {
+      "population": "Manila (neighbour)",
+      "value": 54.1,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 59.7,
+      "source": "jablonski2000"
+     }
+    ],
+    "checkSD": {
+     "between": 1.1,
+     "within": 4.5,
+     "pooled": 4.6,
+     "assumedWithin": false
+    }
+   },
+   "hair": {
+    "black": 0.955,
+    "brown": 0.042,
+    "fair": 0.002,
+    "red": 0.001,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.988,
+    "intermediate": 0.011,
+    "blue": 0.001,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "inuit-yupik",
+   "name": "Arctic North America (Inuit, Yup'ik, Inupiat, Kalaallit)",
+   "skin": {
+    "L": [
+     60,
+     5
+    ],
+    "a": [
+     8.2,
+     2
+    ],
+    "b": [
+     15.3,
+     2.5
+    ],
+    "span": [
+     50,
+     70
+    ],
+    "ITA": 33.0,
+    "sure": "thin",
+    "basis": "One old sample. Darker than latitude predicts (73 L*). Suggested reasons: strong light in the long days, a diet that supplies vitamin D, and ancestry (deng2018).",
+    "sources": [
+     "jablonski2000",
+     "deng2018"
+    ],
+    "published": [
+     {
+      "population": "Ammassalik, East Greenland",
+      "value": 55.7,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 61.0,
+      "source": "jablonski2000"
+     }
+    ]
+   },
+   "hair": {
+    "black": 0.945,
+    "brown": 0.052,
+    "fair": 0.002,
+    "red": 0.001,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.965,
+    "intermediate": 0.031,
+    "blue": 0.004,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "northwest-coast",
+   "name": "Northwest Coast (Haida, Tlingit, Kwakwaka'wakw, Coast Salish)",
+   "skin": {
+    "L": [
+     60,
+     5
+    ],
+    "a": [
+     8.2,
+     2
+    ],
+    "b": [
+     15.6,
+     2.5
+    ],
+    "span": [
+     50,
+     70
+    ],
+    "ITA": 33.0,
+    "sure": "thin",
+    "basis": "No values found. Between the Arctic and the temperate peoples of the Americas.",
+    "sources": [
+     "jablonski2000",
+     "quillen2012"
+    ],
+    "published": []
+   },
+   "hair": {
+    "black": 0.93,
+    "brown": 0.066,
+    "fair": 0.002,
+    "red": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.965,
+    "intermediate": 0.031,
+    "blue": 0.004,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "woodland-plains",
+   "name": "North American woodland and plains (Lakota, Cree, Anishinaabe, Innu, Haudenosaunee, Dene)",
+   "skin": {
+    "L": [
+     58.5,
+     5.2
+    ],
+    "a": [
+     8.6,
+     2.1
+    ],
+    "b": [
+     15.8,
+     2.5
+    ],
+    "span": [
+     48.1,
+     68.9
+    ],
+    "ITA": 28.0,
+    "sure": "thin",
+    "basis": "No values found. Interpolated by latitude between Greenland and Mexico.",
+    "sources": [
+     "jablonski2000",
+     "quillen2012"
+    ],
+    "published": []
+   },
+   "hair": {
+    "black": 0.93,
+    "brown": 0.066,
+    "fair": 0.002,
+    "red": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.965,
+    "intermediate": 0.031,
+    "blue": 0.004,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "southwest",
+   "name": "North American Southwest (Dine, Hopi, Zuni, O'odham, Apache)",
+   "skin": {
+    "L": [
+     56.5,
+     5.4
+    ],
+    "a": [
+     9,
+     2.1
+    ],
+    "b": [
+     16,
+     2.5
+    ],
+    "span": [
+     45.7,
+     67.3
+    ],
+    "ITA": 22.0,
+    "sure": "thin",
+    "basis": "No values found for Dine, Pueblo or O'odham people. Interpolated between the plains and Mesoamerica.",
+    "sources": [
+     "norton2019",
+     "quillen2012"
+    ],
+    "published": [
+     {
+      "population": "Mexican Americans and Mexicans (neighbour)",
+      "value": 49.0,
+      "sd": 4.2,
+      "unit": "M index (DSM II)",
+      "site": "inner upper arm",
+      "L": 59.7,
+      "Lsd": 3.4,
+      "source": "norton2019"
+     }
+    ]
+   },
+   "hair": {
+    "black": 0.945,
+    "brown": 0.052,
+    "fair": 0.001,
+    "red": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.975,
+    "intermediate": 0.022,
+    "blue": 0.003,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "mesoamerica",
+   "name": "Mesoamerica (Maya, Nahua, Zapotec, Mixtec, Otomi)",
+   "skin": {
+    "L": [
+     56,
+     5.4
+    ],
+    "a": [
+     9.2,
+     2.1
+    ],
+    "b": [
+     16.2,
+     2.6
+    ],
+    "span": [
+     45.2,
+     66.8
+    ],
+    "ITA": 20.0,
+    "sure": "fair",
+    "basis": "Mexican volunteers have mixed ancestry; the mean is set a little darker for Maya, Nahua, Mixtec and Zapotec people. Me'phaa faces in Guerrero, 11 L* darker than European American ones in the same photographs, agree with that.",
+    "sources": [
+     "norton2019",
+     "martinez2023",
+     "ruizlinares2014"
+    ],
+    "published": [
+     {
+      "population": "Mexican volunteers",
+      "value": 49.0,
+      "sd": 4.2,
+      "unit": "M index (DSM II)",
+      "site": "inner upper arm",
+      "L": 59.7,
+      "Lsd": 3.4,
+      "source": "norton2019"
+     },
+     {
+      "population": "Me'phaa men, Guerrero",
+      "value": 49.84,
+      "unit": "CIELAB L*",
+      "site": "face, from colour-calibrated photographs",
+      "source": "martinez2023",
+      "sd": 4.05,
+      "note": "A sun-exposed face; n 30, chosen for the study. European American faces read 61.1 in the same way, so the step is about 11 L*."
+     }
+    ]
+   },
+   "hair": {
+    "black": 0.945,
+    "brown": 0.052,
+    "fair": 0.001,
+    "red": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013",
+     "ruizlinares2014"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.98,
+    "intermediate": 0.018,
+    "blue": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013",
+     "ruizlinares2014"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "andes",
+   "name": "Andes (Quechua, Aymara, Mapuche in the south)",
+   "skin": {
+    "L": [
+     53.5,
+     5.2
+    ],
+    "a": [
+     9.8,
+     2.1
+    ],
+    "b": [
+     16,
+     2.6
+    ],
+    "span": [
+     43.1,
+     63.9
+    ],
+    "ITA": 12.0,
+    "sure": "good",
+    "basis": "One older and one modern sample agree within 3 L*. Faces and hands tan strongly at altitude.",
+    "sources": [
+     "jablonski2000",
+     "martin2017",
+     "greksa1991",
+     "conway1972"
+    ],
+    "published": [
+     {
+      "population": "Quechua, Nunoa, Peru",
+      "value": 47.7,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 54.3,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Peruvians",
+      "value": 51.88,
+      "sd": 4.58,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 51.3,
+      "Lsd": 3.7,
+      "source": "martin2017"
+     }
+    ],
+    "checkSD": {
+     "between": 1.5,
+     "within": 3.7,
+     "pooled": 4.0,
+     "assumedWithin": false
+    }
+   },
+   "hair": {
+    "black": 0.95,
+    "brown": 0.047,
+    "fair": 0.001,
+    "red": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013",
+     "ruizlinares2014"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.985,
+    "intermediate": 0.0135,
+    "blue": 0.0015,
+    "sure": "fair",
+    "sources": [
+     "ruizlinares2014",
+     "walsh2013"
+    ],
+    "note": "Peruvian volunteers (mixed, 64% American ancestry): dark brown 86%, light brown 9%, honey or green 4%, blue 0%."
+   }
+  },
+  {
+   "id": "amazonia",
+   "name": "Amazonia and the Brazilian plateau (Yanomami, Tikuna, Tupi, Bororo, Karaja, Xingu peoples)",
+   "skin": {
+    "L": [
+     53.5,
+     5.4
+    ],
+    "a": [
+     9.6,
+     2.1
+    ],
+    "b": [
+     16,
+     2.6
+    ],
+    "span": [
+     42.7,
+     64.3
+    ],
+    "ITA": 12.0,
+    "sure": "fair",
+    "basis": "Three older samples, 5 L* apart, darker towards the equator.",
+    "sources": [
+     "jablonski2000"
+    ],
+    "published": [
+     {
+      "population": "Aguaruna, Peru",
+      "value": 43.05,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 50.4,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Guarani, Brazil",
+      "value": 47.2,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 53.9,
+      "source": "jablonski2000"
+     },
+     {
+      "population": "Kaingang, Brazil",
+      "value": 49.4,
+      "unit": "R685 %",
+      "site": "inner upper arm",
+      "L": 55.7,
+      "source": "jablonski2000"
+     }
+    ],
+    "checkSD": {
+     "between": 2.2,
+     "within": 4.2,
+     "pooled": 4.7,
+     "assumedWithin": true
+    }
+   },
+   "hair": {
+    "black": 0.96,
+    "brown": 0.037,
+    "fair": 0.001,
+    "red": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.985,
+    "intermediate": 0.013,
+    "blue": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "patagonia",
+   "name": "Patagonia and Tierra del Fuego (Tehuelche, Selk'nam, Yahgan, Kaweskar)",
+   "skin": {
+    "L": [
+     57.5,
+     5.4
+    ],
+    "a": [
+     8.8,
+     2.1
+    ],
+    "b": [
+     15.8,
+     2.6
+    ],
+    "span": [
+     46.7,
+     68.3
+    ],
+    "ITA": 25.0,
+    "sure": "thin",
+    "basis": "No values found. By latitude, between the Andes and the peoples of the North American coast.",
+    "sources": [
+     "jablonski2000",
+     "quillen2012"
+    ],
+    "published": []
+   },
+   "hair": {
+    "black": 0.945,
+    "brown": 0.052,
+    "fair": 0.001,
+    "red": 0.002,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction gives black hair only in the nearest groups of the worldwide HGDP-CEPH panel, whose real hair was not recorded. The small rest leaves room for dark brown, sun-bleached and children's hair, a judgement."
+   },
+   "eyes": {
+    "brown": 0.975,
+    "intermediate": 0.022,
+    "blue": 0.003,
+    "sure": "thin",
+    "sources": [
+     "walsh2013"
+    ],
+    "note": "No counts found. Genetic prediction in the worldwide HGDP-CEPH panel gives 99.3% brown outside Europe, the Middle East and West Asia; the shares here stay close to that. Brown itself runs from near black to honey."
+   }
+  },
+  {
+   "id": "mexico",
+   "name": "Mexico, families of many origins",
+   "skin": {
+    "L": [
+     61.5,
+     5.6
+    ],
+    "a": [
+     8,
+     2.1
+    ],
+    "b": [
+     15.8,
+     2.6
+    ],
+    "span": [
+     50.3,
+     72.7
+    ],
+    "ITA": 36.0,
+    "sure": "good",
+    "basis": "Two modern studies 5 L* apart; the mean lies between, with room for both ends.",
+    "sources": [
+     "adhikari2019",
+     "ruizlinares2014",
+     "norton2019"
+    ],
+    "published": [
+     {
+      "population": "Mexico, CANDELA",
+      "value": 36.32,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 64.0,
+      "source": "adhikari2019",
+      "note": "CANDELA volunteers, a convenience sample: mostly students and university staff in one city. All five countries together: SD 5.3, range 20 to 65."
+     },
+     {
+      "population": "Mexican volunteers",
+      "value": 49.0,
+      "sd": 4.2,
+      "unit": "M index (DSM II)",
+      "site": "inner upper arm",
+      "L": 59.7,
+      "Lsd": 3.4,
+      "source": "norton2019"
+     }
+    ],
+    "checkSD": {
+     "between": 2.1,
+     "within": 3.4,
+     "pooled": 4.0,
+     "assumedWithin": false
+    }
+   },
+   "hair": {
+    "black": 0.5,
+    "brown": 0.475,
+    "fair": 0.022,
+    "red": 0.003,
+    "sure": "fair",
+    "sources": [
+     "ruizlinares2014"
+    ],
+    "note": "Women and men: brown or black 77% and 86%, dark blond or light brown 21% and 12%, blond 2% and 1%, red 0%. How brown and black split is a judgement."
+   },
+   "eyes": {
+    "brown": 0.925,
+    "intermediate": 0.067,
+    "blue": 0.008,
+    "sure": "good",
+    "sources": [
+     "ruizlinares2014"
+    ],
+    "note": "Women and men: dark brown 72% and 71%, light brown 21% and 21%, honey 3% and 2%, green 4% and 6%, blue or grey 1% and 1%."
+   }
+  },
+  {
+   "id": "brazil",
+   "name": "Brazil, families of many origins",
+   "skin": {
+    "L": [
+     62.5,
+     7.5
+    ],
+    "a": [
+     7.8,
+     2.3
+    ],
+    "b": [
+     15.6,
+     3
+    ],
+    "span": [
+     47.5,
+     77
+    ],
+    "ITA": 39.0,
+    "sure": "fair",
+    "basis": "The volunteers came mostly from the south; the mean is set darker and the spread wide enough for Bahia and the Amazon as well. Full brothers and sisters often differ clearly.",
+    "sources": [
+     "adhikari2019",
+     "ruizlinares2014",
+     "leite2011"
+    ],
+    "published": [
+     {
+      "population": "Brazil, CANDELA (south)",
+      "value": 32.04,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 67.4,
+      "source": "adhikari2019",
+      "note": "CANDELA volunteers, a convenience sample: mostly students and university staff in one city. Only 9% American ancestry; southern Brazil."
+     },
+     {
+      "population": "Brazilian brothers and sisters",
+      "value": 36.5,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 63.8,
+      "source": "leite2011"
+     }
+    ],
+    "checkSD": {
+     "between": 1.8,
+     "within": 4.2,
+     "pooled": 4.6,
+     "assumedWithin": true
+    }
+   },
+   "hair": {
+    "black": 0.42,
+    "brown": 0.505,
+    "fair": 0.063,
+    "red": 0.012,
+    "sure": "fair",
+    "sources": [
+     "ruizlinares2014"
+    ],
+    "note": "Women and men in the south: brown or black 57% and 65%, dark blond or light brown 35% and 28%, blond 7% and 5%, red 1%. Moved darker for the whole country, a judgement."
+   },
+   "eyes": {
+    "brown": 0.8,
+    "intermediate": 0.14,
+    "blue": 0.06,
+    "sure": "fair",
+    "sources": [
+     "ruizlinares2014"
+    ],
+    "note": "Women and men in the south: dark brown 55%, light brown 19 to 20%, honey 4 to 5%, green 14 to 15%, blue or grey 8%. Moved darker for the whole country, a judgement."
+   }
+  },
+  {
+   "id": "caribbean",
+   "name": "The Caribbean, families of many origins",
+   "skin": {
+    "L": [
+     47,
+     9
+    ],
+    "a": [
+     9.5,
+     2.6
+    ],
+    "b": [
+     14.5,
+     3.6
+    ],
+    "span": [
+     29,
+     65
+    ],
+    "ITA": -12.0,
+    "sure": "thin",
+    "basis": "The islands differ; only the Kalinago of Dominica were found, on a scale of its own. Mean between African Americans and Cape Verde. The spread covers most of the human range.",
+    "sources": [
+     "ang2023",
+     "martin2017",
+     "yang2016"
+    ],
+    "published": [
+     {
+      "population": "Kalinago, Dominica",
+      "value": 45.9,
+      "unit": "M index, own scale",
+      "site": "inner upper arm",
+      "source": "ang2023",
+      "note": "Range 28.7 to 79.7. On the same instrument East Asians read 25 and Europeans 21. Not converted."
+     },
+     {
+      "population": "Cape Verde (another Atlantic mixed population)",
+      "value": 55.39,
+      "sd": 13.0,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 48.4,
+      "Lsd": 10.6,
+      "source": "martin2017"
+     }
+    ]
+   },
+   "hair": {
+    "black": 0.92,
+    "brown": 0.071,
+    "fair": 0.005,
+    "red": 0.004,
+    "sure": "thin",
+    "sources": [
+     "ang2023"
+    ],
+    "note": "Kalinago: mostly black hair. No other counts found."
+   },
+   "eyes": {
+    "brown": 0.955,
+    "intermediate": 0.038,
+    "blue": 0.007,
+    "sure": "thin",
+    "sources": [
+     "ang2023"
+    ],
+    "note": "Kalinago: mostly brown eyes. No other counts found."
+   }
+  },
+  {
+   "id": "african-american",
+   "name": "African American",
+   "skin": {
+    "L": [
+     46.5,
+     8
+    ],
+    "a": [
+     9.8,
+     2.6
+    ],
+    "b": [
+     13.6,
+     4
+    ],
+    "span": [
+     30.5,
+     62.5
+    ],
+    "ITA": -14.0,
+    "sure": "good",
+    "basis": "Two samples agree within 1 L*. Black schoolchildren in Boston: ITA -10.7, SD 25, the widest of all groups in that study.",
+    "sources": [
+     "norton2019",
+     "yang2016",
+     "shriver2000",
+     "au2014"
+    ],
+    "published": [
+     {
+      "population": "African American volunteers",
+      "value": 63.1,
+      "sd": 12.5,
+      "unit": "M index (DSM II)",
+      "site": "inner upper arm",
+      "L": 48.7,
+      "Lsd": 10.2,
+      "source": "norton2019",
+      "note": "b* 13.6, SD 4.0; n 259; M from 33 to 105"
+     },
+     {
+      "population": "African Americans",
+      "value": 47.5,
+      "unit": "CIELAB L*",
+      "site": "inner upper arm",
+      "source": "yang2016",
+      "sd": 10,
+      "L": 47.5,
+      "note": "n 9; first published by Shriver and Parra 2000; SD read off a figure."
+     }
+    ],
+    "checkSD": {
+     "between": 0.6,
+     "within": 10.1,
+     "pooled": 10.1,
+     "assumedWithin": false
+    }
+   },
+   "hair": {
+    "black": 0.93,
+    "brown": 0.062,
+    "fair": 0.004,
+    "red": 0.004,
+    "sure": "thin",
+    "sources": [
+     "norton2019"
+    ],
+    "note": "No counts found; mean hair melanin is as high as in East Asians (167 against 163)."
+   },
+   "eyes": {
+    "brown": 0.955,
+    "intermediate": 0.037,
+    "blue": 0.008,
+    "sure": "thin",
+    "sources": [
+     "hashem2025"
+    ],
+    "note": "US driving licences are not split by ancestry (all: brown or black 53%, blue 24%, hazel 10%, green 9%). A judgement."
+   }
+  },
+  {
+   "id": "andean-republics",
+   "name": "Colombia, Peru and Chile, families of many origins",
+   "skin": {
+    "L": [
+     63,
+     5.6
+    ],
+    "a": [
+     7.8,
+     2.1
+    ],
+    "b": [
+     15.8,
+     2.6
+    ],
+    "span": [
+     51.8,
+     74.2
+    ],
+    "ITA": 39.0,
+    "sure": "good",
+    "basis": "Large modern samples; set 1 to 2 L* darker than the volunteers, who were not picked to mirror their countries.",
+    "sources": [
+     "ruizlinares2014",
+     "adhikari2019"
+    ],
+    "published": [
+     {
+      "population": "Colombia, CANDELA",
+      "value": 33.5,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 66.2,
+      "source": "ruizlinares2014",
+      "note": "CANDELA volunteers, a convenience sample: mostly students and university staff in one city."
+     },
+     {
+      "population": "Chile, CANDELA",
+      "value": 35.5,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 64.6,
+      "source": "ruizlinares2014",
+      "note": "CANDELA volunteers, a convenience sample: about two thirds were professional soldiers."
+     },
+     {
+      "population": "Peru, CANDELA",
+      "value": 37.0,
+      "unit": "M index",
+      "site": "inner upper arm",
+      "L": 63.4,
+      "source": "ruizlinares2014",
+      "note": "CANDELA volunteers, a convenience sample: mostly students and university staff in one city."
+     }
+    ],
+    "checkSD": {
+     "between": 1.1,
+     "within": 4.2,
+     "pooled": 4.4,
+     "assumedWithin": true
+    }
+   },
+   "hair": {
+    "black": 0.55,
+    "brown": 0.425,
+    "fair": 0.02,
+    "red": 0.005,
+    "sure": "fair",
+    "sources": [
+     "ruizlinares2014"
+    ],
+    "note": "Women and men, brown or black: Colombia 81% and 85%, Chile 78% and 87%, Peru 90% and 95%. Blond 0 to 3%, red 0 to 1%."
+   },
+   "eyes": {
+    "brown": 0.875,
+    "intermediate": 0.108,
+    "blue": 0.017,
+    "sure": "good",
+    "sources": [
+     "ruizlinares2014"
+    ],
+    "note": "Women and men. Colombia: brown shades 80% and 79%, honey or green 18% and 19%, blue 2%. Chile: 92% and 83%, 8% and 15%, 1% and 3%. Peru: 96% and 95%, 4%, 0%."
+   }
+  }
+ ],
+ "gaps": [
+  "Skin, never measured by name in anything opened: Scandinavia, Finland and the Baltic countries, Sami, Egypt and Nubia, Tuareg, Fulani, Hausa, Eritrea, Somalia, Dinka, Nuer, Swahili towns, Madagascar, Sri Lanka, Central Asia, Evenk, Sakha, Chukchi, Indonesia, Aeta, Micronesia, Maori and western Polynesia, and nearly all Indigenous peoples of North America and Patagonia. All are interpolated and marked thin, or say who stands in.",
+  "Aboriginal Australia rests on one old sample of men from Darwin with an estimated red value.",
+  "Mongolian measurements are on a scale that cannot be converted. Those of the Orang Asli of Malaysia are placed only roughly, and those of the Kalinago of Dominica are quoted but not placed.",
+  "Hair shares outside Europe, Turkey, the Caucasus and Latin America are judgements; no counts were found.",
+  "Eye shares for the Levant, Arabia, the Maghreb and Egypt are judgements.",
+  "Katsara and Nothnagel 2019, the best review of hair and eye shares by country, could not be opened; no number comes from it.",
+  "The conversion between instruments was fitted here and is not published; expect about 2 L* of error in a mean.",
+  "Old samples (1950s to about 1990) are small, often men only, and the way they were chosen is rarely told."
+ ],
+ "sources": {
+  "jablonski2000": {
+   "authors": "Jablonski NG, Chaplin G",
+   "year": 2000,
+   "title": "The evolution of human skin coloration",
+   "journal": "Journal of Human Evolution 39:57-106",
+   "url": "https://doi.org/10.1006/jhev.2000.0403",
+   "opened": true,
+   "read": "full text with appendix, from a web archive copy of a university page",
+   "what": "Reflectance at 685 nm for 85 populations, gathered from papers of the 1950s to about 1990."
+  },
+  "chaplin2004": {
+   "authors": "Chaplin G",
+   "year": 2004,
+   "title": "Geographic distribution of environmental factors influencing human skin coloration",
+   "journal": "American Journal of Physical Anthropology 125:292-302",
+   "url": "https://doi.org/10.1002/ajpa.10263",
+   "opened": false,
+   "read": "abstract only",
+   "what": "Skin reflectance follows ultraviolet light; used for the idea of interpolating by latitude, not for numbers."
+  },
+  "relethford2002": {
+   "authors": "Relethford JH",
+   "year": 2002,
+   "title": "Apportionment of global human genetic diversity based on craniometrics and skin color",
+   "journal": "American Journal of Physical Anthropology 118:393-398",
+   "url": "https://doi.org/10.1002/ajpa.10079",
+   "opened": false,
+   "read": "abstract only",
+   "what": "Skin colour is the exception: 88% of its variation lies among regions, 3% among peoples of a region and 9% within a people."
+  },
+  "martin2017": {
+   "authors": "Martin AR, Lin M, Granka JM et al.",
+   "year": 2017,
+   "title": "An Unexpectedly Complex Architecture for Skin Pigmentation in Africans",
+   "journal": "Cell 171:1340-1353",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5884124/",
+   "opened": true,
+   "read": "full text; table S1 in the preprint supplement (bioRxiv 10.1101/200139)",
+   "what": "Melanin index, mean and SD, for some 30 populations on one scale."
+  },
+  "crawford2017": {
+   "authors": "Crawford NG, Kelly DE, Hansen MEB et al.",
+   "year": 2017,
+   "title": "Loci associated with skin pigmentation identified in African populations",
+   "journal": "Science 358:eaan8433",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5759959/",
+   "opened": true,
+   "read": "full text; means read off figure 2",
+   "what": "Melanin index of 2,092 people in Ethiopia, Tanzania and Botswana, on the DSM II."
+  },
+  "yang2016": {
+   "authors": "Yang Z, Zhong H, Chen J et al.",
+   "year": 2016,
+   "title": "A Genetic Mechanism for Convergent Skin Lightening during Recent Human Evolution",
+   "journal": "Molecular Biology and Evolution 33:1177-1187",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4839214/",
+   "opened": true,
+   "read": "full text",
+   "what": "L* of the underarm in Han, Cambodians, European and African Americans."
+  },
+  "yang2022": {
+   "authors": "Yang Z, Bai C, Pu Y et al.",
+   "year": 2022,
+   "title": "Genetic adaptation of skin pigmentation in highland Tibetans",
+   "journal": "Proceedings of the National Academy of Sciences 119:e2200421119",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9552612/",
+   "opened": true,
+   "read": "full text and dataset S1",
+   "what": "Melanin of underarm, hand and buttock in Tibetans, Han and Cambodians."
+  },
+  "xiao2017": {
+   "authors": "Xiao K, Yates JM, Zardawi F et al.",
+   "year": 2017,
+   "title": "Characterising the variations in ethnic skin colours: a new calibrated data base for human skin",
+   "journal": "Skin Research and Technology 23:21-29",
+   "url": "https://eprints.whiterose.ac.uk/id/eprint/100718/",
+   "opened": true,
+   "read": "full text",
+   "what": "L*, a*, b* at several body sites, 960 people: Caucasian, Chinese, Kurdish and Thai, as the paper calls them."
+  },
+  "norton2019": {
+   "authors": "Norton HL",
+   "year": 2019,
+   "title": "Genomewide Association of Quantitative Pigmentary Traits in Admixed US Populations",
+   "journal": "US National Institute of Justice, report 252861",
+   "url": "https://www.ojp.gov/pdffiles1/nij/grants/252861.pdf",
+   "opened": true,
+   "read": "full text",
+   "what": "Melanin index and b* of six US groups on the DSM II; its L* is on another footing and is not used."
+  },
+  "norton2006": {
+   "authors": "Norton HL, Friedlaender JS, Merriwether DA et al.",
+   "year": 2006,
+   "title": "Skin and hair pigmentation variation in Island Melanesia",
+   "journal": "American Journal of Physical Anthropology 130:254-268",
+   "url": "https://doi.org/10.1002/ajpa.20343",
+   "opened": false,
+   "read": "abstract only; its values are reprinted in Martin 2017 and Norton 2015",
+   "what": "Skin and hair melanin in Island Melanesia."
+  },
+  "norton2014": {
+   "authors": "Norton HL, Correa EA, Koki G, Friedlaender JS",
+   "year": 2014,
+   "title": "Distribution of an allele associated with blond hair color across Northern Island Melanesia",
+   "journal": "American Journal of Physical Anthropology 153:653-662",
+   "url": "https://doi.org/10.1002/ajpa.22466",
+   "opened": false,
+   "read": "abstract only",
+   "what": "Frequency of the TYRP1 blond allele by island."
+  },
+  "norton2015": {
+   "authors": "Norton HL, Werren E, Friedlaender J",
+   "year": 2015,
+   "title": "MC1R diversity in Northern Island Melanesia has not been constrained by strong purifying selection and cannot explain pigmentation phenotype variation in the region",
+   "journal": "BMC Genetics 16:122",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4615358/",
+   "opened": true,
+   "read": "full text",
+   "what": "Skin and hair melanin by island."
+  },
+  "kenny2012": {
+   "authors": "Kenny EE, Timpson NJ, Sikora M et al.",
+   "year": 2012,
+   "title": "Melanesian blond hair is caused by an amino acid change in TYRP1",
+   "journal": "Science 336:554",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3481182/",
+   "opened": true,
+   "read": "full text",
+   "what": "Blond hair in the Solomon Islands."
+  },
+  "shan2021": {
+   "authors": "Shan MA, Meyer OS, Refn M et al.",
+   "year": 2021,
+   "title": "Analysis of Skin Pigmentation and Genetic Ancestry in Three Subpopulations from Pakistan: Punjabi, Pashtun, and Baloch",
+   "journal": "Genes 12:733",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8152963/",
+   "opened": true,
+   "read": "full text",
+   "what": "Order of three peoples on another scale."
+  },
+  "hourblin2014": {
+   "authors": "Hourblin V, Nouveau S, Roy N, de Lacharriere O",
+   "year": 2014,
+   "title": "Skin complexion and pigmentary disorders in facial skin of 1204 women in 4 Indian cities",
+   "journal": "Indian Journal of Dermatology, Venereology and Leprology 80:395-401",
+   "url": "https://ijdvl.com/?p=7174",
+   "opened": true,
+   "read": "full text, no table of means",
+   "what": "Great diversity inside each city; darkest complexions most frequent in Chennai."
+  },
+  "williamsblangero1991": {
+   "authors": "Williams-Blangero S, Blangero J",
+   "year": 1991,
+   "title": "Skin color variation in eastern Nepal",
+   "journal": "American Journal of Physical Anthropology 85:281-291",
+   "url": "https://doi.org/10.1002/ajpa.1330850306",
+   "opened": false,
+   "read": "abstract only",
+   "what": "Differences between peoples in eastern Nepal; values through Jablonski 2000."
+  },
+  "pan2020": {
+   "authors": "Pan Y, Ma X, Zhao J et al.",
+   "year": 2020,
+   "title": "The Interaction of Age and Anatomical Region Influenced Skin Biophysical Characteristics of Chinese Women",
+   "journal": "Clinical, Cosmetic and Investigational Dermatology 13:911-926",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7732761/",
+   "opened": true,
+   "read": "full text",
+   "what": "L*, a*, b* of 178 women in Beijing."
+  },
+  "cho2015": {
+   "authors": "Cho C, Ruan P, Lee E, Ha J",
+   "year": 2015,
+   "title": "Comparison of skin color between two Asian populations: according to latitude and UV exposure",
+   "journal": "Journal of Cosmetic Dermatology 14:22-26",
+   "url": "https://doi.org/10.1111/jocd.12130",
+   "opened": false,
+   "read": "abstract only",
+   "what": "L*, b* and ITA on the back, 317 Korean and 144 Cantonese women."
+  },
+  "yun2010": {
+   "authors": "Yun IS, Lee WJ, Rah DK et al.",
+   "year": 2010,
+   "title": "Skin color analysis using a spectrophotometer in Asians",
+   "journal": "Skin Research and Technology 16:311-315",
+   "url": "https://doi.org/10.1111/j.1600-0846.2010.00434.x",
+   "opened": false,
+   "read": "abstract only",
+   "what": "148 people in Korea, all sites pooled."
+  },
+  "yamaguchi2012": {
+   "authors": "Yamaguchi K, Watanabe C, Kawaguchi A et al.",
+   "year": 2012,
+   "title": "Association of melanocortin 1 receptor gene (MC1R) polymorphisms with skin reflectance and freckles in Japanese",
+   "journal": "Journal of Human Genetics 57:700-708",
+   "url": "https://researchonline.ljmu.ac.uk/id/eprint/8318/",
+   "opened": true,
+   "read": "author manuscript in full",
+   "what": "L* of the inner arm, Okinawa."
+  },
+  "paik2012": {
+   "authors": "Paik SH, Kim HJ, Son HY et al.",
+   "year": 2012,
+   "title": "Gene mapping study for constitutive skin color in an isolated Mongolian population",
+   "journal": "Experimental & Molecular Medicine 44:241-249",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3317488/",
+   "opened": true,
+   "read": "full text",
+   "what": "Melanin index on another instrument."
+  },
+  "deng2018": {
+   "authors": "Deng L, Xu S",
+   "year": 2018,
+   "title": "Adaptation of human skin color in various populations",
+   "journal": "Hereditas 155:1",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5502412/",
+   "opened": true,
+   "read": "full text",
+   "what": "Review; Inuit skin colour, sea diet and latitude."
+  },
+  "ang2012": {
+   "authors": "Ang KC, Ngu MS, Reid KP et al.",
+   "year": 2012,
+   "title": "Skin Color Variation in Orang Asli Tribes of Peninsular Malaysia",
+   "journal": "PLoS ONE 7:e42752",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3418284/",
+   "opened": true,
+   "read": "full text",
+   "what": "517 people of several Orang Asli peoples."
+  },
+  "ang2023": {
+   "authors": "Ang KC, Canfield VA, Foster TC et al.",
+   "year": 2023,
+   "title": "Native American genetic ancestry and pigmentation allele contributions to skin color in a Caribbean population",
+   "journal": "eLife 12:e77514",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10371226/",
+   "opened": true,
+   "read": "full text",
+   "what": "Kalinago of Dominica."
+  },
+  "rockell2008": {
+   "authors": "Rockell JE, Skeaff CM, Williams SM, Green TJ",
+   "year": 2008,
+   "title": "Association between quantitative measures of skin color and plasma 25-hydroxyvitamin D",
+   "journal": "Osteoporosis International 19:1639-1642",
+   "url": "https://doi.org/10.1007/s00198-008-0620-4",
+   "opened": false,
+   "read": "abstract only, values not seen",
+   "what": "New Zealand, 87 Pacific people.",
+   "used": false
+  },
+  "quillen2012": {
+   "authors": "Quillen EE, Bauchet M, Bigham AW et al.",
+   "year": 2012,
+   "title": "OPRM1 and EGFR contribute to skin pigmentation differences between Indigenous Americans and Europeans",
+   "journal": "Human Genetics 131:1073-1080",
+   "url": "https://doi.org/10.1007/s00439-011-1135-1",
+   "opened": true,
+   "read": "full text from a university repository",
+   "what": "Says how little has been measured among Indigenous Americans; no group means."
+  },
+  "greksa1991": {
+   "authors": "Greksa LP, Spielvogel H, Driscoll JD",
+   "year": 1991,
+   "title": "Skin reflectance of children and young adults of Aymara ancestry",
+   "journal": "American Journal of Human Biology 3:97-104",
+   "url": "https://doi.org/10.1002/ajhb.1310030204",
+   "opened": false,
+   "read": "abstract only",
+   "what": "Bolivia."
+  },
+  "conway1972": {
+   "authors": "Conway DL, Baker PT",
+   "year": 1972,
+   "title": "Skin reflectance of Quechua Indians: the effects of genetic admixture, sex, and age",
+   "journal": "American Journal of Physical Anthropology 36:267-281",
+   "url": "https://doi.org/10.1002/ajpa.1330360215",
+   "opened": false,
+   "read": "not opened; its mean comes through Jablonski 2000",
+   "what": "Nunoa, Peru."
+  },
+  "martinez2023": {
+   "authors": "Martinez-Ramirez J, Puts D, Nieto J, G-Santoyo I",
+   "year": 2023,
+   "title": "Effects of facial skin pigmentation on social judgments in a Mexican population",
+   "journal": "PLoS ONE 18:e0279858",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10688750/",
+   "opened": true,
+   "read": "full text",
+   "what": "L* of 30 Me'phaa and 30 European American male faces, from calibrated photographs."
+  },
+  "ruizlinares2014": {
+   "authors": "Ruiz-Linares A, Adhikari K, Acuna-Alonzo V et al.",
+   "year": 2014,
+   "title": "Admixture in Latin America: Geographic Structure, Phenotypic Diversity and Self-Perception of Ancestry Based on 7,342 Individuals",
+   "journal": "PLoS Genetics 10:e1004572",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4177621/",
+   "opened": true,
+   "read": "full text",
+   "what": "Skin, hair and eyes in Brazil, Chile, Colombia, Mexico and Peru."
+  },
+  "adhikari2019": {
+   "authors": "Adhikari K, Mendoza-Revilla J, Sohail A et al.",
+   "year": 2019,
+   "title": "A GWAS in Latin Americans highlights the convergent evolution of lighter skin pigmentation in Eurasia",
+   "journal": "Nature Communications 10:358",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6341102/",
+   "opened": true,
+   "read": "full text",
+   "what": "Same volunteers, means and range of the melanin index."
+  },
+  "leite2011": {
+   "authors": "Leite TKM, Fonseca RMC, de Franca NM et al.",
+   "year": 2011,
+   "title": "Genomic Ancestry, Self-Reported \"Color\" and Quantitative Measures of Skin Pigmentation in Brazilian Admixed Siblings",
+   "journal": "PLoS ONE 6:e27162",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3206941/",
+   "opened": true,
+   "read": "full text",
+   "what": "Brothers and sisters in Brasilia."
+  },
+  "shriver2000": {
+   "authors": "Shriver MD, Parra EJ",
+   "year": 2000,
+   "title": "Comparison of narrow-band reflectance spectroscopy and tristimulus colorimetry for measurements of skin and hair color in persons of different biological ancestry",
+   "journal": "American Journal of Physical Anthropology 112:17-27",
+   "url": "https://doi.org/10.1002/(SICI)1096-8644(200005)112:1<17::AID-AJPA3>3.0.CO;2-D",
+   "opened": false,
+   "read": "abstract only; values through Yang 2016",
+   "what": "How the melanin index and L* relate."
+  },
+  "au2014": {
+   "authors": "Au LE, Harris SS, Dwyer JT et al.",
+   "year": 2014,
+   "title": "Association of serum 25-hydroxyvitamin D with race/ethnicity and constitutive skin color in urban schoolchildren",
+   "journal": "Journal of Pediatric Endocrinology and Metabolism 27:1095-1100",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4435804/",
+   "opened": true,
+   "read": "full text",
+   "what": "ITA of the inner arm in US schoolchildren."
+  },
+  "delbino2013": {
+   "authors": "Del Bino S, Bernerd F",
+   "year": 2013,
+   "title": "Variations in skin colour and the biological consequences of ultraviolet radiation exposure",
+   "journal": "British Journal of Dermatology 169 Suppl 3:33-40",
+   "url": "https://doi.org/10.1111/bjd.12529",
+   "opened": false,
+   "read": "abstract only",
+   "what": "ITA groups; no numbers taken."
+  },
+  "delbino2018": {
+   "authors": "Del Bino S, Duval C, Bernerd F",
+   "year": 2018,
+   "title": "Clinical and Biological Characterization of Skin Pigmentation Diversity and Its Consequences on UV Impact",
+   "journal": "International Journal of Molecular Sciences 19:2668",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6163216/",
+   "opened": true,
+   "read": "full text",
+   "what": "Definition of ITA and overlap between places."
+  },
+  "candille2012": {
+   "authors": "Candille SI, Absher DM, Beleza S et al.",
+   "year": 2012,
+   "title": "Genome-Wide Association Studies of Quantitatively Measured Skin, Hair, and Eye Pigmentation in Four European Populations",
+   "journal": "PLoS ONE 7:e48294",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3485197/",
+   "opened": true,
+   "read": "full text",
+   "what": "Skin and hair melanin in Dublin, Warsaw, Rome and Porto."
+  },
+  "walsh2012": {
+   "authors": "Walsh S, Wollstein A, Liu F et al.",
+   "year": 2012,
+   "title": "DNA-based eye colour prediction across Europe with the IrisPlex system",
+   "journal": "Forensic Science International: Genetics 6:330-340",
+   "url": "https://doi.org/10.1016/j.fsigen.2011.07.009",
+   "opened": true,
+   "read": "read as a chapter of Walsh 2013",
+   "what": "Eye colour in 3,840 people at seven European centres."
+  },
+  "walsh2013": {
+   "authors": "Walsh S",
+   "year": 2013,
+   "title": "DNA Phenotyping: The prediction of human pigmentation traits from genetic data",
+   "journal": "PhD thesis, Erasmus University Rotterdam",
+   "url": "https://repub.eur.nl/pub/40312",
+   "opened": true,
+   "read": "full text",
+   "what": "Hair and eye colour in Poland, Ireland and Greece; predictions for 51 populations worldwide (HGDP-CEPH)."
+  },
+  "katsara2019": {
+   "authors": "Katsara MA, Nothnagel M",
+   "year": 2019,
+   "title": "True colors: A literature review on the spatial distribution of eye and hair pigmentation",
+   "journal": "Forensic Science International: Genetics 39:109-118",
+   "url": "https://doi.org/10.1016/j.fsigen.2019.01.001",
+   "opened": false,
+   "read": "not opened; the publisher refused access",
+   "what": "The best single table of hair and eye shares by country. No number here comes from it."
+  },
+  "frost2006": {
+   "authors": "Frost P",
+   "year": 2006,
+   "title": "European hair and eye color: A case of frequency-dependent sexual selection?",
+   "journal": "Evolution and Human Behavior 27:85-103",
+   "url": "https://zenodo.org/records/889906",
+   "opened": true,
+   "read": "full text",
+   "what": "Maps only, no usable shares by country; no number taken."
+  },
+  "mengelfrom2009": {
+   "authors": "Mengel-From J, Wong TH, Morling N et al.",
+   "year": 2009,
+   "title": "Genetic determinants of hair and eye colours in the Scottish and Danish populations",
+   "journal": "BMC Genetics 10:88",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2810292/",
+   "opened": true,
+   "read": "full text",
+   "what": "Counts for 133 Scots and 382 Danes; hair colour measured in L*, a*, b*."
+  },
+  "morgan2018": {
+   "authors": "Morgan MD, Pairo-Castineira E, Rawlik K et al.",
+   "year": 2018,
+   "title": "Genome-wide study of hair colour in UK Biobank explains most of the SNP heritability",
+   "journal": "Nature Communications 9:5271",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6288091/",
+   "opened": true,
+   "read": "full text",
+   "what": "Hair colour of 343,884 people in Britain."
+  },
+  "lin2015": {
+   "authors": "Lin BD, Mbarek H, Willemsen G et al.",
+   "year": 2015,
+   "title": "Heritability and Genome-Wide Association Studies for Hair Color in a Dutch Twin Family Based Sample",
+   "journal": "Genes 6:559-576",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4584317/",
+   "opened": true,
+   "read": "full text",
+   "what": "20,142 Dutch people: blond 39.4%, brown 52.7%, red 4.5%, black 3.4%."
+  },
+  "rafnsson2004": {
+   "authors": "Rafnsson V, Hrafnkelsson J, Tulinius H et al.",
+   "year": 2004,
+   "title": "Risk factors for malignant melanoma in an Icelandic population sample",
+   "journal": "Preventive Medicine 39:247-252",
+   "url": "https://doi.org/10.1016/j.ypmed.2004.03.027",
+   "opened": false,
+   "read": "abstract only",
+   "what": "Eye colour and red hair in Iceland."
+  },
+  "caliebe2026": {
+   "authors": "Caliebe A, Bruder L, Riege J, Seidel M",
+   "year": 2026,
+   "title": "Evaluation of the Prediction Potential of the HIrisPlex-S System in a North German Population",
+   "journal": "Genes 17:452",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13116637/",
+   "opened": true,
+   "read": "full text",
+   "what": "155 people in northern Germany."
+  },
+  "kastelic2013": {
+   "authors": "Kastelic V, Pospiech E, Draus-Barini J et al.",
+   "year": 2013,
+   "title": "Prediction of eye color in the Slovenian population using the IrisPlex SNPs",
+   "journal": "Croatian Medical Journal 54:381-386",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3760663/",
+   "opened": true,
+   "read": "full text",
+   "what": "105 Slovenes."
+  },
+  "navarro2024": {
+   "authors": "Navarro-Lopez B, Baeta M, Suarez-Ulloa V et al.",
+   "year": 2024,
+   "title": "Exploring Eye, Hair, and Skin Pigmentation in a Spanish Population: Insights from Hirisplex-S Predictions",
+   "journal": "Genes 15:1330",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11507238/",
+   "opened": true,
+   "read": "full text",
+   "what": "About 380 Spaniards."
+  },
+  "muinosdiaz2009": {
+   "authors": "Muinos Diaz Y, Saornil MA, Almaraz A et al.",
+   "year": 2009,
+   "title": "Iris color: validation of a new classification and distribution in a Spanish population-based sample",
+   "journal": "European Journal of Ophthalmology 19:686-689",
+   "url": "https://doi.org/10.1177/112067210901900427",
+   "opened": false,
+   "read": "abstract only",
+   "what": "221 Spaniards."
+  },
+  "paparazzo2022": {
+   "authors": "Paparazzo E, Gozalishvili A, Lagani V et al.",
+   "year": 2022,
+   "title": "A new approach to broaden the range of eye colour identifiable by IrisPlex in DNA phenotyping",
+   "journal": "Scientific Reports 12:12803",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9329466/",
+   "opened": true,
+   "read": "full text",
+   "what": "238 people in southern Italy."
+  },
+  "sari2022": {
+   "authors": "Sari OI, Simsek SZ, Filoglu G, Bulbul O",
+   "year": 2022,
+   "title": "Predicting Eye and Hair Color in a Turkish Population Using the HIrisPlex System",
+   "journal": "Genes 13:2094",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9690125/",
+   "opened": true,
+   "read": "full text",
+   "what": "149 people in Istanbul."
+  },
+  "ulivi2013": {
+   "authors": "Ulivi S, Mezzavilla M, Gasparini P",
+   "year": 2013,
+   "title": "Genetics of eye colours in different rural populations on the Silk Road",
+   "journal": "European Journal of Human Genetics 21:1320-1323",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3798846/",
+   "opened": false,
+   "read": "eye colour shares of the two halves of the Silk Road and the eight sample sizes seen only as search excerpts of the journal PDF; the paper itself could not be opened (journal, PubMed Central and the university copy all refused)",
+   "what": "Eye colour of about 1,000 villagers from Crimea to Kyrgyzstan."
+  },
+  "balanovska2020": {
+   "authors": "Balanovska E, Lukianova E, Kagazezheva J et al.",
+   "year": 2020,
+   "title": "Optimizing the genetic prediction of the eye and hair color for North Eurasian populations",
+   "journal": "BMC Genomics 21:527",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7488246/",
+   "opened": true,
+   "read": "full text",
+   "what": "300 people of 48 peoples; chosen to vary, so not a census."
+  },
+  "bukayev2024": {
+   "authors": "Bukayev A, Gorin I, Aidarov B et al.",
+   "year": 2024,
+   "title": "Predictive accuracy of genetic variants for eye color in a Kazakh population using the IrisPlex system",
+   "journal": "BMC Research Notes 17:187",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11227171/",
+   "opened": true,
+   "read": "full text",
+   "what": "515 Kazakhs."
+  },
+  "rahat2023": {
+   "authors": "Rahat MA, Akbar F, Rasool A et al.",
+   "year": 2023,
+   "title": "Phenotypic Classification of Eye Colour and Developmental Validation of the Irisplex System on Population Living in Malakand Division, Pakistan",
+   "journal": "Biomedicines 11:1228",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10136328/",
+   "opened": true,
+   "read": "full text",
+   "what": "893 people in the Pashtun north-west."
+  },
+  "ebrahimi2024": {
+   "authors": "Ebrahimi M, Gharravi AM, Aliyari R et al.",
+   "year": 2024,
+   "title": "The association between iris color and refractive errors in children",
+   "journal": "Scientific Reports 14:2192",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10810802/",
+   "opened": true,
+   "read": "full text",
+   "what": "5,394 schoolchildren in Shahroud, Iran."
+  },
+  "alghamdi2019": {
+   "authors": "Alghamdi J, Amoudi M, Kassab AC et al.",
+   "year": 2019,
+   "title": "Eye color prediction using single nucleotide polymorphisms in Saudi population",
+   "journal": "Saudi Journal of Biological Sciences 26:1607-1612",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6864217/",
+   "opened": true,
+   "read": "full text",
+   "what": "60 people picked by eye colour; not a share."
+  },
+  "alrashedi2020": {
+   "authors": "Al-Rashedi NAM, Mandal AM, ALObaidi LA",
+   "year": 2020,
+   "title": "Eye color prediction using the IrisPlex system: a limited pilot study in the Iraqi population",
+   "journal": "Egyptian Journal of Forensic Sciences 10:27",
+   "url": "https://link.springer.com/article/10.1186/s41935-020-00200-8",
+   "opened": false,
+   "read": "seen only in a search result",
+   "what": "58 Iraqis.",
+   "used": false
+  },
+  "hashem2025": {
+   "authors": "Hashem F, Menicacci C, Granet DB",
+   "year": 2025,
+   "title": "Iris color distribution in the United States of America",
+   "journal": "PLoS ONE 20:e0312913",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12478955/",
+   "opened": true,
+   "read": "full text",
+   "what": "235 million driving licences."
+  },
+  "forsius2012": {
+   "authors": "Forsius H, Eriksson AW, Fellman J",
+   "year": 2012,
+   "title": "The international biological program/human adaptability studies among the Skolt Sami in Finland (1966-1970)",
+   "journal": "International Journal of Circumpolar Health 71",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3417680/",
+   "opened": true,
+   "read": "full text; shares read off figures",
+   "what": "Hair and iris of Skolt Sami, with Finnish and other Sami neighbours."
+  },
+  "edwards2016": {
+   "authors": "Edwards M, Cha D, Krithika S et al.",
+   "year": 2016,
+   "title": "Iris pigmentation as a quantitative trait: variation in populations of European, East Asian and South Asian ancestry and association with candidate gene polymorphisms",
+   "journal": "Pigment Cell & Melanoma Research 29:141-162",
+   "url": "https://doi.org/10.1111/pcmr.12435",
+   "opened": true,
+   "read": "full text from a repository",
+   "what": "Iris colour of 1,448 people in L*, a*, b*."
+  },
+  "abbie1953": {
+   "authors": "Abbie AA, Adey WR",
+   "year": 1953,
+   "title": "Pigmentation in a central Australian tribe with special reference to fair-headedness",
+   "journal": "American Journal of Physical Anthropology 11:339-359",
+   "url": "https://doi.org/10.1002/ajpa.1330110310",
+   "opened": false,
+   "read": "not opened; no abstract",
+   "what": "Fair hair in children of the central desert.",
+   "used": false
+  }
+ }
+}

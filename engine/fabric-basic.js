@@ -1,0 +1,2 @@
+/* Fallback cloth: plain colours by name. fabric.js replaces this with real weaves. */
+SI.fabric??=(name,o={})=>({kind:/silk|satin/.test(name)?'silk':/velvet/.test(name)?'velvet':/lace/.test(name)?'lace':/leather/.test(name)?'leather':/wool|vadmal|knit|frieze|broadcloth/.test(name)?'wool':/metal|silver|brass|gold|pewter/.test(name)?'metal':'linen',col:SI.linear(o.col||'#b9b0a0'),rough:.9,shine:/silk|satin|metal|silver|brass/.test(name)?.8:.1,id:o.id||20})

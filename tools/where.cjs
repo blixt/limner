@@ -1,0 +1,18 @@
+/* Where building a sitter spends its time, in node without a browser: node tools/where.cjs [SPECS.cjs (cost-specs)] [--n 8] [--rounds 2] [--top 40] [--set 'code'] [--step 'spec => changed spec'] [--first]
+   Every sitter is built once to warm up (weaves, tables) and then ROUNDS times under V8's sampling profiler; milliseconds are per sitter. The compilers are set as lib/browser.cjs sets them.
+   --first: instead, loading the engine and the first sitter of a page, cold (--n 0: loading alone).
+   What the 2D canvas itself does (strokes, copies) is not in it: tools/profile.cjs has that. */
+const path=require('node:path'),{spawnSync}=require('node:child_process'),FLAGS=['--no-turbofan','--always-sparkplug']
+if(!process.execArgv.includes(FLAGS[0]))process.exit(spawnSync(process.execPath,[...FLAGS,__filename,...process.argv.slice(2)],{stdio:'inherit'}).status)
+const still=require('./still.cjs'),{Session}=require('node:inspector'),arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i<0?d:process.argv[i+1]}
+const S=new Session();S.connect();const ask=(m,p)=>{let v;S.post(m,p,(e,r)=>{if(e)throw e;v=r});return v},cold=process.argv.includes('--first'),begin=()=>{ask('Profiler.enable');ask('Profiler.setSamplingInterval',{interval:1000});ask('Profiler.start')};if(cold)begin()
+const t00=still.ran(),SI=still.engine(),load=still.ran()-t00,file=process.argv[2]&&!process.argv[2].startsWith('--')?path.resolve(process.argv[2]):path.join(__dirname,'cost-specs.cjs'),specs=require(file).map(s=>s.spec||s).slice(0,+arg('n',cold?1:8)).map(SI.faceless),rounds=cold?0:+arg('rounds',2),change=arg('step')&&(0,eval)(arg('step'));if(arg('set'))(0,eval)(arg('set'))
+const first=[],T=specs.map(()=>[]),had=[];for(const[i,s]of specs.entries()){const t=still.ran();if(change)had[i]=SI.build(s,{last:null});else SI.build(s);first.push(still.ran()-t)}
+if(!cold)begin()
+for(let r=0;r<rounds;r++)specs.forEach((s,i)=>{const t=still.ran();if(change)had[i]=SI.build(r%2?s:change(s),{last:had[i]});else SI.build(s);T[i].push(still.ran()-t)})
+const{profile}=ask('Profiler.stop'),n=cold?1:specs.length*rounds,by={},all={},files={},node=new Map(profile.nodes.map(x=>[x.id,x])),up=new Map(),name=c=>(c.functionName||'·')+'  '+(c.url.split('/').pop()||'(engine)')+(c.url?':'+(c.lineNumber+1)+':'+c.columnNumber:'');for(const x of profile.nodes)for(const c of x.children||[])up.set(c,x.id);let sum=0;const dt=profile.timeDeltas
+const total=cold?load+first.reduce((a,b)=>a+b,0):T.flat().reduce((a,b)=>a+b,0),wall=dt.reduce((a,b)=>a+b,0)/1000,k=total/wall/* samples count time on the clock; a busy computer makes that longer than the time really run */
+const at=new Map();profile.samples.forEach((id,i)=>at.set(id,(at.get(id)||0)+(dt[i]||0)/1000*k))
+for(const[id,d]of at){const c=node.get(id).callFrame,f=c.url.split('/').pop()||'(engine)';if(c.functionName==='(idle)')continue;by[name(c)]=(by[name(c)]||0)+d;files[f]=(files[f]||0)+d;sum+=d;const met=new Set();for(let x=id;x!==undefined;x=up.get(x))met.add(name(node.get(x).callFrame));for(const q of met)all[q]=(all[q]||0)+d}
+const show=(o,m)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,m).forEach(([a,v])=>console.log((v/n).toFixed(1).padStart(8)+' ms '+(v/sum*100).toFixed(1).padStart(5)+'%  '+a)),mean=a=>a.reduce((x,y)=>x+y,0)/a.length
+console.log(`loading the engine ${load|0} ms; the first time ${first.map(v=>v|0).join(' ')}${cold?'':`; later ${T.map(a=>Math.round(Math.min(...a))).join(' ')}, mean ${Math.round(mean(T.map(a=>Math.min(...a))))} ms`}`);console.log('\nby function:');show(by,+arg('top',40));console.log('\nwith all they call:');show(all,+arg('top',40)*1.6);console.log('\nby file:');show(files,20)

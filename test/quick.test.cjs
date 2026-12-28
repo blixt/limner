@@ -1,0 +1,20 @@
+/* The loops in WebAssembly (kernel.c, quick.c, png.c) give what the same loops in JavaScript give (SI.kernel.off), to the last bit, alone and with several hands. Whoever changes one of the two must change the other: this test says so.
+   The first part is node alone: papers, age and noise, and sitters built, seated and folded. The second draws in the browser, about half a minute; SKIP_DRAW=1 leaves it out. */
+const test=require('node:test'),assert=require('node:assert/strict'),L=require('../lib/index.cjs'),still=require('../tools/still.cjs'),pool=require('../tools/specs-mixed.cjs').map(s=>s.spec||s)
+const SI=still.engine(),slow=f=>{SI.kernel.off=true;try{return f()}finally{SI.kernel.off=false}},alike=(a,b,what)=>a.forEach((x,k)=>{const y=b[k];assert.equal(x.length,y.length,what);let n=0;for(let i=0;i<x.length;i++)if(x[i]!==y[i]&&(x[i]===x[i]||y[i]===y[i]))n++;assert.equal(n,0,`${what}: ${n} of ${x.length} numbers differ`)})
+const w=310,h=390,S=SI.support,rough=()=>S.field(w,h,5,7,3),sheet=kind=>SI.paper({kind,mm:160,year:1650,seed:9,w,h})
+const LOOPS={noise:()=>[S.field(w,h,1.2,.8,9,.7),S.field(w,h,9,9,9,.7),S.slow(w,h,[[30,40,5,1],[90,70,6,1]]),S.even(rough())],blur:()=>[S.blur(rough(),w,h,3),S.blur(rough(),w,h,40),S.shade(rough(),w,h)]}
+for(const kind of S.kinds)LOOPS['paper '+kind]=()=>{const p=sheet(kind);return[p.rgb,p.grain,p.height]}
+for(const kind of['drawing','print','pastel','album'])LOOPS['age of a '+kind]=()=>[SI.agePaper(sheet('laid').rgb,{w,h,mm:160,year:1650,seed:9,kind,halo:.4,ink:S.even(rough()),mat:1,foxing:1})]
+LOOPS.plate=()=>{const a=sheet('laid').rgb;return[SI.plateMark(a,{w,h,mm:160,seed:4}),a]};LOOPS['age of an oil']=()=>[SI.ageOil(sheet('laid').rgb,{w,h,mm:480,year:1650,seed:9})]
+/* Cloth and hair are kept from one sitter to the next where they are the same, so each way of working builds them for itself. */
+const seated=s=>{const b=SI.build(s),p=SI.posed(b,s,{}),d=still.digest(p),f=SI.folds.of(p),m=new still.Mark();m.put(JSON.stringify(f,(k,v)=>typeof v==='function'||k==='mark'?undefined:ArrayBuffer.isView(v)?[...v]:v)||'');d.set('folds',String(m));return d}
+const WHO=['Uppsala 1650 M36','Rome 120 F32','Istanbul 1720 M58'].map(n=>SI.faceless(pool.find(s=>s.name.startsWith(n))))
+test('loops in WebAssembly and in JavaScript',async t=>{const was=Object.fromEntries(Object.entries(LOOPS).map(([k,f])=>[k,slow(f)])),him=WHO.map(s=>slow(()=>seated(s)))
+ const all=async how=>{for(const[k,f]of Object.entries(LOOPS))await t.test(k+how,()=>alike(was[k],f(),k));for(const[i,s]of WHO.entries())await t.test(s.name+how,()=>assert.deepEqual(still.unlike(him[i],seated(s)),[]))}
+ await all(', alone');const staff=await still.hands(3);try{await all(', with three more hands')}finally{await staff.close()}})
+test('pictures by loops in WebAssembly and in JavaScript',{skip:!!process.env.SKIP_DRAW},async t=>{const s=await L.open({pages:1});t.after(()=>s.close())
+ const list=[['pencil','Uppsala',1840],['etching','Paris',1882],['linocut','Berlin',1925],['tempera_gold','Siena',1390],['oil','Uppsala',1890],['ukiyoe','Edo',1790]].map(([medium,place,year],i)=>L.plan({place,year,sex:i&1?'M':'F',age:34,medium,seed:5}).spec)
+ for(const spec of list)await t.test(spec.medium.id,async()=>{const r=await s.run(async spec=>{const px=c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data,draw=off=>{SI.kernel.off=off;try{return SI.draw(spec)}finally{SI.kernel.off=false}},c=draw(false),a=px(c),b=px(draw(true));let off=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])off++
+  const p=await createImageBitmap(new Blob([await SI.file(c,{type:'image/png'})])),o=new OffscreenCanvas(p.width,p.height);o.getContext('2d').drawImage(p,0,0);const f=px(o);let file=f.length===a.length?0:-1;for(let i=0;i<a.length;i++)if(a[i]!==f[i])file++;return{off,file,hands:SI.quick(1)?.hands}},spec)
+  assert.equal(r.off,0,'values of the picture that differ');assert.equal(r.file,0,'values that the file changed');if(process.env.TELL)console.log(spec.medium.id,r.hands,'more hands')})})

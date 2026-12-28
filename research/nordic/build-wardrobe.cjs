@@ -1,0 +1,40 @@
+/* Packs the curated wardrobe for the dresser: node research/nordic/build-wardrobe.cjs [OUT.json]   (run again whenever the research files change)
+   reads  wardrobe.json.gz, amend.json, wardrobe-schema.json, vocabulary.json beside it and the cloth list in engine/fabric.js
+   writes lib/wardrobe-data.json (or OUT.json, to compare first): every list, set of measurements and slot is stored once, entries point to them.
+   It also checks what it reads and leaves out, with a message, what could not be drawn. It never corrects the curator's data silently. */
+const fs=require('node:fs'),path=require('node:path'),R=__dirname,E=path.join(__dirname,'../../engine'),OUT=path.resolve(process.argv[2]||path.join(__dirname,'../../lib/wardrobe-data.json')),read=f=>JSON.parse(f.endsWith('.gz')?require('node:zlib').gunzipSync(fs.readFileSync(path.join(R,f))):fs.readFileSync(path.join(R,f),'utf8'))
+const W=read('wardrobe.json.gz'),S=read('wardrobe-schema.json'),V=Object.fromEntries((x=>Array.isArray(x)?x.map(p=>[p.id,p]):Object.entries(x))(read('vocabulary.json')))
+/* What was found out later: amend.json ends or begins sets in other years, gives them another piece, and adds new ones after the pattern of an entry that is there. */
+{const A=read('amend.json'),of=x=>x.id.split('__')[0],seen=new Set();for(const c of A.change){let n=0;for(const x of W)if(of(x)===c.set&&!seen.has(x)&&(!c.age||x.age[0]>=c.age)){n++;if(c.pattern)x.pattern={...x.pattern,...c.pattern};if(c.from)x.from=Math.max(x.from,c.from);if(c.to)x.to=Math.min(x.to,c.to);for(const k of['neck','chest','outer','hair','head'])if(k in c)x[k]=c[k];if(c.times)for(const k of c.cls||x.class)if(x.weightByClass?.[k])x.weightByClass[k]=Math.round(x.weightByClass[k]*c.times*10)/10}if(!n)throw Error('amend.json: no set '+c.set)}
+ for(let i=W.length-1;i>=0;i--)if(W[i].to<W[i].from)W.splice(i,1)
+ for(const a of A.add){const like=read('wardrobe.json.gz').find(x=>x.id===a.like);if(!like)throw Error('amend.json: no entry '+a.like);for(const age of a.ages)for(const hat of a.headP?[1,0]:[2]){const w=(a.wOld&&age[0]>=58?a.wOld:a.w)*(hat===2?1:hat?a.headP:1-a.headP),k0=a.cls||{rural:.7,maid:.7,prosperous:.85};W.push({...like,...Object.fromEntries(['hair','neck','chest','outer','beard','extra','colours','pattern','note','sources'].filter(k=>k in a).map(k=>[k,a[k]])),id:`${a.id}${hat===2?'':hat?'_h1':'_h2'}__${a.from}_${age[0]}`,from:a.from,to:a.to,age,weight:Math.round(w*10)/10,weightByClass:Object.fromEntries(like.class.map(c=>[c,Math.round(w*(k0[c]??1)*10)/10])),head:hat&&a.head?a.head.id:null,headParams:hat&&a.head?a.head.params:undefined,headW:undefined,headAlt:undefined})}}}
+// The cloths and their years, straight from the cloth maker's file. Nothing is woven here, so no canvas is needed.
+const SI={};new Function('SI','OffscreenCanvas','globalThis','window',fs.readFileSync(path.join(E,'base.js'),'utf8')+'\n;'+fs.readFileSync(path.join(E,'fabric.js'),'utf8')).call({SI},SI,class{},{SI},{SI})
+// How many yarn colours a striped or checked cloth is warped with: a sett may not ask for more.
+const yarns={};{const src=fs.readFileSync(path.join(E,'fabric.js'),'utf8'),r=/(?:^|[\s,{])(?:'([\w-]+)'|([a-z]\w*)):\{(?:(?!\n).)*?pal:\[([^\]]*)\]/g;let m;while(m=r.exec(src))yarns[m[1]||m[2]]=m[3].split(',').length}
+/* `kind` tells the engine how a cloth takes the light; here it says what it is made of. The heavy black silk shines as little as wool. */const IS={'black-silk':'silk'}
+const cloth=Object.fromEntries(Object.entries(SI.fabrics).map(([k,f])=>[k,[f.from,Math.min(f.to,2100),IS[k]||f.kind,...(f.alias?[f.alias]:[])]]))
+const store=()=>{const at=new Map(),list=[];return{list,put:x=>{const k=JSON.stringify(x);if(!at.has(k)){at.set(k,list.length);list.push(x)}return at.get(k)}}}
+const REG=['smaland','sweden','norway','faroe'],CLS=['rural','prosperous','smith','sea','town','gentry','uniform','clergy','soldier','maid'],EV=['seen','text','inferred'],COLSLOT=['head','neck','chest','outer','tie','trim','metal']
+const ids=store(),params=store(),slots=store(),cols=store(),lists=store(),pats=store(),notes=store(),weights=store(),extras=store(),said={},out=[]
+const tell=(what,id)=>{(said[what]??=[]).push(id)},piece=(id,p,e)=>{if(!V[id])tell('unknown piece '+id,e.id);else{const v=V[id];if(e.to<v.from||e.from>v.to)tell('piece outside its years '+id,e.id);for(const[k,x]of Object.entries(p||{})){const d=v.params?.[k];if(!d)tell(`no such measurement ${id}.${k}`,e.id);else if(d.enum&&!d.enum.includes(x))tell(`no such choice ${id}.${k}=${x}`,e.id);else if(d.range&&(x<d.range[0]||x>d.range[1]))tell(`measurement out of range ${id}.${k}=${x} [${d.range}]`,e.id)}}return[ids.put(id),params.put(p||{})]}
+// A slot: [[weight, piece, measurements, tie piece?, tie measurements?], ...]; piece -1 = nothing there.
+const slot=(s,e)=>!s?-1:slots.put([s,...(s.alt||[])].map(q=>{const w=q.w??1;return q.id?[w,...piece(q.id,q.params,e),...(q.over?piece(q.over.id,q.over.params,e):[])]:[w,-1]}))
+const bits=(all,xs,e)=>xs.reduce((m,x)=>{const i=all.indexOf(x);if(i<0)tell('unknown word '+x,e.id);return i<0?m:m|1<<i},0)
+for(const e of W){
+ if(e.to<e.from||e.age[1]<e.age[0]){tell('years or ages the wrong way round',e.id);continue}
+ if(!e.hair){tell('no hair given',e.id);continue}
+ const reg=e.region.includes('any')?15:bits(REG,e.region,e),cls=bits(CLS,e.class,e),heads=!e.head?-1:slots.put([[e.headW??1,...piece(e.head,e.headParams,e)],...(e.headAlt||[]).map(a=>[a.w,...piece(e.head,a.params,e)])])
+ const c=COLSLOT.map(k=>e.colours[k]?.length?lists.put(e.colours[k].map(h=>cols.put(h.toLowerCase()))):-1);while(c.length&&c[c.length-1]<0)c.pop()
+ const p=Object.entries(e.pattern||{}).map(([k,l])=>[COLSLOT.indexOf(k),pats.put(l.map(({type,w,colours,...m})=>[w??1,type,m,...(colours?[colours.map(h=>cols.put(h.toLowerCase()))]:[])]))])
+ const w=CLS.map((k,i)=>cls>>i&1?e.weightByClass?.[k]??e.weight:0)
+ out.push([e.id,e.from,e.to,reg|(e.region.includes('any')?16:0),e.sex==='F'?1:0,e.age[0],e.age[1],e.married===null||e.married===undefined?-1:+e.married,weights.put(w),heads,slot(e.hair,e),slot(e.beard,e),slot(e.neck,e),slot(e.chest,e),slot(e.outer,e),e.extra?.length?extras.put(e.extra.map(x=>[x.p??1,...piece(x.id,x.params,e)])):-1,lists.put(['c',...c]),p.length?lists.put(['p',...p.flat()]):-1,EV.indexOf(e.evidence),notes.put(e.note||''),...(e.area?[lists.put(['a',...(Array.isArray(e.area)?e.area:[e.area])])]:[])])}
+const pal={};for(const[k,p]of Object.entries(S.palette))(pal[p.hex.toLowerCase()]??=[k,p.group,p.from,p.to])
+for(const h of cols.list)if(!pal[h])tell('colour not in the palette '+h,'-')
+const data={about:'Made by research/nordic/build-wardrobe.cjs from research/nordic/wardrobe.json.gz. Do not edit by hand.',regions:REG,classes:CLS,evidence:EV,colourSlots:COLSLOT,yarns,mix:S.matching.class_mix,fallback:S.matching.class_fallback,palette:pal,cloth,pieces:Object.fromEntries(Object.values(V).map(v=>[v.id,[v.from,v.to]])),ids:ids.list,params:params.list,slots:slots.list,colours:cols.list,lists:lists.list,patterns:pats.list,notes:notes.list,weights:weights.list,extras:extras.list,entries:out}
+/* Which pages and pictures stand behind a set, for whoever is told why the sitter wears it: only the general ones; pages of single parishes and archives stay in the research file. */
+const cites={},pages=store();for(const e of W){const k=e.id.split('__')[0];for(const u of e.sources||[]){const t=typeof u==='object'?[u.title,u.holder,u.url]:(m=>m&&[+m[1]>=1500?`Dress of ${m[1]} to ${m[2]}`:'',"Fashion History Timeline, Fashion Institute of Technology, New York",u])(/fashionhistory\.fitnyc\.edu\/(\d{4})-(\d{4})/.exec(u));if(t?.[0]){const n=pages.put(t);if(!(cites[k]??=[]).includes(n))cites[k].push(n)}}}
+data.pages=pages.list;data.cites=cites
+const text=JSON.stringify(data);fs.writeFileSync(OUT,text)
+console.log(`${out.length} of ${W.length} outfits, ${Object.keys(cloth).length} cloths, ${(text.length/1024).toFixed(0)} kB`)
+for(const[k,l]of Object.entries(said).sort((a,b)=>b[1].length-a[1].length))console.log(String(l.length).padStart(5),k,'|',[...new Set(l)].slice(0,4).join(' '))

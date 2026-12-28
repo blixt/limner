@@ -1,0 +1,3 @@
+/* Eight invented sitters for tools/cost.cjs: the techniques most pictures are made in, plain and rich clothes, long and short hair, light and shroud. The list never changes, so numbers can be compared over time. */
+const {plan}=require('../lib/index.cjs')
+module.exports=[['Uppsala',1845,'F',38,'oil','shroud'],['Uppsala',1912,'M',44,'pencil','shroud'],['Uppsala',1893,'F',27,'redchalk','window'],['Uppsala',1785,'M',55,'wash','shroud'],['Lagos',1950,'F',35,'oil','window'],['Kyoto',1780,'F',24,'silk_portrait','shroud'],['Uppsala',1938,'M',9,'crayon','shroud'],['Delhi',1650,'M',33,'court_miniature','window']].map(([place,year,sex,age,medium,light])=>plan({place,year,sex,age,medium,light,seed:'cost '+place+year}).spec)

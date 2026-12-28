@@ -1,0 +1,48 @@
+{
+ "name": "limner",
+ "version": "0.6.0",
+ "description": "Drawn and painted portraits of invented people of any time and place, made by code",
+ "keywords": [
+  "portrait",
+  "avatar",
+  "generative",
+  "procedural",
+  "history",
+  "costume",
+  "webgl"
+ ],
+ "homepage": "https://blixt.github.io/limner/",
+ "repository": {
+  "type": "git",
+  "url": "git+https://github.com/blixt/limner.git"
+ },
+ "bugs": "https://github.com/blixt/limner/issues",
+ "main": "lib/index.cjs",
+ "bin": {
+  "limner": "bin/limner.cjs"
+ },
+ "files": [
+  "lib",
+  "engine",
+  "world",
+  "research/nordic/vocabulary.json",
+  "bin",
+  "README.md",
+  "NOTICES.md",
+  "editor",
+  "tools/bundle.cjs",
+  "docs/*.md",
+  "LICENSE"
+ ],
+ "engines": {
+  "node": ">=20"
+ },
+ "dependencies": {
+  "playwright-core": "^1.50.0"
+ },
+ "scripts": {
+  "test": "node --test --test-concurrency=2 \"test/*.test.cjs\"",
+  "check": "node tools/check-world.cjs"
+ },
+ "license": "MIT"
+}

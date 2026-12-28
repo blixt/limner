@@ -1,0 +1,5 @@
+# joined by what stands in them, not by their lines: tools/merge-world.cjs (its --merge gives git the driver; without it git goes line by line as ever)
+world/**/*.json merge=world
+world/*.json merge=world
+lib/hands-out.json merge=world
+research/nordic/vocabulary.json merge=world

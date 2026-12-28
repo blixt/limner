@@ -1,0 +1,4 @@
+/* Sitters from requests, for look.cjs: ASK='[{"place":"Kyoto","year":1780,"sex":"F"}]' EACH=4 node tools/look.cjs tools/asked.cjs OUT.png --w 420 --cols 4
+   ASK is JSON or the name of a JSON file (gallery/people.json); EACH draws that many people of each request; FROM and N take a part of the list; LIGHT=shroud and MEDIUM=oil put the same on all. */
+const fs=require('node:fs'),{plan}=require('../lib/index.cjs'),{ASK='[{"year":1900}]',EACH='1',FROM='0',N,LIGHT,MEDIUM}=process.env,list=[].concat(JSON.parse(/^\s*[[{]/.test(ASK)?ASK:fs.readFileSync(ASK,'utf8')))
+module.exports=list.flatMap(q=>Array.from({length:+EACH},(_,i)=>({seed:q.name??q.seed,...q,...(+EACH>1?{seed:(q.name??q.seed??JSON.stringify(q))+' '+i}:{}),...(LIGHT?{light:LIGHT}:{}),...(MEDIUM?{medium:MEDIUM}:{})}))).slice(+FROM,N?+FROM+ +N:undefined).map(q=>{const{spec,about:a}=plan(q);return{...spec,name:`${a.place} ${a.year} ${a.sex}${a.age} ${a.outfit.split('/').pop()} ${a.medium}`}})

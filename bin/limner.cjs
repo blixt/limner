@@ -1,0 +1,49 @@
+#!/usr/bin/env node
+/* The command line of Limner. `limner help` says how. */
+const fs=require('node:fs'),path=require('node:path'),limner=require('../lib/index.cjs')
+const HELP=`Limner: a drawn or painted portrait of an invented person of any time and place.
+
+  limner draw  --place "Kyoto" --year 1780 --sex f --age 24 -o kyoto.png
+  limner plan  --place Mali --year 1960                      what would be drawn, and the evidence for it, without drawing
+  limner batch requests.json DIR                             many at once: a list of requests, each with an optional "name"
+  limner places [words]                                      the cultures it knows, or those that match
+  limner who    [name]                                       what the name of a people means here, or all the names it knows
+  limner honours --place NAME --year N                       dress that was earned or belonged to an office there, and what it meant (alone: all of it)
+  limner marks [words]                                       paint, tattoos, scars, lip discs ... that can be asked for by name, or those that match: a people, "tattoo", "lip"
+  limner options                                             lights, backgrounds and media
+  limner edit  [--port N] [--open]                           make a portrait by hand, in the browser of this computer
+
+Who           --place NAME | --lat N --lon N    --people NAME    --year N (negative: BC)
+              Peoples go by any name people use for them, in either field: "Vikings", "a Viking woman", "Moors, 1100", Samurai.
+              A people of the past needs no year: it gets the middle of its time.
+              --sex f|m    --age N    --rank common|middling|elite
+              --work official|soldier|clergy|scholar|sea|herder|hunter|farmer|craft|servant|performer
+              --faith muslim|christian|jewish|hindu|sikh|buddhist|jain    --married yes|no    --occasion daily|best|feast|office
+              --dress local|plain      only the dress of the place, or only the ordinary town dress of the European kind
+              --chest covered|bare     covered: everybody keeps a cloth over the chest. bare: a man's dress that left it bare, where such is known
+              --marks no|yes|NAME      paint, tattoos, scars and what goes through lips, noses and ears: none, surely any there were, or just that one
+                                       (limner marks lists them); without it, as often as such people wore them
+              --honours [TITLE]        dress of honour (a war bonnet, a crown), for whoever could have worn it: any there was, or "king", "Jaguar warrior"
+The picture   --light window|shroud|silhouette|candle|...    --side left|right (where the light comes from)    --background plain|curtain|landscape|#aabbcc|...
+              --cut head|bust|half|thigh|lap (how much is seen)    --hands none|clasped|across|hip|pocket|book|fan|...    --things chair,armchair,table,sill|none
+              --medium oil|ukiyoe|...    --shape sheet|square|wide    --size PIXELS (width)    --seed WORDS (another person)
+Output        -o FILE.png|.webp|.jpg    --json (print the evidence as JSON)    --jobs N (batch)`
+const args=process.argv.slice(2),cmd=args[0]&&!args[0].startsWith('-')?args.shift():'help',o={},rest=[];for(let i=0;i<args.length;i++){const a=args[i];if(a==='-o')o.out=args[++i];else if(a.startsWith('--')){const[k,v]=a.slice(2).split(/=(.*)/s);if(k==='json'||k==='open'||k==='honours'&&v==null&&(args[i+1]==null||args[i+1][0]==='-'))o[k]=true;else o[k]=v??args[++i]}else rest.push(a)}
+const NUM=['lat','lon','year','age','size','jobs'],request=q=>{const r={};for(const k of['place','lat','lon','people','year','sex','age','rank','work','faith','occasion','dress','chest','marks','art','pierced','honours','seed','medium','cut','hands','things'])if(q[k]!==undefined)r[k]=NUM.includes(k)&&typeof q[k]==='string'&&q[k].trim()&&!Number.isNaN(+q[k])?+q[k]:q[k]/* what is no number is left for the planner to complain about */;for(const k of['pose','genes','look'])if(q[k]&&typeof q[k]==='object')r[k]=q[k]/* only a list for batch can hold these */;if(/^(no|false|none)$/i.test(r.honours))r.honours=false;if(q.married!==undefined)r.married=typeof q.married==='boolean'?q.married:/^(y|true|1)/i.test(q.married);if(q.light||q.side)r.light=typeof q.light==='object'?q.light:{...(q.light?{id:q.light}:{}),...(q.side?{side:/^r/.test(q.side)?1:-1}:{})};if(q.background)r.background=q.background;
+ if(r.light?.id&&!limner.lights().includes(r.light.id))throw Error(`There is no light "${r.light.id}". Known: ${limner.lights().join(', ')}.`);const b=typeof r.background==='object'?r.background.id:r.background;if(b&&b[0]!=='#'&&!limner.backgrounds().includes(b))throw Error(`There is no background "${b}". Known: ${limner.backgrounds().join(', ')}.`);return r}
+const tell=a=>[`${a.sex==='F'?'Woman':'Man'} of ${a.age}, ${a.culture}, ${a.year<0?-a.year+' BC':a.year}${a.period?` (${a.period})`:''}. ${a.medium.replace(/_/g,' ')}, light: ${a.light}.`,a.text&&'Wears: '+a.text,`Evidence: ${a.evidence} (${a.sure}).`,...a.notes.map(n=>'Note: '+n),...a.sources.map(s=>`Source: ${[s.title,s.holder,s.date,s.url].filter(Boolean).join(', ')}`)].filter(Boolean).join('\n')
+const typeOf=f=>path.extname(f||'').slice(1).toLowerCase()||'png'
+const run={help:()=>console.log(HELP),
+ plan:()=>{const p=limner.plan(request(o));console.log(o.json?JSON.stringify(p,null,1):tell(p.about))},
+ draw:async()=>{const p=limner.plan(request(o)),out=o.out||'limner.png',{image}=await limner.draw(p,{shape:o.shape,size:o.size&&+o.size,type:typeOf(out)});fs.writeFileSync(out,image);console.log(o.json?JSON.stringify({file:out,...p.about},null,1):tell(p.about)+'\n'+out)},
+ batch:async()=>{const[from,dir]=rest;if(!from||!dir)throw Error('Say which list and which folder: limner batch requests.json DIR');const list=JSON.parse(fs.readFileSync(from,'utf8')),s=await limner.open({pages:+o.jobs||2}),index={};fs.mkdirSync(dir,{recursive:true});let bad=0;try{await Promise.all(list.map(async(q,i)=>{const name=String(q.name||i+1).replace(/[^\p{L}\p{N}_.-]+/gu,'-'),type=typeOf('x.'+(o.type||'png'));try{const r=await s.draw(limner.plan(request({...o,...q})),{shape:q.shape||o.shape,size:+(q.size||o.size)||undefined,type});fs.writeFileSync(path.join(dir,`${name}.${type}`),r.image);index[name]=r.about}catch(e){bad++;console.error(name+': '+e.message.split('\n')[0])}}))}finally{await s.close()}fs.writeFileSync(path.join(dir,'index.json'),JSON.stringify(index,null,1));console.log(`${Object.keys(index).length} pictures in ${dir}${bad?`, ${bad} failed`:''}`);if(bad)process.exitCode=1},
+ places:()=>{const w=rest.join(' ').toLowerCase();for(const c of limner.cultures())if(!w||JSON.stringify(c).toLowerCase().includes(w))console.log(`${c.name} (${c.id}), ${c.from<0?-c.from+' BC':c.from} to ${c.to}: ${c.places.slice(0,8).join(', ')}`)},
+ marks:()=>{const yr=y=>y<0?-y+' BC':y,w=rest.join(' ').toLowerCase(),name=new Map(limner.cultures().map(c=>[c.id,c.name]));for(const d of limner.marks()){const of=d.people.map(id=>name.get(id)||id).join(', ');if(!w||[d.id,d.name,d.make,of,...d.on,...(d.groups||[])].join(' ').toLowerCase().includes(w))console.log(`${d.id}: ${d.name} (${[d.make?d.make.replace('_',' '):d.on.join(' and '),of,`${yr(d.from)} to ${d.to>=2026?'today':yr(d.to)}`,d.for==='F'?'women':d.for==='M'?'men':'',d.sure].filter(Boolean).join('; ')})`)}},
+ honours:()=>{const yr=y=>y<0?-y+' BC':y,q=request({...o,...(rest.length?{[o.place||o.people?'honours':'place']:rest.join(' ')}:{})}),L=limner.honours(q);if(!L.length)console.log('No dress of honour is written down here for them.');for(const h of L)console.log(`${h.title} (${h.culture}${h.people?', '+h.people:''}, ${yr(h.from)} to ${h.to>=2026?'today':yr(h.to)}${h.sex==='any'?'':h.sex==='F'?', a woman':', a man'} of ${h.age[0]} or more): ${h.earned}`)},
+ who:()=>{const w=rest.join(' '),yr=y=>y<0?-y+' BC':y,ys=e=>e.cultures.length?`${yr(e.from)} to ${e.to>=2026?'today':yr(e.to)}`:'',mark=e=>e.alone?'wish to be left alone':!e.land&&!e.cultures.length?'nothing written yet':ys(e)
+  if(!w){for(const e of limner.peoples())console.log(`${e.name}: ${e.land||mark(e)}${e.names.length>1?` (${e.names.slice(1,7).join(', ')})`:''}`);return}
+  const e=limner.who(w);if(!e){const near=limner.peoples().filter(e=>e.names.some(n=>n.toLowerCase().includes(w.toLowerCase()))).map(e=>e.name);console.log(`No people here goes by "${w}".${near.length?' Near it: '+near.slice(0,20).join(', ')+'.':` For a place: limner places ${w}`}`);process.exitCode=1;return}
+  console.log([`${e.name}${e.own?`, now ${e.own}`:''}${mark(e)?': '+mark(e):''}`,e.names.length>1&&'Also: '+e.names.slice(1).join(', '),e.say,e.land&&'The people of '+e.land+', whoever lived there',e.beside&&'Dressed after their neighbours:',...e.cultures.map(c=>`  ${c.name} (${c.id}), ${yr(c.from)} to ${c.to>=2026?'today':yr(c.to)}${c.there?', if a place there is named':''}`),Object.keys(e.ask).length&&'Taken for granted unless you say otherwise: '+Object.entries(e.ask).map(([k,v])=>`${k} ${v}`).join(', ')].filter(Boolean).join('\n'))},
+ edit:async()=>{const{url}=await require('../editor/server.cjs').serve({port:o.port!=null?+o.port:4870,log:m=>console.error(m)});console.log(`The editor is at ${url} (this computer only). Ctrl C stops it.`);if(o.open)require('node:child_process').spawn(process.platform==='darwin'?'open':process.platform==='win32'?'explorer':'xdg-open',[url],{stdio:'ignore',detached:true}).unref()},
+ options:()=>console.log(`Lights: ${limner.lights().join(', ')}\nBackgrounds: ${limner.backgrounds().join(', ')}, or a colour like #6b2f2a\nMedia: ${limner.media().join(', ')}\nShapes: sheet, square, wide`)}
+;(async()=>{if(!run[cmd]){console.error(`There is no "${cmd}".\n\n${HELP}`);process.exit(2)}await run[cmd]()})().catch(e=>{console.error(e.message);process.exit(1)})

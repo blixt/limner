@@ -1,0 +1,2 @@
+/* What the page of the editor consists of that can be tried without one: packed by test/editor.test.cjs as one program, with a document that holds nothing. */
+module.exports={start:require('../editor/app/start.js'),search:require('../editor/app/search.js'),chance:require('../editor/app/chance.js'),store:require('../editor/app/store.js'),M:require('../editor/app/model.js'),T:require('../editor/app/parts.js'),rules:require('../editor/app/rules.js'),ART:require('../editor/app/skinart.js'),SKIN:require('../editor/app/pierced.js')}

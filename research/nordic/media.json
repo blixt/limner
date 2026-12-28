@@ -1,0 +1,2384 @@
+[
+ {
+  "id": "panel_oil",
+  "from": 1450,
+  "to": 1605,
+  "weight": 1.0,
+  "for": "any",
+  "support": {
+   "colour": "#8a6a45",
+   "texture": "oak, beech or alder board with a white chalk-glue ground, sanded smooth: no weave, no visible wood grain in the painted area",
+   "kind": "wood panel"
+  },
+  "ground": "#4c3e3a",
+  "palette": [
+   {
+    "name": "lit flesh",
+    "hex": "#b47e65",
+    "use": "forehead and nose; smooth, almost shadowless"
+   },
+   {
+    "name": "cheek",
+    "hex": "#be846d",
+    "use": "small warm rise, no rouge disc"
+   },
+   {
+    "name": "pale female flesh",
+    "hex": "#c79c8b",
+    "use": "women; Kitscher type, lifted from its dark exposure"
+   },
+   {
+    "name": "jaw shadow",
+    "hex": "#795f4b",
+    "use": "thin grey-brown at jaw and socket"
+   },
+   {
+    "name": "linen",
+    "hex": "#c9c0ae",
+    "use": "cap, collar, shirt"
+   },
+   {
+    "name": "red",
+    "hex": "#6f2f24",
+    "use": "sleeve, lining, prayer beads only"
+   },
+   {
+    "name": "chain ochre",
+    "hex": "#8c6a38",
+    "use": "drawn as raised dots, never as a gold gradient"
+   },
+   {
+    "name": "blue ground",
+    "hex": "#62908d",
+    "use": "alternative ground, azurite type, men c. 1530-40"
+   },
+   {
+    "name": "green ground",
+    "hex": "#23281a",
+    "use": "alternative ground"
+   }
+  ],
+  "black": "#131311",
+  "white": "#d3c0ad",
+  "maxChroma": {
+   "skin": 30,
+   "cloth": 36,
+   "blue": 18,
+   "ground": 19
+  },
+  "background": "One flat, matte colour: mauve-brown wall (default), near-black green or dull blue-green. A thin lighter halo of slightly different paint follows the head. Optional small roman capitals in muted ochre on the wall. No landscape needed, no gradient.",
+  "light": "Soft, frontal, from slightly left; face spans only 15-20 L*. No cast shadow on the wall.",
+  "marks": {
+   "faceCm": [
+    9,
+    17
+   ],
+   "contour": {
+    "width": [
+     0.004,
+     0.008
+    ],
+    "where": "nose, lids, lips, jaw",
+    "colour": "#5a4a3e"
+   },
+   "strokeWidth": [
+    0.002,
+    0.005
+   ],
+   "hatch": {
+    "angleDeg": [
+     40,
+     60
+    ],
+    "pitch": 0.012,
+    "where": "temple and cheek shadow only, barely seen"
+   },
+   "hair": "single drawn hairs, 1 px at 300 px face, over a flat mass",
+   "cloth": "near-flat black with folds only 3-6 L* lighter; blackwork and chain carry the detail",
+   "edges": "crisp all round",
+   "flesh": "blended smooth, then lines drawn on top"
+  },
+  "ageing": {
+   "coloursAlreadyAged": true,
+   "varnish": "thin, clear to pale straw",
+   "craquelure": {
+    "type": "closed polygon net c. 1490, right-angled brickwork by 1545",
+    "cellsPerFace": [
+     33,
+     42
+    ],
+    "deltaL": [
+     2,
+     4
+    ],
+    "where": "light flesh and linen; almost none in black"
+   },
+   "grainSdL": 0.8,
+   "toningSdL": 1.0,
+   "specks": [
+    3,
+    10
+   ],
+   "edge": "rubbed 1 % strip, a dark line at one side"
+  },
+  "avoid": [
+   "cast shadow or soft-focus backdrop",
+   "brown sepia wash over the whole picture",
+   "canvas weave",
+   "bright blue above C* 18",
+   "catchlights larger than a dot"
+  ],
+  "refs": [
+   "media-early/panel5_cranach1532.jpg",
+   "media-early/panel2_kitscher1545.jpg",
+   "media-early/panel1_germany1490.jpg",
+   "media-early/panel4_cranach1538.jpg"
+  ],
+  "basis": "Flesh, ground, black and cracks measured on five panels. Farmers were not painted singly before 1600; for them this is a stylisation. The pale female flesh is an adjusted value."
+ },
+ {
+  "id": "oil_dark_ground",
+  "from": 1590,
+  "to": 1720,
+  "weight": 3.0,
+  "for": "any",
+  "support": {
+   "colour": "#5a4632",
+   "texture": "plain linen 12-16 threads/cm, about 230-300 threads across a life-size face: a fine irregular grain, slightly stronger horizontally",
+   "kind": "canvas"
+  },
+  "ground": "#25201d",
+  "palette": [
+   {
+    "name": "lit flesh",
+    "hex": "#cfab86",
+    "use": "forehead, nose ridge; thick opaque paint"
+   },
+   {
+    "name": "cheek",
+    "hex": "#be7b4d",
+    "use": "men; women #c19473"
+   },
+   {
+    "name": "rouge",
+    "hex": "#b46a4e",
+    "use": "lips and one small cheek touch"
+   },
+   {
+    "name": "flesh shadow",
+    "hex": "#6c4722",
+    "use": "far cheek, socket, jaw: thin, warm orange-brown, never grey"
+   },
+   {
+    "name": "beard and hair brown",
+    "hex": "#835834",
+    "use": "light strokes over the bare ground"
+   },
+   {
+    "name": "linen",
+    "hex": "#baad96",
+    "use": "ruff, collar; lights #d8c8ae"
+   },
+   {
+    "name": "cloth black",
+    "hex": "#1a1714",
+    "use": "folds only 4-8 L* lighter"
+   },
+   {
+    "name": "dull red",
+    "hex": "#642118",
+    "use": "one drape or lining at most"
+   },
+   {
+    "name": "brown cloth",
+    "hex": "#4a3322",
+    "use": "rural jackets, homespun"
+   }
+  ],
+  "black": "#0e0c0d",
+  "white": "#d8c8ae",
+  "maxChroma": {
+   "skin": 42,
+   "cloth": 44,
+   "blue": 12,
+   "ground": 13
+  },
+  "background": "Near-black warm brown, L* 7-19, slightly lighter on the shadow side of the head. Optional painted oval stone window whose corners are only 2-4 L* from the field.",
+  "light": "One high source from the viewer's left; nose shadow falls right; far cheek 20-39 L* darker. 60-85 % of the picture is below L* 20.",
+  "marks": {
+   "faceCm": [
+    17,
+    20
+   ],
+   "strokeWidth": [
+    0.02,
+    0.06
+   ],
+   "strokePitch": [
+    0.02,
+    0.05
+   ],
+   "contour": {
+    "width": 0,
+    "where": "lost edges on the shadow side; firm edge on the lit side"
+   },
+   "hair": "curved light strokes over bare brown ground, soft outer edge",
+   "cloth": "broad thin dark, three to six long lighter fold strokes",
+   "linen": "each ruff pleat a separate loaded stroke; lace dabbed, never drawn thread by thread",
+   "impasto": "forehead, nose ridge, linen lights only",
+   "edges": "mixed: some lost"
+  },
+  "ageing": {
+   "coloursAlreadyAged": true,
+   "varnish": "for fresh colours multiply linear RGB by .90*(1,.91,.77); 1 in 5 use .75*(1,.89,.50)",
+   "craquelure": {
+    "type": "orthogonal, slightly jagged islands",
+    "cellsPerFace": [
+     18,
+     25
+    ],
+    "deltaL": [
+     2,
+     7
+    ],
+    "where": "flesh and linen; lost in darks"
+   },
+   "grainSdL": [
+    1.2,
+    3.8
+   ],
+   "toningSdL": 1.5,
+   "specks": [
+    3,
+    10
+   ],
+   "edge": "frame rub 1-2 %, occasional stretcher line"
+  },
+  "avoid": [
+   "black that is neutral digital #000",
+   "one even crack texture over everything",
+   "grey flesh shadows",
+   "glowing rim light",
+   "white above #dcd0ba"
+  ],
+  "refs": [
+   "media-early/oil17_4_c1650.jpg",
+   "media-early/oil17_2_1635.jpg",
+   "norway/p_1725.jpg",
+   "media-early/oil17_5_c1685.jpg",
+   "media-early/oil17_1_c1610.jpg"
+  ],
+  "basis": "Measured on five oils plus one Norwegian of 1725. The ground colour under the paint is inferred from Dutch and English analyses."
+ },
+ {
+  "id": "engraving",
+  "from": 1590,
+  "to": 1800,
+  "weight": 1.0,
+  "for": "clergy, town",
+  "support": {
+   "colour": "#e6dcd0",
+   "texture": "laid paper, soft, faint ribbing about 7 lines/cm",
+   "kind": "paper"
+  },
+  "ground": "#e6dcd0",
+  "palette": [
+   {
+    "name": "ink",
+    "hex": "#35302e",
+    "use": "all lines; one ink only"
+   },
+   {
+    "name": "dense ink",
+    "hex": "#24231c",
+    "use": "deepest crossings"
+   },
+   {
+    "name": "sheet",
+    "hex": "#e9e0d8",
+    "use": "bare paper, lit cheek"
+   },
+   {
+    "name": "toned sheet",
+    "hex": "#d9cbbf",
+    "use": "alternative sheet, 1 in 3"
+   },
+   {
+    "name": "plate tone",
+    "hex": "#ddd2c6",
+    "use": "inside the plate mark"
+   }
+  ],
+  "black": "#24231c",
+  "white": "#e9e0d8",
+  "maxChroma": {
+   "skin": 10,
+   "cloth": 10,
+   "ground": 10
+  },
+  "background": "Ruled cross-lines at 0 and 90 degrees behind the head, inside an oval or stone niche. Plinth may stay blank. No real names or invented lettering.",
+  "light": "From the left; lit cheek is empty paper; darkness comes from thicker lines, not closer ones.",
+  "marks": {
+   "faceCm": [
+    1.9,
+    4.5
+   ],
+   "strokeWidth": [
+    0.004,
+    0.012
+   ],
+   "strokePitch": [
+    0.015,
+    0.021
+   ],
+   "linesPerFace": {
+    "background": [
+     47,
+     50
+    ],
+    "flesh": [
+     55,
+     65
+    ],
+    "cloth": [
+     45,
+     55
+    ]
+   },
+   "angleDeg": {
+    "background": [
+     0,
+     90
+    ],
+    "flesh": "follows the form, second set crosses at 30-45",
+    "cloth": "two sets crossing at about 42"
+   },
+   "flesh": "bare paper, then rows of dots and short dashes, then single curved lines, then crossings",
+   "hair": "bundles of parallel S-curves",
+   "line": "swells and tapers, never constant width",
+   "minFacePx": 220,
+   "belowMin": "render as smooth tone from the same ramp; do not thin out to coarse lines"
+  },
+  "ageing": {
+   "coloursAlreadyAged": true,
+   "grainSdL": 1.0,
+   "toningSdL": 0.8,
+   "foxing": {
+    "sheets": 0.2,
+    "count": [
+     3,
+     8
+    ],
+    "sizeOfHeight": [
+     0.002,
+     0.005
+    ],
+    "deltaL": [
+     2,
+     4
+    ]
+   },
+   "edge": "1-3 L* darker over the outer 1-2 %",
+   "plateMark": "half the time: 1-2 px bevel, 3-5 L*; margin 2-3 %"
+  },
+  "avoid": [
+   "halftone dots",
+   "uniform vector line width",
+   "coarse hatching filter",
+   "moire at small size",
+   "sepia ink"
+  ],
+  "refs": [
+   "media-early/eng2_1664.jpg",
+   "media-early/eng1_1593.jpg",
+   "ranks/c_se_1649.jpg",
+   "media-early/eng3_1757.jpg"
+  ],
+  "basis": "Line counts by Fourier peak on the 1757 plate; tones measured on three. Engraved likenesses are documented for clergy and gentry only."
+ },
+ {
+  "id": "chalk_laid",
+  "from": 1590,
+  "to": 1810,
+  "weight": 2.5,
+  "for": "rural, child, any",
+  "support": {
+   "colour": "#91866e",
+   "texture": "laid paper: ribs about 7 lines/cm show through every rubbed mass as a fine grid; chalk sits on the tops",
+   "kind": "toned paper"
+  },
+  "ground": "#91866e",
+  "palette": [
+   {
+    "name": "black chalk",
+    "hex": "#464337",
+    "use": "hair, eyes, contours of cloth"
+   },
+   {
+    "name": "half tone",
+    "hex": "#6b6353",
+    "use": "stumped shadow"
+   },
+   {
+    "name": "red chalk",
+    "hex": "#8f6550",
+    "use": "cheek, lips, nose tip, ear: a light rub"
+   },
+   {
+    "name": "red chalk accent",
+    "hex": "#77503b",
+    "use": "lip line, nostril"
+   },
+   {
+    "name": "white chalk",
+    "hex": "#beb59d",
+    "use": "brow, nose ridge, collar; under 5 % of the area"
+   },
+   {
+    "name": "buff sheet",
+    "hex": "#dfc5a4",
+    "use": "alternative sheet with red chalk alone"
+   }
+  ],
+  "black": "#464337",
+  "white": "#beb59d",
+  "maxChroma": {
+   "skin": 26,
+   "cloth": 16,
+   "blue": 0,
+   "ground": 22
+  },
+  "background": "Bare sheet with a few open parallel strokes, denser beside the shadow cheek. The figure fades out at mid-chest.",
+  "light": "From the left, gentle: bare paper is the half-light, white chalk the light.",
+  "marks": {
+   "faceCm": [
+    5,
+    12
+   ],
+   "strokeWidth": [
+    0.005,
+    0.012
+   ],
+   "strokePitch": [
+    0.025,
+    0.075
+   ],
+   "strokeAngleDeg": [
+    14,
+    45
+   ],
+   "angleJitterDeg": 12,
+   "contour": {
+    "width": [
+     0.005,
+     0.01
+    ],
+    "where": "broken; none on the lit side"
+   },
+   "flesh": "stumped lightly, then short strokes; bare paper for lights",
+   "hair": "loose curled lines over a rubbed mass",
+   "cloth": "outline and a few folds, colour noted by nothing but tone"
+  },
+  "ageing": {
+   "coloursAlreadyAged": true,
+   "note": "sheet was probably bluer or greyer; keep it greige",
+   "grainSdL": [
+    1.5,
+    2.3
+   ],
+   "toningSdL": 1.0,
+   "foxing": {
+    "sheets": 0.2,
+    "count": [
+     3,
+     8
+    ],
+    "sizeOfHeight": [
+     0.002,
+     0.005
+    ],
+    "deltaL": [
+     3,
+     5
+    ]
+   },
+   "rubbing": "darks slightly smeared, 2-4 L* lighter in patches",
+   "edge": "1-3 L* darker over the outer 1-2 %",
+   "matLine": {
+    "sheets": 0.25,
+    "width": 0.007,
+    "deltaL": [
+     3,
+     5
+    ]
+   }
+  },
+  "avoid": [
+   "clear blue paper",
+   "crimson red",
+   "white paper",
+   "solid black fills",
+   "colour in the clothes"
+  ],
+  "refs": [
+   "media-check/cma_1923.80.jpg",
+   "media-early/red1_boy1750.jpg",
+   "media-check/cma_2008.406.jpg"
+  ],
+  "basis": "Measured on Italian and French sheets; no Nordic chalk portrait of a farmer was found, so its use for rural sitters is an inference."
+ },
+ {
+  "id": "oil_provincial",
+  "from": 1700,
+  "to": 1800,
+  "weight": 3.0,
+  "for": "any",
+  "support": {
+   "colour": "#6b5138",
+   "texture": "plain linen, about 230-300 threads across a life-size face; grain reads in midtones",
+   "kind": "canvas"
+  },
+  "ground": "#372f24",
+  "palette": [
+   {
+    "name": "lit flesh, men",
+    "hex": "#c9a071",
+    "use": "forehead; ruddy sitters"
+   },
+   {
+    "name": "lit flesh, women",
+    "hex": "#ddcaaa",
+    "use": "chalk-white face, slightly green half-shadow"
+   },
+   {
+    "name": "cheek, men",
+    "hex": "#c08050",
+    "use": "warm patch, soft edge"
+   },
+   {
+    "name": "cheek, women",
+    "hex": "#dcb794",
+    "use": "small"
+   },
+   {
+    "name": "lips",
+    "hex": "#a85a40",
+    "use": "orange-pink, small mouth"
+   },
+   {
+    "name": "flesh shadow",
+    "hex": "#704126",
+    "use": "far cheek, jaw"
+   },
+   {
+    "name": "linen",
+    "hex": "#c2b094",
+    "use": "cravat, kerchief, cap; under varnish #b8ad83"
+   },
+   {
+    "name": "grey wig",
+    "hex": "#8f8b7e",
+    "use": "brown-grey mass, light loose curls"
+   },
+   {
+    "name": "coat brown-black",
+    "hex": "#2c251d",
+    "use": "commonest coat"
+   },
+   {
+    "name": "homespun grey",
+    "hex": "#5d5a50",
+    "use": "rural coat"
+   },
+   {
+    "name": "dull blue",
+    "hex": "#3c4550",
+    "use": "coat or bodice; reads blue-black"
+   },
+   {
+    "name": "dull red",
+    "hex": "#5e2a1b",
+    "use": "waistcoat or drape; lights #82402c"
+   }
+  ],
+  "black": "#14110d",
+  "white": "#ddd1bb",
+  "maxChroma": {
+   "skin": 42,
+   "cloth": 40,
+   "blue": 14,
+   "green": 18,
+   "ground": 14
+  },
+  "background": "Brown-olive #2e2b25-#4a433d with a lighter patch beside the face. Rarely a dull storm sky or a red-brown curtain at one edge.",
+  "light": "From the viewer's left; three readable steps: lit plane, warm cheek, brown shadow. One white tick on the nose and one dot per eye.",
+  "marks": {
+   "faceCm": [
+    17,
+    20
+   ],
+   "strokeWidth": [
+    0.015,
+    0.05
+   ],
+   "strokePitch": [
+    0.02,
+    0.05
+   ],
+   "contour": {
+    "width": [
+     0.004,
+     0.008
+    ],
+    "where": "upper lid, nose wing, lip parting"
+   },
+   "flesh": "simplified planes, stiff neck, almond eyes, heavy lid line",
+   "hair": "mass first, then curved light strokes with a soft outer edge",
+   "cloth": "dark body colour, long tapering chalky highlight strokes at fold crests; no drawn weave",
+   "edges": "firm face, soft wig"
+  },
+  "ageing": {
+   "coloursAlreadyAged": true,
+   "varnish": "as oil_dark_ground",
+   "craquelure": {
+    "type": "orthogonal islands plus 3-6 long curved cracks across the cheek",
+    "cellsPerFace": [
+     20,
+     25
+    ],
+    "deltaL": [
+     3,
+     8
+    ],
+    "where": "flesh, linen, sky"
+   },
+   "grainSdL": [
+    1.2,
+    3.8
+   ],
+   "toningSdL": 2.2,
+   "specks": [
+    3,
+    10
+   ],
+   "edge": "frame rub 1-2 %"
+  },
+  "avoid": [
+   "royal or sky-blue cloth",
+   "scarlet for a rural sitter",
+   "smooth airbrushed cheeks",
+   "weave as a visible grid",
+   "Prussian blue before about 1725"
+  ],
+  "refs": [
+   "media-early/oil18_1.jpg",
+   "media-early/oil18_3_arenius.jpg",
+   "norway/p_aadnesm.jpg",
+   "sweden-early/speaker-1760s.jpg",
+   "media-early/oil18_5_1750.jpg"
+  ],
+  "alsoSee": [
+   {
+    "file": "media-check/dk_oldsailor_1741.jpg",
+    "licence": "public domain, 400 px preview",
+    "why": "old sailor, soft beard, dark ground"
+   }
+  ],
+  "basis": "Measured on six Swedish and four Norwegian oils. speaker-1760s shows a farmer (Speaker of the Peasant Estate)."
+ },
+ {
+  "id": "pastel_rococo",
+  "from": 1745,
+  "to": 1805,
+  "weight": 1.2,
+  "for": "town, clergy, child",
+  "support": {
+   "colour": "#8b8c84",
+   "texture": "blue or brown laid paper on a strained canvas, fully covered; the sheet shows only as cool half-tones",
+   "kind": "toned paper"
+  },
+  "ground": "#7b776a",
+  "palette": [
+   {
+    "name": "lit flesh",
+    "hex": "#e6bea8",
+    "use": "forehead; blended smooth"
+   },
+   {
+    "name": "cheek",
+    "hex": "#de9680",
+    "use": "round soft rouge patch; keep it, it is seen in all five"
+   },
+   {
+    "name": "flesh shadow",
+    "hex": "#966352",
+    "use": "far cheek"
+   },
+   {
+    "name": "lips",
+    "hex": "#b86f5d",
+    "use": "crisp small stroke"
+   },
+   {
+    "name": "powdered hair",
+    "hex": "#b9b3ab",
+    "use": "drawn dry strokes on top"
+   },
+   {
+    "name": "dark hair",
+    "hex": "#5a4d44",
+    "use": "curls, soft"
+   },
+   {
+    "name": "linen and lace",
+    "hex": "#dad4cd",
+    "use": "wavy cream line with short radiating ticks"
+   },
+   {
+    "name": "grey-blue cloth",
+    "hex": "#5a6c80",
+    "use": "coat or ribbon"
+   },
+   {
+    "name": "grey-brown cloth",
+    "hex": "#635a55",
+    "use": "coat"
+   },
+   {
+    "name": "dusty rose",
+    "hex": "#a8877c",
+    "use": "gown"
+   },
+   {
+    "name": "hat and ribbon black",
+    "hex": "#4a4a48",
+    "use": "never darker"
+   }
+  ],
+  "black": "#3a352f",
+  "white": "#dcd5cb",
+  "maxChroma": {
+   "skin": 37,
+   "cloth": 26,
+   "blue": 26,
+   "ground": 16
+  },
+  "background": "Grey-olive gradient, lighter beside the shadow cheek; about 1 in 4 a dull blue-grey sky turning tan below.",
+  "light": "From the left, soft; the shadow cheek stays above L* 45. Nothing below L* 20.",
+  "marks": {
+   "faceCm": [
+    13,
+    20
+   ],
+   "strokeWidth": [
+    0.006,
+    0.012
+   ],
+   "strokePitch": [
+    0.02,
+    0.03
+   ],
+   "flesh": "stumped smooth, no strokes left except accents",
+   "hair": "dry strokes over a soft mass",
+   "cloth": "rubbed body colour with a few firm chalk strokes at folds",
+   "edges": "soft everywhere except lace, lips and lids",
+   "surface": "matte, no gloss, no cracks"
+  },
+  "ageing": {
+   "coloursAlreadyAged": true,
+   "note": "blue paper browns; pinks fade a little",
+   "grainSdL": [
+    0.8,
+    1.7
+   ],
+   "toningSdL": 2.0,
+   "specks": {
+    "count": [
+     10,
+     30
+    ],
+    "colour": "#5c5348"
+   },
+   "rubbing": "one or two dull patches",
+   "edge": "dusty line under the frame, 1 %"
+  },
+  "avoid": [
+   "candy pink",
+   "clear sky blue above C* 26",
+   "varnish shine",
+   "craquelure",
+   "black outlines"
+  ],
+  "refs": [
+   "media-early/pastel3_lundberg.jpg",
+   "media-early/pastel5_danish1792.jpg",
+   "media-early/pastel2_1780.jpg",
+   "media-early/pastel1_1779.jpg"
+  ],
+  "basis": "Measured on four Swedish-owned pastels and one Danish. No evidence for farmers."
+ },
+ {
+  "id": "silhouette",
+  "from": 1775,
+  "to": 1845,
+  "weight": 1.2,
+  "for": "any",
+  "support": {
+   "colour": "#eee5d4",
+   "texture": "cream laid or wove paper, very quiet surface",
+   "kind": "paper"
+  },
+  "ground": "#e6dac8",
+  "palette": [
+   {
+    "name": "cut paper",
+    "hex": "#2b2c30",
+    "use": "figure, matte"
+   },
+   {
+    "name": "ink or soot",
+    "hex": "#1a1a1c",
+    "use": "alternative figure"
+   },
+   {
+    "name": "sheet",
+    "hex": "#eee5d4",
+    "use": "mount"
+   },
+   {
+    "name": "blue-grey sheet",
+    "hex": "#d6d5cf",
+    "use": "printed oval mount, 1 in 4"
+   },
+   {
+    "name": "etched frame line",
+    "hex": "#4a4742",
+    "use": "oval border"
+   },
+   {
+    "name": "shell gold",
+    "hex": "#86714a",
+    "use": "hair and collar lines, after 1805, at most 1 in 6"
+   },
+   {
+    "name": "tan stain",
+    "hex": "#d9c7a8",
+    "use": "one or two"
+   }
+  ],
+  "black": "#19191b",
+  "white": "#f1e9d7",
+  "maxChroma": {
+   "skin": 3,
+   "cloth": 3,
+   "ground": 13
+  },
+  "background": "Empty sheet, or a thin etched oval frame with a blank tablet.",
+  "light": "None: one flat shape. All dress information sits in the outline.",
+  "marks": {
+   "faceCm": [
+    2.2,
+    3.0
+   ],
+   "profile": "strict left or right profile",
+   "edge": "scissor facets, slight irregularity; a 1 px lighter lift shadow on one side",
+   "base": "bust ends in one scooped curve, or two arcs meeting in a point",
+   "detail": "pigtail bow, cap edge, frill as scallops or a row of tiny holes, one eyelash; hollow-cut type adds hair wisps in ink",
+   "surface": "faint brush streaks, small scuffs, L* varies 1-2"
+  },
+  "ageing": {
+   "coloursAlreadyAged": true,
+   "grainSdL": 0.5,
+   "toningSdL": 0.4,
+   "stains": {
+    "count": [
+     1,
+     2
+    ],
+    "deltaL": [
+     1,
+     2
+    ],
+    "deltaC": [
+     3,
+     8
+    ]
+   },
+   "foxing": {
+    "sheets": 0.4,
+    "count": [
+     2,
+     6
+    ],
+    "sizeOfHeight": [
+     0.002,
+     0.004
+    ],
+    "deltaL": [
+     4,
+     8
+    ]
+   },
+   "edge": "soft corner wear, faint glue shadow"
+  },
+  "avoid": [
+   "pure black vector shape with perfect edge",
+   "facial features inside the shape",
+   "three-quarter view",
+   "drop shadow",
+   "white paper"
+  ],
+  "refs": [
+   "media-early/sil4_1791.jpg",
+   "media-early/sil1_german.jpg",
+   "media-early/sil3_hollowcut.jpg",
+   "media-early/sil2_etchedframe.jpg"
+  ],
+  "alsoSee": [
+   {
+    "file": "media-check/se_silhouette_gm.jpg",
+    "licence": "public domain mark",
+    "why": "Gothenburg, 1790s, painted on glass over blue-grey"
+   },
+   {
+    "file": "media-check/no_farmer_profile_oil.jpg",
+    "licence": "public domain mark",
+    "why": "later oil copied from a farmer's silhouette: proves the custom, not a period oil"
+   }
+  ],
+  "basis": "Tones and sizes measured on four sheets. Use sparingly where the clothing must be readable."
+ },
+ {
+  "id": "pencil_wash",
+  "from": 1790,
+  "to": 1855,
+  "weight": 3.0,
+  "for": "any",
+  "support": {
+   "colour": "#e0c8a5",
+   "texture": "smooth wove or fine laid paper, faint fibre",
+   "kind": "paper"
+  },
+  "ground": "#e0c8a5",
+  "palette": [
+   {
+    "name": "graphite",
+    "hex": "#686152",
+    "use": "hair lines, contours"
+   },
+   {
+    "name": "lit flesh",
+    "hex": "#dcbd9c",
+    "use": "paper plus a thin warm wash"
+   },
+   {
+    "name": "cheek",
+    "hex": "#d6a988",
+    "use": "fine red-brown strokes"
+   },
+   {
+    "name": "lips",
+    "hex": "#ad7963",
+    "use": "one touch"
+   },
+   {
+    "name": "cool half-shadow",
+    "hex": "#8f8f86",
+    "use": "temple, jaw: blue-grey strokes"
+   },
+   {
+    "name": "coat wash",
+    "hex": "#665c50",
+    "use": "flat grey-brown, two or three darker folds"
+   },
+   {
+    "name": "dull blue wash",
+    "hex": "#77808a",
+    "use": "coat or dress, thin"
+   },
+   {
+    "name": "dull brown-red wash",
+    "hex": "#8a6757",
+    "use": "shawl, thin"
+   },
+   {
+    "name": "white gouache",
+    "hex": "#efe3cd",
+    "use": "cravat, cap; traces only"
+   },
+   {
+    "name": "clean sheet",
+    "hex": "#ece4d5",
+    "use": "alternative sheet, 1 in 3"
+   }
+  ],
+  "black": "#48433b",
+  "white": "#efe3cd",
+  "maxChroma": {
+   "skin": 28,
+   "cloth": 22,
+   "blue": 9,
+   "ground": 22
+  },
+  "background": "Empty sheet, or a thin pencil oval with a very pale grey wash inside. Sketch fades out below the chest.",
+  "light": "From the left, light and even; the sheet is the light.",
+  "marks": {
+   "faceCm": [
+    3,
+    7
+   ],
+   "strokeWidth": [
+    0.004,
+    0.01
+   ],
+   "strokePitch": [
+    0.012,
+    0.025
+   ],
+   "strokeAngleDeg": [
+    35,
+    65
+   ],
+   "angleJitterDeg": 12,
+   "contour": {
+    "width": [
+     0.004,
+     0.007
+    ],
+    "where": "thin, broken"
+   },
+   "flesh": "fine parallel strokes; colour lives in the face",
+   "hair": "separate pencil lines following the lock",
+   "cloth": "one flat wash with a drying edge, then a few pencil lines",
+   "edges": "open lower edge"
+  },
+  "ageing": {
+   "coloursAlreadyAged": true,
+   "note": "reds and blues of the washes have faded by a quarter",
+   "grainSdL": [
+    0.6,
+    1.5
+   ],
+   "toningSdL": 1.5,
+   "foxing": {
+    "sheets": 0.2,
+    "count": [
+     3,
+     10
+    ],
+    "sizeOfHeight": [
+     0.002,
+     0.006
+    ],
+    "deltaL": [
+     3,
+     5
+    ]
+   },
+   "matLine": {
+    "sheets": 0.3,
+    "width": 0.007,
+    "deltaL": [
+     3,
+     5
+    ]
+   },
+   "edge": "1-3 L* darker"
+  },
+  "avoid": [
+   "saturated modern watercolour",
+   "wet-in-wet blooms as decoration",
+   "even black outline",
+   "white paper",
+   "splashes"
+  ],
+  "refs": [
+   "media-early/wash1_1805.jpg",
+   "media-check/cma_1938.63.jpg",
+   "media-early/wash2_1832.jpg"
+  ],
+  "basis": "Measured on two watercolour-and-pencil sheets and one pencil sheet, all English. The Swedish war archive lists pencil portraits of unidentified men, women and children from 1832-47, but the scans could not be opened."
+ },
+ {
+  "id": "oil_naive",
+  "from": 1790,
+  "to": 1880,
+  "weight": 2.0,
+  "for": "rural, town, child",
+  "support": {
+   "colour": "#7a5236",
+   "texture": "coarse uneven linen; bumps catch light, paint rubbed off the thread tops as tiny pale flecks",
+   "kind": "canvas"
+  },
+  "ground": "#4a2b1a",
+  "palette": [
+   {
+    "name": "lit flesh",
+    "hex": "#c99a70",
+    "use": "flat, slightly orange"
+   },
+   {
+    "name": "cheek",
+    "hex": "#bd7a50",
+    "use": "hard-edged warm patch"
+   },
+   {
+    "name": "lips",
+    "hex": "#a45c45",
+    "use": "flat, outlined"
+   },
+   {
+    "name": "flesh shadow",
+    "hex": "#7f4a2a",
+    "use": "one band down the far side"
+   },
+   {
+    "name": "linen",
+    "hex": "#d3c6a7",
+    "use": "ruffled shirt, cap; blue-grey folds"
+   },
+   {
+    "name": "grey coat",
+    "hex": "#8b7c62",
+    "use": "grey wool seen through old varnish"
+   },
+   {
+    "name": "checked waistcoat",
+    "hex": "#a8a589",
+    "use": "blue-white check, now grey-green"
+   },
+   {
+    "name": "black-brown coat",
+    "hex": "#231d17",
+    "use": "Sunday coat after about 1830"
+   },
+   {
+    "name": "dull green",
+    "hex": "#4a4d38",
+    "use": "dress or waistcoat"
+   },
+   {
+    "name": "brick red",
+    "hex": "#823329",
+    "use": "shawl or bodice; one item only"
+   }
+  ],
+  "black": "#15110c",
+  "white": "#d3c6a7",
+  "maxChroma": {
+   "skin": 40,
+   "cloth": 41,
+   "blue": 12,
+   "green": 16,
+   "ground": 34
+  },
+  "background": "Flat red-brown or dark brown-black, brushed unevenly, faintly lighter round the head. From about 1830 also grey-brown.",
+  "light": "Frontal to slightly left; one simple shadow side.",
+  "marks": {
+   "faceCm": [
+    16,
+    20
+   ],
+   "strokeWidth": [
+    0.008,
+    0.03
+   ],
+   "strokePitch": [
+    0.015,
+    0.04
+   ],
+   "contour": {
+    "width": [
+     0.006,
+     0.012
+    ],
+    "where": "lids, iris rim, nose, lips, collar"
+   },
+   "flesh": "flat planes, symmetrical almond eyes set a little too large, dark ring round the iris",
+   "hair": "separate comma curls or flat strands on a dark mass",
+   "cloth": "slab-like folds, buttons painted one by one, each slightly different",
+   "proportion": "head large for the shoulders; hands omitted",
+   "edges": "hard"
+  },
+  "ageing": {
+   "coloursAlreadyAged": true,
+   "varnish": "old, yellow: greys read beige, blues read grey-green",
+   "craquelure": {
+    "type": "fine wave-like horizontal hairlines",
+    "cellsPerFace": [
+     18,
+     28
+    ],
+    "deltaL": [
+     2,
+     7
+    ],
+    "where": "face, linen"
+   },
+   "grainSdL": [
+    2.7,
+    5.0
+   ],
+   "toningSdL": 2.5,
+   "specks": {
+    "count": [
+     10,
+     40
+    ],
+    "colour": "#cdbd9e"
+   },
+   "edge": "small losses at the edges"
+  },
+  "avoid": [
+   "cute folk-art cartoon",
+   "flat poster colour",
+   "clear orange skin (the 1810 scan is over-warm: keep C* under 40)",
+   "neat vector buttons",
+   "gradient backdrop"
+  ],
+  "refs": [
+   "media-late/oil1_1886_nafveqvarn.jpg",
+   "media-check/dk_oldsailor_kms3575.jpg",
+   "norway/p_1832.jpg"
+  ],
+  "alsoSee": [
+   {
+    "file": "media-check/no_farmer_1810.jpg",
+    "licence": "painting out of copyright; photograph CC BY-SA 4.0",
+    "why": "THE model: a Norwegian farmer by a country painter, inscribed 1810. Copy drawing and surface, not its inflated orange"
+   }
+  ],
+  "basis": "Surface and design from the 1810 farmer; colours lowered from it and cross-checked with the 1886 provincial oil. dk_oldsailor_kms3575 is a black-and-white photograph of the painting: use for form only."
+ },
+ {
+  "id": "lithograph",
+  "from": 1822,
+  "to": 1885,
+  "weight": 1.5,
+  "for": "clergy, town",
+  "support": {
+   "colour": "#e6dccf",
+   "texture": "smooth cream wove paper",
+   "kind": "paper"
+  },
+  "ground": "#e6dccf",
+  "palette": [
+   {
+    "name": "ink",
+    "hex": "#2a1f1b",
+    "use": "lapels, pupils, under the collar"
+   },
+   {
+    "name": "warm black",
+    "hex": "#3a2a25",
+    "use": "coat accents"
+   },
+   {
+    "name": "coat grain",
+    "hex": "#6f655c",
+    "use": "average of dense grain, L* 40-60"
+   },
+   {
+    "name": "cheek",
+    "hex": "#d7c6bc",
+    "use": "sparse grain"
+   },
+   {
+    "name": "flesh shadow",
+    "hex": "#a19894",
+    "use": "shadow side"
+   },
+   {
+    "name": "sheet",
+    "hex": "#e6dccf",
+    "use": "highlights"
+   },
+   {
+    "name": "buff tint",
+    "hex": "#dacdb2",
+    "use": "second stone, 1 in 4, after about 1840"
+   }
+  ],
+  "black": "#241a17",
+  "white": "#eae0d4",
+  "maxChroma": {
+   "skin": 12,
+   "cloth": 10,
+   "ground": 16
+  },
+  "background": "Soft crayon cloud behind the shoulders, darker beside the lit cheek, fraying into diagonal strokes; wide empty margin.",
+  "light": "From the left; face from L* 86 to 64.",
+  "marks": {
+   "faceCm": [
+    3,
+    5.5
+   ],
+   "grain": {
+    "pitch": 0.012,
+    "speck": [
+     0.003,
+     0.006
+    ],
+    "distribution": "irregular, never on a grid"
+   },
+   "strokeWidth": [
+    0.004,
+    0.008
+   ],
+   "strokeAngleDeg": [
+    125,
+    145
+   ],
+   "angleJitterDeg": 10,
+   "flesh": "grain only, almost no line; lids and lip parting get one firm crayon line",
+   "hair": "bundled curved strokes over grain",
+   "cloth": "dense grain, near-black only under lapels and collar",
+   "edges": "bust ends in loose strokes, no cut line"
+  },
+  "ageing": {
+   "coloursAlreadyAged": true,
+   "grainSdL": 0.8,
+   "toningSdL": 0.8,
+   "foxing": {
+    "sheets": 0.3,
+    "count": [
+     3,
+     12
+    ],
+    "sizeOfWidth": [
+     0.01,
+     0.04
+    ],
+    "deltaL": [
+     4,
+     5
+    ],
+    "shape": "soft blotches"
+   },
+   "edge": "1-3 L* darker"
+  },
+  "avoid": [
+   "halftone dots",
+   "regular stipple",
+   "cold grey ink",
+   "hard oval cut-out",
+   "invented lettering or real names"
+  ],
+  "refs": [
+   "media-late/litho4_nf143708.jpg",
+   "media-late/litho1_1836_blm3104.jpg",
+   "media-late/litho6_1854_cardon.jpg",
+   "media-late/litho5_1859_salmson.jpg"
+  ],
+  "alsoSee": [
+   {
+    "file": "media-late/litho3_krog_oslo.jpg",
+    "licence": "CC BY-SA 4.0",
+    "why": "best tone and grain of the group"
+   }
+  ],
+  "basis": "Measured on six prints in Swedish and Norwegian museums; the two of the 1850s have a green scanner cast, so use them for drawing only. Presses in Stockholm from 1818. No farmer found."
+ },
+ {
+  "id": "charcoal_bust",
+  "from": 1865,
+  "to": 1920,
+  "weight": 3.5,
+  "for": "rural, town, any",
+  "support": {
+   "colour": "#d3bb95",
+   "texture": "fine-toothed drawing paper or board; tooth breaks the rubbed black into specks",
+   "kind": "paper"
+  },
+  "ground": "#d3bb95",
+  "palette": [
+   {
+    "name": "charcoal",
+    "hex": "#26231b",
+    "use": "coat, pupils"
+   },
+   {
+    "name": "oval ground",
+    "hex": "#4f4735",
+    "use": "warm brown-black, stippled"
+   },
+   {
+    "name": "ground near head",
+    "hex": "#5d523d",
+    "use": "lighter breath round the head"
+   },
+   {
+    "name": "lit flesh",
+    "hex": "#c3aa84",
+    "use": "practically the bare sheet"
+   },
+   {
+    "name": "cheek",
+    "hex": "#b39b74",
+    "use": "light rub"
+   },
+   {
+    "name": "flesh shadow",
+    "hex": "#7d6b50",
+    "use": "sockets, under lip, jaw"
+   },
+   {
+    "name": "hair grey",
+    "hex": "#3f3b31",
+    "use": "combed strokes, cooler than the ground"
+   },
+   {
+    "name": "white chalk",
+    "hex": "#d9c9a8",
+    "use": "collar edge, one lift on the brow"
+   }
+  ],
+  "black": "#211f15",
+  "white": "#dcc8a4",
+  "maxChroma": {
+   "skin": 27,
+   "cloth": 14,
+   "ground": 28
+  },
+  "background": "Two types. Oval (about 60 %): dark stippled oval, width:height .73, clean dark line, tan sheet outside with a thin ruled border. Open (about 40 %): bare tan sheet with slanting hatching behind the shoulders.",
+  "light": "Soft, from the left; oval type 8-15 L* between cheeks, open type 20-30.",
+  "marks": {
+   "faceCm": [
+    11,
+    20
+   ],
+   "stipple": {
+    "size": [
+     0.004,
+     0.008
+    ],
+    "pitch": [
+     0.008,
+     0.012
+    ],
+    "where": "ground, coat"
+   },
+   "strokeWidth": [
+    0.006,
+    0.03
+   ],
+   "strokePitch": [
+    0.02,
+    0.03
+   ],
+   "strokeAngleDeg": [
+    25,
+    45
+   ],
+   "angleJitterDeg": 15,
+   "contour": {
+    "width": [
+     0.004,
+     0.008
+    ],
+    "where": "lids, nostril, lip parting, ear"
+   },
+   "flesh": "shadows built from visible short strokes, then partly rubbed; paper left for lights",
+   "hair": "fine parallel combed strokes; soft line where hair meets forehead",
+   "cloth": "nearly flat dark with a few lapel lines; collar is bare paper",
+   "edges": "coat edge firm, lower edge open or cut by the oval"
+  },
+  "ageing": {
+   "coloursAlreadyAged": true,
+   "grainSdL": [
+    2.4,
+    4.3
+   ],
+   "toningSdL": 2.0,
+   "foxing": {
+    "sheets": 0.2,
+    "count": [
+     1,
+     4
+    ],
+    "sizeOfHeight": [
+     0.002,
+     0.004
+    ],
+    "deltaL": [
+     4,
+     8
+    ]
+   },
+   "edge": "browner over the outer 2 %",
+   "matLine": {
+    "sheets": 0.25,
+    "width": 0.008,
+    "deltaL": [
+     3,
+     5
+    ]
+   },
+   "rubbing": "darks lifted 2-4 L* in one or two places"
+  },
+  "avoid": [
+   "photographic smoothness or lens blur",
+   "tracing a photograph: this type often sat on a faint enlargement, so always show strokes and tooth in the face",
+   "sepia vignette",
+   "pure black",
+   "studio props"
+  ],
+  "refs": [
+   "media-check/cma_1944.8.jpg",
+   "media-late/charcoal1_1865_75.jpg",
+   "media-late/charcoal2_blackcrayon_1880s.jpg"
+  ],
+  "alsoSee": [
+   {
+    "file": "media-late/crayon1_glomdal_m.jpg",
+    "licence": "CC BY-SA 4.0",
+    "why": "the Norwegian home oval, man"
+   },
+   {
+    "file": "media-late/crayon2_glomdal_f.jpg",
+    "licence": "CC BY-SA 4.0",
+    "why": "same, woman"
+   },
+   {
+    "file": "media-late/pencil1_farmer_slm274323.jpg",
+    "licence": "CC BY-SA 4.0",
+    "why": "Swedish farmer; shows the over-photographic look to avoid"
+   }
+  ],
+  "basis": "Oval tones measured on the Norwegian pair; hand and tooth from the Cleveland heads. Selling of such portraits to Scandinavian farms is not documented in any text found."
+ },
+ {
+  "id": "graphite",
+  "from": 1830,
+  "to": 1955,
+  "weight": 3.0,
+  "for": "any",
+  "support": {
+   "colour": "#e2d0b0",
+   "texture": "smooth to slightly toothed wove paper",
+   "kind": "paper"
+  },
+  "ground": "#e2d0b0",
+  "palette": [
+   {
+    "name": "soft graphite",
+    "hex": "#5f584a",
+    "use": "pupils, hair depths, nostril"
+   },
+   {
+    "name": "mid grey",
+    "hex": "#8c8270",
+    "use": "hair, coat"
+   },
+   {
+    "name": "light grey",
+    "hex": "#b0a392",
+    "use": "flesh shadow"
+   },
+   {
+    "name": "sheet",
+    "hex": "#e2d0b0",
+    "use": "all lights"
+   },
+   {
+    "name": "cleaner sheet",
+    "hex": "#ecdfc9",
+    "use": "alternative, 1 in 3"
+   }
+  ],
+  "black": "#59544a",
+  "white": "#ecdfc9",
+  "maxChroma": {
+   "skin": 20,
+   "cloth": 14,
+   "ground": 22
+  },
+  "background": "Empty. Head and collar finished, clothes fade out. Optional date-like scribble must stay illegible.",
+  "light": "From the left, mild; range L* 40-88, never darker than 35.",
+  "marks": {
+   "faceCm": [
+    6,
+    11
+   ],
+   "strokeWidth": [
+    0.005,
+    0.0095
+   ],
+   "strokePitch": [
+    0.022,
+    0.029
+   ],
+   "strokeAngleDeg": [
+    35,
+    65
+   ],
+   "angleJitterDeg": 14,
+   "contour": {
+    "width": [
+     0.005,
+     0.009
+    ],
+    "where": "broken, restated twice in places"
+   },
+   "flesh": "open parallel strokes, some softened; paper left for forehead and nose",
+   "hair": "long strokes following the lock, darker at the parting",
+   "cloth": "contour, collar, two or three folds, hatched half-tone",
+   "edges": "open lower edge"
+  },
+  "ageing": {
+   "coloursAlreadyAged": true,
+   "grainSdL": [
+    0.5,
+    1.3
+   ],
+   "toningSdL": 1.2,
+   "foxing": {
+    "sheets": 0.2,
+    "count": [
+     3,
+     10
+    ],
+    "sizeOfHeight": [
+     0.002,
+     0.006
+    ],
+    "deltaL": [
+     4,
+     5
+    ]
+   },
+   "matLine": {
+    "sheets": 0.25,
+    "width": 0.007,
+    "deltaL": [
+     3,
+     5
+    ]
+   },
+   "edge": "1-3 L* darker",
+   "offset": "slight grey smear beside the hair"
+  },
+  "avoid": [
+   "black below L* 35",
+   "uniform outline",
+   "smooth airbrushed shading",
+   "grey paper",
+   "perfectly parallel hatch"
+  ],
+  "refs": [
+   "media-check/cma_2002.56.jpg",
+   "media-late/pencil2_1922_slm274321.jpg",
+   "media-check/se_pencil_child.jpg",
+   "media-check/cma_1938.63.jpg"
+  ],
+  "alsoSee": [
+   {
+    "file": "media-late/crayon3_grondalen.jpg",
+    "licence": "CC BY-SA 4.0",
+    "why": "Norwegian farmer drawn from life, dated 1885: best rural model"
+   },
+   {
+    "file": "media-late/blyerts_1921_kps.jpg",
+    "licence": "CC BY 4.0",
+    "why": "Vaxjo museum, 1921, clear planes"
+   }
+  ],
+  "basis": "Measured on six sheets, 1828-1922 and one undated. Stroke figures are from the first survey; freehand pitch gives no clean Fourier peak, so keep the jitter."
+ },
+ {
+  "id": "oil_sober",
+  "from": 1870,
+  "to": 1960,
+  "weight": 2.0,
+  "for": "any",
+  "support": {
+   "colour": "#8a7a60",
+   "texture": "commercial fine canvas or board; brushwork reads more than weave",
+   "kind": "canvas"
+  },
+  "ground": "#3f3a2c",
+  "palette": [
+   {
+    "name": "lit flesh",
+    "hex": "#d2b08c",
+    "use": "forehead, nose"
+   },
+   {
+    "name": "half-tone flesh",
+    "hex": "#c1956e",
+    "use": "cheek; varnished rural type #b17e53"
+   },
+   {
+    "name": "flesh shadow",
+    "hex": "#805c46",
+    "use": "jaw, socket"
+   },
+   {
+    "name": "ear and lip red",
+    "hex": "#955843",
+    "use": "small"
+   },
+   {
+    "name": "grey ground",
+    "hex": "#545453",
+    "use": "alternative ground c. 1890-1920"
+   },
+   {
+    "name": "khaki ground",
+    "hex": "#8a7650",
+    "use": "alternative ground c. 1920-45"
+   },
+   {
+    "name": "olive-black ground",
+    "hex": "#32341f",
+    "use": "alternative ground c. 1890-1910"
+   },
+   {
+    "name": "coat black",
+    "hex": "#1c1b17",
+    "use": "Sunday suit"
+   },
+   {
+    "name": "coat green-grey",
+    "hex": "#3e4030",
+    "use": "1930s suit"
+   },
+   {
+    "name": "muted blue-grey",
+    "hex": "#4d5560",
+    "use": "work shirt, uniform; after 1900"
+   },
+   {
+    "name": "shirt and collar",
+    "hex": "#c5b79b",
+    "use": "never white"
+   }
+  ],
+  "black": "#14140c",
+  "white": "#d8c9b4",
+  "maxChroma": {
+   "skin": 35,
+   "cloth": 22,
+   "blue": 12,
+   "green": 16,
+   "ground": 27
+  },
+  "background": "One brushed tone: dark brown before about 1890, grey or olive to 1920, khaki or grey-brown after. Strokes visible, lighter beside the shadow cheek.",
+  "light": "Window light from the left; shadow side 20-30 L* lower.",
+  "marks": {
+   "faceCm": [
+    15,
+    20
+   ],
+   "strokeWidth": [
+    0.02,
+    0.04
+   ],
+   "strokePitch": [
+    0.02,
+    0.045
+   ],
+   "contour": {
+    "width": 0,
+    "where": "none, except provincial work before 1895: thin line at lids and lips"
+   },
+   "flesh": "separate strokes that follow the plane, joined wet; impasto on forehead and nose",
+   "hair": "broad mass, a few dry light strokes",
+   "cloth": "broad dark planes, dry strokes at lapel and shoulder",
+   "edges": "soft on the shadow side"
+  },
+  "ageing": {
+   "coloursAlreadyAged": true,
+   "varnish": "mild film, for fresh colours multiply by #f6ecd2; none after 1945",
+   "craquelure": {
+    "type": "hairlines, fine horizontal waves; none after 1930",
+    "cellsPerFace": [
+     14,
+     24
+    ],
+    "deltaL": [
+     1,
+     3
+    ],
+    "where": "light paint only"
+   },
+   "grainSdL": [
+    1.6,
+    2.8
+   ],
+   "toningSdL": 1.7,
+   "specks": [
+    0,
+    6
+   ],
+   "edge": "slight frame rub"
+  },
+  "avoid": [
+   "teal and orange contrast",
+   "bright titanium white before 1925",
+   "palette-knife colour planes",
+   "smooth gradient backdrop",
+   "any colour above C* 35 except lips"
+  ],
+  "refs": [
+   "media-late/pastel2_1896_john.jpg",
+   "media-late/oil1_1886_nafveqvarn.jpg",
+   "media-check/ee_oldman_oil_1953.jpg",
+   "media-late/oil3_1920_sketch.jpg"
+  ],
+  "alsoSee": [
+   {
+    "file": "media-late/oil6_glomdal_eldrekvinne.jpg",
+    "licence": "CC BY-SA 4.0",
+    "why": "old Norwegian woman, visible strokes: best rural model"
+   }
+  ],
+  "basis": "Measured on six oils. pastel2_1896_john is an oil despite its file name. ee_oldman 1953 is catalogued only as a painting and may be pastel or tempera."
+ },
+ {
+  "id": "chalks_late",
+  "from": 1885,
+  "to": 1975,
+  "weight": 1.8,
+  "for": "child, rural, any",
+  "support": {
+   "colour": "#dcc7a6",
+   "texture": "laid or toothed paper; ribs about 7 lines/cm break the strokes",
+   "kind": "paper"
+  },
+  "ground": "#dcc7a6",
+  "palette": [
+   {
+    "name": "sanguine dark",
+    "hex": "#8f5740",
+    "use": "pupils, nostrils, lip line"
+   },
+   {
+    "name": "sanguine",
+    "hex": "#a96e55",
+    "use": "hair, contour"
+   },
+   {
+    "name": "sanguine light",
+    "hex": "#cb9d7e",
+    "use": "rubbed cheek, hatching"
+   },
+   {
+    "name": "sheet",
+    "hex": "#dcc7a6",
+    "use": "flesh"
+   },
+   {
+    "name": "tan sheet",
+    "hex": "#a68263",
+    "use": "alternative sheet, with black and white chalk as well"
+   },
+   {
+    "name": "black chalk",
+    "hex": "#443a30",
+    "use": "hair on the tan sheet"
+   },
+   {
+    "name": "white chalk",
+    "hex": "#c9b7a0",
+    "use": "brow, nose, collar on the tan sheet"
+   }
+  ],
+  "black": "#443a30",
+  "white": "#ead9bd",
+  "maxChroma": {
+   "skin": 33,
+   "cloth": 33,
+   "blue": 0,
+   "ground": 28
+  },
+  "background": "Bare sheet; a few slanting strokes behind the shadow cheek or shoulder.",
+  "light": "From the left or front, mild. Sanguine never darker than L* 44.",
+  "marks": {
+   "faceCm": [
+    11,
+    18
+   ],
+   "strokeWidth": [
+    0.004,
+    0.012
+   ],
+   "strokePitch": [
+    0.02,
+    0.035
+   ],
+   "strokeAngleDeg": [
+    24,
+    50
+   ],
+   "angleJitterDeg": 15,
+   "contour": {
+    "width": [
+     0.006,
+     0.014
+    ],
+    "where": "restated two or three times on cap, cheek and shoulder"
+   },
+   "flesh": "mostly bare sheet, light rub on one cheek",
+   "hair": "bundled curved strokes",
+   "cloth": "collar and shoulder line only, then open",
+   "edges": "open"
+  },
+  "ageing": {
+   "coloursAlreadyAged": true,
+   "grainSdL": [
+    1.6,
+    2.2
+   ],
+   "toningSdL": 2.0,
+   "foxing": {
+    "sheets": 0.2,
+    "count": [
+     3,
+     8
+    ],
+    "sizeOfHeight": [
+     0.002,
+     0.005
+    ],
+    "deltaL": [
+     3,
+     5
+    ]
+   },
+   "edge": "slightly browner, one uneven or torn edge at most",
+   "matLine": {
+    "sheets": 0.25,
+    "width": 0.007,
+    "deltaL": [
+     3,
+     5
+    ]
+   }
+  },
+  "avoid": [
+   "crimson or pink-red",
+   "filled red clothing",
+   "white paper",
+   "digital brush-tip repeats",
+   "colour beyond red, black and white"
+  ],
+  "refs": [
+   "media-check/cma_2009.304.jpg",
+   "media-check/cma_2008.394.jpg",
+   "media-early/red1_boy1750.jpg"
+  ],
+  "alsoSee": [
+   {
+    "file": "media-late/rodkrita_1960_74_kps.jpg",
+    "licence": "CC BY 4.0",
+    "why": "Vaxjo museum, thin strokes only"
+   }
+  ],
+  "basis": "Measured on one sanguine infant (dated only 1800s-1900s), one three-chalk boy of c. 1898, and three Swedish red-chalk sheets 1922-74. red1_boy1750 is earlier, listed for grain and hand."
+ },
+ {
+  "id": "pastel_greige",
+  "from": 1890,
+  "to": 1972,
+  "weight": 1.3,
+  "for": "child, town",
+  "support": {
+   "colour": "#bdae98",
+   "texture": "greige paper or raw brown board with a soft tooth; ground shows as speckles between strokes",
+   "kind": "toned paper"
+  },
+  "ground": "#bdae98",
+  "palette": [
+   {
+    "name": "lit flesh",
+    "hex": "#c3a68e",
+    "use": "forehead"
+   },
+   {
+    "name": "cheek",
+    "hex": "#bd907d",
+    "use": "brown-pink, rubbed"
+   },
+   {
+    "name": "blush",
+    "hex": "#c98f7e",
+    "use": "children, small, C* under 29"
+   },
+   {
+    "name": "flesh shadow",
+    "hex": "#726158",
+    "use": "jaw, neck"
+   },
+   {
+    "name": "lips",
+    "hex": "#94665b",
+    "use": "muted"
+   },
+   {
+    "name": "fair hair",
+    "hex": "#a08a68",
+    "use": "strokes over rub"
+   },
+   {
+    "name": "brown hair",
+    "hex": "#543f36",
+    "use": "strokes over rub"
+   },
+   {
+    "name": "chalk white",
+    "hex": "#d3cabc",
+    "use": "collar, halo beside the head"
+   },
+   {
+    "name": "grey-lilac",
+    "hex": "#8f8d9c",
+    "use": "blouse c. 1900, drawn not filled"
+   },
+   {
+    "name": "moss green",
+    "hex": "#6b6a54",
+    "use": "cardigan"
+   },
+   {
+    "name": "slate blue",
+    "hex": "#566a80",
+    "use": "one item at most"
+   },
+   {
+    "name": "contour",
+    "hex": "#504a45",
+    "use": "charcoal lines"
+   }
+  ],
+  "black": "#3b3530",
+  "white": "#d3cabc",
+  "maxChroma": {
+   "skin": 28,
+   "cloth": 22,
+   "blue": 18,
+   "ground": 18
+  },
+  "background": "The sheet itself, with a rubbed darker or lighter breath round the head and open strokes. No filled backdrop.",
+  "light": "Soft, left; shadow side only 8-18 L* lower.",
+  "marks": {
+   "faceCm": [
+    12,
+    18
+   ],
+   "strokeWidth": [
+    0.006,
+    0.01
+   ],
+   "strokePitch": [
+    0.02,
+    0.025
+   ],
+   "strokeAngleDeg": [
+    30,
+    60
+   ],
+   "angleJitterDeg": 15,
+   "contour": {
+    "width": [
+     0.005,
+     0.01
+    ],
+    "where": "charcoal line drawn over the rub, broken"
+   },
+   "flesh": "rubbed base, a few strokes over it, paper speckle visible",
+   "hair": "long strokes over rub",
+   "cloth": "line drawing with a thin rub of colour; lower half left open",
+   "edges": "open lower edge"
+  },
+  "ageing": {
+   "coloursAlreadyAged": true,
+   "note": "carmine tints fade, fixative yellows",
+   "grainSdL": [
+    0.8,
+    2.0
+   ],
+   "toningSdL": 1.5,
+   "specks": [
+    2,
+    10
+   ],
+   "edge": "dusty under the frame",
+   "rubbing": "one soft patch"
+  },
+  "avoid": [
+   "candy pink or peach skin",
+   "the porcelain finish of overpainted photographs (pastel1_1913_hedda)",
+   "a big bright-blue scarf like the 1916 sheet",
+   "glowing halo",
+   "smooth gradient backdrop"
+  ],
+  "refs": [
+   "media-late/chalk1_1900_kol_pastell.jpg",
+   "media-late/pastel4_1916_hilda.jpg",
+   "media-check/cma_2009.136.jpg"
+  ],
+  "alsoSee": [
+   {
+    "file": "media-late/pastel5_boy_greencardigan.jpg",
+    "licence": "not stated in the register",
+    "why": "mid-century child"
+   },
+   {
+    "file": "media-late/pastel6_1920_gotland.jpg",
+    "licence": "CC BY 4.0",
+    "why": "amateur, raw brown board"
+   }
+  ],
+  "basis": "Measured on six pastels. For pastel4_1916 copy the handling, not the scarf."
+ },
+ {
+  "id": "charcoal_paper",
+  "from": 1915,
+  "to": 2026,
+  "weight": 2.5,
+  "for": "any",
+  "support": {
+   "colour": "#e2d6c8",
+   "texture": "toothed cartridge or laid paper; ribs about 7 lines/cm on laid sheets",
+   "kind": "paper"
+  },
+  "ground": "#e2d6c8",
+  "palette": [
+   {
+    "name": "charcoal",
+    "hex": "#3a322c",
+    "use": "pupils, hair depths"
+   },
+   {
+    "name": "soft black",
+    "hex": "#574b43",
+    "use": "broad side strokes"
+   },
+   {
+    "name": "mid tone",
+    "hex": "#8f8379",
+    "use": "stumped shadow"
+   },
+   {
+    "name": "light tone",
+    "hex": "#bfb2a4",
+    "use": "cheek turn"
+   },
+   {
+    "name": "sheet",
+    "hex": "#e2d6c8",
+    "use": "flesh"
+   },
+   {
+    "name": "older sheet",
+    "hex": "#ccbca3",
+    "use": "before 1945"
+   },
+   {
+    "name": "faded pinkish sheet",
+    "hex": "#d8bcb7",
+    "use": "1 in 10, 1950-75"
+   },
+   {
+    "name": "grey-green sheet",
+    "hex": "#8c8c7e",
+    "use": "1 in 10, 1930-70, with small white chalk touches #cfccc0"
+   }
+  ],
+  "black": "#372e2a",
+  "white": "#ece4d9",
+  "maxChroma": {
+   "skin": 14,
+   "cloth": 12,
+   "ground": 16
+  },
+  "background": "Bare sheet. Before 1945 sometimes a dark mass in vertical strokes with frayed ends; later a few slanting strokes behind one shoulder.",
+  "light": "From the left, clear shadow shapes; lit planes stay blank paper.",
+  "marks": {
+   "faceCm": [
+    14,
+    21
+   ],
+   "strokeWidth": [
+    0.008,
+    0.04
+   ],
+   "strokePitch": [
+    0.02,
+    0.05
+   ],
+   "strokeAngleDeg": [
+    35,
+    95
+   ],
+   "angleJitterDeg": 18,
+   "contour": {
+    "width": [
+     0.006,
+     0.014
+    ],
+    "where": "jaw, collar, spectacles; pressure varies along the line"
+   },
+   "flesh": "three to five broad shadow shapes, edges partly rubbed",
+   "hair": "clumped sweeping strokes, paper left for shine",
+   "cloth": "collar and lapels in line, one hatched tone",
+   "edges": "open lower edge"
+  },
+  "ageing": {
+   "coloursAlreadyAged": true,
+   "byYear": "toning full before 1945, half 1945-75, a quarter after",
+   "grainSdL": [
+    1.0,
+    4.0
+   ],
+   "toningSdL": [
+    0.3,
+    1.5
+   ],
+   "foxing": {
+    "sheets": 0.1,
+    "count": [
+     2,
+     6
+    ],
+    "sizeOfHeight": [
+     0.002,
+     0.005
+    ],
+    "deltaL": [
+     3,
+     5
+    ],
+    "until": 1960
+   },
+   "edge": "pinholes or a faint corner stain, 1 in 6",
+   "rubbing": "light smear beside the hair"
+  },
+  "avoid": [
+   "blue-white paper",
+   "solid black",
+   "digital charcoal brush stamps",
+   "heavy comic outline",
+   "colour accents"
+  ],
+  "refs": [
+   "media-check/cma_2016.630.jpg",
+   "media-check/ee_student_1954.jpg",
+   "media-check/cma_1969.47.jpg",
+   "media-check/ee_woman_1977.jpg",
+   "media-check/ee_woman_1966.jpg"
+  ],
+  "basis": "Measured on five sheets, 1919-1977. The three Estonian ones are shown as CC0 on Europeana, seen as 400 px previews; check the rights before publishing them. Nothing seen after 1985."
+ },
+ {
+  "id": "graphite_modern",
+  "from": 1955,
+  "to": 2026,
+  "weight": 3.0,
+  "for": "any",
+  "support": {
+   "colour": "#ede4d6",
+   "texture": "smooth machine-made cartridge paper, very fine even tooth",
+   "kind": "paper"
+  },
+  "ground": "#ede4d6",
+  "palette": [
+   {
+    "name": "soft pencil",
+    "hex": "#48433d",
+    "use": "pupils, hair depths"
+   },
+   {
+    "name": "mid grey",
+    "hex": "#7d766c",
+    "use": "hair, collar"
+   },
+   {
+    "name": "light grey",
+    "hex": "#b8b0a4",
+    "use": "flesh shadow"
+   },
+   {
+    "name": "sheet",
+    "hex": "#ede4d6",
+    "use": "all lights"
+   },
+   {
+    "name": "cheap sheet, yellowed",
+    "hex": "#e4cda9",
+    "use": "1 in 4, 1955-90"
+   }
+  ],
+  "black": "#45403a",
+  "white": "#f0e8db",
+  "maxChroma": {
+   "skin": 12,
+   "cloth": 10,
+   "ground": 24
+  },
+  "background": "Empty.",
+  "light": "Left or front, plain daylight; range L* 28-92.",
+  "marks": {
+   "faceCm": [
+    8,
+    15
+   ],
+   "strokeWidth": [
+    0.004,
+    0.012
+   ],
+   "strokePitch": [
+    0.018,
+    0.03
+   ],
+   "strokeAngleDeg": [
+    35,
+    65
+   ],
+   "angleJitterDeg": 15,
+   "contour": {
+    "width": [
+     0.004,
+     0.01
+    ],
+    "where": "searching line, restated, pressure varies"
+   },
+   "flesh": "sparse strokes round eyes, nose, mouth; most of the face is paper",
+   "hair": "long loose strokes, left unfinished at the back",
+   "cloth": "neckline and shoulders in line only",
+   "edges": "open"
+  },
+  "ageing": {
+   "coloursAlreadyAged": true,
+   "grainSdL": [
+    0.4,
+    0.8
+   ],
+   "toningSdL": [
+    0.2,
+    0.8
+   ],
+   "foxing": {
+    "sheets": 0
+   },
+   "edge": "slight corner wear before 1990; none after",
+   "matLine": {
+    "sheets": 0
+   }
+  },
+  "avoid": [
+   "blue-white paper",
+   "hyper-real shading that looks like a photograph",
+   "vector-smooth line",
+   "coloured background",
+   "fake old paper after 1990"
+  ],
+  "refs": [
+   "media-check/ee_man_1981.jpg",
+   "media-check/ee_man_1985.jpg",
+   "media-check/ee_man_1958.jpg"
+  ],
+  "basis": "Weakest entry: three Estonian previews (one pencil, one framed poster-like head, one pure line drawing). Paper and black after 1990 are inferred."
+ }
+]

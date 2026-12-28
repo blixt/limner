@@ -1,0 +1,7 @@
+/* Invented sitters that show the options: SHOW=lights|grounds node tools/look.cjs tools/shows.cjs OUT.png --w 260 --cols 7   (PART=0/2 draws every second one) */
+const {base}=require('./specs-basic.cjs')
+const A={seed:41,year:1880,age:44,female:0,skin:{col:'#cf9c7c'},hair:{style:'plain',col:'#4a3526'},wear:[{id:'chest_shirt'},{id:'neck_cloth'},{id:'chest_waistcoat',cloth:{name:'broadcloth',col:'#8a5a44'}},{id:'outer_lapel_coat',cloth:{name:'broadcloth',col:'#39424e'}}],medium:{id:'oil'}}
+const B={seed:52,year:1880,age:31,female:1,body:{bones:[.75,.05,.2],weight:.45,muscle:.4},skin:{col:'#7a5038'},eyes:{iris:'#3a2418'},hair:{style:'w-knot',col:'#18120f'},pose:{turn:-.4,yaw:.16,pitch:.01,roll:0},wear:[{id:'chest_dress_bodice',cloth:{name:'wool',col:'#7c3b3a'}},{id:'neck_falling_collar'}],medium:{id:'oil'}}
+const L=['window','flat','overcast','sun','evening','candle','fire','lamp','skylight','spotlight','split','backlit','dusk','shroud','silhouette'],G=['plain','glow','dark','light','wall','curtain','pattern','sky','landscape','studio','gold','arch','screen'],M=process.env.MEDIUM
+let out=process.env.SHOW==='grounds'?G.map((g,i)=>base({...(i%2?B:A),name:g,background:g,light:{id:process.env.LIGHT||'window',side:i%4<2?-1:1}})):L.map((l,i)=>base({...(i%2?B:A),name:l,light:{id:l,side:-1}}))
+if(M)out=out.map(s=>({...s,medium:{id:M}}));const[k,n]=(process.env.PART||'0/1').split('/').map(Number);module.exports=out.filter((_,i)=>i%n===k)

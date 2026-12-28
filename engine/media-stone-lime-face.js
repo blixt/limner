@@ -1,0 +1,30 @@
+/* THE FACE OF A LOW RELIEF, SEEN FROM THE SIDE.   (owner: media-stone-lime-low.js, which calls it when the pressed head stands in the block and before the eye is cut; any load order)
+   Between outline and ear there are five to fifteen millimetres of stone, and in them a carver does all this: the cheek is highest over its bone and falls away to the socket, to the corner of the mouth and under the jaw; the wing of the nose rises out of the cheek with one groove behind it and the comma of the nostril at its foot; the lips are two bands
+   that run back from the outline and close in a hollow; the jaw stands over the neck with an edge. The outline is the sitter's own, and so is the height of every part; how far lips, cheek and jaw are driven is the yard's.
+     SI.limeFace.side(b, L, k)     k: A how deep it is modelled (dm); lip [height, how far back, breadth at the corner, corner up or down, rim]; wing [size, height, groove]; cheek, socket, fold (the furrow from nose to mouth), chin; jaw [step to the neck, its edge]; line: how deep the mouth is cut */
+{
+const {clamp,mix}=SI,N=96
+const FS=`uniform sampler2D H,Z,T;uniform vec4 V,m,c,lip,n,sh,q,j[3];uniform vec3 A,wing;uniform vec2 jaw;layout(location=0)out vec4 o;layout(location=1)out vec4 z;
+float bell(float d,float w){d/=w;return exp(-d*d);}float ell(vec2 p,vec2 a,vec2 r){p=(p-a)/r;return exp(-dot(p,p));}
+float edge(float y){return textureLod(T,vec2(((y-5.9)/.025+.5)/${N}.,.5),0.).r;}
+void main(){ivec2 Q=ivec2(gl_FragCoord.xy);float h=texelFetch(H,Q,0).r;z=texelFetch(Z,Q,0);o=vec4(h);if(h<-8.||z.r>1.5||z.r<.5)return;vec2 p=vec2((gl_FragCoord.x-V.x)*V.w,V.y-gl_FragCoord.y)/V.z;if(p.x<-.7||p.y>8.2||p.y<5.5)return;
+ float D=edge(p.y)-p.x,v=0.,dg=0.;vec2 C=vec2(c.x,c.y);/* m: front of the lips, where they meet, upper and lower end; c: corner of the mouth, eye */
+ /* cheek, socket, and what lies between them and the outline */
+ v+=q.x*ell(p,vec2(c.z-.10,c.w-.30),vec2(.30,.20))+q.x*.35*ell(p,vec2(c.z-.34,c.w-.10),vec2(.26,.16));v-=q.y*ell(p,vec2(c.z+.02,c.w+.02),vec2(.30,.13));
+ v+=q.y*.45*ell(p,vec2(c.z+.10,c.w+.25),vec2(.30,.07));/* the bone of the brow */
+ v-=q.x*.55*ell(p,C+vec2(-.20,-.02),vec2(.16,.26));/* below the cheek it falls in */
+ /* the side of the nose is a plane of its own, lower than the cheek */v-=A.x*.45*smoothstep(n.x-.06,n.x+.08,p.x)*smoothstep(n.y-.14,n.y-.02,p.y)*smoothstep(c.w+.10,c.w-.12,p.y);
+ /* its wing: a ball let into the cheek, a groove that goes round it behind, the comma of the nostril before its foot */{vec2 e=(p-n.xy)/n.zw;float r=length(e),bk=smoothstep(.30,-.45,e.x+.25*e.y)*smoothstep(-1.5,-.8,e.y);/* before it runs out into the tip */v+=wing.x*pow(max(0.,1.-r*r*.62),.8)*smoothstep(1.22,.80,r)*mix(.20,1.,1.-smoothstep(-.35,.95,e.x-.35*e.y))*mix(.45,1.,1.-smoothstep(-.1,1.,e.y));float g=bell(r-1.16,.20)*bk;v-=wing.y*g;dg=max(dg,.55*g);vec2 f=(p-n.xy-vec2(n.z*.95,-n.w*.86));f=vec2(f.x*.94+f.y*.34,-f.x*.34+f.y*.94)/vec2(n.z*.62,n.w*.27);float s=exp(-dot(f,f)*1.4);v-=wing.z*s;dg=max(dg,.8*s);}
+ /* the furrow from there to the corner of the mouth */if(q.z>0.){vec2 a=n.xy+vec2(-n.z*1.15,n.w*.15),e=C+vec2(-.085,.02),w=e-a;float t=clamp(dot(p-a,w)/dot(w,w),0.,1.);vec2 u=p-a-w*t;float s=u.x*w.y-u.y*w.x;s=-s/length(w)+.02*sin(t*3.14);float g=length(u);v-=q.z*bell(s,.030)*bell(max(0.,g-abs(s)),.05)*(1.-.35*t);v+=q.z*.55*bell(s+.075,.06)*smoothstep(1.,.7,t);dg=max(dg,.3*bell(s,.022)*bell(max(0.,g-abs(s)),.04));}
+ /* the mouth. t: 0 in the corner, 1 at the outline */{float back=m.x-C.x,t=clamp((p.x-C.x)/back,0.,1.),in_=smoothstep(C.x-.012,C.x+.03,p.x),ym=mix(C.y,m.y,1.-(1.-t)*(1.-t)),Hu=(m.z-m.y)*mix(lip.z,1.,pow(t,.70)),Hl=(m.y-m.w)*mix(lip.z,1.,pow(t,.62)),y=p.y-ym,k=y>0.?y/Hu:-y/Hl;
+  float d=(1.-k)*(y>0.?Hu:Hl),b=smoothstep(-.004,.014,d)*in_,r=.62+.38*sqrt(max(0.,1.-pow(abs(2.*k-1.),2.)));v+=lip.x*b*(r+(y<0.?.12:0.))+lip.w*in_*bell(d-.010,.010);v-=lip.x*.35*in_*bell(d+.022,.016);dg=max(dg,.25*in_*bell(d+.012,.010));
+  float g=bell(y,.0135)*smoothstep(C.x-.04,C.x+.01,p.x);v-=A.y*g;dg=max(dg,.85*g);float w=length((p-C)/vec2(.034,.042));v-=A.y*.75*exp(-w*w);dg=max(dg,.6*exp(-w*w));v-=lip.x*.80*ell(p,C+vec2(-.045,-.01),vec2(.075,.115));
+  /* between nose and lip, under the lip, the chin */v-=lip.x*.40*ell(p,vec2(m.x-.09,m.z+.075),vec2(.10,.045));v-=lip.x*.85*ell(p,vec2(m.x-.10,m.w-.055),vec2(.15,.045));v+=q.w*ell(p,vec2(sh.x-.17,sh.y+.10),vec2(.17,.12));}
+ /* the jaw: from the chin to the ear. Over the edge it rounds off, under it the neck lies deeper */{float s=9.,sg=1.;for(int i=0;i<3;i++){vec2 a=j[i].xy,e=j[i].zw-a;float t=clamp(dot(p-a,e)/dot(e,e),0.,1.);vec2 u=p-a-e*t;float l=length(u);if(l<s){s=l;sg=e.x*u.y-e.y*u.x>0.?-1.:1.;}}s*=sg;float w=smoothstep(j[2].z-.02,j[2].z+.22,p.x);if(s<0.)v-=jaw.x*w*(1.-smoothstep(.0,.42,-s))*(1.-smoothstep(-.022,-.004,s));else v-=jaw.y*w*pow(max(0.,1.-s/.075),2.);dg=max(dg,.35*w*bell(s+.012,.016));}
+ h+=v;z.g=max(z.g*.25,dg);o=vec4(h);}`
+function side(b,L,k){const{f,d}=L,X=SI.px,o=b.see([0,0,0]),e=(x,y,z)=>{const q=L.at(x,y,z);return[q[0],q[1]]},S=new Float32Array(N);for(let i=0;i<N;i++)S[i]=L.edge(5.9+i*.025);
+ const mo=e(0,6.607,1.48),up=e(0,6.735,1.5),lo=e(0,6.462,1.45),ch=e(0,6.26,1.4),w=e(.150,6.962,1.42),front=Math.max(L.edge(up[1]-.03),L.edge(lo[1]+.05)),eye=L.eye,s=k.wing[0],W=[Math.min(w[0],L.edge(6.96)-.215*s),w[1]-.01,.098*s,.086*s],cx=front-k.lip[1],cy=mo[1]+k.lip[3],J=[[L.edge(ch[1]-.10)-.13,ch[1]-.115],[.72,ch[1]-.08],[.28,ch[1]+.16],[.10,ch[1]+.62]];
+ const T=X.up(S,N,1,'r32f',{linear:true}),H=X.tmp(b.W,b.Hh,'r32f'),Z=X.tmp(b.W,b.Hh,'rgba16f'),A=k.A;L.mouth=[cx,cy,front,mo[1],up[1],lo[1]];
+ SI.gpu.pass(FS,{to:[H,Z],in:{H:b.H,Z:b.Z,T},set:{V:[o[0],o[1],b.u,d],m:[front,mo[1],up[1],lo[1]],c:[cx,cy,eye[0],eye[1]],lip:[k.lip[0]*A,0,k.lip[2],k.lip[4]*A],n:W,sh:[L.edge(ch[1]),ch[1],0,0],q:[k.cheek*A,k.socket*A,(k.fold||0)*A,k.chin*A],A:[A,k.line*A,0],wing:[k.wing[1]*A,k.wing[2]*A,k.wing[3]*A],jaw:L.beard?[0,0]:[k.jaw[0]*A,k.jaw[1]*A],j:J.slice(0,3).flatMap((a,i)=>[...a,...J[i+1]])}});X.give(b.H,b.Z,T);b.H=H;b.Z=Z}
+SI.limeFace={side}
+}

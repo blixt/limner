@@ -1,0 +1,1534 @@
+{
+ "about": "Head-and-shoulders wardrobe 1450-2026 for Smaland/Sweden, Norway and the Faroes. vocabulary.json = 3D pieces (cm on an adult head: 23 cm crown to chin, 15 cm face width; scale by head size for children). wardrobe.json = outfits. wardrobe_sampler.py = reference implementation of the rules below.",
+ "entry": {
+  "id": "garment set, two underscores, first year, lowest age. Entries with the same part before the underscores are one garment set.",
+  "from,to": "inclusive years",
+  "region": "any = all four of smaland, sweden, norway, faroe",
+  "age": "inclusive",
+  "married": "true, false, or null = both",
+  "class": "classes it may be used for",
+  "weight": "relative chance; weightByClass[class] wins when present",
+  "area": "optional: coast/inland/varend/oland. Skip the entry only if the sitter's area is known and not listed",
+  "head": "piece id or null. headParams = measurements; headAlt = same piece, other measurements, with w (headW = share of headParams)",
+  "hair,beard,neck,chest,outer": "null, or {id,params,over?,w?,alt?:[{id|null,params,w}]}. Choose among itself and alt by w. id null = nothing there. over = a tie lying on that neck piece",
+  "extra": "list of {id,params,p}: include each with probability p",
+  "colours": "(no neck list with neck_dress_stand = same cloth and colour as the chest) lists of clean-cloth hex by slot; pick one at random, repeats are deliberate weights. neck also colours visible shirt or shift sleeves. trim = edging, lining, fur, collar facing, pinafore under-dress. metal = buttons, brooch, clasps. tie = the tie",
+  "pattern": "optional, by slot: list of {type,w,colours,...cm}. The slot colour is the ground, pick one of colours for the figure",
+  "evidence": "seen = a dated picture or object was looked at in the research; text = a museum or handbook text; inferred = reasoned from neighbours in time or place"
+ },
+ "pattern_types": {
+  "plain": "no figure",
+  "stripe": "line_cm, repeat_cm, dir v|h|bias",
+  "check": "size_cm, line_cm",
+  "dots": "d_cm, repeat_cm",
+  "sprig": "small scattered flower, motif_cm, repeat_cm",
+  "floral": "larger flower, motif_cm, repeat_cm",
+  "damask": "tone-on-tone woven figure, motif_cm, repeat_cm",
+  "paisley": "motif_cm, repeat_cm",
+  "border": "line parallel to the edge, inset_cm, line_cm",
+  "knit_figure": "small two-colour stranded knitting, repeat_cm",
+  "flame_stripe": "blurred-edge stripe, line_cm, repeat_cm"
+ },
+ "matching": {
+  "order": [
+   "class_mix",
+   "old people",
+   "fallback until 2 garment sets (1 is enough for soldiers and priests)",
+   "weight",
+   "slot alternatives",
+   "colours"
+  ],
+  "class_mix": {
+   "soldier": [
+    {
+     "sex": "M",
+     "age": [
+      18,
+      50
+     ],
+     "mix": [
+      [
+       "soldier",
+       0.5
+      ],
+      [
+       "rural",
+       0.5
+      ]
+     ]
+    },
+    {
+     "sex": "M",
+     "age": [
+      0,
+      17
+     ],
+     "mix": [
+      [
+       "rural",
+       1
+      ]
+     ]
+    },
+    {
+     "sex": "M",
+     "age": [
+      51,
+      120
+     ],
+     "mix": [
+      [
+       "rural",
+       1
+      ]
+     ]
+    },
+    {
+     "sex": "F",
+     "age": [
+      0,
+      120
+     ],
+     "mix": [
+      [
+       "rural",
+       1
+      ]
+     ]
+    }
+   ],
+   "uniform": [
+    {
+     "sex": "M",
+     "age": [
+      20,
+      67
+     ],
+     "mix": [
+      [
+       "uniform",
+       0.5
+      ],
+      [
+       "town",
+       0.5
+      ]
+     ]
+    },
+    {
+     "sex": "M",
+     "age": [
+      0,
+      19
+     ],
+     "mix": [
+      [
+       "town",
+       1
+      ]
+     ]
+    },
+    {
+     "sex": "M",
+     "age": [
+      68,
+      120
+     ],
+     "mix": [
+      [
+       "town",
+       1
+      ]
+     ]
+    },
+    {
+     "sex": "F",
+     "age": [
+      0,
+      120
+     ],
+     "mix": [
+      [
+       "uniform",
+       0.3
+      ],
+      [
+       "town",
+       0.7
+      ]
+     ]
+    }
+   ],
+   "sea": [
+    {
+     "sex": "M",
+     "age": [
+      15,
+      69
+     ],
+     "mix": [
+      [
+       "sea",
+       0.6
+      ],
+      [
+       "rural",
+       0.4
+      ]
+     ]
+    },
+    {
+     "sex": "M",
+     "age": [
+      0,
+      14
+     ],
+     "mix": [
+      [
+       "rural",
+       1
+      ]
+     ]
+    },
+    {
+     "sex": "M",
+     "age": [
+      70,
+      120
+     ],
+     "mix": [
+      [
+       "sea",
+       0.2
+      ],
+      [
+       "rural",
+       0.8
+      ]
+     ]
+    },
+    {
+     "sex": "F",
+     "age": [
+      0,
+      120
+     ],
+     "mix": [
+      [
+       "rural",
+       1
+      ]
+     ]
+    }
+   ],
+   "clergy": [
+    {
+     "sex": "M",
+     "age": [
+      26,
+      120
+     ],
+     "mix": [
+      [
+       "clergy",
+       0.85
+      ],
+      [
+       "gentry",
+       0.15
+      ]
+     ]
+    },
+    {
+     "sex": "M",
+     "age": [
+      0,
+      25
+     ],
+     "mix": [
+      [
+       "gentry",
+       0.5
+      ],
+      [
+       "town",
+       0.5
+      ]
+     ]
+    },
+    {
+     "sex": "F",
+     "age": [
+      0,
+      120
+     ],
+     "mix": [
+      [
+       "clergy",
+       0.7
+      ],
+      [
+       "town",
+       0.3
+      ]
+     ]
+    }
+   ],
+   "smith": [
+    {
+     "sex": "F",
+     "age": [
+      0,
+      120
+     ],
+     "mix": [
+      [
+       "rural",
+       1
+      ]
+     ]
+    }
+   ],
+   "maid": [
+    {
+     "sex": "M",
+     "age": [
+      0,
+      120
+     ],
+     "mix": [
+      [
+       "rural",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  "class_fallback": {
+   "prosperous": [
+    "rural"
+   ],
+   "town": [
+    "prosperous",
+    "rural"
+   ],
+   "gentry": [
+    "town",
+    "prosperous",
+    "rural"
+   ],
+   "clergy": [
+    "gentry",
+    "town",
+    "rural"
+   ],
+   "soldier": [
+    "rural"
+   ],
+   "uniform": [
+    "town",
+    "rural"
+   ],
+   "sea": [
+    "rural"
+   ],
+   "smith": [
+    "rural"
+   ],
+   "maid": [
+    "rural"
+   ]
+  },
+  "unmarried mother": "before about 1860 a woman with a child and never married wore neither the maiden's bare ribbon hair nor the wife's cap: treat her as married, but replace head by head_kerchief tie=nape, plain linen or dark wool, no border, no stycke, never head_bindmossa or a white skaut. Proved for Skåne, Hälsingland and West Norway (white cloth knotted at the nape, skammeskaut); for Småland and the Faroes inferred",
+  "young men": "15-17 have a young man's hair and clothes but no beard or moustache in any year (band J in the builder)",
+  "married": "before 1900 treat an unmarried woman of 40 or more as married (covered hair; inferred). Unknown: married from 25",
+  "old people": "age 58+, rural or prosperous, before 1960: with chance 0.35 look the outfit up 12 years earlier",
+  "one accent": "at most one accent or modern colour per person when the entry offers a quieter one; keep it on the largest garment",
+  "one shirt": "neck_turned_collar or neck_linen_band with chest_shirt or chest_blouse is one garment: the collar takes the chest colour (when it is on the neck list) and the chest figure",
+  "relatives": "same family, same picture date: draw without repeating the garment set"
+ },
+ "colour_note": "Hexes are clean cloth in neutral daylight, before any paint, varnish, print or ageing model. Darken linen and lower chroma in the medium step, not here. Hair colour is the sitter's own, only powder is given.",
+ "palette": {
+  "white_wool": {
+   "hex": "#D6CAB0",
+   "from": 1450,
+   "to": 2026,
+   "group": "linen",
+   "what": "undyed white wool, vadmal"
+  },
+  "white_wool_worn": {
+   "hex": "#B9AB8E",
+   "from": 1450,
+   "to": 1950,
+   "group": "linen",
+   "what": "undyed white wool, worn"
+  },
+  "grey_light": {
+   "hex": "#8E877B",
+   "from": 1450,
+   "to": 2026,
+   "group": "cloth",
+   "what": "sheep grey, light"
+  },
+  "grey_mid": {
+   "hex": "#67625A",
+   "from": 1450,
+   "to": 2026,
+   "group": "cloth",
+   "what": "sheep grey, mid"
+  },
+  "grey_dark": {
+   "hex": "#4C4842",
+   "from": 1450,
+   "to": 2026,
+   "group": "cloth",
+   "what": "sheep grey, dark"
+  },
+  "sheep_black": {
+   "hex": "#3B302A",
+   "from": 1450,
+   "to": 2026,
+   "group": "cloth",
+   "what": "natural brown-black wool"
+  },
+  "sheep_black_dk": {
+   "hex": "#2C2521",
+   "from": 1450,
+   "to": 2026,
+   "group": "cloth",
+   "what": "natural brown-black wool, dense"
+  },
+  "black_tannin": {
+   "hex": "#2B2725",
+   "from": 1450,
+   "to": 1890,
+   "group": "cloth",
+   "what": "iron-tannin black"
+  },
+  "black_rusty": {
+   "hex": "#3A322C",
+   "from": 1450,
+   "to": 1900,
+   "group": "cloth",
+   "what": "iron-tannin black gone brown"
+  },
+  "black_green": {
+   "hex": "#262A24",
+   "from": 1550,
+   "to": 1900,
+   "group": "cloth",
+   "what": "worn clerical black, greenish"
+  },
+  "black_logwood": {
+   "hex": "#26221F",
+   "from": 1600,
+   "to": 1910,
+   "group": "cloth",
+   "what": "logwood black"
+  },
+  "black_syn": {
+   "hex": "#1E1C1D",
+   "from": 1875,
+   "to": 2026,
+   "group": "cloth",
+   "what": "synthetic black"
+  },
+  "black_syn_worn": {
+   "hex": "#2A2523",
+   "from": 1875,
+   "to": 2026,
+   "group": "cloth",
+   "what": "synthetic black, worn"
+  },
+  "black_silk": {
+   "hex": "#2C2923",
+   "from": 1600,
+   "to": 2026,
+   "group": "cloth",
+   "what": "aged black silk"
+  },
+  "linen_best": {
+   "hex": "#E4DCCB",
+   "from": 1450,
+   "to": 2026,
+   "group": "linen",
+   "what": "bleached linen"
+  },
+  "linen_half": {
+   "hex": "#D2C6AC",
+   "from": 1450,
+   "to": 1950,
+   "group": "linen",
+   "what": "half-bleached linen"
+  },
+  "linen_worn": {
+   "hex": "#C9BFA9",
+   "from": 1450,
+   "to": 1930,
+   "group": "linen",
+   "what": "linen, worn"
+  },
+  "tow": {
+   "hex": "#B3A283",
+   "from": 1450,
+   "to": 1880,
+   "group": "linen",
+   "what": "tow linen"
+  },
+  "starched": {
+   "hex": "#EDE8DB",
+   "from": 1700,
+   "to": 2026,
+   "group": "linen",
+   "what": "starched linen or cotton"
+  },
+  "cotton_white": {
+   "hex": "#E9E4D8",
+   "from": 1780,
+   "to": 2026,
+   "group": "linen",
+   "what": "white cotton"
+  },
+  "ivory_silk": {
+   "hex": "#DACCB0",
+   "from": 1600,
+   "to": 2026,
+   "group": "linen",
+   "what": "ivory silk"
+  },
+  "blue_light": {
+   "hex": "#74899A",
+   "from": 1450,
+   "to": 1930,
+   "group": "cloth",
+   "what": "light woad or indigo"
+  },
+  "blue_mid": {
+   "hex": "#435B75",
+   "from": 1450,
+   "to": 1930,
+   "group": "cloth",
+   "what": "mid indigo"
+  },
+  "blue_vadmal": {
+   "hex": "#2F5063",
+   "from": 1750,
+   "to": 1890,
+   "group": "cloth",
+   "what": "indigo vadmal, after a coat of 1820-40"
+  },
+  "blue_deep": {
+   "hex": "#27364B",
+   "from": 1450,
+   "to": 1950,
+   "group": "cloth",
+   "what": "deep indigo"
+  },
+  "blue_faded": {
+   "hex": "#5F6B73",
+   "from": 1450,
+   "to": 1930,
+   "group": "cloth",
+   "what": "faded indigo"
+  },
+  "blue_black": {
+   "hex": "#22262E",
+   "from": 1450,
+   "to": 1960,
+   "group": "cloth",
+   "what": "blue-black"
+  },
+  "blue_melange": {
+   "hex": "#717B85",
+   "from": 1740,
+   "to": 1880,
+   "group": "cloth",
+   "what": "blue melange"
+  },
+  "blue_check": {
+   "hex": "#7089A0",
+   "from": 1700,
+   "to": 1970,
+   "group": "cloth",
+   "what": "light indigo on cotton"
+  },
+  "navy": {
+   "hex": "#20283A",
+   "from": 1880,
+   "to": 2026,
+   "group": "cloth",
+   "what": "navy serge"
+  },
+  "navy_mid": {
+   "hex": "#2F3950",
+   "from": 1880,
+   "to": 2026,
+   "group": "cloth",
+   "what": "navy, lighter"
+  },
+  "madder": {
+   "hex": "#8F3F2E",
+   "from": 1450,
+   "to": 1900,
+   "group": "accent",
+   "what": "madder on homespun"
+  },
+  "madder_dk": {
+   "hex": "#6E3327",
+   "from": 1450,
+   "to": 1900,
+   "group": "accent",
+   "what": "madder, dark"
+  },
+  "madder_faded": {
+   "hex": "#A0604A",
+   "from": 1450,
+   "to": 1900,
+   "group": "accent",
+   "what": "madder, faded"
+  },
+  "brick": {
+   "hex": "#954734",
+   "from": 1450,
+   "to": 1900,
+   "group": "accent",
+   "what": "brick madder"
+  },
+  "red_cloth": {
+   "hex": "#942E21",
+   "from": 1450,
+   "to": 1915,
+   "group": "accent",
+   "what": "bought red cloth, measured on a bodice of 1820-40"
+  },
+  "crimson": {
+   "hex": "#962B2C",
+   "from": 1500,
+   "to": 1915,
+   "group": "accent",
+   "what": "imported crimson"
+  },
+  "turkey_red": {
+   "hex": "#962F2A",
+   "from": 1825,
+   "to": 1960,
+   "group": "accent",
+   "what": "Turkey-red cotton"
+  },
+  "yellow_birch": {
+   "hex": "#A9914F",
+   "from": 1450,
+   "to": 1880,
+   "group": "accent",
+   "what": "birch-leaf yellow"
+  },
+  "yellow_dk": {
+   "hex": "#8F7A45",
+   "from": 1450,
+   "to": 1880,
+   "group": "accent",
+   "what": "birch-leaf yellow, worn"
+  },
+  "buff": {
+   "hex": "#B79A69",
+   "from": 1450,
+   "to": 1880,
+   "group": "accent",
+   "what": "buff leather or chamois"
+  },
+  "yellow_print": {
+   "hex": "#C39A47",
+   "from": 1830,
+   "to": 1860,
+   "group": "accent",
+   "what": "yellow printed cotton"
+  },
+  "green": {
+   "hex": "#4F6241",
+   "from": 1450,
+   "to": 1900,
+   "group": "cloth",
+   "what": "yellow over blue"
+  },
+  "green_bottle": {
+   "hex": "#2F4637",
+   "from": 1600,
+   "to": 1920,
+   "group": "cloth",
+   "what": "bottle green"
+  },
+  "green_dark": {
+   "hex": "#414C35",
+   "from": 1450,
+   "to": 1900,
+   "group": "cloth",
+   "what": "worn dark green"
+  },
+  "brown": {
+   "hex": "#664A34",
+   "from": 1450,
+   "to": 1990,
+   "group": "cloth",
+   "what": "bark or walnut brown"
+  },
+  "tawny": {
+   "hex": "#7E6144",
+   "from": 1450,
+   "to": 1900,
+   "group": "cloth",
+   "what": "tawny"
+  },
+  "brown_dk": {
+   "hex": "#4A3728",
+   "from": 1450,
+   "to": 1990,
+   "group": "cloth",
+   "what": "dark brown"
+  },
+  "brown_coast": {
+   "hex": "#6B4A2F",
+   "from": 1690,
+   "to": 1870,
+   "group": "cloth",
+   "what": "bought brown cloth"
+  },
+  "grey_brown": {
+   "hex": "#6B6257",
+   "from": 1450,
+   "to": 1990,
+   "group": "cloth",
+   "what": "grey-brown homespun"
+  },
+  "silk_pink": {
+   "hex": "#9A7577",
+   "from": 1700,
+   "to": 1900,
+   "group": "cloth",
+   "what": "faded pink-violet silk"
+  },
+  "silk_bluegreen": {
+   "hex": "#566D68",
+   "from": 1720,
+   "to": 1890,
+   "group": "cloth",
+   "what": "blue-green silk cap"
+  },
+  "silk_greyblue": {
+   "hex": "#7A8989",
+   "from": 1695,
+   "to": 1890,
+   "group": "cloth",
+   "what": "grey-blue silk"
+  },
+  "silk_olive": {
+   "hex": "#493720",
+   "from": 1820,
+   "to": 1880,
+   "group": "cloth",
+   "what": "brown-olive half-silk"
+  },
+  "camlet": {
+   "hex": "#7D5146",
+   "from": 1740,
+   "to": 1840,
+   "group": "cloth",
+   "what": "red-violet camlet, faded"
+  },
+  "print_red": {
+   "hex": "#8C4A44",
+   "from": 1780,
+   "to": 1900,
+   "group": "accent",
+   "what": "printed cotton red"
+  },
+  "rust_cotton": {
+   "hex": "#A65F50",
+   "from": 1800,
+   "to": 1900,
+   "group": "accent",
+   "what": "rust cotton check"
+  },
+  "silk_plum": {
+   "hex": "#393748",
+   "from": 1862,
+   "to": 1915,
+   "group": "cloth",
+   "what": "black-violet silk"
+  },
+  "silk_lilac": {
+   "hex": "#757188",
+   "from": 1865,
+   "to": 1915,
+   "group": "cloth",
+   "what": "lilac silk figure"
+  },
+  "aniline_redviolet": {
+   "hex": "#72344F",
+   "from": 1862,
+   "to": 1900,
+   "group": "accent",
+   "what": "aniline red-violet, a little faded"
+  },
+  "aniline_violet": {
+   "hex": "#57456F",
+   "from": 1862,
+   "to": 1910,
+   "group": "accent",
+   "what": "aniline violet"
+  },
+  "fo_rusty": {
+   "hex": "#6E533D",
+   "from": 1450,
+   "to": 1920,
+   "group": "cloth",
+   "what": "natural brown wool, sun-faded"
+  },
+  "fo_cranesbill": {
+   "hex": "#2E2A27",
+   "from": 1450,
+   "to": 1900,
+   "group": "cloth",
+   "what": "cranesbill black"
+  },
+  "fo_lichenred": {
+   "hex": "#743F49",
+   "from": 1450,
+   "to": 1900,
+   "group": "accent",
+   "what": "lichen red-violet"
+  },
+  "fo_violet": {
+   "hex": "#45303E",
+   "from": 1700,
+   "to": 1900,
+   "group": "cloth",
+   "what": "lichen over dark wool"
+  },
+  "fo_lichenbrown": {
+   "hex": "#6F4A31",
+   "from": 1450,
+   "to": 1920,
+   "group": "cloth",
+   "what": "lichen brown"
+  },
+  "fo_yellow": {
+   "hex": "#A98A4C",
+   "from": 1450,
+   "to": 2026,
+   "group": "accent",
+   "what": "tormentil yellow"
+  },
+  "fo_indigo": {
+   "hex": "#25304A",
+   "from": 1700,
+   "to": 2026,
+   "group": "cloth",
+   "what": "dark indigo wool"
+  },
+  "fo_indigo_mid": {
+   "hex": "#3C567C",
+   "from": 1700,
+   "to": 2026,
+   "group": "cloth",
+   "what": "mid indigo wool"
+  },
+  "fo_indigo_lt": {
+   "hex": "#7790AC",
+   "from": 1700,
+   "to": 2026,
+   "group": "cloth",
+   "what": "light indigo wool"
+  },
+  "fo_madder": {
+   "hex": "#8C4031",
+   "from": 1630,
+   "to": 2026,
+   "group": "accent",
+   "what": "madder wool"
+  },
+  "fo_cochineal": {
+   "hex": "#962D31",
+   "from": 1750,
+   "to": 2026,
+   "group": "accent",
+   "what": "cochineal or scarlet tape"
+  },
+  "fo_aniline": {
+   "hex": "#982C39",
+   "from": 1885,
+   "to": 2026,
+   "group": "accent",
+   "what": "early aniline red"
+  },
+  "tin": {
+   "hex": "#9A9A94",
+   "from": 1450,
+   "to": 1960,
+   "group": "metal",
+   "what": "tin or pewter"
+  },
+  "silver": {
+   "hex": "#A9A69C",
+   "from": 1450,
+   "to": 2026,
+   "group": "metal",
+   "what": "dull silver"
+  },
+  "brass": {
+   "hex": "#A88B4A",
+   "from": 1450,
+   "to": 2026,
+   "group": "metal",
+   "what": "brass"
+  },
+  "gilt": {
+   "hex": "#BA9B52",
+   "from": 1450,
+   "to": 2026,
+   "group": "metal",
+   "what": "silver-gilt or gold"
+  },
+  "bone": {
+   "hex": "#CDBF9D",
+   "from": 1450,
+   "to": 1960,
+   "group": "metal",
+   "what": "bone"
+  },
+  "horn": {
+   "hex": "#5E4633",
+   "from": 1450,
+   "to": 2026,
+   "group": "metal",
+   "what": "horn"
+  },
+  "jet": {
+   "hex": "#1F1E1F",
+   "from": 1700,
+   "to": 1960,
+   "group": "metal",
+   "what": "jet, coal or black glass"
+  },
+  "pearl_shell": {
+   "hex": "#D3CDBD",
+   "from": 1830,
+   "to": 2026,
+   "group": "metal",
+   "what": "mother of pearl"
+  },
+  "coral": {
+   "hex": "#A5503F",
+   "from": 1450,
+   "to": 1950,
+   "group": "metal",
+   "what": "coral or red glass"
+  },
+  "steel": {
+   "hex": "#7E8084",
+   "from": 1700,
+   "to": 2026,
+   "group": "metal",
+   "what": "steel"
+  },
+  "uni_grey": {
+   "hex": "#8A8275",
+   "from": 1600,
+   "to": 1850,
+   "group": "cloth",
+   "what": "undyed uniform wadmal"
+  },
+  "uni_blue": {
+   "hex": "#2C4468",
+   "from": 1687,
+   "to": 1845,
+   "group": "accent",
+   "what": "Swedish uniform blue"
+  },
+  "uni_blue_dk": {
+   "hex": "#1C2236",
+   "from": 1810,
+   "to": 1965,
+   "group": "cloth",
+   "what": "dark uniform blue"
+  },
+  "sea_blue": {
+   "hex": "#28345C",
+   "from": 1817,
+   "to": 1965,
+   "group": "accent",
+   "what": "seaman's blue"
+  },
+  "uni_red": {
+   "hex": "#8E382C",
+   "from": 1687,
+   "to": 1920,
+   "group": "accent",
+   "what": "madder facing or coat"
+  },
+  "uni_yellow": {
+   "hex": "#B8923F",
+   "from": 1687,
+   "to": 1950,
+   "group": "accent",
+   "what": "weld yellow facing"
+  },
+  "chamois": {
+   "hex": "#C6AE7E",
+   "from": 1650,
+   "to": 1915,
+   "group": "linen",
+   "what": "chamois, buff-yellow"
+  },
+  "uni_1910": {
+   "hex": "#8B8987",
+   "from": 1910,
+   "to": 1945,
+   "group": "cloth",
+   "what": "m/1910 grey"
+  },
+  "uni_1910_collar": {
+   "hex": "#2B3560",
+   "from": 1910,
+   "to": 1945,
+   "group": "accent",
+   "what": "m/1910 blue collar"
+  },
+  "uni_1923": {
+   "hex": "#6B6A55",
+   "from": 1923,
+   "to": 1990,
+   "group": "cloth",
+   "what": "grey-brown-green field cloth"
+  },
+  "uni_no_field": {
+   "hex": "#6F705D",
+   "from": 1912,
+   "to": 1990,
+   "group": "cloth",
+   "what": "Norwegian grey-green"
+  },
+  "silk_rose": {
+   "hex": "#A08078",
+   "from": 1550,
+   "to": 1800,
+   "group": "cloth",
+   "what": "rose silk"
+  },
+  "silk_pearl": {
+   "hex": "#A39F92",
+   "from": 1550,
+   "to": 1860,
+   "group": "cloth",
+   "what": "pearl silk"
+  },
+  "silk_seagreen": {
+   "hex": "#7D8A78",
+   "from": 1600,
+   "to": 1860,
+   "group": "cloth",
+   "what": "sea-green silk"
+  },
+  "velvet_red": {
+   "hex": "#74302A",
+   "from": 1550,
+   "to": 1870,
+   "group": "accent",
+   "what": "red velvet"
+  },
+  "silk_gold": {
+   "hex": "#A68F5C",
+   "from": 1550,
+   "to": 1800,
+   "group": "accent",
+   "what": "old-gold silk"
+  },
+  "silk_blue": {
+   "hex": "#5A6C82",
+   "from": 1600,
+   "to": 1860,
+   "group": "cloth",
+   "what": "blue silk"
+  },
+  "fur_brown": {
+   "hex": "#5E4632",
+   "from": 1450,
+   "to": 1960,
+   "group": "cloth",
+   "what": "brown fur"
+  },
+  "fur_grey": {
+   "hex": "#8C8276",
+   "from": 1450,
+   "to": 1960,
+   "group": "cloth",
+   "what": "grey fur"
+  },
+  "stone": {
+   "hex": "#A89A82",
+   "from": 1750,
+   "to": 2026,
+   "group": "cloth",
+   "what": "stone or drab"
+  },
+  "lilac_print": {
+   "hex": "#8A7E90",
+   "from": 1795,
+   "to": 1915,
+   "group": "cloth",
+   "what": "madder lilac print"
+  },
+  "charcoal": {
+   "hex": "#3B3B3D",
+   "from": 1890,
+   "to": 2026,
+   "group": "cloth",
+   "what": "charcoal"
+  },
+  "suit_grey": {
+   "hex": "#6E6C69",
+   "from": 1890,
+   "to": 2026,
+   "group": "cloth",
+   "what": "mid grey suiting"
+  },
+  "tweed": {
+   "hex": "#5A4636",
+   "from": 1890,
+   "to": 2026,
+   "group": "cloth",
+   "what": "brown tweed"
+  },
+  "suit_blue": {
+   "hex": "#33415A",
+   "from": 1915,
+   "to": 2026,
+   "group": "cloth",
+   "what": "blue wool suiting"
+  },
+  "print_ground": {
+   "hex": "#E1D9C8",
+   "from": 1800,
+   "to": 1965,
+   "group": "linen",
+   "what": "printed cotton, light ground"
+  },
+  "print_navy": {
+   "hex": "#27304A",
+   "from": 1840,
+   "to": 1970,
+   "group": "cloth",
+   "what": "printed cotton, navy ground"
+  },
+  "sprig_wine": {
+   "hex": "#5B2B35",
+   "from": 1840,
+   "to": 1970,
+   "group": "accent",
+   "what": "sprig, wine"
+  },
+  "sprig_green": {
+   "hex": "#3E5A4A",
+   "from": 1840,
+   "to": 1970,
+   "group": "cloth",
+   "what": "sprig, green"
+  },
+  "rayon_blue": {
+   "hex": "#7C8FA6",
+   "from": 1920,
+   "to": 1970,
+   "group": "cloth",
+   "what": "viscose blue"
+  },
+  "rayon_rose": {
+   "hex": "#A9766C",
+   "from": 1920,
+   "to": 1965,
+   "group": "cloth",
+   "what": "viscose rose"
+  },
+  "rayon_sand": {
+   "hex": "#CFC09C",
+   "from": 1920,
+   "to": 1965,
+   "group": "linen",
+   "what": "viscose sand"
+  },
+  "rayon_dark": {
+   "hex": "#2C2F3E",
+   "from": 1920,
+   "to": 1972,
+   "group": "cloth",
+   "what": "viscose dark ground"
+  },
+  "tie_wine": {
+   "hex": "#5E2A30",
+   "from": 1890,
+   "to": 2026,
+   "group": "accent",
+   "what": "wine tie silk"
+  },
+  "tie_blue": {
+   "hex": "#3A4A66",
+   "from": 1890,
+   "to": 2026,
+   "group": "cloth",
+   "what": "blue tie silk"
+  },
+  "tie_brown": {
+   "hex": "#6A4F3A",
+   "from": 1900,
+   "to": 2026,
+   "group": "cloth",
+   "what": "brown tie silk"
+  },
+  "tie_grey": {
+   "hex": "#807E7A",
+   "from": 1890,
+   "to": 2026,
+   "group": "cloth",
+   "what": "grey tie silk"
+  },
+  "tie_green": {
+   "hex": "#475844",
+   "from": 1900,
+   "to": 2026,
+   "group": "cloth",
+   "what": "green tie wool"
+  },
+  "pastel_rose": {
+   "hex": "#D8BDBB",
+   "from": 1945,
+   "to": 1980,
+   "group": "linen",
+   "what": "1950s pastel rose"
+  },
+  "pastel_blue": {
+   "hex": "#B4C5CF",
+   "from": 1945,
+   "to": 1980,
+   "group": "linen",
+   "what": "1950s pastel blue"
+  },
+  "pastel_yellow": {
+   "hex": "#E2D7B0",
+   "from": 1945,
+   "to": 1980,
+   "group": "linen",
+   "what": "1950s pastel yellow"
+  },
+  "m60_orange": {
+   "hex": "#B9593E",
+   "from": 1960,
+   "to": 1982,
+   "group": "modern",
+   "what": "1960s orange"
+  },
+  "m60_yellow": {
+   "hex": "#CFA54B",
+   "from": 1960,
+   "to": 1982,
+   "group": "modern",
+   "what": "1960s yellow"
+  },
+  "m60_teal": {
+   "hex": "#3C7E8B",
+   "from": 1960,
+   "to": 1992,
+   "group": "modern",
+   "what": "1960s teal"
+  },
+  "m70_brown": {
+   "hex": "#7A4F2B",
+   "from": 1966,
+   "to": 1984,
+   "group": "modern",
+   "what": "1970s brown"
+  },
+  "m70_rust": {
+   "hex": "#A9622F",
+   "from": 1966,
+   "to": 1984,
+   "group": "modern",
+   "what": "1970s rust"
+  },
+  "m70_olive": {
+   "hex": "#7C7D43",
+   "from": 1966,
+   "to": 1984,
+   "group": "modern",
+   "what": "1970s olive"
+  },
+  "m70_wine": {
+   "hex": "#5B2F3D",
+   "from": 1966,
+   "to": 1995,
+   "group": "accent",
+   "what": "1970s wine"
+  },
+  "m70_sand": {
+   "hex": "#CBAA74",
+   "from": 1966,
+   "to": 1984,
+   "group": "modern",
+   "what": "1970s sand"
+  },
+  "m80_pink": {
+   "hex": "#B85579",
+   "from": 1980,
+   "to": 2001,
+   "group": "modern",
+   "what": "1980s pink"
+  },
+  "m80_teal": {
+   "hex": "#3B8B8B",
+   "from": 1980,
+   "to": 2001,
+   "group": "modern",
+   "what": "1980s teal"
+  },
+  "m80_violet": {
+   "hex": "#6E6194",
+   "from": 1980,
+   "to": 2001,
+   "group": "modern",
+   "what": "1980s violet"
+  },
+  "m80_ice": {
+   "hex": "#C2C6CB",
+   "from": 1980,
+   "to": 2001,
+   "group": "linen",
+   "what": "1980s ice grey"
+  },
+  "m_ink": {
+   "hex": "#2E3338",
+   "from": 1990,
+   "to": 2026,
+   "group": "cloth",
+   "what": "ink grey"
+  },
+  "m_grey": {
+   "hex": "#8C8F92",
+   "from": 1985,
+   "to": 2026,
+   "group": "cloth",
+   "what": "grey melange"
+  },
+  "m_oat": {
+   "hex": "#D0CABE",
+   "from": 1990,
+   "to": 2026,
+   "group": "linen",
+   "what": "oat"
+  },
+  "m_sage": {
+   "hex": "#5E6B5A",
+   "from": 1985,
+   "to": 2026,
+   "group": "cloth",
+   "what": "sage"
+  },
+  "m_navy": {
+   "hex": "#1F2A44",
+   "from": 1990,
+   "to": 2026,
+   "group": "cloth",
+   "what": "navy"
+  },
+  "m_white": {
+   "hex": "#ECEAE4",
+   "from": 1945,
+   "to": 2026,
+   "group": "linen",
+   "what": "white cotton"
+  },
+  "m_denim": {
+   "hex": "#4A5E78",
+   "from": 1955,
+   "to": 2026,
+   "group": "cloth",
+   "what": "denim"
+  },
+  "m_red": {
+   "hex": "#9A3536",
+   "from": 1945,
+   "to": 2026,
+   "group": "modern",
+   "what": "red knit or cotton"
+  },
+  "m_green": {
+   "hex": "#4B6652",
+   "from": 1945,
+   "to": 2026,
+   "group": "cloth",
+   "what": "green knit"
+  },
+  "m_lightblue": {
+   "hex": "#A9BCCD",
+   "from": 1950,
+   "to": 2026,
+   "group": "linen",
+   "what": "light-blue shirting"
+  }
+ },
+ "palette_groups": {
+  "linen": [
+   "#A9BCCD",
+   "#B3A283",
+   "#B4C5CF",
+   "#B9AB8E",
+   "#C2C6CB",
+   "#C6AE7E",
+   "#C9BFA9",
+   "#CFC09C",
+   "#D0CABE",
+   "#D2C6AC",
+   "#D6CAB0",
+   "#D8BDBB",
+   "#DACCB0",
+   "#E1D9C8",
+   "#E2D7B0",
+   "#E4DCCB",
+   "#E9E4D8",
+   "#ECEAE4",
+   "#EDE8DB"
+  ],
+  "cloth": [
+   "#1C2236",
+   "#1E1C1D",
+   "#1F2A44",
+   "#20283A",
+   "#22262E",
+   "#25304A",
+   "#26221F",
+   "#262A24",
+   "#27304A",
+   "#27364B",
+   "#2A2523",
+   "#2B2725",
+   "#2C2521",
+   "#2C2923",
+   "#2C2F3E",
+   "#2E2A27",
+   "#2E3338",
+   "#2F3950",
+   "#2F4637",
+   "#2F5063",
+   "#33415A",
+   "#393748",
+   "#3A322C",
+   "#3A4A66",
+   "#3B302A",
+   "#3B3B3D",
+   "#3C567C",
+   "#3E5A4A",
+   "#414C35",
+   "#435B75",
+   "#45303E",
+   "#475844",
+   "#493720",
+   "#4A3728",
+   "#4A5E78",
+   "#4B6652",
+   "#4C4842",
+   "#4F6241",
+   "#566D68",
+   "#5A4636",
+   "#5A6C82",
+   "#5E4632",
+   "#5E6B5A",
+   "#5F6B73",
+   "#664A34",
+   "#67625A",
+   "#6A4F3A",
+   "#6B4A2F",
+   "#6B6257",
+   "#6B6A55",
+   "#6E533D",
+   "#6E6C69",
+   "#6F4A31",
+   "#6F705D",
+   "#7089A0",
+   "#717B85",
+   "#74899A",
+   "#757188",
+   "#7790AC",
+   "#7A8989",
+   "#7C8FA6",
+   "#7D5146",
+   "#7D8A78",
+   "#7E6144",
+   "#807E7A",
+   "#8A7E90",
+   "#8A8275",
+   "#8B8987",
+   "#8C8276",
+   "#8C8F92",
+   "#8E877B",
+   "#9A7577",
+   "#A08078",
+   "#A39F92",
+   "#A89A82",
+   "#A9766C"
+  ],
+  "accent": [
+   "#28345C",
+   "#2B3560",
+   "#2C4468",
+   "#57456F",
+   "#5B2B35",
+   "#5B2F3D",
+   "#5E2A30",
+   "#6E3327",
+   "#72344F",
+   "#74302A",
+   "#743F49",
+   "#8C4031",
+   "#8C4A44",
+   "#8E382C",
+   "#8F3F2E",
+   "#8F7A45",
+   "#942E21",
+   "#954734",
+   "#962B2C",
+   "#962D31",
+   "#962F2A",
+   "#982C39",
+   "#A0604A",
+   "#A65F50",
+   "#A68F5C",
+   "#A98A4C",
+   "#A9914F",
+   "#B79A69",
+   "#B8923F",
+   "#C39A47"
+  ],
+  "metal": [
+   "#1F1E1F",
+   "#5E4633",
+   "#7E8084",
+   "#9A9A94",
+   "#A5503F",
+   "#A88B4A",
+   "#A9A69C",
+   "#BA9B52",
+   "#CDBF9D",
+   "#D3CDBD"
+  ],
+  "modern": [
+   "#3B8B8B",
+   "#3C7E8B",
+   "#6E6194",
+   "#7A4F2B",
+   "#7C7D43",
+   "#9A3536",
+   "#A9622F",
+   "#B85579",
+   "#B9593E",
+   "#CBAA74",
+   "#CFA54B"
+  ]
+ }
+}
