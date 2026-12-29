@@ -80,7 +80,7 @@ Waist dress goes with outfits instead: a rule names them, and their years, sexes
 
 ### In the editor
 
-Dress, Body art: what is worn lies on top, each with its picture and its colours; pressed, it opens to every colour, how worn or old it is and how strong. "Add" (with nothing on: at once) lays out in pictures what the sitter's own people had at that age and in that year, paint, make-up, tattoos and scars; "Of other peoples" shows the rest. What goes through the skin is under Jewellery (lips, nose, ears, cheeks), and then is a piece like any other; black, filed and inlaid teeth are under Mouth. Nothing has to be done for a new entry but its picture, `node tools/thumbs.cjs --only art,through` draws what is missing (look at it), and a few words for under it in `editor/app/short-marks.js` when its name is longer than 22 letters.
+Dress, Body art: what is worn lies on top, each with its picture and its colours; pressed, it opens to every colour, how worn or old it is and how strong. Below it lies in pictures what the sitter's own people had at that age and in that year, paint, make-up, tattoos and scars, and under "Of other peoples" the rest. What goes through the skin is under Jewellery (lips, nose, ears, cheeks), and then is a piece like any other; black, filed and inlaid teeth are under Mouth. Nothing has to be done for a new entry but its picture, `node tools/thumbs.cjs --only art,through` draws what is missing (look at it), and a few words for under it in `editor/app/short-marks.js` when its name is longer than 22 letters.
 
 ## 1. Designs on the skin
 

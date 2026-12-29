@@ -10,10 +10,13 @@
      {id, do:'ready', spec}                        somebody who may be asked for next: his technique is made ready, a little at a time, for as long as nothing else is asked
      {id, do:'mind', call, args}                   a function of mind.cjs
      {do:'drop'}                                   a newer wish is waiting: leave off the build in hand (its answer is {stale: true}); a picture that is being painted already is finished
+     {id, do:'lose'}                               the graphics card loses its memory (tests)
      {do:'still'}                                  stop softening the light: the page is hidden, or the finished picture lies over the model. No answer. */
 {
 const SHAPES={sheet:[1024,1280],square:[1024,1280],wide:[2156,813]}
 const thrift=!!globalThis.LIMNER_THRIFT;let live=null,canvas=null,built=null,now=null,shown=null,view={yaw:0,pitch:0,zoom:1},rest=null,most=20,last=null,dropped=false,idle=null
+/* Has the card thrown everything away? Whatever goes wrong after that is only a consequence ("frame 36061"), and nothing can be drawn in this room any more. */
+const LOST='The graphics card lost its memory',gone=()=>{try{return!!SI.gpu?.gl().isContextLost()}catch{return false}}
 const clean=e=>String(e&&e.message||e).split('\n')[0].slice(0,300)
 /* Can pictures be made here at all? '' or the plain name of what is missing. */
 const lacks=()=>{if(!globalThis.SI)return'';try{const gl=new OffscreenCanvas(8,8).getContext('webgl2');if(!gl)return'WebGL 2';const ok=gl.getExtension('EXT_color_buffer_float');gl.getExtension('WEBGL_lose_context')?.loseContext();return ok?'':'float targets'}catch{return'WebGL 2'}}
@@ -53,14 +56,16 @@ const DO={
  open:m=>{canvas=m.canvas;live=SI.live?SI.live.open(canvas):null;canvas.addEventListener?.('webglcontextrestored',()=>setTimeout(settle,0));return{live:!!live}},
  show:async({spec,w,h,wide,steps,hand,ground=shown?.ground})=>{const t=performance.now();clearTimeout(rest);clearTimeout(idle);most=steps??20;const made=hand&&carried(spec)||(built=await build(spec)),t1=performance.now(),b=put(made,spec,{w,h,wide,ground});frame();settle(hand?90:0);return{build:Math.round(t1-t),draw:Math.round(performance.now()-t1),took:b.took,w,h,head:headOf(b,w,h)}},
  turn:m=>{view={yaw:m.yaw||0,pitch:m.pitch||0,zoom:m.zoom||1};most=m.steps??20;if(!shown||!live)return{};const t=performance.now();clearTimeout(rest);live.frame(view);settle();return{draw:Math.round(performance.now()-t)}},
- paint:async({spec,shape='sheet',w,h,ss})=>{const t=performance.now(),[W,H]=SHAPES[shape]||SHAPES.sheet,wide=shape==='wide';clearTimeout(rest);clearTimeout(idle);SI.expect?.(spec,last?.b);const b=built=await build(spec);if(dropped)throw STALE;const t1=performance.now();if(thrift)sweep();const c=SI.draw(near(spec,b,wide),{w:w||W,h:h||H,wide,...(ss?{ss}:{}),built:b});if(SI.gpu?.gl().isContextLost())throw Error('The graphics card lost its memory');const bitmap=c.transferToImageBitmap?c.transferToImageBitmap():c;warm();return{bitmap,w:bitmap.width,h:bitmap.height,head:c.head,build:Math.round(t1-t),ms:Math.round(performance.now()-t),took:c.took,pass:[bitmap]}},
+ paint:async({spec,shape='sheet',w,h,ss})=>{const t=performance.now(),[W,H]=SHAPES[shape]||SHAPES.sheet,wide=shape==='wide';clearTimeout(rest);clearTimeout(idle);SI.expect?.(spec,last?.b);const b=built=await build(spec);if(dropped)throw STALE;const t1=performance.now();if(thrift)sweep();const c=SI.draw(near(spec,b,wide),{w:w||W,h:h||H,wide,...(ss?{ss}:{}),built:b});if(gone())throw Error(LOST);const bitmap=c.transferToImageBitmap?c.transferToImageBitmap():c;warm();return{bitmap,w:bitmap.width,h:bitmap.height,head:c.head,build:Math.round(t1-t),ms:Math.round(performance.now()-t),took:c.took,pass:[bitmap]}},
  /* Every colour the sitter really shows, as the paint box of the engine finds them. */
  colours:()=>({found:built&&SI.colours?SI.colours(built).map(({slot,i,id,colours})=>({slot,i,id,colours:colours.map(({key,at,on,share,follows})=>({key,at,on,share,follows,now:true}))})):[]}),
  /* Somebody who may come next: the card makes the programs of the technique ready. */
  ready:({spec})=>{SI.expect?.(spec,last?.b);clearTimeout(trial);const b=last?.b,more=()=>{trial=setTimeout(()=>{if(last?.b!==b)return;if(SI.gpu.ripen(20))return more();SI.expect?.(spec,b,true);sleep()},60)};more();return{}},
- mind:({call,args})=>{if(thrift&&++thoughts%8===2)sweep();return{value:MIND[call](...args)}}}
+ mind:({call,args})=>{if(thrift&&++thoughts%8===2)sweep();return{value:MIND[call](...args)}},
+ /* For the tests: the card loses what it holds, as on a phone that has too little. */
+ lose:()=>{SI.gpu.gl().getExtension('WEBGL_lose_context').loseContext();return{}}}
 let opened=null/* what everything else waits for */
-const answer=async m=>{if(m.do==='still'){clearTimeout(rest);clearTimeout(trial);if(thrift)live?.rest();return}if(m.do==='drop'){dropped=true;return}dropped=false;clearTimeout(trial);let a;try{const go=()=>DO[m.do](m);if(m.do==='figure'||m.do==='world')opened=go();else if(opened){await opened;opened=null}a=await(opened||go())}catch(e){a=e===STALE?{stale:true}:{error:clean(e),code:e&&e.code}}const pass=a.pass||[];delete a.pass;self.postMessage({id:m.id,...a},pass);if(m.do==='paint'||m.do==='ready')sleep()}
+const answer=async m=>{if(m.do==='still'){clearTimeout(rest);clearTimeout(trial);if(thrift)live?.rest();return}if(m.do==='drop'){dropped=true;return}dropped=false;clearTimeout(trial);let a;try{const go=()=>DO[m.do](m);if(m.do==='figure'||m.do==='world')opened=go();else if(opened){await opened;opened=null}a=await(opened||go())}catch(e){a=e===STALE?{stale:true}:{error:gone()?LOST:clean(e),code:e&&e.code}}const pass=a.pass||[];delete a.pass;self.postMessage({id:m.id,...a},pass);if(m.do==='paint'||m.do==='ready')sleep()}
 self.onmessage=e=>answer(e.data)
 self.postMessage({ready:true,lacks:lacks()})
 }
