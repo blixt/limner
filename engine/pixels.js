@@ -79,14 +79,16 @@ vec3 unlab(vec3 l){float y=(l.x+16.)/116.;vec3 x=g3(vec3(y+l.y/500.,y,y-l.z/200.
 `
 const spline=`vec4 bspline(float t){float u=1.-t;return vec4(u*u*u,3.*t*t*t-6.*t*t+4.,3.*u*u*u-6.*u*u+4.,t*t*t)/6.;}`
 // ---------------------------------------------------------------- room to work
-const SIZE={r8:1,rg8:2,rgba8:4,r16f:2,rg16f:4,rgba16f:8,r32f:4,rg32f:8,rgba32f:16,rgb32f:12,r32i:4},LIMIT=1.2e9
+const SIZE={r8:1,rg8:2,rgba8:4,r16f:2,rg16f:4,rgba16f:8,r32f:4,rg32f:8,rgba32f:16,rgb32f:12,r32i:4},LIMIT=1.2e9,THRIFT=6e7
 const pool=new Map();let scope=null,held=0
 const bytes=t=>t.w*t.h*SIZE[t.fmt]*(t.mips?1.34:1)
 const track=t=>{t.out=true;if(scope)scope.add(t);return t}
 const tmp=(w,h,fmt='rgba16f',o={})=>{const k=[w,h,fmt,+!!o.linear,+!!o.repeat,+!!o.mips].join(),l=pool.get(k);let t=l?.pop();if(t)held-=bytes(t);else{t=G.tex(w,h,fmt,null,o);t.pool=k}if(o.clear)G.pass('out vec4 o;void main(){o=vec4(0);}',{to:t});return track(t)}
 const give=(...list)=>{for(const t of list.flat()){if(!t||!t.pool||!t.out)continue;t.out=false;scope?.delete(t);let l=pool.get(t.pool);if(l)pool.delete(t.pool);else l=[];pool.set(t.pool,l);l.push(t);held+=bytes(t)}
  // The pool never grows without end: the sizes that were not asked for the longest go first.
- for(const[k,l]of pool){if(held<=LIMIT)break;while(l.length&&held>LIMIT){const t=l.shift();held-=bytes(t);G.free(t)}if(!l.length)pool.delete(k)}}
+ shed(SI.thrift?THRIFT:LIMIT)}
+const shed=most=>{for(const[k,l]of pool){if(held<=most)break;while(l.length&&held>most){const t=l.shift();held-=bytes(t);G.free(t)}if(!l.length)pool.delete(k)}}
+G.resting(()=>shed(0))
 const hold=t=>{scope?.delete(t);t.pool=null;return t}
 const work=fn=>{const old=scope;scope=new Set;try{return fn()}finally{const mine=[...scope];scope=old;give(mine)}}
 const up=(a,w,h,fmt='r32f',o)=>{if(fmt==='r8'&&a instanceof Uint8Array||ArrayBuffer.isView(a)){const t=tmp(w,h,fmt,o);G.put(t,a);return t}throw Error('up() takes a typed array')}

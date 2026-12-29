@@ -15,7 +15,7 @@ const allCovered=d=>{const spec=d&&rules.clean(d.spec);return!d||spec===d.spec?d
 app.shape=stage.shape;app.view=stage.view;app.setView=v=>stage.setView(v);app.setShape=s=>{stage.setShape(s);U.update(store.spec());drawBar()}
 app.say=(text,kind)=>stage.say(text,kind);app.colourless=s=>!!M.cat()?.media?.find(m=>m.id===s.medium?.id)?.mono
 app.busy=on=>shell.classList.toggle('asking',on)
-app.timing=(what,r)=>{times.push({what,...r,bitmap:undefined});if(times.length>200)times.shift()}
+app.timing=(what,r)=>{times.push({what,...r,bitmap:undefined});if(times.length>200)times.shift();if(what==='paint'){host.good();ahead()}};const ahead=later(()=>start.ready(),700)
 app.trouble=e=>{console.warn(e.message);if(/WebGL ?2|float/.test(e.message))return wall(e.message.match(/WebGL.*/)?.[0]||'WebGL 2');app.say(e.fell?'Not enough memory. Close other pages, then change something.':'That could not be drawn. Undo brings the last picture back.','warn')}
 /* Said on the page itself, and it stays there: without the graphics card nothing can be drawn. */
 const wall=lack=>{const el=h('div.wait.lack',{role:'alert'},h('h2','This browser cannot draw the portraits'),h('p',`It lacks ${lack}. Every picture here is made by the graphics card, so there is no way round it.`),h('p','What helps: a recent Safari (17.5 or newer), Chrome, Edge or Firefox; turning on hardware acceleration in the settings of the browser; or another device.'));fill(document.body,el)}

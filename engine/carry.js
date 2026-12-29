@@ -3,6 +3,7 @@
      let b = SI.build(spec, {last: b})                       exact, as always (steps.js)
      const c = SI.build(changed, {last: b, carry: true})     nearly the same as SI.build(changed), some 15 times sooner; null when it cannot be had this way (another garment, another neckline): build exactly then
      c.late: the skin or its folds are still those of a sight before this one; the same with fine: true has everything as it should be, for a hand that has stopped but not let go
+     SI.carry.forget()                                       lets go of b, for whoever has no room for two sitters
      SI.carry.ready(b)                                       what the first sight would have to prepare, done while nobody waits
 
    c is good for the live view until the next one is made (its arrays are used again) and for nothing else: never paint from it, never build from it. b stays what it was.
@@ -82,6 +83,8 @@ SI.carry=(spec,{last:b,wide,fine}={})=>{K??=SI.kernel.own();if(!K||!b?.first)ret
  if(moved){if(held?.b!==on){held=null;held=bind(on,b,first);took.bind=performance.now()-t;t=performance.now()}const g=along(held,b.ctx.fig,fig);shift=g.meshes.get(1);rest=rest.map((m,i)=>g.meshes.get(i+first.meshes));locks=locks.map((m,i)=>g.strands.get(i+first.strands));took.along=performance.now()-t;t=performance.now()}
  if(F.shift)shift={...shift,mat:F.shift};F.meshes[1]=shift;const meshes=[...F.meshes,...rest],strands=[...F.strands,...locks],c={...on.ctx,...F.c,dress:undefined,parts:on.ctx.parts,covers:on.ctx.covers,skin:F.meshes[0],shift},r=SI.order.close(spec,c,meshes,strands,took,{wide});took.close=performance.now()-t;took.build=performance.now()-t0;for(const k in took)took[k]=Math.round(took[k]*10)/10;r.carried=true;r.late=F.late||!!lately.mean;return r}
 SI.carry.ready=(b,{wide}={})=>{K??=SI.kernel.own();if(!K||!b?.first||b.steps.broken)return;row=null;if(lately?.b!==b||lately.on!==b)lately={b,key:JSON.stringify(own(b.first.spec)),on:b};if(held?.b!==b)held=bind(b,b,b.first)}
+/* Nobody of the last sitters is held any more. */
+SI.carry.forget=()=>{held=lately=slow=row=null}
 SI.carry.slow=45 // ms: what a garment may take and still be made for every sight
 SI.carry.size=()=>K?K.memory.buffer.byteLength:0
 }

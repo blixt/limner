@@ -52,6 +52,13 @@ A picture should take less than a fifth of a second on the clock, one at a time 
 
 **What is remembered** (woven cloth, the standard body, shaders, papers, tables of noise) is remembered by the page: keep pages open (`open()` once, then many `draw`), and give new things of the kind a key with everything they depend on (`SI.gpu.keep`, `Q.pin`).
 
+**Little room.** A phone closes a page whose pictures and arrays take too much, so nothing large may lie about between two pictures:
+- `SI.gpu.rest()` gives back whatever can be made again: the studio's sheets, the shelf of `SI.px`, the kept papers. The next picture is the same to the last bit. The editor calls it after every picture on a phone, and elsewhere when nobody has drawn for eight seconds. A craft that keeps sheets of its own from one picture to the next gives them back too: `SI.gpu.resting(() => {...})`. A rest also ends the sitter at hand: `B.lit` and `B.tex.lit` are gone then. What goes through `SI.gpu.keep` is taken care of.
+- `globalThis.LIMNER_THRIFT = true` before the engine loads (`SI.thrift`): the large sheets also go as soon as one picture is through with them, and the memory of the loops is a third as large, enough for a sheet of a million pixels. A larger one is drawn as well, without WebAssembly and more slowly.
+- `SI.gpu.bytes()` says how much of the card's memory the textures take. After a rest it is about 10 MB, in the middle of a picture of 820 by 1025 about 500. `test/room.test.cjs` watches over it.
+- `SI.expect(spec, b)` before a build has the programs of the technique made side by side while the sitter is built. The studio draws `b`, whoever is at hand, as small as a stamp, and the technique goes over him without drawing. Later, when nobody waits, `SI.gpu.ripen(ms)` until it answers 0, and `SI.expect(spec, b, true)`: the same once more with ink, so that the first picture in this technique is as quick as the second.
+- What somebody keeps by himself must not come from a trial: ask `SI.gpu.dry` before keeping it, and hand it to `SI.gpu.once(...)` if so.
+
 ## Files
 | file | what |
 |---|---|

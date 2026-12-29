@@ -6,6 +6,6 @@ test('the packed library is whole: it plans, and the editor can be put together 
  // Every file of the package can be read by itself: whatever it asks for came along. (playwright-core, the one dependency, is only asked for when a browser is opened.)
  run('-e',`for(const f of require('fs').readdirSync('lib'))if(f.endsWith('.cjs'))require('./lib/'+f)`)
  assert.match(run('bin/limner.cjs','plan','--place','Kyoto','--year','1780'),/Japan/)
- const got=JSON.parse(run('-e',`const p=require('./tools/bundle.cjs').parts();console.log(JSON.stringify(Object.fromEntries(Object.entries({html:p.html,css:p.css,app:p.app,...p.assets}).map(([k,v])=>[k,v.length]))))`));for(const k of['html','css','app','engine','figure','mind','worker','thumbs'])assert.ok(got[k]>500,k+': '+got[k])
+ const got=JSON.parse(run('-e',`const p=require('./tools/bundle.cjs').parts();console.log(JSON.stringify(Object.fromEntries(Object.entries({html:p.html,css:p.css,app:p.app,...p.assets}).map(([k,v])=>[k,v.length]))))`));for(const k of['html','css','app','engine','figure','mind','world','worker','thumbs'])assert.ok(got[k]>500,k+': '+got[k])
  // as `limner edit` does
  assert.equal(run('-e',`(async()=>{const s=await require('./editor/server.cjs').serve({port:0}),r=await fetch(s.url),t=await r.text();await s.close();process.stdout.write(r.status+(r.ok?'':' '+t))})()`),'200')})

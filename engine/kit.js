@@ -113,13 +113,14 @@ void main(){vec4 k=texelFetch(rank,ivec2(0),0);float r[8],h[8],m=0.,t;vec2 q=gl_
  A=vec4(r[0],r[1],r[2],r[3]);B=vec4(r[4],r[5],r[6],r[7]);float u=um/k.b;Z=vec4((m/8.-k.g)*u,sqrt(v)*u*.001,0,1);}`
 K.tooth=(w,h,{mm,seed=1,kind='wove',um,rise,year,...opts}={})=>{const kd=rise?[um||12,{},rise]:KINDS[kind];if(!kd)throw Error('SI.kit.tooth: no kind '+kind);if(!(mm>0))throw Error('SI.kit.tooth: say how wide the sheet is (mm)')
  const ppm=w/mm,key=JSON.stringify([w,h,mm,seed>>>0,rise||kind,um,opts]);let T=kept.get(key);if(T){kept.delete(key);kept.set(key,T);return T}
- while(kept.size>=KEEP){const[k,v]=kept.entries().next().value;kept.delete(k);G.free(v.a,v.b,v.z)}
+ while(!G.dry&&kept.size>=KEEP){const[k,v]=kept.entries().next().value;kept.delete(k);G.free(v.a,v.b,v.z)}
  const r=SI.random(hash(seed,701)),set={...kd[1],...opts,o_:[r()*480,r()*480]},code=RISE+kd[2],from=/fibre\(|longs\(/.test(kd[2])?{fib:fibres()}:{},um_=um??kd[0],high=code+'\n'
  /* some twenty thousand places are enough to know how the heights are spread */const every=clamp(Math.floor(Math.sqrt(w*h/24000)),1,8),HW=Math.max(1,w/every|0),HH=Math.max(1,h/every|0)
  const hist=G.draw(high+`uniform int W,every;void main(){ivec2 q=ivec2(gl_VertexID%W,gl_VertexID/W)*every+every/2;fine_=0.;steep_=0.;vec2 p=(vec2(q)+.31)/ppm;float z=rise(p)+sqrt(fine_)*bellof(hashed(q,7u));gl_PointSize=1.;gl_Position=vec4((clamp(floor((z+8.)*64.),0.,1023.)+.5)/512.-1.,0,0,1);}`,'out vec4 o;void main(){o=vec4(1);}',{to:X.tmp(1024,1,'r32f'),in:{...from,grit:grit()},set:{...set,ppm,W:HW,every},mode:'points',n:HW*HH,blend:'add',clear:true})
  const rank=G.pass('uniform sampler2D t;'+RANK,{to:X.tmp(1024,1,'rgba32f'),in:{t:hist}})
  T={a:G.tex(w,h,'rgba8'),b:G.tex(w,h,'rgba8'),z:G.tex(w,h,'rg16f',null,half),w,h,mm,ppm,kind:rise?'own':kind,um:um_,seed};G.pass(high+'uniform sampler2D rank;'+TOOTH,{to:[T.a,T.b,T.z],in:{...from,grit:grit(),rank},set:{...set,ppm,um:um_}});X.give(hist,rank)
- if(!G.dry)kept.set(key,T);return T}
+ if(G.dry)G.once(T.a,T.b,T.z);else kept.set(key,T);return T}
+G.resting(()=>{for(const v of kept.values())G.free(v.a,v.b,v.z);kept.clear()})
 /* height(T): the surface as a height of your own (microns; g: how steep inside the pixel), to be painted over, cut and pressed. height(w, h) is a plane one. */
 K.height=(T,h)=>{if(T?.z)return K.copy(T.z);const t=tmp(T,h,'rg16f');empty(t);return t}
 const FLECK=(1<<13)
@@ -421,7 +422,7 @@ const PARTS={tooth:k=>K.tooth(16,16,{mm:8,kind:k||'wove'}),paper:()=>K.paper(K.t
  hatch:t=>{const T=K.tooth(16,16,{mm:8}),tip=t||'stick';K.hatch({tip,to:tip==='stick'?new K.Powder(16,16,T):TIPS[tip]?.own?tmp(16,16,'r16f'):K.coat(16,16),want:T.z,mm:8})},powder:()=>{const T=K.tooth(16,16,{mm:8}),P=new K.Powder(16,16,T);P.rub(T.z,{});P.lift(T.z);P.tone();P.see('#ffffff')},films:()=>{const c=K.coat(16,16);K.lay('#ffffff',c,{height:K.height(16,16),gloss:tmp(16,16,'r16f')})},
  wash:()=>K.wash(K.coat(16,16,'ink'),tmp(16,16,'r16f'),K.pot('#808080',{s:0}),{mm:8}),light:()=>{const t=K.flat(16,16,'#808080');K.light(t,K.height(16,16),{mm:8,varnish:4})},smear:()=>K.smear(tmp(16,16),{mm:8}),planes:()=>K.planes(tmp(16,16,'r16f'),{mm:8}),wear:k=>K.wear({layers:[{rgb:K.flat(16,16,'#808080')}],mm:8,losses:{share:.1},cracks:{kind:k||'canvas'}}),end:()=>K.end(K.flat(16,16,'#808080'))}
 /* For whoever makes strokes of his own with the brush of the kit (oil.js): its words, what a tip is told, and what fills the samplers nobody filled. */K.inner={WORDS,OUT,TIP,given:(from,code)=>({...given(from,code),grit:grit()})}
-K.part=n=>X.work(()=>{const[k,...v]=n.split(':');if(!PARTS[k])throw Error('SI.kit.warm: no part '+n);PARTS[k](v.join(':')||undefined)});K.warm=what=>G.warm(typeof what==='function'?()=>X.work(what):()=>what.forEach(K.part))
+K.part=n=>X.work(()=>{const[k,...v]=n.split(':');if(!PARTS[k])throw Error('SI.kit.warm: no part '+n);PARTS[k](v.join(':')||undefined)});K.warm=(what,ink)=>G.warm(typeof what==='function'?()=>X.work(what):()=>what.forEach(K.part),ink)
 K.parts=Object.keys(PARTS)
 /* ready([...] | () => {...}) -> a promise, kept when nothing at all is left to be made: ordered as with warm, and as soon as the programs are there the tiny sheet is drawn once for real, because the card finishes a program only when it first draws with it.
    For whoever has a moment before the first picture (a page that opens, a worker that waits for work). It never holds the page up for more than a few milliseconds at a time. */

@@ -35,8 +35,9 @@ function fibres(px,w,h,seed,K,blue){const r=random(seed),area=w*h/px/px/100,few=
 const hide=(w,h,px,seed)=>{const r=random(seed),patch=noise2(seed,32),n=Math.round(w*h/px/px*.55),F=[];for(let i=0;i<n;i++){const x=r()*w,y=r()*h;if(patch(x/(34*px),y/(40*px))<.52)continue;const a=1.1+patch(x/(60*px)+9,y/(60*px))*1.2,l=.22*px;F.push(x,y,x+Math.cos(a)*l,y+Math.sin(a)*l,Math.min(1.2,.14*px),-3.2)}return F}
 const kept=new Map(),KEEP=3
 function paper(o={}){const{w=1024,h=1280,seed=1,mm=300,kind='wove',tint,tone=1,relief=1}=o,key=JSON.stringify([w,h,seed,mm,kind,tint,tone,relief,ageOf(o),o.year,o.col,o.laid,o.turn,o.china,o.cloud,o.fine,o.fibres]);let p=kept.get(key);if(p){kept.delete(key);kept.set(key,p);return p}
- while(kept.size>=KEEP){const[k,v]=kept.entries().next().value;kept.delete(k);G.free(v.rgb,v.grain,v.height,v.inside)}
- p=P.work(()=>make(o,{w,h,seed,mm,kind,tint,tone,relief}));kept.set(key,p);return p}
+ while(!G.dry&&kept.size>=KEEP){const[k,v]=kept.entries().next().value;kept.delete(k);G.free(sheets(v))}
+ p=P.work(()=>make(o,{w,h,seed,mm,kind,tint,tone,relief}));if(G.dry)G.once(...sheets(p));else kept.set(key,p);return p}
+const sheets=v=>[v.rgb,v.grain,v.height,v.inside];G.resting(()=>{for(const v of kept.values())G.free(sheets(v));kept.clear()})
 function make(o,{w,h,seed,mm,kind,tint,tone,relief}){const T=SI.support,K=T.KIND[kind]||T.KIND.wove,years=ageOf(o),px=w/mm,r=random(hashed(seed,1)),S=k=>hashed(seed,100+k)
  const own=T.lab(o.col||T.today(kind,years,tint,tone));if(!o.col){const v=kind==='modern'?.35:1;own[0]+=(r()-.5)*3*v;own[1]+=(r()-.5)*.8*v;own[2]+=(r()-.5)*2.4*v}const base=T.fromLab(...own),k1=stepOf(own[0])
  // One pass for everything that is chance: x felt, y tangle of fibres, z cloud, w tooth.
