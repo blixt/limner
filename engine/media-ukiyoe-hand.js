@@ -7,8 +7,6 @@
 {
 const {clamp,mix}=SI,U=SI.ukiyoe=SI.ukiyoe||{},PI=Math.PI,cos=Math.cos,sin=Math.sin
 const V=(...a)=>{const o=[];for(let i=0;i<a.length;i+=2)o.push([a[i],a[i+1]]);return o}
-/* The kinds that show the back of the hand, for what is worn on it: from the wrist to the tip of the middle finger, and on which side the thumb lies. */
-const back=(wrist,tip,thumb)=>({wrist,tip,thumb,side:'r',to:95}),BACKS={lay:back([-4,0],[54,2],-1),droop:back([4,-12],[-40,-10],1),clutch:back([-2,2],[-33,-34],-1),spread:back([-6,4],[61,3],-1),pick:back([2,8],[40,12],1)}
 const KINDS={
  /* four fingers hooked over the edge of a collar, the back of the hand to us; the arm comes from below on the right */
  clutch:{arm:.80,wrist:[8,12],A:V(14,13.6,32,27),D:V(-2,14,12,34),parts({p,f,l,n}){
@@ -89,12 +87,12 @@ const KINDS={
  tips:{arm:PI,wrist:[-10,2],hidden:1,A:V(-14,-8,-40,-8),D:V(-14,12,-40,12),parts({p,n}){
   p(V(-16,8.6,-8,8.2,-1,9.4,4.6,12.2,4,15,-.6,15,-8,13.6,-16,13.4));n(V(4.6,12.8,1.8,12,.8,14.4));p(V(-16,2.2,-6,2,3,3.6,9.4,6.8,9,9.6,4.4,9.8,-5,8,-16,8));n(V(9.4,7.4,6.6,6.8,5.4,9.2));
   p(V(-16,-4,-5,-4.2,4,-2.6,11.2,.4,11.2,3.2,7,3.8,-4,2,-16,1.8));n(V(11.4,1.2,8.6,.8,7.4,3.2));p(V(-16,-10.4,-6,-10.6,3,-9,9.4,-6.2,9.6,-3.4,5.4,-2.6,-4,-4,-16,-4.2));n(V(9.8,-5.4,7,-5.8,5.8,-3.2))}}}
-U.hand=(B,H,kind,x,y,s=1,a=0,flip=1)=>{const K=KINDS[kind],skin=()=>H.handSkin||H.skin,c=cos(a)*s,q=sin(a)*s,at=([u,v])=>[x+u*flip*c-v*q,y+u*flip*q+v*c],
+U.hand=(B,H,kind,x,y,s=1,a=0,flip=1)=>{const K=KINDS[kind],skin=()=>H.skin,c=cos(a)*s,q=sin(a)*s,at=([u,v])=>[x+u*flip*c-v*q,y+u*flip*q+v*c],
  k0=H.lean||0,bd=p=>{const[u,v]=at(p),dy=v-y;return[u-k0*dy,v]},far=P=>{const d=P.map(p=>Math.hypot(p[0],p[1])),m=Math.max(...d);/* the arm is cut straight across at its far end */return m<56?P:P.map((p,i)=>d[i]>m*.72?[p[0],p[1],1]:p)},
- tools={f:P=>B.fill(far(P),skin(),{part:'hand',off:false,in:H.q.spec.body_art&&H.handBack?()=>U.worn(B,H,'hand',{hands:[H.handBack]}):null}),
+ tools={f:P=>B.fill(far(P),skin(),{part:'hand',off:false}),
   p:(P,k=1)=>{B.fill(P,skin(),{part:'hand',off:false});B.line(P,H.lh*k,'grey',{in:.07,out:.12,blunt:.15,end:.08,bend:.25,cal:.09})},
   l:(P,k=1)=>B.line(P,H.lh*1.08*k,'grey',{in:.05,out:.10,blunt:.35,end:.15,bend:.30,cal:.09}),n:P=>B.line(P,H.lh*.62,'grey',{in:.2,out:.25,blunt:.4,end:.1,cal:.06})},
- go=(fn,T=tools)=>()=>{H.handBack=BACKS[kind];if(fn)U.plumb(B,H,x,y,()=>B.within(x,y,s,a,flip,()=>fn(T)))},ang=(flip>0?K.arm:PI-K.arm)+a;
+ go=(fn,T=tools)=>()=>{if(fn)U.plumb(B,H,x,y,()=>B.within(x,y,s,a,flip,()=>fn(T)))},ang=(flip>0?K.arm:PI-K.arm)+a;
  return{kind,back:go(K.back),/* the fingers out of sight behind what it holds */palm:go(K.back,{...tools,p(){},n(){}}),front:go(K.front||K.parts),arm:k0?Math.atan2(sin(ang),cos(ang)-k0*sin(ang)):ang,at:bd(K.wrist),A:K.A.map(bd),D:K.D.map(bd),w:Math.hypot(K.A[0][0]-K.D[0][0],K.A[0][1]-K.D[0][1])*s/2,hidden:!!K.hidden}}
 U.HANDS=KINDS
 }

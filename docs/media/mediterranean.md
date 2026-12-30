@@ -1,6 +1,6 @@
 # Wax, plaster, egg and gold, stone, clay
 
-Evidence for `engine/media-antique.js` (tools, encaustic, fresco) and `engine/media-antique-2.js` (mosaic); egg tempera and pots have files of their own (`engine/media-tempera_gold*.js`, `engine/media-vase*.js`). "Looked at" means the photograph was opened and studied; nothing is copied from any one work. No sitter, ornament or inscription in the engine repeats a real one, and there are no holy persons, haloes or letters.
+Evidence for `engine/media-antique.js` (tools, encaustic, fresco) and `engine/media-tesserae*.js` (mosaic; how it works: `docs/craft/mosaic.md`); egg tempera and pots have files of their own (`engine/media-tempera_gold*.js`, `engine/media-vase*.js`). "Looked at" means the photograph was opened and studied; nothing is copied from any one work. No sitter, ornament or inscription in the engine repeats a real one, and there are no holy persons, haloes or letters.
 
 Met pages are `https://www.metmuseum.org/art/collection/search/<number>`; Commons pages are `https://commons.wikimedia.org/wiki/File:<name>`.
 
@@ -27,6 +27,7 @@ Shared by all five. **Cloth and flesh**: every garment is mixed at least 21 away
 - **Order**: toned ground, figure as dark masses, flesh in broad warm strokes, a second coat across them, cool and warm strokes laid beside each other with the hard tool, dark lines, last the thick lights.
 - **Line**: only where two planes meet: lids, nostrils, the parting of the lips, side of the nose away from the light.
 - **Planes**: tone is laid in flat facets with an edge, not blended; the furrow from the nose to the mouth, the shade under the lip and the lit ridge of the nose are one stroke each. Blood shows on lids, cheeks and lips, never as a patch.
+- **The sitter's own**: the scale of flesh is mixed round the skin he has, light or dark; hair, brows, iris and lips have his colours; a print, a stripe, embroidery, beads and buttons are painted as they are worn, and spectacles keep the colour of their horn or metal. A turban or head wrap is painted by the relief of its own turns, not as one ball: the brush goes round the head with them, and no fold is drawn across; the lights on cloth are a step lighter in the cloth's own colour, never grey wax on black; a shirt of hide falls in folds and has no lines of armour; rose cloth beside skin goes a breath deeper and never over to buff; grey and powdered hair stays one soft mass; beads lie over body paint. No gilded wreath and no tunic is given to anybody.
 - **Age**: long splits with the grain, wax gone from the high grain, a bare ragged strip below where the linen covered the board, edges chipped, dirt in the hollows.
 - **Withheld face**: the panel is left at its dark underpaint. Head, neck, ears and hair go into one neutral warm black with visible brush marks; a thread of pale wax runs along the lit outline.
 
@@ -53,6 +54,7 @@ Shared by all five. **Cloth and flesh**: every garment is mixed at least 21 away
 - Reading for Ajanta: `ignca.gov.in/ajanta/html/Materials.htm` and `indian-heritage.org/painting/ajanta/ajanta9.html`: mud and lime ground, glue binder (so not true fresco), outline in red ochre and soot, both-sided shading, a last dark outline.
 - **Palette**: lime white, red and yellow ochre, green earth, Egyptian blue or azurite, lamp black, a little cinnabar. Everything a little pale and matte.
 - **Order**: sanded plaster, ground, thin washes, hatching along the form, folds, contour, lime-white lights, freehand border.
+- **The sitter's own**: in every style the flesh starts from the skin he has, and his cloth, pattern, hair and jewels are painted as they are. What a style brings is the first tone under the flesh, how strong the line is, the ground, the border and the wall.
 - **The wall**: sand grain, marks of the float, the joint of the day's work in a loop round the head, lime bloom in patches, rubbed spots, small crisp losses near the edge, a few jagged cracks that may cross everything, pits in clusters.
 - **Pieces of wall** (roman): two sitters in five are in a painted roundel, the others in an upright field with a painted border (`shape:'tondo'|'panel'`; a border asked for means the panel).
 - **Size**: the sheet stands for 420 mm of wall.
@@ -92,11 +94,11 @@ Painted anew in December 2026 as the shops did it: `docs/craft/tempera_gold.md` 
 | Justinian and attendants, San Vitale, Ravenna, about 547 | Commons `Meister_von_San_Vitale_in_Ravenna.jpg`, `Mosaic_of_Justinianus_I_-_...jpg` | 22-25 pieces across a face, smaller at the eyes, dark contour row |
 | Theodora, same church, head; her attendants | Commons `Theodora_mosaic_-_Basilica_San_Vitale_(Ravenna).jpg`, `Mosaic_of_Theodora_-_...jpg` | orange-red touches beside nose and lips, green-grey shadows, gold set in rough rows at differing angles |
 
-- **Order**: lines of the face, contours with one row inside and one outside, rows that repeat the last until the field is full, courses in the ground, cut pieces in the gaps. This is also how the code works.
-- **Material**: Roman: limestone, marble, tile, some glass, about 22 pieces across a face, pale lime between, single stones gone and filled with lime (`whole:true` turns that off, `wear` says how many). Byzantine: glass and gold glass, 22 to 25 across a face, each piece tilted, red-brown bed under the gold. The sheet stands for 620 mm.
-- **Ground**: pale stone, in glass gold or blue. `medium.ground` (white, red, blue, green, gold or a colour) and a colour or tone as `spec.background` are the colour of the ground stones; gold leaf only in glass and never behind a veiled woman, stone has ochre for it. A place as background (landscape, curtain, arch) is laid in stones too: each takes the tone that lies under its middle, from a tray of few. It stands behind the sitter at its true size; only a pattern is drawn 1.6 times as large and its two tones are set further apart, for a figure takes some stones to be one.
-- **Colour**: every piece has one flat colour from a tray of steps; neighbours differ a little; now and then a rose, olive or ochre piece in the flesh.
-- **Withheld face**: head, neck, ears and hair are set in slate and blue-grey stones in rings, with no line of a feature; the outline row is pale stone (Rome) or gold (Byzantium).
+- **How it works now** (the sitter of the studio is laid, no pattern book): `docs/craft/mosaic.md`.
+- **Order**: lines of the face, contours with one row inside and one outside, rows that repeat the last until the field is full, courses in the ground, cut pieces in the gaps.
+- **Material**: Roman: limestone, marble, tile, some glass, pale lime between, single stones gone and filled with lime (`whole:true` turns that off, `wear` says how many). Byzantine: glass and gold glass, each piece tilted, red-brown bed under the gold. The sheet stands for 620 mm.
+- **Ground**: pale stone, in glass gold or blue. `medium.ground` (white, red, blue, green, gold or a colour) and a colour or tone as `spec.background` are the colour of the ground stones; stone has ochre for gold. A place as background (landscape, curtain, arch) is laid in stones too: each takes the tone that lies under its middle, from a tray of few. It stands behind the sitter at its true size; only a pattern is drawn 1.6 times as large and its two tones are set further apart, for a figure takes some stones to be one.
+- **Withheld face**: head, neck, ears and hair are set in slate and blue-grey stones, with no line of a feature.
 
 ## Pottery: `SI.media.vase`
 

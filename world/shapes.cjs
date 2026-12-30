@@ -3,16 +3,22 @@
    groups   [{id, name, controls:[...], presets:[...]}]
      control {id:'nose/width', name:'Width', lo, hi, at (the middle: nothing changed), ends:['Narrow','Wide'], pair (true: 'ear/size@l' and '@r' move one side only, l = the sitter's left),
               set:{shape: factor} (what is mixed, see SI.figure.names(); the first one is the one that is read back) or path:'skin.ruddy' (a word of the spec),
-              kind: 'range' (none written) | 'switch' | 'choice' (values [[value, name]...]) | 'colour' | 'marks' (a list, see MARKS), from/to: age, sex:'F'|'M', young:[lo,hi]: the range under fourteen}
+              kind: 'range' (none written) | 'switch' | 'choice' (values [[value, name]...]) | 'colour' | 'marks' (a list, see MARKS), from/to: age, sex:'F'|'M', bare: only where the chest is bare, for nothing of it is seen under clothes,
+              young:[lo,hi]: how far chance goes with a child under fourteen, usual: from what age chance gives it at all (gentle); a hand may go to both ends, as with everybody,
+              her: the middle for a woman, where it is another,
+              mid: 0..1, where on the slider the middle lies when one half has more to give than the other, so that the same way of the hand is about the same change,
+              part: where it stands on the page of the body ('belly', 'hands' ...), when its name does not say it (editor/app/model.js, page)}
      preset  {id, name, values:{'nose/width':.4}, from/to/sex, spec: words of the spec to set beside them}
    apply(spec, {'nose/width':.4, 'ear/size@l':.2}) -> spec     a new spec; what is not named stays exactly as it was, also shapes no slider knows. Values are kept within limits(id, spec).
+                                                               {gentle:true}: kept within gentle(id, spec), for whoever asks by chance or for a whole people and not for this one person
    read(spec) -> values                                        everything that differs from the middle. apply(spec, read(spec)) is the same spec.
-   add(spec, {'nose/root':-.2}) -> spec                       moves sliders from where the sitter has them
+   add(spec, {'nose/root':-.2}) -> spec                       moves sliders from where the sitter has them, a child's never beyond gentle
    preset(spec, 'nose/button', {side:'l'}) -> spec             the whole group goes back to the middle first (keep:true: it does not); side: only that ear or eye
-   limits(id, spec) -> {lo, hi, at} | null                     null: not for this age or sex
+   limits(id, spec) -> {lo, hi, at} | null                     null: not for this age, sex or dress. The same ends for a child as for everybody: a child may be fat, thin, small, strong
+   gentle(id, spec) -> {lo, hi, at} | null                     the same, but narrower for a child: where chance keeps to
    control(id), preset names: groups.find(...).presets, random(rnd, spec, {strength, groups}) -> values   a face by chance that holds together
 
-   Names describe a form and never a people, a class or a character. Children under fourteen get gentler ranges and nothing that belongs to grown people. */
+   Names describe a form and never a people, a class or a character. Children get nothing that belongs to grown people. */
 {
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,round=v=>Math.round(v*1e4)/1e4
 const groups=[],byId=new Map()
@@ -32,7 +38,13 @@ group('build','Body',[
  c('uneven','One shoulder higher',['Right','Left'],{'asymm-trunk-1':1},{lo:-.8,hi:.8,young:YOUNG}),
  c('back','Back',['Very straight','Bent'],{'back-round':1},{lo:-.45,hi:1,young:[-.3,.35]}),
  c('chest','Depth of the chest',['Flat','Deep'],{'torso-scale-depth':1},{lo:-.6,hi:.7,young:[-.3,.3]}),
+ c('breadth','Breadth of the chest',['Narrow','Broad'],{'chest-breadth':1},{lo:-.8,hi:.9,young:[-.4,.4]}),
  c('taper','From shoulder to waist',['Straight','Tapering'],{'torso-vshape':1},{lo:-.7,hi:.8,young:[-.2,.2]}),
+ c('trunk','Length of the trunk',['Short','Long'],{'trunk-length':1},{lo:-.8,hi:.8,young:[-.4,.4]}),
+ c('waist','Waist',['Slim','Thick'],{'waist-size':1},{lo:-.8,hi:1,young:[-.4,.5]}),
+ c('belly','Belly',['Flat','Round'],{'belly-size':1},{young:[-.4,.5]}),
+ c('hips','Hips',['Narrow','Broad'],{'hip-size':1},{lo:-.7,hi:.9,young:[-.3,.3]}),
+ c('thighs','Thighs',['Slender','Full'],{'thigh-size':1},{lo:-.8,hi:.9,from:18,bare:true}),
  c('bust','Bust under the clothes',['Small','Full'],'body.bust',{from:18,sex:'F'}),
  one('bones','Collar bones',['Hidden','Clear'],'skin.collar',{from:14})],
 [['average','Average',{}],
@@ -42,6 +54,9 @@ group('build','Body',[
  ['lean','Lean and strong',{weight:.26,muscle:.85,shoulders:.2,taper:.35,bones:.5}],
  ['muscular','Muscular',{weight:.66,muscle:1,shoulders:.45,slope:.25,taper:.55,chest:.2}],
  ['stocky','Stocky',{weight:.82,muscle:.75,shoulders:.35,slope:-.15,size:-.1,chest:.35,'neck/length':-.45,'neck/width':.35}],
+ ['full','Full',{weight:.72,muscle:.45}],
+ ['belly','With a belly',{weight:.74,muscle:.4,belly:.6,waist:.25}],
+ ['broad-hips','Broad hips',{weight:.6,muscle:.45,hips:.65,waist:-.2,shoulders:-.15}],
  ['heavy','Heavy',{weight:.95,muscle:.45,shoulders:.1,slope:.2}],
  ['very-heavy','Very heavy',{weight:1.3,muscle:.4,shoulders:.15,slope:.25,chest:.3,'neck/length':-.3}],
  ['broad','Broad shoulders',{shoulders:.8,slope:-.25}],
@@ -49,7 +64,9 @@ group('build','Body',[
  ['sloping','Sloping shoulders',{slope:.9,shoulders:-.15}],
  ['square','Square shoulders',{slope:-.8,shoulders:.2}],
  ['long-neck','Long neck, small shoulders',{shoulders:-.3,slope:.45,'neck/length':.8,'neck/width':-.3,'neck/depth':-.2}],
- ['bent','Bent by age',{back:.85,forward:.55,weight:.32,muscle:.25,shoulders:-.2,'neck/forward':.2},{from:45}],
+ ['bent','Bent',{back:.85,forward:.55,weight:.32,muscle:.25,shoulders:-.2,'neck/forward':.2}],
+ ['thin-old','Thin with age',{weight:.14,muscle:.15,back:.35,forward:.25},{from:62}],
+ ['heavy-old','Heavy with age',{weight:.92,muscle:.3,belly:.35,forward:.2},{from:55}],
  ['upright','Very upright',{back:-.45,forward:-.6}],
  ['small','Small in all',{size:-.6,shoulders:-.15}],
  ['short-stature','Short stature, large head',{size:-1,shoulders:.25,muscle:.6,weight:.62,'neck/length':-.45,'forehead/round':.55,'nose/root':-.4,'nose/saddle':.5}],
@@ -57,7 +74,7 @@ group('build','Body',[
  ['full-bust','Full bust',{bust:.9,weight:.62},{from:18,sex:'F'}],
  ['small-bust','Small bust',{bust:-.8,weight:.4},{from:18,sex:'F'}],
  ['growing','Growing fast',{weight:.24,muscle:.35,shoulders:-.3,forward:.3,'neck/length':.3,'neck/width':-.25},{from:12,to:19}],
- ['sturdy-child','Sturdy child',{weight:.75},{to:13}],['thin-child','Thin child',{weight:.25},{to:13}]])
+ ['sturdy-child','Sturdy child',{weight:.75},{to:13}],['heavy-child','Heavy child',{weight:.9,belly:.2},{to:13}],['thin-child','Thin child',{weight:.25},{to:13}],['lanky','Long and lanky',{weight:.22,trunk:.35,shoulders:-.2,'neck/length':.3},{from:8,to:17}]])
 
 group('neck','Neck',[
  c('length','Length',['Short','Long'],{'neck-scale-vert':1},{young:YOUNG}),
@@ -67,14 +84,31 @@ group('neck','Neck',[
  c('nape','Nape',['Hollow','Full'],{'neck-back-scale-depth':1},{young:YOUNG}),
  c('under-chin','Under the chin',['Taut','Double chin'],{'neck-double':1},{lo:-.8,hi:1.1,young:[-.2,.5]}),
  one('larynx','Adam\'s apple',['Smooth','Strong'],{'neck-larynx':1},{from:14}),
- one('cords','Cords and loose skin',['None','Strong'],{'x-neck-platysma':1},{hi:.55,from:30}),
- one('throat','Swelling at the throat',['None','Large'],{'neck-throat':1},{from:14}),
+ one('cords','Cords and loose skin',['None','Strong'],{'x-neck-platysma':1},{hi:.55,from:18,usual:30}),
+ one('throat','Swelling at the throat',['None','Large'],{'neck-throat':1}),
 ],
 [['average','Average',{}],['long','Long',{length:.85,width:-.15}],['long-slender','Long and slender',{length:.9,width:-.7,depth:-.5}],['short','Short',{length:-.8}],
  ['short-thick','Short and thick',{length:-.85,width:1.3,depth:.8}],['thick','Thick',{width:1.4,depth:.9,nape:.4}],['thin','Thin',{width:-1,depth:-.7}],
  ['strong','Strong nape',{nape:.8,width:.8,depth:.5}],['double-chin','Double chin',{'under-chin':1,width:.2}],['taut','Taut under the chin',{'under-chin':-.7}],
  ['apple','Clear Adam\'s apple',{larynx:.85,width:-.2},{from:16}],['forward','Carried forward',{forward:.75}],['drawn-back','Drawn back',{forward:-.55,'under-chin':.35}],
- ['corded','Corded, of old age',{cords:.5,width:-.45,'under-chin':.3},{from:45}],['throat','Swollen throat',{throat:.8},{from:14}]])
+ ['corded','Corded, of old age',{cords:.5,width:-.45,'under-chin':.3},{from:30}],['throat','Swollen throat',{throat:.8}]])
+
+/* The arms beside what is ordinary for this body: its weight, strength, age and height say that already (engine/figure-arms.js). */
+group('arms','Arms',[
+ c('upper','Length of the upper arm',['Short','Long'],'body.arms.upper',{young:YOUNG}),
+ c('lower','Length of the forearm',['Short','Long'],'body.arms.lower',{young:YOUNG}),
+ c('girth','Girth of the upper arm',['Thin','Thick'],'body.arms.girth',{young:YOUNG}),
+ c('forearm','Girth of the forearm',['Thin','Thick'],'body.arms.foregirth',{young:YOUNG}),
+ c('strength','Strength of the arms',['Slack','Strong'],'body.arms.strength',{young:[-.4,.3]}),
+ c('wrists','Wrists',['Fine','Broad'],'body.arms.wrists',{young:YOUNG})],
+[['average','Average',{}],['long','Long',{upper:.8,lower:.8}],['short','Short',{upper:-.8,lower:-.8}],['thin','Thin',{girth:-.9,forearm:-.8,wrists:-.6}],['full','Full',{girth:.9,forearm:.5}],
+ ['worked','Strong from work',{strength:.9,forearm:.7,wrists:.5}],['slack','Slack',{strength:-.9,girth:.2}],['fine','Fine wrists',{wrists:-.9,forearm:-.3}]])
+
+group('hands','Hands',[
+ c('size','Size of the hands',['Small','Large'],'body.hands',{lo:.84,hi:1.18,at:1,young:[.92,1.08]}),
+ c('fingers','Length of the fingers',['Short','Long'],'body.fingers.long',{young:YOUNG}),
+ c('thick','Thickness of the fingers',['Thin','Thick'],'body.fingers.thick',{young:YOUNG})],
+[['average','Average',{}],['large','Large',{size:1.12,thick:.3}],['small','Small',{size:.89}],['slender','Long and slender',{fingers:.8,thick:-.7}],['broad','Broad, with short fingers',{fingers:-.7,thick:.8}]])
 
 group('head','Head',[
  c('width','Width',['Narrow','Wide'],{'head-scale-horiz':1},{lo:-.8,hi:.8,young:YOUNG}),
@@ -106,14 +140,14 @@ group('forehead','Forehead and hairline',[
  c('slope','Slope',['Upright','Sloping back'],{'forehead-trans-forward/backward':1},{lo:-.8,hi:1,young:YOUNG}),
  c('round','Bulge',['Flat','Rounded'],{'forehead-round':1},{lo:-.6,hi:1,young:[-.4,.8]}),
  c('temples','Temples',['Hollow','Full'],{'forehead-temple':1},{young:YOUNG}),
- c('ridge','Ridge of the brows',['Smooth','Strong'],{'eyebrows-trans-backward/forward':1},{lo:-.8,hi:.6,young:[-.5,.3]}),
+ c('ridge','Ridge of the brows',['Smooth','Strong'],{'eyebrows-trans-backward/forward':1},{lo:-.8,hi:.45,young:[-.5,.3]}),
  c('brow-height','Height of the brows',['Low','High'],{'eyebrows-trans-down/up':1},{young:YOUNG}),
  c('brow-angle','Bone over the eyes',['Falling outwards','Rising outwards'],{'eyebrows-angle':1},{lo:-.8,hi:.8,young:YOUNG}),
  one('hairline','Hairline',['Low','High'],'hair.high',{at:.06,young:[0,.18]}),
  one('hair-temples','Hair at the temples',['Full','Receding'],'hair.temples',{at:.07,from:16})],
 [['average','Average',{}],['high','High',{height:.4,hairline:.3}],['low','Low',{height:-.4,hairline:0}],['broad','Broad and upright',{temples:.7,slope:-.5}],['narrow','Narrow',{temples:-.8}],
- ['round','Rounded',{round:.8,slope:-.4}],['flat','Flat',{round:-.55}],['sloping','Sloping back',{slope:.85,ridge:.3}],['ridge','Strong ridge over the eyes',{ridge:.55,'brow-height':-.3}],['smooth','Smooth, without a ridge',{ridge:-.8}],
- ['low-hairline','Low hairline',{hairline:0,'hair-temples':0}],['high-hairline','High hairline',{hairline:.5}],['receding','Receding at the temples',{hairline:.22,'hair-temples':.75},{from:18}],['far-receding','Far back',{hairline:.75,'hair-temples':1},{from:22}]])
+ ['round','Rounded',{round:.8,slope:-.4}],['flat','Flat',{round:-.55}],['sloping','Sloping back',{slope:.85,ridge:.3}],['ridge','Strong ridge over the eyes',{ridge:.45,'brow-height':-.3}],['smooth','Smooth, without a ridge',{ridge:-.8}],
+ ['low-hairline','Low hairline',{hairline:0,'hair-temples':0}],['high-hairline','High hairline',{hairline:.5}],['receding','Receding at the temples',{hairline:.22,'hair-temples':.75},{from:18}],['far-receding','Far back',{hairline:.75,'hair-temples':1},{from:18}]])
 
 group('cheeks','Cheeks',[
  c('bones','Cheekbones',['Flat','Strong'],{'cheek-bones':1},{pair:true,young:YOUNG}),
@@ -124,7 +158,7 @@ group('cheeks','Cheeks',[
  one('folds','Folds from nose to mouth',['Smooth','Marked'],{'mouth-laugh-lines-in':1},{young:[0,.2]}),
  one('dimples','Dimples',['None','Deep'],'skin.dimples')],
 [['average','Average',{}],['high','High cheekbones',{bones:.75,height:.7}],['strong','Broad, strong cheekbones',{bones:1}],['flat','Flat',{bones:-.7,fullness:-.2}],['full','Full',{fullness:.8,hollow:.5}],['round','Round as apples',{fullness:1,height:.35,hollow:.6}],
- ['lean','Lean',{fullness:-.7,hollow:-.5}],['hollow','Hollow',{fullness:-1,hollow:-1,bones:.5},{from:14}],['low','Low and heavy',{height:-.7,fullness:.5},{from:14}],['dimpled','Dimpled',{dimples:.8,fullness:.25}]])
+ ['lean','Lean',{fullness:-.7,hollow:-.5}],['hollow','Hollow',{fullness:-1,hollow:-1,bones:.5}],['low','Low and heavy',{height:-.7,fullness:.5}],['dimpled','Dimpled',{dimples:.8,fullness:.25}]])
 
 group('jaw','Jaw and chin',[
  c('width','Width of the jaw',['Narrow','Broad'],{'jaw-width':1},{pair:true,lo:-.8,hi:.9,young:YOUNG}),
@@ -140,7 +174,7 @@ group('jaw','Jaw and chin',[
  c('jowls','Line of the jaw',['Clean','Jowls'],{'chin-jaw-drop':1},{lo:-.7,hi:1,from:14})],
 [['average','Average',{}],['strong','Strong jaw',{width:.45,corner:.6,'chin-width':.3}],['square','Square',{width:.6,corner:.9,'chin-width':.7}],['narrow','Narrow',{width:-.6,corner:-.5,'chin-width':-.4}],['pointed','Pointed chin',{point:.9,'chin-width':-.6,width:-.2}],
  ['round','Round chin',{corner:-.6,'chin-width':.25,'chin-height':-.3}],['long','Long chin',{'chin-height':.75}],['short','Short chin',{'chin-height':-.8}],['receding','Receding chin',{'chin-forward':-.9,bite:-.4}],['forward','Forward chin',{'chin-forward':.85}],
- ['lower-jaw','Forward lower jaw',{bite:.8,'chin-forward':.3}],['cleft','Cleft chin',{cleft:.95,'chin-width':.2}],['dimple','Dimpled chin',{dimple:.85}],['broad','Broad chin',{'chin-width':.9}],['jowls','Jowls',{jowls:.95,width:.25,'neck/under-chin':.5},{from:30}],['soft','Soft line',{corner:-.7,jowls:.25,'neck/under-chin':.35}]])
+ ['lower-jaw','Forward lower jaw',{bite:.8,'chin-forward':.3}],['cleft','Cleft chin',{cleft:.95,'chin-width':.2}],['dimple','Dimpled chin',{dimple:.85}],['broad','Broad chin',{'chin-width':.9}],['jowls','Jowls',{jowls:.95,width:.25,'neck/under-chin':.5},{from:18}],['soft','Soft line',{corner:-.7,jowls:.25,'neck/under-chin':.35}]])
 
 group('nose','Nose',[
  c('length','Length',['Short','Long'],{'nose-scale-vert':1},{young:[-.6,.4]}),
@@ -151,10 +185,10 @@ group('nose','Nose',[
  c('back','Width of the back of the nose',['Narrow','Broad'],{'nose-width2':1},{young:YOUNG}),
  c('wings','Width across the wings',['Narrow','Broad'],{'nose-width3':1},{lo:-.7,hi:1,young:[-.6,.6]}),
  c('root','Root of the nose',['Deep-set','High'],{'nose-greek':1},{lo:-.9,hi:1.6,young:[-.8,.5]}),
- c('hump','Hump',['Hollow','Humped'],{'nose-hump':1},{lo:-1,hi:1,young:[-.8,.3]}),
+ c('hump','Hump',['Hollow','Humped'],{'nose-hump':1},{lo:-1,hi:1,mid:.25,young:[-.8,.3]}),
  c('curve','Line of the back',['Curving in','Arched'],{'nose-curve':1},{young:[-1,.4]}),
  one('saddle','Sunken bridge',['None','Deep'],{'nose-saddle':1},{young:[0,.7]}),
- c('tip','Tip',['Drooping','Turned up'],{'nose-point':1},{hi:1.5,young:[-.3,1.2]}),
+ c('tip','Tip',['Drooping','Turned up'],{'nose-point':1},{hi:1.5,mid:.72,young:[-.3,1.2]}),
  c('tip-width','Width of the tip',['Fine','Broad'],{'nose-point-width':1},{lo:-.7,young:YOUNG}),
  one('bulb','Bulb at the tip',['None','Round'],{'nose-bulb':1},{young:[0,.5]}),
  c('base','Base of the nose',['Low','High'],{'nose-base':1},{lo:-.8,hi:.8,young:[-.3,.8]}),
@@ -180,17 +214,17 @@ group('mouth','Mouth',[
  c('upper','Upper lip',['Thin','Full'],{'mouth-upperlip-height':1},{young:[-.6,.7]}),
  c('lower','Lower lip',['Thin','Full'],{'mouth-lowerlip-height':1},{young:[-.6,.7]}),
  c('upper-roll','Swell of the upper lip',['Flat','Swelling'],{'mouth-upperlip-volume':1},{young:[-.6,.7]}),
- c('lower-roll','Swell of the lower lip',['Flat','Swelling'],{'mouth-lowerlip-volume':1},{young:[-.6,.7]}),
+ c('lower-roll','Swell of the lower lip',['Flat','Swelling'],{'mouth-lowerlip-volume':1},{mid:.3,young:[-.6,.7]}),
  c('upper-width','Width of the upper lip',['Short','Long'],{'mouth-upperlip-width':1},{lo:-.8,hi:.8,young:YOUNG}),
  c('lower-width','Width of the lower lip',['Short','Long'],{'mouth-lowerlip-width':1},{lo:-.8,hi:.8,young:YOUNG}),
- c('bow','Bow of the upper lip',['Straight','Bowed'],{'mouth-cupidsbow':1}),
+ c('bow','Bow of the upper lip',['Straight','Bowed'],{'mouth-cupidsbow':1},{mid:.3}),
  c('bow-width','Width of the bow',['Narrow','Wide'],{'mouth-cupidsbow-width':1},{lo:-.8,hi:.8}),
  c('groove','Groove under the nose',['Shallow','Deep'],{'mouth-philtrum-volume':1}),
  c('corners','Corners',['Down','Up'],{'mouth-angles':1},{lo:-.8,hi:.8}),
  c('place','Place between nose and chin',['Low','High'],{'mouth-trans-down/up':1},{lo:-.6,hi:.6,young:[-.3,.3]}),
  c('shift','To one side',['Right','Left'],{'asym-mouth-2':1})],
 [['average','Average',{}],['small','Small',{width:-.7}],['wide','Wide',{width:.8}],['full','Full lips',{upper:.6,lower:.6,'upper-roll':.55,'lower-roll':.55,height:.3}],['very-full','Very full lips',{upper:.85,lower:.85,'upper-roll':.85,'lower-roll':.85,height:.55,stand:.3}],
- ['thin','Thin lips',{upper:-.7,lower:-.7,'upper-roll':-.5,'lower-roll':-.5,height:-.4}],['narrow-line','A narrow line',{upper:-1,lower:-1,'upper-roll':-.8,'lower-roll':-.8,height:-.7},{from:14}],['bow','Deep bow',{bow:.95,upper:.35,'bow-width':-.3}],
+ ['thin','Thin lips',{upper:-.7,lower:-.7,'upper-roll':-.5,'lower-roll':-.5,height:-.4}],['narrow-line','A narrow line',{upper:-1,lower:-1,'upper-roll':-.8,'lower-roll':-.8,height:-.7}],['bow','Deep bow',{bow:.95,upper:.35,'bow-width':-.3}],
  ['straight','Straight upper edge',{bow:-.9}],['full-lower','Full lower lip',{lower:.75,'lower-roll':.7,upper:-.35}],['full-upper','Full upper lip',{upper:.75,'upper-roll':.75,lower:-.3}],['corners-up','Corners up',{corners:.7}],['corners-down','Corners down',{corners:-.7}],
  ['forward','Forward',{stand:.85,'upper-roll':.3,'lower-roll':.3}],['set-back','Set back',{stand:-.7}],['heart','Short and curved',{width:-.55,bow:.8,upper:.45,lower:.5,'lower-width':-.5}]])
 
@@ -216,7 +250,7 @@ group('eyes','Eyes',[
 [['average','Average',{}],['almond','Almond',{outer:.45,inner:-.2,open:-.15}],['round','Round',{open:.85,size:.2,lid:.4}],['narrow','Narrow',{open:-.75,lid:.6}],['large','Large',{size:.9,open:.25}],['small','Small',{size:-.75}],
  ['wide-set','Wide apart',{apart:.8}],['close-set','Close together',{apart:-.75}],['deep-set','Deep-set',{deep:-.9,hollow:-.6}],['prominent','Standing out',{deep:.9,size:.35,lid:.35}],['rising','Outer corners up',{outer:.9,inner:-.25}],['falling','Outer corners down',{outer:-.8,sag:.6,'fold-slant':-.6}],
  ['hooded','Skin over the lid',{'fold-full':.9,fold:-.4,lid:.6}],['no-crease','Smooth upper lid',{crease:0,hollow:.7}],['inner-fold','Covered inner corner',{'inner-fold':1,crease:.4,fold:-.5,hollow:.5}],['heavy','Heavy lids',{lid:.92}],['wide-open','Wide open',{lid:.05,open:.2}],
- ['high-fold','High fold line',{fold:.9,crease:1,hollow:-.4}],['bags','With bags',{bags:.9,lid:.6},{from:20}],['long','Long and level',{size:.35,open:-.5,outer:.15}]])
+ ['high-fold','High fold line',{fold:.9,crease:1,hollow:-.4}],['bags','With bags',{bags:.9,lid:.6}],['long','Long and level',{size:.35,open:-.5,outer:.15}]])
 
 group('ears','Ears',[
  c('size','Size',['Small','Large'],{'ear-scale':1},P),
@@ -228,7 +262,7 @@ group('ears','Ears',[
  one('lobe-long','Length of the lobe',['Short','Long'],{'ear-lobe-long':1},{...P,lo:-.3,young:[-.3,.4]}),
  one('lobe-joined','Edge of the lobe',['Free','Joined to the cheek'],{'ear-lobe-joined':1},P),
  c('tilt','Tilt',['Backward','Forward'],{'ear-rot':1},{...P,lo:-.9,hi:.9}),
- c('place','Height on the head',['Low','High'],{'ear-trans-down/up':1},{...P,lo:-.8,hi:.8}),
+ c('place','Height on the head',['Low','High'],{'ear-trans-down/up':1},{...P,lo:-.5,hi:.6}),
  c('back','Place',['Further back','Further forward'],{'ear-trans-backward/forward':1},{...P,lo:-.7,hi:.7}),
  one('pointed','Pointed at the top',['Round','Pointed'],{'ear-shape-pointed':1},{...P,hi:.6}),
  one('round','Round outline',['Not','Round'],{'ear-shape-round':1},P),
@@ -275,7 +309,7 @@ group('teeth','Teeth',[
  {id:'filed',name:'Filed',kind:'choice',path:'teeth.filed',at:null,from:18,values:[[null,'Not filed'],['points','To points'],['notch','A notch in the middle'],['double','Two notches'],['corner','One corner away'],['flat','Straight and short'],['furrows','Furrows across']]},
  one('filed-deep','How deep filed',['A little','Deep'],'teeth.filed_deep',{at:.5,from:18}),{id:'filed-teeth',name:'Which are filed',kind:'teeth',path:'teeth.filed_teeth',at:[],from:18},
  {id:'inlay',name:'Stones in the teeth',kind:'choice',path:'teeth.inlay',at:null,from:18,values:[[null,'None'],['jade','Jade'],['turquoise','Turquoise'],['pyrite','Pyrite'],['hematite','Hematite'],['gold','Gold']]},{id:'inlaid',name:'Which have a stone',kind:'teeth',path:'teeth.inlaid',at:[],from:18}],
-[['even','Even',{size:1,worn:.1}],['gap','Gap in the middle',{gap:.7}],['crooked','Crooked',{crooked:.8}],['worn','Worn',{worn:.8,crooked:.35,size:.9},{from:30}],['spaced','Spaced',{spaced:.7}],['forward','Forward',{forward:.8,size:1.12}],['one-missing','One missing',{missing:[12]}],['milk','Milk teeth going',{size:.78,spaced:.45,missing:[11]},{from:5,to:9}],['gold','One of gold',{gold:[12]},{from:18}],['few-left','Few left',{missing:[12,14,22,23,31,33,42],worn:.9},{from:45}],['black','Blackened',{black:1},{from:18}],['filed-points','Filed to points',{filed:'points','filed-deep':.6},{from:18}],['filed-notch','Notched',{filed:'notch','filed-deep':.5},{from:18}],['inlaid-jade','Set with jade',{inlay:'jade'},{from:18}]])
+[['even','Even',{size:1,worn:.1}],['gap','Gap in the middle',{gap:.7}],['crooked','Crooked',{crooked:.8}],['worn','Worn',{worn:.8,crooked:.35,size:.9},{from:14}],['spaced','Spaced',{spaced:.7}],['forward','Forward',{forward:.8,size:1.12}],['one-missing','One missing',{missing:[12]}],['milk','Milk teeth going',{size:.78,spaced:.45,missing:[11]},{from:5,to:12}],['gold','One of gold',{gold:[12]},{from:18}],['few-left','Few left',{missing:[12,14,22,23,31,33,42],worn:.9},{from:18}],['black','Blackened',{black:1},{from:18}],['filed-points','Filed to points',{filed:'points','filed-deep':.6},{from:18}],['filed-notch','Notched',{filed:'notch','filed-deep':.5},{from:18}],['inlaid-jade','Set with jade',{inlay:'jade'},{from:18}]])
 
 group('sides','Left and right',[
  c('mouth','Mouth higher on one side',['Right','Left'],{'asym-mouth-1':1}),
@@ -310,23 +344,31 @@ group('skin','Skin',[
  {id:'freckle-place',name:'Where the freckles are',kind:'choice',path:'skin.freckleAt',at:'face',values:[['face','Nose, cheeks and brow'],['nose','Only over the nose'],['cheeks','Cheeks'],['all','Face, neck and shoulders']]},
  c('lips','Lips',['Pale','Deep'],'lipTone'),
  one('circles','Dark circles',['None','Strong'],'skin.circles'),
- one('veins','Broken veins',['None','Many'],'skin.veins',{from:20}),
- one('spots','Age spots',['None','Many'],'skin.spots',{from:35}),
+ one('veins','Broken veins',['None','Many'],'skin.veins',{from:14}),
+ one('spots','Age spots',['None','Many'],'skin.spots',{from:18}),
  one('acne','Pimples',['None','Many'],'skin.acne',{from:11}),
  one('pits','Pitted skin',['Smooth','Pitted'],'skin.pits'),
  c('shine','Shine',['Dry','Shining'],'skin.shine'),
- one('stubble','Shadow of a shaved beard',['None','Strong'],'skin.stubble',{at:.4,from:17,sex:'M'}),
+ one('pores','Pores',['Fine','Large'],'skin.pores',{at:.5}),
+ one('nevi','Moles and beauty marks',['None','Many'],'skin.nevi',{at:.5}),
+ one('blood','Blood in ears, hands and elbows',['Pale','Red'],'skin.blood',{at:.5}),
+ one('vessels','Veins that shine through',['None','Clear'],'skin.vessels',{at:.2}),
+ one('sun','Paler where clothes were',['Even','Clear edge'],'skin.sun',{from:18,bare:true}),
+ one('body-hair','Hair on arms, hands and legs',['None','Thick'],'skin.bodyHair',{at:.55,her:.16,from:13}),
+ c('areola-tone','Colour of the areolas',['Light','Dark'],'skin.areolaTone',{from:18,bare:true}),
+ c('areola-size','Size of the areolas',['Small','Large'],'skin.areolaSize',{from:18,bare:true}),
+ one('stubble','Shadow of a shaved beard',['None','Strong'],'skin.stubble',{at:.4,her:0,from:17}),
  one('patches','Patches without colour',['None','Large'],'skin.patches'),
  one('patches-even','The patches on both sides',['Uneven','Mirrored'],'skin.patchesEven',{at:.7})],
-[['average','As the colour is',{}],['clear','Clear',{freckles:0,veins:0,spots:0,acne:0,pits:0,weather:0,ruddy:.35}],['freckled','Freckled',{freckles:.75}],['freckled-all','Freckled all over',{freckles:1,'freckle-place':'all','freckle-size':.3}],['ruddy','Ruddy',{ruddy:.95,'nose-red':.3,'ear-red':.3}],['pale','Pale',{ruddy:.05,lips:-.6}],
- ['weathered','Weathered',{weather:.9,veins:.4},{from:20}],['sunburnt','Sunburnt',{burn:.8}],['tired','Tired',{circles:.8,ruddy:.15}],['pitted','Pitted',{pits:.8},{from:12}],['pimpled','Pimpled',{acne:.7},{from:12,to:40}],['patches','Patches without colour',{patches:.55}],['patches-large','Large patches without colour',{patches:.95,'patches-even':.9}],
+[['average','As the colour is',{}],['clear','Clear',{freckles:0,veins:0,spots:0,acne:0,pits:0,weather:0,ruddy:.35,pores:.2,nevi:.1,vessels:.05}],['freckled','Freckled',{freckles:.75}],['freckled-all','Freckled all over',{freckles:1,'freckle-place':'all','freckle-size':.3}],['ruddy','Ruddy',{ruddy:.95,'nose-red':.3,'ear-red':.3}],['pale','Pale',{ruddy:.05,lips:-.6}],
+ ['weathered','Weathered',{weather:.9,veins:.4}],['sunburnt','Sunburnt',{burn:.8}],['tired','Tired',{circles:.8,ruddy:.15}],['pitted','Pitted',{pits:.8}],['pimpled','Pimpled',{acne:.7},{from:11}],['patches','Patches without colour',{patches:.55}],['patches-large','Large patches without colour',{patches:.95,'patches-even':.9}],
  ['albinism','Without pigment',{colour:'#efd3c6',ruddy:.55,freckles:0,spots:0,lips:-.1},{spec:{'hair.col':'#efe6d2','brows.col':'#e9dcc4','eyes.iris':'#a9b3bd'}}]])
 
 const LINES=[['brow','Across the forehead'],['frown','Between the brows'],['eyes','Beside the eyes'],['under','Under the eyes'],['nose','From nose to mouth'],['mouth','From mouth to chin'],['lips','Above the lips'],['cheeks','Down the cheeks'],['jowls','Along the jaw'],['neck','Round the neck'],['net','Fine net all over']]
 group('lines','Lines and wrinkles',[
  c('all','All together, beside the age',['None','Twice'],'skin.wrinkles',{lo:0,hi:2,at:1,from:18}),
  ...LINES.map(([id,name])=>c(id,name,['Smoother','Deeper'],'skin.lines.'+id,{from:14}))],
-[['average','As the age',{}],['smooth','Smoother than the age',{all:.35},{from:18}],['deep','Deeper than the age',{all:1.7},{from:18}],['laughing','Lines of laughter',{eyes:.9,nose:.5},{from:18}],['thinking','Lines of thought',{brow:.9,frown:.7},{from:18}],['furrowed','Furrowed',{brow:.8,frown:.6,eyes:.6,nose:.8,mouth:.6,cheeks:.6,under:.5},{from:25}]])
+[['average','As the age',{}],['smooth','Smoother than the age',{all:.35},{from:18}],['deep','Deeper than the age',{all:1.7},{from:18}],['laughing','Lines of laughter',{eyes:.9,nose:.5},{from:18}],['thinking','Lines of thought',{brow:.9,frown:.7},{from:18}],['furrowed','Furrowed',{brow:.8,frown:.6,eyes:.6,nose:.8,mouth:.6,cheeks:.6,under:.5},{from:18}]])
 
 /* Marks one places oneself: spec.skin.marks = [{kind, at:[x, y], ...}] on the standard head as seen from the front (x + to the sitter's left -.70...70, y 5.1..8.3; PLACES has the usual ones; on a bare chest also lower: x -2.6..2.6, y 3.2..5.1),
    or {around: angle from the front in radians, + to the left, y} for the side of the head and the nape. Sizes in cm. */
@@ -371,25 +413,25 @@ const lin=h=>[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;return v<=.
 const lch=hex=>{const[r,g,b]=lin(hex),f=v=>v>216/24389?Math.cbrt(v):(24389/27*v+16)/116,x=f((.4124564*r+.3575761*g+.1804375*b)/.95047),y=f(.2126729*r+.7151522*g+.0721750*b),z=f((.0193339*r+.1191920*g+.9503041*b)/1.08883),a=500*(x-y),q=200*(y-z);return[116*y-16,Math.hypot(a,q),(Math.atan2(q,a)*180/Math.PI+360)%360]}
 const unlch=([L,C,h])=>{for(let k=0;k<60;k++){const a=C*Math.cos(h*Math.PI/180),q=C*Math.sin(h*Math.PI/180),y=(L+16)/116,f=t=>t>6/29?t**3:(t-4/29)*108/841,X=.95047*f(y+a/500),Y=f(y),Z=1.08883*f(y-q/200),c=[3.2404542*X-1.5371385*Y-.4985314*Z,-.9692660*X+1.8760108*Y+.0415560*Z,.0556434*X-.2040259*Y+1.0572252*Z];if(k===59||c.every(v=>v>-.002&&v<1.002))return'#'+c.map(v=>{v=clamp(v,0,1);v=v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055;return Math.round(255*v).toString(16).padStart(2,'0')}).join('');C*=.95/* as strong as a screen can show at this lightness */}}
 const control=id=>{const k=byId.get(String(id).split('@')[0]);if(!k)throw Error(`There is no slider "${id}".`);return k}
-const who=spec=>[spec?.age??30,(spec?.female??.5)>.5?'F':'M'],limits=(id,spec)=>{const k=control(id),[age,sex]=who(spec);if(age<(k.from||0)||k.to!=null&&age>k.to||k.sex&&k.sex!==sex)return null;const[lo,hi]=age<14&&k.young||[k.lo,k.hi];return{lo,hi,at:k.at}}
+const who=spec=>[spec?.age??30,(spec?.female??.5)>.5?'F':'M'],mid=(k,spec)=>k.her!=null&&who(spec)[1]==='F'?k.her:k.at,limits=(id,spec)=>{const k=control(id),[age,sex]=who(spec);return age<(k.from||0)||k.to!=null&&age>k.to||k.sex&&k.sex!==sex||k.bare&&spec?.bare!=='chest'?null:{lo:k.lo,hi:k.hi,at:mid(k,spec)}},gentle=(id,spec)=>{const L=limits(id,spec),{young:y,usual}=control(id),[age]=who(spec);return age<usual?null:L&&y&&age<14?{...L,lo:y[0],hi:y[1]}:L}
 const suits=(p,spec)=>{const[age,sex]=who(spec);return age>=(p.from||0)&&(p.to==null||age<=p.to)&&(!p.sex||p.sex===sex)}
 /* now(control, spec) -> [left, right] or [value]: exactly what the spec says. */
 /* Takes a word out again, and the side it stood in when nothing else is left there. */
-const drop=(o,path)=>{if(get(o,path)===undefined)return;set(o,path,undefined);const up=path.split('.').slice(0,-1).join('.');if(/\.[lr]$/.test(up)&&!Object.keys(get(o,up)).length)set(o,up,undefined)}
+const drop=(o,path)=>{if(get(o,path)===undefined)return;set(o,path,undefined);const up=path.split('.').slice(0,-1).join('.');if(/\.[lr]$|^body\.(arms|fingers)$/.test(up)&&!Object.keys(get(o,up)).length)set(o,up,undefined)}
 const own=(path,side)=>path.replace(/\.([^.]*)$/,`.${side}.$1`)/* eyes.lid -> eyes.l.lid */
-const SKIN='#d8a98e',now=(k,spec)=>{if(k.tone!=null)return[lch(spec.skin?.col||SKIN)[k.tone]];if(k.path)return k.pair?['l','r'].map(q=>get(spec,own(k.path,q))??get(spec,k.path)??k.at):[get(spec,k.path)??k.at];const[[key,f]]=Object.entries(k.set),[b,l,r]=amount(spec.body?.shapes||{},key);return k.pair?[(b+l)/f,(b+r)/f]:[b/f]}
+const SKIN='#d8a98e',now=(k,spec)=>{if(k.tone!=null)return[lch(spec.skin?.col||SKIN)[k.tone]];if(k.path)return k.pair?['l','r'].map(q=>get(spec,own(k.path,q))??get(spec,k.path)??k.at):[get(spec,k.path)??mid(k,spec)];const[[key,f]]=Object.entries(k.set),[b,l,r]=amount(spec.body?.shapes||{},key);return k.pair?[(b+l)/f,(b+r)/f]:[b/f]}
 const same=(a,b)=>typeof a==='number'&&typeof b==='number'?Math.abs(a-b)<=6e-5:a===b||typeof a==='object'&&JSON.stringify(a)===JSON.stringify(b)
 const HEX=/^#[0-9a-f]{6}$/i
 /* Marks as they may be drawn: known kinds, numbers within their limits, no tattoo before eighteen. */
 const tidyMarks=(list,age=30)=>(Array.isArray(list)?list:[]).slice(0,24).flatMap(m=>{const K=MARKS.find(q=>q.kind===m?.kind);if(!K||age<(K.from||0))return[];const o={kind:m.kind};if(Array.isArray(m.at)){const y=clamp(+m.at[1]||7,3.2,8.3),w=y<5.1?2.6:.72;o.at=[round(clamp(+m.at[0]||0,-w,w)),round(y)]}if(m.around!=null){o.around=round(clamp(+m.around||0,-3.1,3.1));o.y=round(clamp(+m.y||6.9,5.1,8.3))}if(!o.at&&o.around==null&&m.kind!=='lip-scar')o.at=[.42,6.92];if(m.seed!=null)o.seed=m.seed>>>0
  for(const f of K.fields){const v=m[f.key];if(v==null)continue;if(f.kind==='colour'){if(HEX.test(v))o[f.key]=v}else if(f.kind==='choice'){if(f.values.some(q=>q[0]===v))o[f.key]=v}else if(f.kind==='switch')o[f.key]=!!v;else if(Number.isFinite(+v))o[f.key]=round(clamp(+v,f.lo,f.hi))}return[o]})
-const fit=(k,v,spec)=>{if(k.kind==='colour')return HEX.test(v)?v.toLowerCase():undefined;if(k.kind==='choice')return k.values.some(q=>q[0]===v)?v:undefined;if(k.kind==='switch')return!!v;if(k.kind==='marks')return tidyMarks(v,spec.age);if(k.kind==='teeth')return(Array.isArray(v)?v:[]).map(Number).filter(n=>n>=11&&n<=47&&n%10>=1&&n%10<=7).slice(0,28);const L=limits(k.id,spec);return Number.isFinite(+v)?clamp(+v,L.lo,L.hi):undefined}
-function apply(spec,values){const out={...spec,body:{...spec.body,shapes:{...spec.body?.shapes}}},S=out.body.shapes;let shaped=false,col=null,tone=null
+const fit=(k,v,spec,within=limits)=>{if(k.kind==='colour')return HEX.test(v)?v.toLowerCase():undefined;if(k.kind==='choice')return k.values.some(q=>q[0]===v)?v:undefined;if(k.kind==='switch')return!!v;if(k.kind==='marks')return tidyMarks(v,spec.age);if(k.kind==='teeth')return(Array.isArray(v)?v:[]).map(Number).filter(n=>n>=11&&n<=47&&n%10>=1&&n%10<=7).slice(0,28);const L=within(k.id,spec);return Number.isFinite(+v)?clamp(+v,L.lo,L.hi):undefined}
+function apply(spec,values,{gentle:soft=false}={}){const within=soft?gentle:limits,out={...spec,body:{...spec.body,shapes:{...spec.body?.shapes}}},S=out.body.shapes;let shaped=false,col=null,tone=null
  // Both sides first, then one side alone. A value that already stands in the spec changes nothing, whatever else is asked.
  const list=Object.entries(values||{}).map(([id,v])=>{const[a,b='']=id.split('@');return[a,b,v]}).sort((a,b)=>a[1].length-b[1].length)
- for(const[id,side,want]of list){const k=control(id);if(side&&(!k.pair||!/^[lr]$/.test(side)))throw Error(`"${id}" has no side "${side}".`);if(want==null||!limits(id,spec))continue
+ for(const[id,side,want]of list){const k=control(id);if(side&&(!k.pair||!/^[lr]$/.test(side)))throw Error(`"${id}" has no side "${side}".`);if(want==null||!within(id,spec))continue
   const was=now(k,spec),whole=side&&list.some(q=>q[0]===id&&!q[1]);if(!whole&&(side?same(want,was[side==='r'?1:0]):was.every(v=>same(want,v))))continue
-  const v=fit(k,want,spec);if(v===undefined)continue
+  const v=fit(k,want,spec,within);if(v===undefined)continue
   if(k.tone!=null){(tone??=[])[k.tone]=v;continue}if(k.path==='skin.col'){col=v;continue}
   if(k.path){const val=typeof v==='number'?round(v):v,cur=now(k,out);for(const[key,w]of Object.entries(k.also||{})){const[b,l,r]=amount(S,key),d=q=>more(k,v,w)-more(k,cur[q],w);put(S,key,side?[b,l+(side==='l'?d(0):0),r+(side==='r'?d(1):0)]:k.pair&&!same(cur[0],cur[1])?[b,l+d(0),r+d(1)]:[b+d(0),l,r]);shaped=true}
    if(side)set(out,own(k.path,side),val);else{set(out,k.path,val);if(k.pair)for(const q of['l','r'])drop(out,own(k.path,q))}continue}
@@ -398,15 +440,15 @@ function apply(spec,values){const out={...spec,body:{...spec.body,shapes:{...spe
  if(tone||col){if(tone){const t=lch(col||spec.skin?.col||SKIN);tone.forEach((v,i)=>t[i]=v);col=unlch(t)}out.skin={...out.skin,col}}
  if(!shaped){if(!spec.body&&Object.keys(out.body).length<2)delete out.body;else if(spec.body?.shapes)out.body.shapes=spec.body.shapes;else delete out.body.shapes}return out}
 function read(spec){const out={};for(const k of byId.values()){if(k.path&&k.tone==null&&k.pair&&['l','r'].some(q=>get(spec,own(k.path,q))!==undefined)){const v=now(k,spec);if(same(v[0],v[1])){if(!same(v[0],k.at))out[k.id]=round(v[0])}else{out[k.id+'@l']=round(v[0]);out[k.id+'@r']=round(v[1])}continue}
- if(k.path&&k.tone==null){const v=get(spec,k.path);if(v!==undefined&&(k.kind==='colour'||!same(v,k.at)))out[k.id]=typeof v==='number'?round(v):v;continue}const v=now(k,spec);if(k.tone!=null){if(spec.skin?.col)out[k.id]=round(v[0])}else if(v.length>1&&!same(v[0],v[1])){out[k.id+'@l']=round(v[0]);out[k.id+'@r']=round(v[1])}else if(!same(v[0],k.at))out[k.id]=round(v[0])}return out}
+ if(k.path&&k.tone==null){const v=get(spec,k.path);if(v!==undefined&&(k.kind==='colour'||!same(v,mid(k,spec))))out[k.id]=typeof v==='number'?round(v):v;continue}const v=now(k,spec);if(k.tone!=null){if(spec.skin?.col)out[k.id]=round(v[0])}else if(v.length>1&&!same(v[0],v[1])){out[k.id+'@l']=round(v[0]);out[k.id+'@r']=round(v[1])}else if(!same(v[0],k.at))out[k.id]=round(v[0])}return out}
 /* On top of what a sitter has already: add(spec, {'nose/root':-.2}) moves each slider by so much, within its limits, both sides alike. */
-const add=(spec,more)=>{const has=read(spec),v={};for(const[id,d]of Object.entries(more)){const k=byId.get(id);if(!k)throw Error(`There is no slider "${id}".`);if(!d)continue;if(has[id+'@l']!==undefined||has[id+'@r']!==undefined)for(const q of['@l','@r'])v[id+q]=(has[id+q]??k.at)+d;else v[id]=(has[id]??k.at)+d}return Object.keys(v).length?apply(spec,v):spec}
+const add=(spec,more)=>{const has=read(spec),v={};for(const[id,d]of Object.entries(more)){const k=byId.get(id);if(!k)throw Error(`There is no slider "${id}".`);if(!d)continue;if(has[id+'@l']!==undefined||has[id+'@r']!==undefined)for(const q of['@l','@r'])v[id+q]=(has[id+q]??k.at)+d;else v[id]=(has[id]??k.at)+d}return Object.keys(v).length?apply(spec,v,{gentle:true}):spec}
 /* The middle of a group: shapes at nothing, words of the spec taken out, so that the engine decides again. The colour of the skin stays. */
 const clear=(spec,g)=>{const back={};for(const k of g.controls)if(k.set&&now(k,spec).some(v=>!same(v,0))||k.also&&k.path&&now(k,spec).some(v=>!same(v,k.at)))back[k.id]=k.at;const out={...apply(spec,back)};for(const k of g.controls)if(k.path&&k.path!=='skin.col')for(const w of k.pair?[k.path,own(k.path,'l'),own(k.path,'r')]:[k.path])drop(out,w);return out}
 function preset(spec,id,{side,keep=false}={}){const[g,p]=String(id).split('/'),G=groups.find(q=>q.id===g),T=G?.presets.find(q=>q.id===p);if(!T)throw Error(`There is no "${id}".`);if(!suits(T,spec))return spec;if(side){const v={};for(const k of G.controls)if(k.pair)v[k.id+'@'+side]=T.values[k.id]??T.values[k.id+'@l']??0;return apply(spec,v)}let out=apply(keep?spec:clear(spec,G),T.values);for(const[k,v]of Object.entries(T.spec||{}))if(out[k.split('.')[0]]!==null){out={...out};set(out,k,v)}return out}
 /* A face by chance: every slider of the groups drawn round the middle, so that strong features stay few. rnd: () -> 0..1. The same rnd gives the same face. */
-const random=(rnd,spec={},{strength=.5,groups:only=['build','neck','head','forehead','cheeks','jaw','nose','mouth','eyes','ears','sides']}={})=>{const out={},n=()=>{let s=0;for(let i=0;i<6;i++)s+=rnd();return(s-3)/.707};for(const g of groups)if(only.includes(g.id))for(const k of g.controls){const a=n(),b=rnd(),L=limits(k.id,spec);if(!L||k.kind||k.alone||k.path&&!/^body\.[wm]/.test(k.path)||/missing|swollen|throat|folded/.test(k.id))continue;if(k.lo===0&&!k.path){if(b<.22*strength+.05)out[k.id]=round(clamp(Math.abs(a)*.72*strength,L.lo,L.hi*.8));continue}const t=clamp(a*.42*strength,-.85,.85);out[k.id]=round(clamp(k.at+(t<0?t*(k.at-L.lo):t*(L.hi-k.at)),L.lo,L.hi))}return out}
+const random=(rnd,spec={},{strength=.5,groups:only=['build','neck','head','forehead','cheeks','jaw','nose','mouth','eyes','ears','sides']}={})=>{const out={},n=()=>{let s=0;for(let i=0;i<6;i++)s+=rnd();return(s-3)/.707};for(const g of groups)if(only.includes(g.id))for(const k of g.controls){const a=n(),b=rnd(),L=gentle(k.id,spec);if(!L||k.kind||k.alone||k.path&&!/^body\.(?!bust|bones)/.test(k.path)||/missing|swollen|throat|folded/.test(k.id))continue;if(k.lo===0&&!k.path){if(b<.22*strength+.05)out[k.id]=round(clamp(Math.abs(a)*.72*strength,L.lo,L.hi*.8));continue}const t=clamp(a*.42*strength,-.85,.85);out[k.id]=round(clamp(k.at+(t<0?t*(k.at-L.lo):t*(L.hi-k.at)),L.lo,L.hi))}return out}
 const defaults=spec=>Object.fromEntries([...byId.values()].filter(k=>limits(k.id,spec)).map(k=>[k.id,k.at]))
-const api={groups,apply,add,read,preset,limits,control,random,defaults,suits,marks:MARKS,places:PLACES,tidyMarks}
+const api={groups,apply,add,read,preset,limits,gentle,control,random,defaults,suits,marks:MARKS,places:PLACES,tidyMarks}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,api);if(typeof SI!=='undefined')SI.shapes=api
 }

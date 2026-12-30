@@ -7,14 +7,13 @@ Third round, December 2026: `ukiyoe`, `ink_wash`, `yamatoe`, `silk_portrait`, `c
 | Technique | Half or bust | Whole |
 |---|---|---|
 | ukiyoe | quiet, mirror, letter, fan, comb, tea, sleeve, pipe, cross, chin, write, book, ball, swords (in two sizes) | stand, look, floor, umbrella |
-| ink_wash | bust, bust2 | court, staff, rock, pine, calm, knee |
-| yamatoe | | tenno, courtWide, court, courtUp, court2, courtBack, wings, lady, lady2, ladySide, ladyRead, calm, calm2, knee |
-| silk_portrait | (no workshop any more: `docs/craft/silk_portrait.md`) | front, turn, desk, mat, stand |
-| court_miniature | bust, window, knee (cut at the knees by the frame) | stand, lady, cypress, terrace, attend, kneel, read, cross |
-| cloth_painting, Kalighat | half, half2 | rose, hip, mirror, lute, pipe, rose2 |
-| cloth_painting, the others | | givers, pray, stand, cross |
+| court_miniature | (the sitter himself, no workshop: `docs/media/courts.md`) | stand, kneel, cross, knee, lean, read, for a man whose dress the pattern book knows |
+| cloth_painting | (the sitter himself, no workshop: `docs/media/courts.md`) | |
+| ink_wash (only for whom the book is made: `docs/media/east.md`) | | court, staff, rock, pine, calm, knee |
+| yamatoe (the same) | | tenno, courtWide, court, courtUp, court2, courtBack, wings, lady, lady2, ladySide, ladyRead, calm, calm2, knee |
+| silk_portrait (the same: `docs/craft/silk_portrait.md`) | | front, turn, desk, mat, stand |
 | codex | | pair, hall, offer, house, walk, march, alone |
-| hide_painting | | ride, hunt, lead, couple, walk, camp, shawl |
+| hide_painting (now drawn from the sitter, `docs/media/courts.md`) | | ride, hunt, lead, camp: what stands beside him |
 | illumination | half | desk, stand, two, kneel, garden, room |
 
 ## What was changed
@@ -33,9 +32,9 @@ Third round, December 2026: `ukiyoe`, `ink_wash`, `yamatoe`, `silk_portrait`, `c
 - **ukiyoe**: drawn anew since, see `docs/craft/ukiyoe.md`.
 - **ink_wash**: faces are neater than the brush that made the robe; standing men with a staff are all alike.
 - **yamatoe**: the men's robes lie too symmetrical and their poses are few.
-- **silk_portrait**: the face has less modelling than the best real ones; hands are small and alike; seat covers repeat like wallpaper.
+- **silk_portrait**, whole figures: the face has less modelling than the best real ones; hands are small and alike; seat covers repeat like wallpaper.
 - **court_miniature**: faces look at nobody and feel nothing; jewels and textiles are coarser than a squirrel-hair brush; flowers and carpets have few shapes.
 - **cloth_painting**: the Kalighat half figures hold up, the sitting and standing ones are stiff; fewer jewels than the real ones; Andean cloth is still the old picture.
 - **codex**: redrawn from the ground up on 28 December 2026: `docs/craft/codex.md`. Name signs are left out on purpose.
-- **hide_painting**: horses are too well drawn, the page is too empty; sitters in town dress (Oklahoma) still get the old picture.
+- **hide_painting**: horses are too well drawn. The workshop is gone since 29 December 2026: it had one face and one dress for everybody.
 - **illumination**: rooms are stage sets, cloth has one kind of fold, faces are all of one mould; the border grows round the page as one plant in about two of three, the rest are sprigs side by side.

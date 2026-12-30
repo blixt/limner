@@ -2,7 +2,11 @@
 
 Two walls that share a word and hardly any handling. Rome: lime paint on wet or drying lime, hatched, with thick white lights. Ajanta: glue paint on a dry mud wall, a line round everything and no lamp. So there are two painters, `engine/media-fresco-roman.js` and `engine/media-fresco-caves.js`, with one box of tools, `engine/media-fresco-ancient.js` (`SI.walls`).
 
+**What there was to paint with**, on these and on all other walls of lime, and how fine a brush could be, stands in `fresco.md`; both painters take every colour from there.
+
 **The sitter comes from the studio; its light does not.** `W.open` takes from the studio only what a painter knows of the person before him: what lies where, which way it is turned, which place of the head it is, the colour of the stuffs and how the threads run. The tones are then made anew by the rule of each school, and every lid, lip, nose and fold is a line of `SI.study` (`docs/ENGINE.md`) gone over with a brush.
+
+**So do his colours, his dress and what he has on.** Both walls once had one skin for all (terracotta in Rome, brown and olive in Ajanta), Roman curls, striped silk, pearls, armlets and white blossoms for whoever came. Now the scale of flesh is built round the sitter's own skin and keeps only the steps and the hatching of the master; iris, brows, lips and hair have his colours; curls are only for curly hair; a cloth has its own colour and its own pattern; jewels are those he wears. The broad pulls of the brush melt a print into smears, so leaves, sprigs, crosses and stripes are set over them once more in the light of the folds (`SI.walls.prints`); plaits that lie close to the head show the skin between them (`SI.walls.rows`). A neighbour at the edge of the wall of Ajanta comes only when asked for (`crowd`).
 
 Two ways that were tried before and why they were left: painting over the lit studio picture gave renders with strokes on them; heads built from learnt patterns (December 2026, first round) were quick, but every sitter had the same eyes and lips, hair and ears looked cut out and pasted on, and hands and turned heads had to be made one by one.
 
@@ -27,7 +31,7 @@ More than one hand is found on these walls: a pale and hatched one, one with str
 2. **First drawing** in red ochre, then two or three layers of flat colour. Grounds are laid even and strewn with blossoms.
 3. **Relief without a lamp**: forms go deeper towards their outline from *both* sides, in short touches of the same colour; white patches stand on what comes forward: ridge and tip of the nose, lids, lower lip, chin. The ground too darkens for 12 to 20 mm round the figure.
 4. **The last contour**, red-brown to black, 1 to 3 mm, thick in the hollows.
-5. **Eyes** long (at least 3.5 to 1) under a heavy lid, looking down or aside; brows like a bow; a moustache is one line of about 3 mm to each side. Hair is one mass of blue-black (Lab 26, 1, -6) with white blossoms and single loose strands. White cloth carries stripes of near-black and brown; pearls are raised drops of white.
+5. **Eyes** long (at least 3.5 to 1) under a heavy lid, looking down or aside; brows like a bow; a moustache is one line of about 3 mm to each side (here only for whoever has one). Hair is one mass of blue-black (Lab 26, 1, -6) with white blossoms and single loose strands. White cloth carries stripes of near-black and brown; pearls are raised drops of white.
 6. No frame: every picture is a piece of a larger scene that runs out on all sides.
 
 ## State of keeping
@@ -45,8 +49,8 @@ More than one hand is found on these walls: a pale and hatched one, one with str
 | **Flat colours, opaque**; hair a wash with a soft rim | `COATS` |
 | **Tone by rule**. Rome: soft light from one side, five steps of flesh, and in the space of the standard head the flank of the nose, the sockets, under nose and lip, cheek, jaw and forehead. Ajanta: darker towards *every* outline, from both sides, nothing else but white patches on what stands out | `SKIN`; `AIM` |
 | **The hatching of Rome**: three passes over the sheet with 50 000 to 115 000 places each where the card may set down a stroke (only those on flesh count), in three sizes, 6 to 12 mm long and .3 to 1 mm half as wide, all from one wrist, in five or six pigments that differ in hue more than in depth. Three masters differ in palette, slope and hardness | `W.lay`, `MASTER` |
-| **Hair** along the hair, broad pulls and narrow ones; at brow and temples single curls of nine shapes in clumps (Rome), loose strands and white blossoms (Ajanta) | `W.lay`, `W.brow`, `curls` |
-| **Cloth**. Rome: long pulls of a broad brush, then loops round the neck and folds that hang from the shoulders (`W.flows`) and those of the study, each a wide dark with one hard side and a stiff light that starts blunt and runs dry. Ajanta: striped silk whose bands follow the thread of the woven cloth, so that they break at every fold; brown fold lines | `cloths`, `W.flows`, `woven` |
+| **Hair** along the hair, broad pulls and narrow ones; at brow and temples single curls of nine shapes in clumps (Rome, where the hair curls), loose strands (Ajanta) | `W.lay`, `W.brow`, `curls` |
+| **Cloth**. Rome: long pulls of a broad brush, then loops round the neck and folds that hang from the shoulders (`W.flows`) and those of the study, each a wide dark with one hard side and a stiff light that starts blunt and runs dry. Ajanta: the cloth of the sitter in its own colour, brown fold lines | `cloths`, `W.flows`, `woven` |
 | **Features**. Rome: lids in two or three pulls, the lower one only in part, iris in seven touches with a darker upper half, one dot of lime; mouth as two upper strokes, one or two lower ones and a broken line. Ajanta: the upper lid one long heavy line drawn out past the corner, the iris hung from it, the look down and aside; the brow one swelling pull; the nose begun under the brow; a short full mouth; folds of the neck | `features`, `skinLines` |
 | **The contour** (Ajanta) red brown to black, swelling and thinning | `contours` |
 | **The skin's own marks** where they were asked for, over the features, under jewels and age | `W.marks` |

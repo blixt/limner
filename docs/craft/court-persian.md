@@ -6,7 +6,9 @@ How a single leaf was painted in Herat, Tabriz, Isfahan, Istanbul and Tehran, wh
 
 **Scale.** Our sheet of 1024 × 1280 px holds a whole leaf of 120 × 150 mm with its cut edge and a finger of the pale board under it: 8.33 px to the millimetre, one pixel .12 mm. A head is then as large as it was, 8 to 14 mm from hairline to chin, and every tool has its size in millimetres. The square and the low wide picture are the same leaf from nearer, without the edge.
 
-**No sitter in the light.** Nobody sat for these pictures and no light falls in them. The school knows a face, a stance, a way of winding a turban; whoever is meant gives it his age, build, nose, brows, beard, colouring and coat. So nothing is taken from the lit head or from `SI.study`: `SI.media.court_miniature.alone` draws from the plan. That is also why it is quick: 30 to 70 ms for the list of strokes (34 000 to 220 000 of them) and .20 seconds of the processor per sheet with everything round it (`tools/cost.cjs`); the maker before it took .37.
+**Two ways, one hand (29 December 2026).** A style says how somebody is drawn, never who they are or what they wear. So a miniature is painted from the sitter of the studio: face, skin, hair, every garment and jewel as they are, in flat pots with a thin rounding along the edge, folds as lines, brows, beard and hair stroke by stroke, on the ground and in the border of the school (`engine/media-courts-sitter-1.js`, `-2.js`; one row of `SCHOOLS` for each style). What this note describes stroke by stroke is the pattern book: the small whole figure the school knew by heart. It is opened only when a stance is asked for and `SI.courtBook` (`media-courts-gate.js`) finds nothing on him that the book cannot show: a grown man in robe, sash and turban, with or without shirt and open coat. He keeps his own skin, hair and cloths there too, holds only what is asked for and has no plume or gold that is not in his plan.
+
+**No sitter in the light.** In the pattern book nobody sits and no light falls. The school knows a stance and a way of winding a turban; whoever is meant gives it his age, build, nose, brows, beard, colouring and coat. `SI.courtPersian.alone` draws from the plan. That is also why it is quick: 30 to 70 ms for the list of strokes (34 000 to 220 000 of them) and .20 seconds of the processor per sheet with everything round it (`tools/cost.cjs`); the maker before it took .37.
 
 ## The real process, and ours
 
@@ -39,11 +41,39 @@ M: measured on the photographs, all brought to 8.53 px/mm. S: read, see the sour
 
 ## What can be asked
 
-`medium.style`, `pose` (`stand`; `kneel`, `knee` one knee up, `cross` with crossed legs, `lean` on a bolster, `read`, `back` seen from behind; `sit` for the divan; `half`), `ground` (`plain`, `garden`, `wall`), `page` (`#rrggbb` of the margin), `margin` (`scroll`, `arabesque`, `stencil`, `geese`, `deer`, `herbs`, `none`), `hold` (`flower`, `cup`, `fruit`, `book`, `0`), `view: 'near'`. Everything else follows from place, year, age and seed. Who is under 18 holds no cup; nobody holds a blade; everybody is covered to the throat (`test/court-persian.test.cjs`, `test/covered.test.cjs`).
+`medium.style`, `pose` (`stand`; `kneel`, `knee` one knee up, `cross` with crossed legs, `lean` on a bolster, `read`, `back` seen from behind; `sit` for the divan; `half`), `ground` (`plain`, `garden`, `wall`), `page` (`#rrggbb` of the margin), `margin` (`scroll`, `arabesque`, `stencil`, `geese`, `deer`, `herbs`, `none`), `hold` (`flower`, `cup`, `fruit`, `book`; nothing by itself), `view: 'near'`. A stance is only for whom the book can show whole; everybody else is painted as they sit there. Nobody holds a blade, and nobody under 18 is in the book (`test/court-gate.test.cjs`, `test/court-persian.test.cjs`).
 
 **The withheld face** (`light: 'shroud'`): whoever is not to be known looks away. `away` in `-2` draws the head turned so far from us that only the hat, an ear, the hair of the nape and the line of a cheek are seen, in one neutral flesh; a cloth over the hair comes forward to the cheek. Nothing is left blank and no feature is told. Two other ways were tried or thought of and left: a blank reserve (as in leaf 12) reads as damage to whoever does not know unfinished leaves, and a white veil before a face means a prophet in these books.
 
 **On the skin**: whatever a people paints or cuts into the face (`SI.skinArt.each`) lies on the flesh and under the ink, copied in the colours of the palette.
+
+## Pots
+
+What each court could dip its brush into, held in `BOWLS` of `engine/media-courts-sitter-2.js`; every colour of a leaf, on the sitter, in the picture and in the margin, comes from there (`SI.pots.of.court_miniature`). These painters were rich: a dozen pigments, most of them rubbed together with white and with one another, so nobody becomes poor here. What the pots still say no to is the pink of a dye of 1860, a turquoise that is no copper green, and a yellow or blue before its year. **Fineness is not limited**: a brush of a few hairs drew .05 to .1 mm, finer than a pixel of ours (.12 mm); the smallest mark in a pattern is set to .22 mm only so that a print does not turn to noise.
+
+| Pigment | Where and when | Source |
+|---|---|---|
+| lead white | the only white found, all schools and centuries | S2 |
+| carbon black | all | S2 |
+| lapis lazuli | the main blue everywhere; often with white | S1, S2 |
+| indigo | seldom alone: in mixtures, on lines, with orpiment for green | S1, S2 |
+| azurite | in 5 of about 50 leaves | S2 |
+| green of orpiment with indigo | 13th and 14th century, and still later | S2 |
+| copper greens (malachite, atacamite, antlerite, brochantite; verdigris in Shiraz 1562) | much of it from the 15th century on | S2 |
+| copper green with lapis lazuli or azurite, for turquoise and blue green | 15th century on | S2 |
+| vermilion, red lead, red ochre and haematite, orpiment, yellow ochre | all | S1, S2 |
+| a red dye (lac; cochineal in Istanbul from the 16th century) | glazes and violets, with lapis lazuli or indigo | S2, S7 |
+| saffron | named in the treatises, with verdigris | S1 |
+| Indian yellow | Iran, 18th century | S2 |
+| Prussian blue | Iran by 1859, with lead white; we let it in from 1800 (Istanbul 1750), which is a guess from the trade | S2, S8 |
+| emerald green, viridian, chrome yellow, artificial ultramarine | Iran, 19th century | S2, S8 |
+| gold and silver, as powder and leaf; silver has gone grey | all | S1, S2 |
+| gold on cloth and jewels, as powder | all: shoes with gold medallions and a brocaded sash on Mirza Rustam Safavi, about 1635 ([LACMA](https://collections.lacma.org/object/31406)) | seen, not measured |
+| Cairo under the Mamluks: vermilion, red lead, lapis lazuli, indigo, orpiment, copper green, lead white | to 1517 | S2, S9 |
+
+**Gold on cloth.** Where a stuff has thread of gold, that thread is painted with the gold of the frame, and so are jewels of yellow metal: `gilt` in `BOWLS`. Which thread is metal is asked of the material, so a yellow silk stays orpiment. Silver on cloth we do not paint: it has gone grey in the leaves that are left.
+
+Not known: whether smalt or green earth were ground in Istanbul before the 18th century (they are in our Ottoman chest, for they were in Turkish workshops of other crafts), and when lac gave way to cochineal in Iran. A sitter of another time gets the pots of the first or the last days of the school.
 
 ## State of keeping
 
@@ -59,7 +89,7 @@ The works have lost most in their red lead; copper green eats its paper and brea
 - The crossings of the sash are few in kind: the knot has two or three forms.
 - The photographs hold camera noise; ours stays a little under the real numbers in the finest band.
 - Technical studies are about Persia. For Istanbul the process is taken over from there.
-- A sitter who is asked for in a bare chest (wrestlers) gets a robe.
+- The painter of the sitter has no gathered lap and no sleeve that hides a hand: people sit as in a studio, not as on a carpet of Isfahan.
 
 ## Sources
 
@@ -69,4 +99,7 @@ The works have lost most in their red lead; copper green eats its paper and brea
 - S4 Barkeshli on sizing, manuscript cultures 8: https://www.csmc.uni-hamburg.de/publications/mc/files/articles/mc08-barkeshli.pdf ; on rubbing also https://library.brown.edu/cds/minassian/essay_production.html
 - S5 A. Alavi on the order of the work, British Institute of Persian Studies: https://bips.ac.uk/?p=2506
 - S6 Conservation of the Peck Shahnamah, Princeton: https://manuscripts.blogs.princeton.edu/2015/09/17/conservation-of-the-peck-shahnamah/
+- S7 On the pigments of Ottoman manuscripts, Restaurator 2018: https://www.degruyterbrill.com/document/doi/10.1515/res-2018-0014/pdf (read in summary only)
+- S8 On paintings and manuscripts of the Qajar time, Heritage Science: https://doi.org/10.1186/s40494-023-01011-5 and https://doi.org/10.1186/s40494-022-00665-x (read in summary only)
+- S9 On a Mamluk manuscript, Pigment and Resin Technology: https://doi.org/10.1108/PRT-06-2021-0065 (read in summary only)
 - Works: Cleveland Museum of Art 1947.496.a, 1947.497, 1947.499, 1917.1078, 1944.494.b, 1944.490.a, 1956.10.a; Metropolitan Museum of Art, objects 451023, 451320, 451310, 450516, 457787, 740620. All CC0, addresses in the list of references.

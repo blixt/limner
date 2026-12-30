@@ -22,6 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # Chrome is on this machine already; it paints the opening people without a graphics card, about twenty minutes for the four (tools/first.cjs)
+      - run: npm install --no-save --no-package-lock --ignore-scripts
       - run: node tools/site.cjs dist/site
       - uses: actions/upload-pages-artifact@v3
         with:

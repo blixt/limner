@@ -29,7 +29,9 @@ How a head was drawn with vine and compressed charcoal, stump and bread, what wa
 
 Options: `style`, `mm` (width of the sheet), `paper '#hex' | 'blue' | 'grey' | 'brown'`, `angle`, `ground` true or false (what stands behind), `edge` true or false (the cut sheet on its mount), `dress` 0 to 1 (how dark dark stuffs are laid). Nothing is ever written on the sheet.
 
-**Dark skin.** A scale of its own (`dusk`), never deeper than a beard or hair beside it: a few quiet planes in the lower half of the tones, taken more from the planned light than from the lamp, hatching over the half tones, and five or six long wipes along forehead, cheek bone, ridge of the nose and chin. No point shines. The whites of the eyes are as dark as the lights of the skin.
+**Whose tone it is.** The plan for skin, hair and cloth starts from the sitter's own colour (`SI.own`), never from the lamp alone: a brown face lies in the lower half of the scale on white and on brown paper, a fair one stays near the paper. On dark skin lids, nostrils and mouth are pressed harder, or they drown in the tone. A dress with a pattern is told down to its foot, for the pattern is what it is known by; a plain one may still run out into the sheet, but not before the breast is told, and coloured cloth in the light keeps a tone, or a red sari and a white one were the same drawing.
+
+**Dark skin.** Every skin gets a window of the same height on the scale of the tool, and how dark somebody is only moves the window; below it lie hair, pupils, nostrils and the parting of the lips. The strip of lightness that a face spans is `span`, the same for all; where its middle lies follows the sitter's own colour in L* (`dark` of each hand, `windowOf`), never so low that the shade comes to the black of the stick (`FOOT`). The tone is rubbed in, closed and even, and the strokes lie over it round the form, no broader and no longer than on a fair face: long wipes across it made streaks and cut the nose in two. Features are pressed harder, or they drown. The white of the eyes is a toned grey, a little lighter than the skin round it. From two drawings that we took apart: Girodet's Belley is smooth middle dark all over (L* 20, 38, 60 at the fifth, the middle and the last twentieth of the places of the face), and only hair, coat and nostrils are darker; in Charles White's *Portrait of a Woman* (10, 25, 65) the lights go up to the bare paper on the middle of the brow, the bridge and tip of the nose, the cheek bones and the lower lip, and every plane runs evenly into the next; in his *Harvest Talk* forearms and hands are modelled as fully as the faces. Light brown skin gets its share of the window, or in the light it would be a fair one. Open strokes leave a fair face and white linen to the sheet, so `sketch` takes no brown paper for them.
 
 **Tight curls** are one rubbed mass (`tight_`), its light side only a step or two above the dark; a turn of the wrist here and there tells what it is, round the outline and where light and dark meet (`curled`), nowhere else.
 
@@ -108,6 +110,20 @@ The third round (strokes of one tone, shades that hang together, rims of hair, f
 
 So a sheet has become 15 to 19 % dearer than it was before the study, and the rule that nothing gets dearer is not kept. By function (`tools/stages.cjs`): the medium takes about 410 ms of 1720, and 330 to 420 of these are the study (what each thing is 190, light on the planes 65, folds 90, hair 30). The code of this file is 11 ms, that of the borrowed hand 11, the graphics card's part is the same as before. A saving has to be made in the study, where every medium that uses it gains.
 
+## The pots
+
+`SI.pots.of.charcoal`: charcoal, loose and pressed, and the sheet. White chalk is used for clay, ash and white paint on a skin and for nothing else.
+
+| What there was | Where and when | In a picture today | Source |
+|---|---|---|---|
+| Charcoal of vine or willow | always, but it falls off: drawings that were kept as pictures begin with the fixatives of the 1800s | `#342925`, pressed `#2a221f`, on warm paper | (1), (3), (7) |
+| Pressed sticks, charcoal powder with a binder: blacker, harder to rub out | not before the middle of the 1800s | the academy's `#2d2c2b`, `#252423` | https://en.wikipedia.org/wiki/Charcoal_(art) , https://cameo.mfa.org/wiki/Charcoal_crayon |
+| Laid paper, cream to buff; grey, brown and blue by name | | seven sheets and more | (6), (8) |
+
+The style begins in 1850, so both sticks are there in all its years.
+
+**How fine.** The edge of a broken stick gives about .5 mm, its side 10 to 25 mm. No pattern finer than that: a figured dress is told by its large darks and lights.
+
 ## Sources
 
 1. A. K. Cross, *Light and Shade, with Chapters on Charcoal, Pencil, and Brush Drawing* (1897): the short stub laid flat, the finger over all contours, bread rolled to a point, fixative: https://archive.org/details/cu31924032652434
@@ -118,5 +134,8 @@ So a sheet has become 15 to 19 % dearer than it was before the study, and the ru
 6. The Morgan on Sargent's portrait of Schelling, a Michallet sheet (read as an extract): https://www.themorgan.org/drawings/item/143204 ; Art UK on his charcoal portraits (extract): https://artuk.org/discover/stories/john-singer-sargents-charcoal-portraits-the-fleeting-expression-of-the-moment
 7. Tate, Charcoal: https://www.tate.org.uk/art/art-terms/c/charcoal ; sizes of sticks: https://www.dickblick.com/products/coates-premium-artists-willow-charcoal/
 8. The drawings, page by page, in `docs/references/charcoal.json`
+9. A.-L. Girodet, *Jean-Baptiste Belley*, about 1797, black chalk, stump and white, Art Institute of Chicago: https://www.artic.edu/artworks/44272
+10. Charles White, *Portrait of a Woman*, 1950, charcoal, wiped, erased and scratched, on tan paper, Art Institute of Chicago: https://www.artic.edu/artworks/117417
+11. Charles White, *Harvest Talk*, 1953, charcoal and graphite, wiped and erased, Art Institute of Chicago: https://www.artic.edu/artworks/111810
 
 Pressures, the number of strokes of a slab and the share of dust are ours, by eye and by trial. We found no published roughness of these papers in microns.

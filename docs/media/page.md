@@ -1,24 +1,26 @@
 # The painted page: illumination, 700-1500
 
-Files: `engine/media-atelier-page.js` (the workshop: a whole leaf with people, place, border and writing, drawn from nothing) and `engine/media-page.js` (`SI.media.illumination`, the older maker: the measured sitter turned into a page). The older one needs `support.js`, `media-print.js`, `media-canon.js` and the tools of `media-courts.js`. What was compared with real pages: `docs/compared/courts.md`. All sitters are invented and no page below is copied: no figure, pose, pattern or colour scheme was taken over whole. Pages were looked at small, for material and manner only. No writing, initials, holy persons, haloes or crowns are drawn.
+Files: `engine/media-page.js` (`SI.media.illumination`: the leaf, its frame, ground, writing and age), `engine/media-page-sitter.js` (the sitter on it), `engine/media-page-scene.js` (who may step into a scene), `engine/media-atelier-page.js` and `media-atelier-page-throne.js` (the scenes: a whole leaf with small people, drawn from nothing). The leaf needs `support.js`, the tools of `media-print.js` and the brushes of egg tempera (`media-tempera_gold-0.js` to `-4.js`, `media-fresco-ancient.js`). What was compared with real pages: `docs/compared/courts.md`. All sitters are invented and no page below is copied: no figure, pose, pattern or colour scheme was taken over whole. Pages were looked at small, for material and manner only. No haloes, holy persons, initials or readable writing are drawn.
 
 ## Who draws, and what can be asked for
 
-The workshop draws every page unless something is asked for that only the older maker does: `style: 'insular'`, `figure: 'bust'`, `canon: 0` (the sitter's own proportions), a head turned another way (`view: 'profile'`, `'three_quarter'`, `'front'`, `'given'`), a chosen `spec.background`, a light of another kind (`spec.light` other than window, flat, overcast, skylight and shroud, for instance a candle), armour, or a year after 1750 outside Ethiopia. `view: 'old'` asks for the older maker by name. `view: 'near'` shows the head and hands of the workshop's page instead of the whole leaf; avatars and the wide sheet always do.
+Everybody is painted from the studio, large on the leaf, as he is: his own skin, hair, hat, dress, pattern, jewels and hands. The century brings the hand and the page, not the person. A robe, a book, a flower or a crown is there only when the spec has it.
+
+**Scenes** (`pose`, or `figure` seated, kneeling, standing) come from the pattern books of the workshops: small people in one long gown, in rooms and gardens, on a throne. They are drawn only when one is asked for, and only of somebody whom those figures can show whole. `SI.pageScene(spec)` decides that, piece by piece: a long gown of one colour, a mantle, the headgear of 1000 to 1500, crown, mitre, staff and orb, hair that is plain, long, bowl-cut, coiled or covered, a full beard or none. A printed cloth, bare arms, buttons in rows, cornrows, a turban, spectacles, a necklace or a tattoo keep him in the studio, and the leaf then shows him large. Skin, hair and cloth have his own colours in both.
 
 All of `spec.medium`; what is not said comes from year and seed. A word that nobody knows counts as not said. One option changes only what it names: the same people stand in the same places.
 
 | Option | Values | What it does |
 |---|---|---|
-| `style` | insular, carolingian, romanesque, gothic, late_gothic, byzantine, ethiopian | the hand. The page looks as in that age, whatever the sitter's year; the clothes, the colour of the skin and close curled or braided hair stay his. insular is drawn by the older maker. An Ethiopian bust there is not: the older maker gives it the hand of the year |
-| `ground` | plain, gold, diaper, colour | behind the people, instead of the room or the garden. plain is bare parchment with a bank of turf under the feet |
+| `style` | insular, carolingian, romanesque, gothic, late_gothic, byzantine, ethiopian | the hand and the page of that age, whatever the sitter's year. By year if not said; after 1520 one of the last two by seed |
+| `ground` | plain, gold, diaper, colour | behind the sitter, or behind the people of a scene. plain is bare parchment |
 | `frame` | plait, step, bar_gold, leaf_gold, rainbow, palmette, lozenge, bar, stripe, petal, red, ivy, none | a painted band of that pattern; ivy is one vine with flowers round the whole page |
-| `scale` | .6 to 1, usual .86 | how large the people are in their picture. Above the usual size they grow only until a hat, a sleeve or the desk reaches the frame |
+| `scale` | .6 to 1, usual .86 | how large the sitter is in the picture |
 | `mm` | 80 to 260, usual 128 | width of the real leaf: the larger, the finer its pores, its writing and its losses |
-| `flowers` | true, false | small gold figures on the gown |
-| `hold` | 0, 'flower', 'cup', 'book' | what is in the hand; 0 is nothing. At the desk and on the knees the hands have their own work: these scenes are then not chosen, unless named |
-| `figure` | half, seated, kneeling, standing, bust | how the sitter is shown; bust is drawn by the older maker |
-| `pose` | stand, two, room, garden, desk, kneel, half, throne | one of the scenes: alone, two people talking, a room with a tiled floor, a garden, at a writing desk, on the knees, behind a ledge. Before 1200, in Byzantium and in Ethiopia there is no room and no garden: they stand. Two people talking are always grown: anybody under 18 stands alone, also when two is named. throne (`media-atelier-page-throne.js`) is what a book does with an office: from the front on a bench with a cushion, crown or mitre on; a ruler's mantle hangs over one arm and across the lap (its colour, fur, lilies or small gold flowers and the collar of ermine come from what he wears), a sceptre in his right hand, the left on the knee or with the orb; a bishop has the crozier in his left and blesses with the right, a pope a staff with a cross; behind them one quiet colour with thin pen scrolls or a net, where no `ground` is asked; `hold: false` leaves the hands empty. Whoever wears a crown is shown so unless something else is asked |
+| `text` | true, false | some lines of writing below the picture, from 1200 on (strokes, no words) |
+| `hold` | false | only in scenes: the hands stay empty |
+| `figure` | bust, seated, kneeling, standing | bust is the usual picture; the others ask for a scene |
+| `pose` | stand, two, room, garden, desk, kneel, throne | one of the scenes: alone, two people talking, a room with a tiled floor, a garden, at a writing desk, on the knees. Before 1200, in Byzantium and in Ethiopia there is no room and no garden: they stand. Two people talking are always grown: anybody under 18 stands alone, also when two is named. throne (`media-atelier-page-throne.js`) is what a book does with an office: from the front on a bench with a cushion, crown or mitre on; a ruler's mantle hangs over one arm and across the lap (its colour, fur, lilies or small gold flowers and the collar of ermine come from what he wears), a sceptre in his right hand, the left on the knee or with the orb; a bishop has the crozier in his left and blesses with the right, a pope a staff with a cross; behind them one quiet colour with thin pen scrolls or a net, where no `ground` is asked; `hold: false` leaves the hands empty. |
 
 ## What was looked at
 
@@ -45,42 +47,40 @@ Cleveland Museum of Art images are open access, at `https://clevelandart.org/art
 
 Not reached: BnF Gallica, e-codices and the one Metropolitan Museum file that was tried sent no usable image. Of `carolingian` no page was studied closely, so that style leans on general knowledge of the Tours and Reims books (brushed bands of sky, sketchy pen, gold frames with set-in panels) and is the least well supported here.
 
-## How the workshop makes a leaf
+## How a scene is made
 
-Before 1200, and in Byzantium: somebody at a desk under an arch on columns, or standing, on gold, the cloth in hard folds of three tones with white. After 1200 the picture is part of a page, with lines of writing below it and a border in which no two sprigs are the same; the people are small and white-faced, drawn with ten thin strokes, in rooms, in gardens, before a chequered ground. Carolingian pages have brushed bands of sky and a gold frame. Ethiopia: bands of plain colour, large eyes, a frame of woven strips. The writing is only strokes.
+Before 1200, and in Byzantium: somebody at a desk under an arch on columns, or standing, on gold, the cloth in hard folds of three tones with white. After 1200 the picture is part of a page, with lines of writing below it and a border in which no two sprigs are the same; the people are small, drawn with ten thin strokes, in rooms, in gardens, before a chequered ground. Carolingian pages have brushed bands of sky and a gold frame. Ethiopia: bands of plain colour, large eyes, a frame of woven strips. The writing is only strokes.
 
-## How the older maker makes one
-
-`medium.figure` is read here too: 'half' (with a book, a roll or a flower), 'seated' or 'kneeling', by century and seed; 'bust' for head and shoulders, the only way of the insular style and of the wide sheet. See `courts.md`, "Whole figures".
+## How the leaf is made
 
 1. **Parchment** off-white to cream, follicles in patches, slow clouds, slight cockling with its own light, darker towards the edge, ruled lines and prick marks in the margin.
-2. **The sitter** stands a little smaller on the page (`scale`, .86), so that frame and margin find room. `B.camera` and `B.unit` follow, so `B.project` stays right.
-3. **Colour** comes from some twelve pots: vermilion, minium, red lake, rose, azurite, ultramarine, verdigris, green earth, orpiment, ochre, lead white, lamp black. Dyed cloth goes to the nearest pot, never to an earth, and keeps a little of its own shade; brown and grey homespun takes one of the five or six strong pots of its century (`BOX`), neighbours never the same; two pieces of the same cloth share a pot; undyed cloth stays as it is. Some garments get small gold flowers (`flowers`) or a row of white points along the hem. It is laid flat, misses its line by a hair, and gets one or two glazes in the hollows and lead white on the heights.
-4. **Folds**: the creases the cloth really has, and between them the long lines of the workshop's habit. Each is a pen line, a wash on one side and a light on the other.
-5. **Pen**: iron-gall brown to black; it swells, thins and runs dry. Outline, inner line and line of flesh have separate widths for each style.
-6. **Face**: drawn by the canon of the century (`STYLE.canon`, `SI.canon.face`): its eye, brow, nose and mouth, moved a little by the sitter's own, with the lines of his age. The sitter is also built and turned as the century draws people (`SI.courtSit.illumination`; `medium.view: 'given'` and `medium.canon: 0` keep his own). Very dark skin is modelled in its own deeper and lighter browns, never in grey or pink.
-7. **Leaf** is raised on gesso: broad patches of light and dark burnish, laps, scratches, tiny losses down to red clay, a lit and a shaded edge.
-8. **Wear**: colour rubbed thin at a few heights and a scatter of flakes, never in the face.
+2. **The plan**: frame, picture and writing. The camera is moved so that head, dress and hands come to lie in the picture; `B.camera` and `B.unit` follow, so `B.project` stays right.
+3. **Ground and frame** from some twelve pots (vermilion, minium, red lake, rose, azurite, ultramarine, verdigris, green earth, orpiment, ochre, lead white, lamp black), with white pen work on the bars. **Leaf** is raised on gesso: broad patches of light and dark burnish, laps, scratches, tiny losses down to red clay, a lit and a shaded edge.
+4. **The sitter's cloth.** One pot for each piece, laid flat, the nearest that this hand had in its century (`docs/craft/illumination.md`); prints, stripes and borders lie over it in their own colours. The century decides what a fold is: a dark pen line with a pale one beside it, a hard wedge of light with white threads, or a net of brush strokes.
+5. **Pen**: iron-gall brown to black; it swells, thins and runs dry. Edge, inner line and line of flesh have separate widths for each hand.
+6. **Flesh.** The middle of the scale is the sitter's own skin. Light and shade go up and down from there, more or less far with the century, in deeper and lighter browns on dark skin, never in grey or pink. Eyes, brows, nose and mouth are the lines of his own face, in few even strokes before 1395 and in Ethiopia, in many fine ones later; iris, lips and brows have his own colours.
+7. **Hair** in its own form and colour: locks, curls, plaits with the scalp between them, buns, braids; hats, veils and turbans as they are worn, a turban by its own turns.
+8. **Wear**: colour rubbed thin at a few heights and a scatter of flakes on the ground, hardly any on cloth, none on skin and hair.
 
-What each hand is known by. Without `style` the older maker goes by these years; the grounds and frames are those it chooses from by seed, and the workshop paints the same twelve frames when one is asked for.
+What each hand is known by. Without `style` the leaf goes by these years; grounds and frames are chosen from these by seed. A scene paints the same twelve frames when one is asked for.
 
-| Style | Years | Line and folds | Face | Grounds | Frames |
+| Style | Years | Line and folds | Flesh | Grounds | Frames |
 |---|---|---|---|---|---|
-| insular | to 800 | heavy even line, flat colour, doubled folds | staring, joined lids, no rouge | plain, flat colour | plait, step |
-| carolingian | to 960 | quick broken brown line, brushed washes | soft red and white | brushed bands of sky | bar_gold, leaf_gold |
-| romanesque | to 1200 | firm line, nested folds edged in white | green beside the nose and along the cheek, a few red strokes, red brow line; grey hair blue | nested fields, gold | rainbow, palmette |
-| gothic | to 1395 | swelling black line, long folds with small hooks | bare white face, a touch of red hatching | plain, gold, diaper | lozenge, bar, stripe |
-| late_gothic | from 1395 | thin line, soft modelling, hatched lights | greyish white, fine modelling, tiny features, gold in the hair | red, blue or green hanging with fruit or fine scrolls in shell gold, small checks | ivy (a border of vines and small flowers) |
-| byzantine | on request | facetted lights | red-brown flesh, dark shade, thin warm lights | gold | petal, red |
+| insular | to 800 | heavy even line, flat colour, doubled folds | few bold lines, no rouge | plain, flat colour | plait, step |
+| carolingian | to 960 | quick broken brown line, brushed washes | soft light and shade, brushed | brushed bands of sky | bar_gold, leaf_gold |
+| romanesque | to 1200 | firm line, nested folds edged in white | firm lines, a few red strokes on the cheek | nested fields, gold | rainbow, palmette |
+| gothic | to 1395 | swelling black line, long folds with small hooks | nearly flat, thin lines, a touch of red hatching | plain, gold, diaper | lozenge, bar, stripe |
+| late_gothic | from 1395 | thin line, soft modelling, hatched lights | fine modelling in crossing strokes | red, blue or green hanging with fruit or fine scrolls in shell gold, small checks | ivy (a border of vines and small flowers) |
+| byzantine | on request | facetted lights | dark shade, thin warm lights | gold | petal, red |
 
-Cheek patches belong to the 13th and 14th centuries. `spec.background` goes before the style's ground: `gold`, `pattern`, `plain` and colours in the page's own way; `sky` and `landscape` as stepped sky, clear hills and tufted trees; `arch` as a painted arcade, pointed after 1200; `curtain` on a rod with rings (`where: side | both | all`). Other places are laid in flat steps from the sketch of `SI.backdrop`.
+`spec.background` goes before the style's ground: `gold`, `pattern`, `plain` and colours in the page's own way; `sky` and `landscape` as stepped sky, clear hills and tufted trees; `arch` as a painted arcade, pointed after 1200; `curtain` on a rod with rings (`where: side | both | all`). Other places are laid in flat steps from the sketch of `SI.backdrop`.
 
 ## Withholding a face
 
-No medieval painter lit a head from one side, so shade is a flat tone: in the workshop one dark brown over face, neck and hands, the same for every skin, with no feature drawn. The older maker washes it. The head is first brought to one neutral tone, the same for every skin, then takes three washes of ink and indigo, each a little smaller than the last and each drying with an edge, with the streaks of a broad brush in it. Clothes and headwear keep their colours, folds and leaf. The outer outline is a line of lead white. No feature is drawn, no inner line of face or jaw, no gap in a beard. In the silhouette the whole figure takes the wash.
+No medieval painter lit a head from one side, so shade is a flat tone. In a scene it is one dark brown over face, neck and hands, the same for every skin. On the leaf of the studio the head is brought to one neutral tone, the same for every skin, with no feature, no inner line of face or jaw and no gap in a beard, and an outer line of lead white. Clothes and headwear keep their colours, folds and leaf.
 
 ## Limits
 
-- One person alone fills the leaf. Real ones share it with writing, neighbours and a story.
+- One person alone fills the leaf, larger than any page of the time would show him: a face has to be seen. Real ones share it with writing, neighbours and a story.
 - Hats and clothes are those the sitter is given. The page cannot mend a garment that is wrong for the year.
 - Trees, arches and curtains are stock forms, and will be recognised where many sheets hang together.

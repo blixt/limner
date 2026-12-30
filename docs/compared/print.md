@@ -47,6 +47,29 @@ The new way:
 - Made anew in December 2026: `docs/craft/gouache.md` tells how it is painted, what was measured and what is still off. Four hands: solid, flat, loose, drawn.
 - A dark skin is always painted whole, never hatched on white paper.
 
+## Dark skin (linocut, woodcut, etching, engraving, lithograph)
+
+What was wrong: in woodcut, linocut and etching a dark face was one patch with two white eyes, or a face behind bars. Skin and shade both took their steps from the few that ink and paper have, one on top of the other, and for a dark face the last of them were all that was left.
+
+Real prints, blurred until their lines run together, in L* of the face (5th, 25th, 50th, 75th and 95th of a hundred places):
+
+| Print | Face | Beside it |
+|---|---|---|
+| Hollar, head of a black boy in profile, etching, 1645 (Art Institute of Chicago 18605) | 28 32 36 39 46 | hair 22 to 30, median 26 |
+| Bartolozzi after Gainsborough, *Ignatius Sancho*, stipple and etching, 1802 (Metropolitan Museum 17.3.756-2151) | 43 46 49 54 61 | hair 36 to 42, paper 92 |
+| Kitsen after Bonneville, *Toussaint Louverture*, etching and stipple, about 1802 to 1810 (Rijksmuseum RP-P-1878-A-2156) | 37 44 50 54 60 | coat 42 |
+| Catlett, *Sharecropper*, linocut, 1952, printed 1970 (Art Institute of Chicago 117319) | 16 25 31 38 46 | |
+| Catlett, *Man*, woodcut, 1972, printed 2003 (Art Institute of Chicago 282839) | 16 24 31 39 54 | |
+| Catlett, *Special Houses*, linocut, 1946 (Art Institute of Chicago 184342) | 42 51 63 74 88 | |
+
+They were read off the museums' own photographs, so a number may be off by a few. What they have in common: 18 to 38 steps within the face; hair, pupils and nostrils below it; the light on brow, bridge of the nose, cheek bone, lower lip and chin; strokes that turn with the form.
+
+So the scale is dealt out before anything is drawn (`engine/media-tone.js`), and `tools/form-in-tone.cjs` measures it, before and after:
+
+NUMBERS
+
+Not known: how a line engraver of the seventeenth century, or a cutter of the fifteenth, dealt with a black sitter seen close; we found none to measure.
+
 ## Children in the colour techniques
 
 A child's dress never looks like its skin: near colours are moved apart, and where both would be the same bare paper or ink the dress is sprigged (`sprigs` in `engine/media-lino.js`). Lips of children have no paint.

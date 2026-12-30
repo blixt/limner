@@ -53,5 +53,5 @@ function years(B,hand){const c=B.ctx,L=c.face?.lines;if(!L?.length||c.hidden)ret
 const ratio=B=>{const M=of(B);return M?left(B,M,{k:2.2,wob:0,soft:0,plain:true}):null}
 /* Designs on the skin (body_art; skin-art.js) come from the same calls, after the marks somebody was born with or got: whoever lays marks lays those too. */
 const art=B=>SI.skinArt?.on?.(B)?SI.skinArt:null
-SI.marks={of:B=>of(B)||(art(B)?{head:null,trunk:null}:null),lay:(B,pic,o)=>{lay(B,pic,o);return art(B)?.lay(B,pic,o)??pic},ratio,tone:(B,o)=>{const a=tone(B,o),b=art(B)?.tone(B);return b?a?(x,y)=>a(x,y)+b(x,y):b:a},strokes:(B,hand)=>{strokes(B,hand);art(B)?.strokes(B,hand)},years,wants}
+SI.marks={of:B=>of(B)||(art(B)?{head:null,trunk:null}:null),lay:(B,pic,o)=>{lay(B,pic,o);return art(B)?.lay(B,pic,o)??pic},ratio,tone:(B,o)=>{const a=tone(B,o),b=art(B)?.tone(B);return b?a?Object.assign((x,y)=>a(x,y)+b(x,y),{full:b.full}):b:a},strokes:(B,hand)=>{strokes(B,hand);art(B)?.strokes(B,hand)},years,wants}
 }

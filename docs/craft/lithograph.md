@@ -37,6 +37,8 @@ Besides: `mm`, `stone` (stone, ribs, felt), `col`, `china`, `tint`, `rule` (a pi
 | **China paper**, pasted on in the press; **a second stone** with an even buff tone, its lights scraped away. | 06: thin sheet L 87.5, greener; backing L 91; the step one pixel wide, without a shadow, 15-30 mm outside the figure. | `china`: about a third of the sheets before 1893, more for `gallery`; the crayon never leaves the thin sheet. `tint`: a little out of true, white where the light on linen is highest, half scraped in fine streaks on the face. |
 | **A sign of the hand** beside the arm in the same crayon; after 1890 in pencil under the picture. | 11 to 17 mm (02, 06). | `script`: a tall letter that is none, a wave that runs out flat, a stroke under it. Nothing in it can be read. There is no lettering: these are proofs before letters. |
 
+**Whose tone it is.** A stone has every grey, and the mean tone of the skin and of every stuff is measured once the light is planned, and moved to what its own colour asks for (`SI.own.key`): fair faces near the paper, brown ones in the middle of the scale with all their planes. So that a brown face has as many steps from light to shade as a fair one, more than half of its tone is what its own window on the scale says (`SI.tone`, `engine/media-tone.js`). The coarsest paper (`felt`) is for faces that are bare with some lines on them: its grain is as large as a nostril, and it ate a face that is a tone. Fair hair is a grey just under the paper; only black hair goes near the black of the crayon. Somebody who stands far off, with a club or a shield, is shown to the foot of the sheet. Pale beads and white flowers have thinner lines than dark ones, for all the lines together would blacken them.
+
 **The order of layers**: stone, plan (with paint and tattoo of the skin in it), tint, strokes, folds, accents, outlines, small things of the dress, features, *marks on the skin* (freckles, moles, scars), hair, sign, needle, printing. A face that is withheld lies in one shade, deepest under the hair, which opens towards the light and at the jaw (`VEIL`), and nothing of it is drawn.
 
 ## How well it is kept
@@ -90,6 +92,21 @@ The same, to within what the computer's other work makes of it. The medium alone
 - `gallery` rests on what 01 and 03 have in common with it and on descriptions, not on a parlour print of its own in the list. Shares such as "a third on China paper" are judgement: twelve prints are no statistics.
 - No height profile of a grained stone was found; the grain is taken from prints at 12 to 41 px per millimetre.
 - No titles, printers' lines or blind stamps under the picture.
+
+## The pots
+
+`SI.pots.of.lithograph`: one black and the sheet, sometimes with a second stone that lays one flat buff over the whole picture.
+
+| What there was | Where and when | In a picture today | Source |
+|---|---|---|---|
+| Crayon ink, printed black | the process 1796, ours from 1820 | `#292827` to `#2d2a26` | (1), (2) |
+| Tint stone: a flat fawn or buff, the highest lights scraped out of it | popular from the end of the 1820s, a third stone in the 1830s; ours by itself 1838 to 1893 | `#efe7d9` to `#f5e8d0` | https://kingscollections.org/exhibitions/specialcollections/book-illustration/the-lithograph , https://en.wikipedia.org/wiki/Charles_Joseph_Hullmandel |
+| A thin sheet from China, pasted down in the press | Paris from the 1820s | `#ddd6c4` to `#e3dbc9` | https://en.wikipedia.org/wiki/Chine-coll%C3%A9 |
+| Wove paper | | eleven sheets | (9) |
+
+Not in the engine, though it was there: colouring by hand, and printing from many stones (patent of 1837: https://en.wikipedia.org/wiki/Chromolithography). A brown or sanguine ink can be asked for (`ink`).
+
+**How fine.** The grain of the stone, .08 to .15 mm, is the smallest thing that there is: a crayon line is a row of grains, only the needle cuts finer. Nothing had to be changed.
 
 ## Sources
 1. C. Hullmandel, *The Art of Drawing on Stone*, London 1824: https://archive.org/details/artofdrawingonst00hull_0

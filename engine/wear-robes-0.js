@@ -69,7 +69,7 @@ const bandCloth=(ctx,c,w,id,d='braid')=>{const n=c?.name||d,m=ctx.fabric(n,{...(
 
 /* ------------------------------------------------------------------ on what is worn */
 const on=(ctx,p,h=0,times=4,most=.35)=>{const S=ctx.solid;for(let i=0;i<times;i++){const d=S.at(...p)-h;if(Math.abs(d)<.002)break;const n=S.out(...p);p=add(p,n,clamp(-d,-most,most)*.9)}return p}
-const form=(ctx,o={})=>{const T=SI.men.dummy(ctx,{ease:.012,hang:.2,taut:14,...o});T.local=p=>T.M.loc(p);return T}
+const form=(ctx,o={})=>{const T=SI.men.dummy(ctx,{down:true,ease:.012,hang:.2,taut:14,...o});T.local=p=>T.M.loc(p);return T}
 /* The normal of what is worn at p, softened. */
 const upOf=(ctx,p)=>unit(ctx.solid.out(...p))
 /* A line of [x, v] with true corners: every place where it bends by more than a third of a right angle stays a corner; between them it is evenly spaced. */

@@ -24,6 +24,8 @@ const POTS={gold:['#c0a261',1,0],lapis:['#4479b1',.85,.6],ultramarine:['#24489a'
 const NAMES=Object.keys(POTS)
 const rgbOf=c=>typeof c==='string'?[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255):[...c],hexOf=c=>'#'+rgbOf(c).map(v=>Math.round(clamp(v,0,1)*255).toString(16).padStart(2,'0')).join('')
 const colour=c=>POTS[c]?POTS[c][0]:hexOf(c),blend=(a,b,t)=>{a=rgbOf(colour(a));b=rgbOf(colour(b));return hexOf([0,1,2].map(i=>a[i]+(b[i]-a[i])*t))}
+/* The chest this leaf is painted from (SI.pots.chest; courtHand.from(chest, slack, paint)): whatever colour a hand asks for, it dips where the chest has it. Without one everything stays as asked. Where there was no gold, gold is told by a yellow. */
+let CHEST=null,SLACK=4;const from=(chest,slack,paint)=>{const was=[CHEST,SLACK];CHEST=chest;SLACK=slack;try{return paint()}finally{[CHEST,SLACK]=was}},metal=()=>!CHEST||CHEST.pots.includes('gold'),toRgb=l=>SI.support.fromLab(...l),inChest=c=>CHEST?hexOf(toRgb(SI.potted.into(CHEST,SI.support.lab(rgbOf(colour(c))),SLACK))):c
 /* What a colour nobody named was ground from. */
 const ground=h=>{const[r,g,b]=rgbOf(h),l=.3*r+.59*g+.11*b,mx=Math.max(r,g,b),mn=Math.min(r,g,b);return l>.82?[.3,.15]:l<.2?[.3,0]:b>=mx&&b>r+.05?[.8,.6]:g>=mx?[.35,.7]:r>.7&&g<.6&&b<.4?[.6,.15]:[.42,.2]}
 
@@ -37,7 +39,7 @@ class Leaf{
  within(x,y,s,a,flip,fn){const o=this.M,c=cos(a)*s,q=sin(a)*s,l=[c*flip,q*flip,-q,c];this.M=[o[0]*l[0]+o[2]*l[1],o[1]*l[0]+o[3]*l[1],o[0]*l[2]+o[2]*l[3],o[1]*l[2]+o[3]*l[3],o[0]*x+o[2]*y+o[4],o[1]*x+o[3]*y+o[5]];const r=fn(this);this.M=o;return r}
  /* pixels -> the frame we are in */
  from(X,Y){const[a,b,c,d,e,f]=this.M,q=a*d-b*c;X-=e;Y-=f;return[(d*X-c*Y)/q,(a*Y-b*X)/q]}
- pot(c){let i=this.potOf.get(c);if(i==null){i=this.pots.length;this.potOf.set(c,i);const h=colour(c),b=POTS[c]?POTS[c].slice(1):ground(h);this.pots.push([...rgbOf(h).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)),c==='gold'?1:0,b[0],b[1],0,0])}return i}
+ pot(c){let i=this.potOf.get(c);if(i==null){i=this.pots.length;this.potOf.set(c,i);const gilt=c==='gold'&&metal(),h=gilt||c==='silver'&&metal()?colour(c):inChest(colour(c)),b=POTS[c]?POTS[c].slice(1):ground(h);this.pots.push([...rgbOf(h).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)),gilt?1:0,b[0],b[1],0,0])}return i}
  put(a,b,c,d,e,f,g,h,pt,al,cl,kind,um){if((this.n+1)*16>this.D.length){const D=new Float32Array(this.D.length*2);D.set(this.D);this.D=D}const D=this.D,o=this.n++*16;D[o]=a;D[o+1]=b;D[o+2]=c;D[o+3]=d;D[o+4]=e;D[o+5]=f;D[o+6]=g;D[o+7]=h;D[o+8]=pt;D[o+9]=al;D[o+10]=cl;D[o+11]=kind;D[o+12]=um;D[o+13]=this.boxed?1:0/* nothing of it outside the picture */}
  /* A soft line through points of the present frame, into the scratch paper LX, LY -> how many points. A point with a third number is a corner. */
  trace(P,closed,step=5.5){const n=P.length,a=this.M;if(n<2)return 0;if(QX.length<n){QX=new Float64Array(n*2);QY=new Float64Array(n*2)}for(let i=0;i<n;i++){const p=P[i];QX[i]=a[0]*p[0]+a[2]*p[1]+a[4];QY[i]=a[1]*p[0]+a[3]*p[1]+a[5]}const last=closed?n:n-1;let o=0;for(let i=0;i<last;i++){const i1=(i+1)%n,x1=QX[i],y1=QY[i],x2=QX[i1],y2=QY[i1],la=!(P[i][2]||!closed&&i===0),lb=!(P[i1][2]||!closed&&i===n-2);if(o+96>LX.length){const X=new Float64Array(LX.length*2),Y=new Float64Array(LX.length*2);X.set(LX);Y.set(LY);LX=X;LY=Y}if(!la&&!lb){LX[o]=x1;LY[o++]=y1;continue}const dx=x2-x1,dy=y2-y1,l=Math.sqrt(dx*dx+dy*dy)||1e-6,m=l>step*90?90:l<step*2?2:Math.ceil(l/step);let ax=0,ay=0,bx=0,by=0;if(la){const h=(i-1+n)%n,ex=x1-QX[h],ey=y1-QY[h],u=Math.sqrt(ex*ex+ey*ey)||1e-6,k=l/(u+l),f=l/u,g=u/l;ax=(ex*f+dx*g)*k;ay=(ey*f+dy*g)*k}if(lb){const h=(i+2)%n,ex=QX[h]-x2,ey=QY[h]-y2,v=Math.sqrt(ex*ex+ey*ey)||1e-6,k=l/(v+l),f=v/l,g=l/v;bx=(dx*f+ex*g)*k;by=(dy*f+ey*g)*k}if(!la){ax=1.5*dx-.5*bx;ay=1.5*dy-.5*by}if(!lb){bx=1.5*dx-.5*ax;by=1.5*dy-.5*ay}
@@ -54,6 +56,8 @@ class Leaf{
    if(i&&(h>0||hh>0)&&!(x<-6&&hx<-6||y<-6&&hy<-6||x>x1&&hx>x1||y>y1&&hy>y1)){D[k]=hx;D[k+1]=hy;D[k+2]=x;D[k+3]=y;D[k+4]=hh;D[k+5]=h;D[k+6]=ha;D[k+7]=an;D[k+8]=pt;D[k+9]=al;D[k+10]=cl;D[k+11]=0;D[k+12]=um;D[k+13]=bx;k+=16}hx=x;hy=y;hh=h;ha=an}this.n=k>>4}
  /* A drop of colour. r in mm; ry, turn: an oval. */
  dot(x,y,r,o={}){const[a,b]=this.to(x,y),K=this.k,m=this.M,t=Math.atan2(m[1],m[0])+(o.turn||0)*(m[0]*m[3]-m[1]*m[2]<0?-1:1);this.put(a,b,r*K,(o.ry??r)*K,t,0,0,0,this.pot(o.c||'ink'),o.a??1,o.clip?o.clip.id:-1,2,o.um??1)}
+ /* The sitter as the card has laid him in, thing by thing (media-courts-sitter-1.js), at this place of the list: over him come lines, dots and flats like any other. make() -> {c, m}: his colours with their cover, and of what they are (gold, how coarse, how brittle), read when the leaf is finished. box: [x0, y0, x1, y1] px of the leaf. */
+ picture(make,box){this.pic=make;this.put(...box,0,0,0,0,0,1,-1,4,0)}
  /* So many dots so fine that they are only a tone, dying away from the middle. */
  breath(x,y,r,o={}){const[a,b]=this.to(x,y),K=this.k,m=this.M,t=Math.atan2(m[1],m[0])+(o.turn||0)*(m[0]*m[3]-m[1]*m[2]<0?-1:1);this.put(a,b,r*K,(o.ry??r)*K,t,0,0,0,this.pot(o.c||'ink'),o.a??.3,o.clip?o.clip.id:-1,3,o.um??.5)}
 }
@@ -64,16 +68,16 @@ const EDGE_F=`flat in vec4 e;out vec4 o;float I(float t){return t<=0.?0.:t>=1.?t
 const LAY_V=`uniform sampler2D D;uniform vec2 S;flat out vec4 k0,k1,k2;flat out float um,boxed;out vec3 v;
 void main(){int i=gl_InstanceID*4,W=textureSize(D,0).x;vec4 a=texelFetch(D,ivec2(i%W,i/W),0),b=texelFetch(D,ivec2(i%W+1,i/W),0),c=texelFetch(D,ivec2(i%W+2,i/W),0);{vec2 g=texelFetch(D,ivec2(i%W+3,i/W),0).xy;um=g.x;boxed=g.y;}k0=a;k1=b;k2=c;int kind=int(c.w+.5),e=gl_VertexID>>1;float s=float(gl_VertexID&1)*2.-1.;vec2 q;
  if(kind==0){vec2 g=normalize(a.zw-a.xy+vec2(1e-6,0)),n=vec2(-g.y,g.x);float h=e==0?b.x:b.y,t=e==0?b.z:b.w,w=h+.8;vec2 m=vec2(cos(t),sin(t));q=(e==0?a.xy:a.zw)+m*s*w/max(.5,abs(dot(m,n)));v=vec3(s*w,h,0);}
- else if(kind==1)q=vec2(e==0?a.x:a.z,s<0.?a.y:a.w);
+ else if(kind==1||kind==4)q=vec2(e==0?a.x:a.z,s<0.?a.y:a.w);
  else{float f=kind==3?1.:1.;vec2 r=a.zw*f+1.,u=vec2(float(e)*2.-1.,s);v=vec3(u*r,0);q=a.xy+vec2(cos(b.x)*v.x-sin(b.x)*v.y,sin(b.x)*v.x+cos(b.x)*v.y);}
  gl_Position=vec4(q/S*2.-1.,0,1);}`
-const LAY_F=`uniform sampler2D A,T,P;flat in vec4 k0,k1,k2;flat in float um,boxed;uniform vec4 field;uniform vec3 at_;in vec3 v;
+const LAY_F=`uniform sampler2D A,T,P,Q0,Q1;flat in vec4 k0,k1,k2;flat in float um,boxed;uniform vec4 field;uniform vec3 at_;in vec3 v;
 float h2(ivec2 p){uint n=uint(p.x*374761393+p.y*668265263);n=(n^(n>>13))*1274126177u;return float((n^(n>>16))&65535u)/65535.;}float vn(vec2 p){ivec2 i=ivec2(floor(p));vec2 f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+ivec2(1,0)),f.x),mix(h2(i+ivec2(0,1)),h2(i+ivec2(1,1)),f.x),f.y);}layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;
 float mask(int i){vec4 a=texelFetch(T,ivec2(i*2%1024,i*2/1024),0),b=texelFetch(T,ivec2(i*2%1024+1,i*2/1024),0);ivec2 q=ivec2(gl_FragCoord.xy)-ivec2(a.zw);if(q.x<0||q.y<0||q.x>=int(b.x)||q.y>=int(b.y))return 0.;return min(1.,abs(texelFetch(A,q+ivec2(a.xy),0).r));}
-void main(){if(boxed>.5&&(gl_FragCoord.x<field.x||gl_FragCoord.y<field.y||gl_FragCoord.x>field.z||gl_FragCoord.y>field.w))discard;int kind=int(k2.w+.5),pt=int(k2.x+.5);float c;if(kind==0){float d=v.x,h=v.y;c=max(0.,min(d+.5,h)-max(d-.5,-h));/* ink lies on the grain of a rubbed sheet: thin here, thick there */vec2 l=gl_FragCoord.xy/at_.z+at_.xy;float n=.55*vn(l/.13)+.45*vn(l/.42),w=h/at_.z;c*=mix(1.,smoothstep(.02,.62,n),.5/(1.+w*5.));}else if(kind==1){c=mask(int(k1.x+.5));if(c>.01&&c<.99){vec2 l=gl_FragCoord.xy/at_.z+at_.xy;c=clamp(c+(vn(l/.15)-.5)*2.4*c*(1.-c),0.,1.);}}else if(kind==2){float r=length(v.xy/k0.zw),g=max(length(v.xy/(k0.zw*k0.zw))/max(r,1e-4),1e-4);c=clamp((1.-r)/g+.5,0.,1.)*min(1.,k0.z*2.);}else{float r=length(v.xy/k0.zw);c=r<1.?(1.-r*r)*(1.-r*r):0.;}
+void main(){if(boxed>.5&&(gl_FragCoord.x<field.x||gl_FragCoord.y<field.y||gl_FragCoord.x>field.z||gl_FragCoord.y>field.w))discard;int kind=int(k2.w+.5),pt=int(k2.x+.5);if(kind==4){vec2 u=(gl_FragCoord.xy-k0.xy)/(k0.zw-k0.xy);vec4 a=textureLod(Q0,u,0.);if(a.a<=.0015)discard;o0=a;o1=textureLod(Q1,u,0.);return;}float c;if(kind==0){float d=v.x,h=v.y;c=max(0.,min(d+.5,h)-max(d-.5,-h));/* ink lies on the grain of a rubbed sheet: thin here, thick there */vec2 l=gl_FragCoord.xy/at_.z+at_.xy;float n=.55*vn(l/.13)+.45*vn(l/.42),w=h/at_.z;c*=mix(1.,smoothstep(.02,.62,n),.5/(1.+w*5.));}else if(kind==1){c=mask(int(k1.x+.5));if(c>.01&&c<.99){vec2 l=gl_FragCoord.xy/at_.z+at_.xy;c=clamp(c+(vn(l/.15)-.5)*2.4*c*(1.-c),0.,1.);}}else if(kind==2){float r=length(v.xy/k0.zw),g=max(length(v.xy/(k0.zw*k0.zw))/max(r,1e-4),1e-4);c=clamp((1.-r)/g+.5,0.,1.)*min(1.,k0.z*2.);}else{float r=length(v.xy/k0.zw);c=r<1.?(1.-r*r)*(1.-r*r):0.;}
  if(k2.z>-.5)c*=mask(int(k2.z+.5));c*=k2.y;if(c<=.0015)discard;vec4 a=texelFetch(P,ivec2(pt*2%256,pt*2/256),0),b=texelFetch(P,ivec2(pt*2%256+1,pt*2/256),0);o0=vec4(a.rgb*c,c);o1=vec4(vec3(a.a,a.a>.5?um:b.x,b.y)*c,c);}`
 /* What the pots, the paper and the gold are, near. L* bands and shares: craft/court-persian/dossier.md 3, a little under the numbers of the photographs, which hold their own noise. */
-const BODY=`uniform sampler2D C,M;uniform vec3 sheet_,margin_;uniform vec4 field_,leaf_;uniform vec2 at_;uniform float fleck,spots,edge_,age,seed_,crack_,tint_,whole_;
+const BODY=`uniform sampler2D C,M;uniform vec3 sheet_,margin_;uniform vec4 field_,leaf_;uniform vec2 at_;uniform float fleck,spots,edge_,age,seed_,crack_,thin_,weave_,whole_;
 float seg(vec2 p,vec2 a,vec2 b){vec2 g=b-a;float t=clamp(dot(p-a,g)/dot(g,g),0.,1.);return length(p-a-g*t);}
 float bands(vec2 p,vec4 w,uint s){return w.x*fade(.1)*tn(p/.1,s)+w.y*tn(p/.2,s+1u)+w.z*tn(p/.5,s+2u)+w.w*tn(p,s+3u);}
 /* a net: how far (mm) to the nearest border between two islands */
@@ -105,9 +109,11 @@ vec4 at(ivec2 q){uint s=uint(seed_);vec2 p=at_+(vec2(q)+.5)/ppm,o=vec2(seed_*.37
   if(wh>.01){float hi=tn(r/.42,t+5u)*.7+tn(r/1.3,106u)*.8+tn(r/4.2,107u)*.6;thin=max(thin,wh*(.14+.20*smoothstep(.8,2.6,hi)+.22*(1.-smoothstep(.90,1.,a))));K.x+=x*wh*(1.1*tn(r*vec2(1.6,.7)/.3,108u)+.9*max(0.,tn(r/.6,109u)));}
   // the finest net of cracks where the coat is brittle, more of it lying down than standing
   if(cr>.01&&crack_>0.){float n1=net(r*mix(vec2(.55,1.),vec2(.86,1.),en)+.10*vec2(tn(r/.4,65u),tn(r/.4,66u)),mix(1.25,1.55,en),63u),pr=mix(smoothstep(-.2,1.4,tn(r/7.,64u)),.45+.55*smoothstep(-.9,.9,tn(r/6.,64u)),en);K.x-=x*crack_*max(cr,.42*fl)*pr*mix(4.2,5.4,en)*box(n1,mix(.022,.024,en),1./ppm);}
-  k=mix(unlab(K),paper,x*thin);
+  k=mix(unlab(K),paper,x*thin*thin_);
   if(gd>.01){float um=bd,sh=um*1.25-.1+mix(.5,1.,smoothstep(.45,.75,um))*(.17*tn(r/.13,71u)+.10*tn(r/.27,72u))+.06*tn(r/1.3,73u);sh=smoothstep(.02,.78,sh);vec3 gg=g*mix(.80,1.06,smoothstep(.2,1.,um));vec3 under=paper;k=mix(k,mix(under,gg,sh),gd);}
   rgb=mix(paper,k,a);}
+ // cotton: thread over thread, no two of the same strength, under the paint and through it
+ if(weave_>0.){vec2 g=r/.44+.12*vec2(tn(r/3.,131u),tn(r/3.,132u));float u=.7+.3*tn(vec2(floor(g.x),g.y*.12),133u),v=.7+.3*tn(vec2(g.x*.12,floor(g.y)),134u),e=mod(floor(g.x)+floor(g.y),2.);vec2 f=abs(fract(g)-.5)*2.;rgb=unlab(lab(rgb)+vec3(weave_*fade(.44)*(mix(u*(1.-f.x*f.x),v*(1.-f.y*f.y),e)-.62)*2.6,0,0));}
  // years: spots of the damp, the rim that hands have touched
  vec3 F=lab(rgb);if(spots>0.){vec4 k=cells(r+13.,26.,91u);if(k.w<spots&&length(p-.5*(leaf_.xy+leaf_.zw)-vec2(0,-12))>26.){float w=.08+.16*k.w/spots;F-=vec3(9.,-1.5,-4.)*box(k.z*(1.+.3*tn(r/.2,92u)*.3),w,1./ppm);}}
  // the rim that hands have touched; and, where the whole leaf is seen, its cut: no side quite square, the corners worn, a soft shadow to the right and below on a pale support
@@ -122,9 +128,9 @@ const pack=L=>{const W=Math.max(2048,L.w+4),T=new Float32Array(1024*4*Math.max(1
    if(y0<lo&&y1<lo||y0>hi&&y1>hi||x0>xm&&x1>xm)continue;const s=(x1-x0)/(y1-y0);if(y0<lo){x0+=s*(lo-y0);y0=lo}else if(y0>hi){x0+=s*(hi-y0);y0=hi}if(y1<lo){x1+=s*(lo-y1);y1=lo}else if(y1>hi){x1+=s*(hi-y1);y1=hi}if(y0===y1)continue;E[q++]=x0+ox;E[q++]=y0+oy;E[q++]=x1+ox;E[q++]=y1+oy;E[q++]=m.x;E[q++]=R;q+=2}})}return{W,H:y+row+1,T,E,n:q/8}}
 const finish=(L,o={})=>SI.px.work(()=>{const G=SI.gpu,X=SI.px,K=SI.kit,{w,h}=L,up=(d,W,f='rgba32f')=>X.up(d,W,d.length/4/W,f),S=[w,h],mm=w/L.ppm,A=pack(L),H=Math.ceil(A.H/256)*256,at=X.tmp(A.W,H,'r16f',{clear:true});G.pass('out vec4 o;void main(){o=vec4(0);}',{to:at});
  if(A.n)G.draw(EDGE_V,EDGE_F,{to:at,in:{E:up(A.E,2048)},set:{S:[A.W,H]},times:A.n,blend:'add'});
- const P=new Float32Array(256*4*Math.ceil(Math.max(1,L.pots.length)/128));L.pots.forEach((p,i)=>P.set(p,i*8));const c=X.tmp(w,h,'rgba16f'),m=X.tmp(w,h,'rgba16f'),rows=Math.max(1,Math.ceil(L.n*4/2048));
- G.draw(LAY_V,LAY_F,{to:[c,m],in:{D:up(L.D.length>=rows*8192?L.D.subarray(0,rows*8192):(()=>{const d=new Float32Array(rows*8192);d.set(L.D);return d})(),2048),A:at,T:up(A.T,1024),P:up(P,256)},set:{S,at_:[...L.at,L.ppm],field:(o.field||[-1e3,-1e3,1e3,1e3]).map((v,i)=>(v-L.at[i&1])*L.ppm)},times:L.n,blend:'over',clear:true});
- const lf=o.leaf||[0,0,120,150],rgb=K.map(w,h,BODY,{in:{C:c,M:m},set:{sheet_:SI.linear(o.paper||'#dabf99'),margin_:SI.linear(o.margin||o.paper||'#dabf99'),field_:o.field||lf,leaf_:lf,at_:L.at,fleck:o.flecks||0,spots:o.spots??.3,edge_:o.edge??1,whole_:o.whole?1:0,age:o.age??1,seed_:L.seed%65521,crack_:o.crack??1},mm});
+ const P=new Float32Array(256*4*Math.ceil(Math.max(1,L.pots.length)/128));L.pots.forEach((p,i)=>P.set(p,i*8));const pic=L.pic?L.pic():null,c=X.tmp(w,h,'rgba16f'),m=X.tmp(w,h,'rgba16f'),rows=Math.max(1,Math.ceil(L.n*4/2048));
+ G.draw(LAY_V,LAY_F,{to:[c,m],in:{D:up(L.D.length>=rows*8192?L.D.subarray(0,rows*8192):(()=>{const d=new Float32Array(rows*8192);d.set(L.D);return d})(),2048),A:at,T:up(A.T,1024),P:up(P,256),Q0:pic?.c||at,Q1:pic?.m||at},set:{S,at_:[...L.at,L.ppm],field:(o.field||[-1e3,-1e3,1e3,1e3]).map((v,i)=>(v-L.at[i&1])*L.ppm)},times:L.n,blend:'over',clear:true});
+ const lf=o.leaf||[0,0,120,150],rgb=K.map(w,h,BODY,{in:{C:c,M:m},set:{sheet_:SI.linear(inChest(o.paper||'#dabf99')),margin_:SI.linear(inChest(o.margin||o.paper||'#dabf99')),field_:o.field||lf,leaf_:lf,at_:L.at,fleck:o.flecks||0,spots:o.spots??.3,edge_:o.edge??1,whole_:o.whole?1:0,age:o.age??1,seed_:L.seed%65521,crack_:o.crack??1,thin_:o.thin??1,weave_:o.weave||0},mm});
  return K.end(rgb,{kind:'miniature',seed:L.seed%9973+1,...o.scan})})
-SI.courtHand={Leaf,finish,POTS,NAMES,hash,N1,colour,blend,rgbOf,hexOf}
+SI.courtHand={Leaf,finish,POTS,NAMES,hash,N1,colour,blend,rgbOf,hexOf,from,metal,inChest,chest:()=>CHEST&&{chest:CHEST,slack:SLACK}}
 }

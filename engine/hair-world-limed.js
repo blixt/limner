@@ -3,7 +3,7 @@
    and no two alike.
      SI.hairstyles.h_limed   length_cm (10)   lime 0..1: how far the lengths are bleached (.6) */
 {
-const {clamp,mix,smooth}=SI,light=c=>.2126*c[0]+.7152*c[1]+.0722*c[2]
+const {clamp,mix,smooth}=SI,$=SI.small,light=c=>.2126*c[0]+.7152*c[1]+.0722*c[2]
 /* Lime takes the dark out of the hair and leaves it straw: the hair's own colour made as light as the straw, half way to it. */
 const bleached=(own,straw)=>{const a=SI.linear(own||'#5b4632'),b=SI.linear(straw),k=light(b)/Math.max(.004,light(a));return'#'+a.map((v,i)=>Math.round(clamp(SI.toSRGB(mix(Math.min(1,v*k),b[i],.55)))*255).toString(16).padStart(2,'0')).join('')}
 SI.hairstyles.h_limed=(ctx,h)=>{const L=clamp(h.length_cm??10,5,22)*.1,lime=clamp(h.lime??.6),M=SI.mane,h1={...h,part:'none',mess:h.mess??.35,...(lime>0&&!h.tips?{tips:{col:bleached(h.col,lime>.5?'#d2b484':'#a58153'),cm:L*10*mix(.55,.85,lime)}}:{}),...(lime>0&&!h.streaks?{streaks:{col:bleached(h.col,'#cdb27c'),amount:.25+.35*lime,width:.55,where:'top'}}:{})},o=M.settled(ctx,h1)

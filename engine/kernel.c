@@ -30,38 +30,65 @@ static inline double sown(const Grid*G,int i,int j,int k,int v){const float*r=G-
 static __attribute__((noinline)) int again(const Grid*G,const int*near,const int*o,int q,int i,int j,int k){int w=near[q];double b=w<0?1e9:(float)(w&SEED?sown(G,i,j,k,w&(SEED-1)):away(G,i,j,k,w));
  for(int m=0;m<6;m++){int v=near[q-o[m]];if(v<0)continue;v&=SEED-1;if(w>=0&&v==(w&(SEED-1)))continue;const double e=away(G,i,j,k,v);if(e<b){b=e;w=v;}}return w;}
 static inline int close(float a,float b){const float d=a<b?b-a:a-b,m=a<b?a:b;return d<=4.1e-8f+4.1e-4f*m&&d<=8e-6f*__builtin_sqrtf(m)+5e-7f*m+1e-10f;}
-static void sweep(const Grid*G,int*restrict near,float*restrict best,float*restrict PX,float*restrict PY,float*restrict PZ,int t,int A,int B,int C,const float*restrict X,_Atomic int*done,int K0,int K1){const float s=(float)G->s;
- const int A2=A+2,AB=A2*(B+2),o[6]={t,t*A2,t*AB,t+t*A2,t+t*AB,t*A2+t*AB},W=(A+3)&~3;float row[W*6]__attribute__((aligned(16))),*restrict re=row,*restrict rx=re+W,*restrict ry=rx+W,*restrict rz=ry+W;int*restrict rw=(int*)(rz+W),*restrict tie=rw+W;const V plain=wasm_i32x4_splat(SEED-1),t1=wasm_f32x4_splat(8e-6f),t2=wasm_f32x4_splat(5e-7f),t3=wasm_f32x4_splat(1e-10f);
+static void sweep(const Grid*G,int*restrict near,float*restrict best,float*restrict PX,float*restrict PY,float*restrict PZ,int t,int A,int B,int C,const float*restrict X,int K0,int K1,int J0,int J1){const float s=(float)G->s;
+ const int A2=A+2,AB=A2*(B+2),o[6]={t,t*A2,t*AB,t+t*A2,t+t*AB,t*A2+t*AB};const V plain=wasm_i32x4_splat(SEED-1),t1=wasm_f32x4_splat(8.01e-6f),t2=wasm_f32x4_splat(6e-7f),t3=wasm_f32x4_splat(1.1e-10f),four=wasm_i32x4_make(0,1,2,3);
  for(int kk=K0;kk<K1;kk++){const int k=t>0?kk:C-1-kk;const float z=(float)k*s;const V zz=wasm_f32x4_splat(z);
-  for(int jj=0;jj<B;jj++){const int j=t>0?jj:B-1-jj;if(kk)while(done[kk-1]<=jj);const float y=(float)j*s;const V yy=wasm_f32x4_splat(y);const int q0=1+A2*(j+1)+AB*(k+1);
-   for(int i=0;i<A;i+=4){const V xx=wasm_v128_load(X+i);V e=wasm_f32x4_splat(1e30f),x=e,yv=e,zv=e,w=e,D[5],I[5];
-    for(int m=1;m<6;m++){const int n=q0+i-o[m];const V a=wasm_v128_load(PX+n),b=wasm_v128_load(PY+n),c=wasm_v128_load(PZ+n),dx=wasm_f32x4_sub(xx,a),dy=wasm_f32x4_sub(yy,b),dz=wasm_f32x4_sub(zz,c),d=wasm_f32x4_add(wasm_f32x4_add(wasm_f32x4_mul(dx,dx),wasm_f32x4_mul(dy,dy)),wasm_f32x4_mul(dz,dz)),less=wasm_f32x4_lt(d,e),id=wasm_v128_and(wasm_v128_load(near+n),plain);
+  for(int jj=J0;jj<J1;jj++){const int j=t>0?jj:B-1-jj;const float y=(float)j*s;const V yy=wasm_f32x4_splat(y);const int q0=1+A2*(j+1)+AB*(k+1);
+   /* What the four before handed on: their places and numbers. */
+   V px=wasm_f32x4_splat(FAR),py=px,pz=px,pw=plain;
+   for(int g=0,G4=(A+3)>>2;g<G4;g++){const int i=(t>0?g:G4-1-g)*4,q=q0+i;const V xx=wasm_v128_load(X+i),in=wasm_i32x4_lt(four,wasm_i32x4_splat(A-i));V e=wasm_f32x4_splat(1e30f),x=e,yv=e,zv=e,w=e,D[5],I[5];
+    for(int m=1;m<6;m++){const int n=q-o[m];const V a=wasm_v128_load(PX+n),b=wasm_v128_load(PY+n),c=wasm_v128_load(PZ+n),dx=wasm_f32x4_sub(xx,a),dy=wasm_f32x4_sub(yy,b),dz=wasm_f32x4_sub(zz,c),d=wasm_f32x4_add(wasm_f32x4_add(wasm_f32x4_mul(dx,dx),wasm_f32x4_mul(dy,dy)),wasm_f32x4_mul(dz,dz)),less=wasm_f32x4_lt(d,e),id=wasm_v128_and(wasm_v128_load(near+n),plain);
      D[m-1]=d;I[m-1]=id;e=wasm_v128_bitselect(d,e,less);x=wasm_v128_bitselect(a,x,less);yv=wasm_v128_bitselect(b,yv,less);zv=wasm_v128_bitselect(c,zv,less);w=wasm_v128_bitselect(id,w,less);}
-    const V lim=wasm_f32x4_add(e,wasm_f32x4_add(wasm_f32x4_add(wasm_f32x4_mul(t1,wasm_f32x4_sqrt(e)),wasm_f32x4_mul(t2,e)),t3));V same=wasm_i32x4_splat(0);for(int m=0;m<5;m++)same=wasm_v128_or(same,wasm_v128_and(wasm_f32x4_le(D[m],lim),wasm_i32x4_ne(I[m],w)));
-    wasm_v128_store(re+i,e);wasm_v128_store(rx+i,x);wasm_v128_store(ry+i,yv);wasm_v128_store(rz+i,zv);wasm_v128_store(rw+i,w);wasm_v128_store(tie+i,same);}
-   int i=t>0?0:A-1,q=q0+i;float bx=PX[q-t],by=PY[q-t],bz=PZ[q-t];int bw=near[q-t];if(bw>=0)bw&=SEED-1;
-   for(int c=0;c<A;c++,i+=t,q+=t){const float dx=X[i]-bx,dy=y-by,dz=z-bz,e=dx*dx+dy*dy+dz*dz,b=best[q],r=re[i];const int own=near[q],ow=own<0?-1:own&(SEED-1),rn=rw[i];
-    /* Who is nearest: the cell's own (b), the one before (e), those of earlier rows (r)? A point that is asked twice is no second point. */
-    const float eb=bw==ow?1e30f:e,er=rn==ow?1e30f:r;float m=b;int win=ow;if(er<eb&&er<b){m=er;win=rn;}else if(eb<b){m=eb;win=bw;}
-    if(m<1e9f&&((ow!=win&&close(b,m))||(bw!=win&&close(e,m))||(rn!=win?close(r,m):tie[i]))){
-     const int w=again(G,near,o,q,i,j,k);if(w!=own){const float*v=G->p+(w&(SEED-1))*3;near[q]=w;const float a=PX[q]=(float)(v[0]-G->x),d=PY[q]=(float)(v[1]-G->y),f=PZ[q]=(float)(v[2]-G->z);best[q]=(X[i]-a)*(X[i]-a)+(y-d)*(y-d)+(z-f)*(z-f);}bx=PX[q];by=PY[q];bz=PZ[q];bw=near[q];if(bw>=0)bw&=SEED-1;continue;}
-    if(win==ow){bx=PX[q];by=PY[q];bz=PZ[q];bw=ow;}
-    else if(win==bw){best[q]=e;PX[q]=bx;PY[q]=by;PZ[q]=bz;near[q]=bw;}
-    else{best[q]=r;PX[q]=bx=rx[i];PY[q]=by=ry[i];PZ[q]=bz=rz[i];near[q]=bw=rn;}}
-   done[kk]=jj+1;}}}
-/* Layer after layer, each a row behind the one before, whose last two rows it asks: so several hands can be at it at once, and every cell still sees what it always saw. */
-static void pass(const Grid*G,int*near,float*best,float*PX,float*PY,float*PZ,int t,int A,int B,int C,const float*X,_Atomic int*done){for(int k=0;k<C;k++)done[k]=0;share(C,A*B*C>8000?1:C,^(int a,int b){sweep(G,near,best,PX,PY,PZ,t,A,B,C,X,done,a,b);});}
+#define NEARLY(e) wasm_f32x4_add(e,wasm_f32x4_add(wasm_f32x4_add(wasm_f32x4_mul(t1,wasm_f32x4_sqrt(e)),wasm_f32x4_mul(t2,e)),t3))
+    const V rim=NEARLY(e);V same=wasm_i32x4_splat(0);for(int m=0;m<5;m++)same=wasm_v128_or(same,wasm_v128_and(wasm_f32x4_le(D[m],rim),wasm_i32x4_ne(I[m],w)));
+    /* All four at once, as if none of them took over what the one before it holds (e, b: the row's best, or its own). If that turns out to be so, and nothing is nearly equally far, it is done. */
+    const V b=wasm_v128_load(best+q),full=wasm_v128_load(near+q),ow=wasm_v128_and(full,plain),row=wasm_v128_and(wasm_v128_and(wasm_f32x4_lt(e,b),wasm_i32x4_ne(w,ow)),in),ox=wasm_v128_bitselect(x,wasm_v128_load(PX+q),row),oy=wasm_v128_bitselect(yv,wasm_v128_load(PY+q),row),oz=wasm_v128_bitselect(zv,wasm_v128_load(PZ+q),row),on=wasm_v128_bitselect(w,ow,row),m0=wasm_v128_bitselect(e,b,row);
+#define BEFORE(p,h) (t>0?wasm_i32x4_shuffle(p,h,3,4,5,6):wasm_i32x4_shuffle(h,p,1,2,3,4))
+#define FROM(X,Y,Z) ({const V dx=wasm_f32x4_sub(xx,X),dy=wasm_f32x4_sub(yy,Y),dz=wasm_f32x4_sub(zz,Z);wasm_f32x4_add(wasm_f32x4_add(wasm_f32x4_mul(dx,dx),wasm_f32x4_mul(dy,dy)),wasm_f32x4_mul(dz,dz));})
+#define DOUBT(hw,m) ({const V lim=NEARLY(m),other=wasm_i32x4_ne(w,hw);wasm_v128_or(wasm_v128_or(wasm_v128_and(wasm_i32x4_ne(sw,hw),wasm_f32x4_le(E,lim)),wasm_v128_and(wasm_i32x4_ne(ow,hw),wasm_f32x4_le(b,lim))),wasm_v128_or(wasm_v128_and(other,wasm_f32x4_le(e,lim)),wasm_v128_andnot(same,other)));})
+    V sx=BEFORE(px,ox),sy=BEFORE(py,oy),sz=BEFORE(pz,oz),sw=BEFORE(pw,on),E=FROM(sx,sy,sz);
+    if(!wasm_v128_any_true(wasm_v128_and(in,DOUBT(on,m0)))){if(wasm_v128_any_true(row)){wasm_v128_store(best+q,m0);wasm_v128_store(PX+q,ox);wasm_v128_store(PY+q,oy);wasm_v128_store(PZ+q,oz);wasm_v128_store(near+q,wasm_v128_bitselect(w,full,row));}px=ox;py=oy;pz=oz;pw=on;continue;}
+    /* Else each is asked with what the one before it was found to hold, until nothing changes any more: that is what comes out one by one. */
+    V hw=on;for(;;){const V won=wasm_v128_and(wasm_v128_and(wasm_i32x4_ne(sw,on),wasm_f32x4_lt(E,m0)),in),hx=wasm_v128_bitselect(sx,ox,won),hy=wasm_v128_bitselect(sy,oy,won),hz=wasm_v128_bitselect(sz,oz,won),nw=wasm_v128_bitselect(sw,on,won);
+     if(wasm_v128_any_true(wasm_v128_xor(nw,hw))){hw=nw;sx=BEFORE(px,hx);sy=BEFORE(py,hy);sz=BEFORE(pz,hz);sw=BEFORE(pw,hw);E=FROM(sx,sy,sz);continue;}
+     const V m1=wasm_v128_bitselect(E,m0,won);if(wasm_v128_any_true(wasm_v128_and(in,DOUBT(hw,m1))))break;const V new=wasm_v128_or(row,won);wasm_v128_store(best+q,m1);wasm_v128_store(PX+q,hx);wasm_v128_store(PY+q,hy);wasm_v128_store(PZ+q,hz);wasm_v128_store(near+q,wasm_v128_bitselect(hw,full,new));px=hx;py=hy;pz=hz;pw=hw;goto done4;}
+    float re[4],rx[4],ry[4],rz[4];int rw[4],tie[4];wasm_v128_store(re,e);wasm_v128_store(rx,x);wasm_v128_store(ry,yv);wasm_v128_store(rz,zv);wasm_v128_store(rw,w);wasm_v128_store(tie,same);
+    int l=t>0?0:A-i<4?A-i-1:3,Q=q+l;float bx=PX[Q-t],by=PY[Q-t],bz=PZ[Q-t];int bw=near[Q-t];if(bw>=0)bw&=SEED-1;
+    for(;l>=0&&l<4&&i+l<A;l+=t,Q+=t){const float dx=X[i+l]-bx,dy=y-by,dz=z-bz,e=dx*dx+dy*dy+dz*dz,b=best[Q],r=re[l];const int own=near[Q],ow=own<0?-1:own&(SEED-1),rn=rw[l];
+     /* Who is nearest: the cell's own (b), the one before (e), those of earlier rows (r)? A point that is asked twice is no second point. */
+     const float eb=bw==ow?1e30f:e,er=rn==ow?1e30f:r;float m=b;int win=ow;if(er<eb&&er<b){m=er;win=rn;}else if(eb<b){m=eb;win=bw;}
+     if(m<1e9f&&((ow!=win&&close(b,m))||(bw!=win&&close(e,m))||(rn!=win?close(r,m):tie[l]))){
+      const int w=again(G,near,o,Q,i+l,j,k);if(w!=own){const float*v=G->p+(w&(SEED-1))*3;near[Q]=w;const float a=PX[Q]=(float)(v[0]-G->x),d=PY[Q]=(float)(v[1]-G->y),f=PZ[Q]=(float)(v[2]-G->z);best[Q]=(X[i+l]-a)*(X[i+l]-a)+(y-d)*(y-d)+(z-f)*(z-f);}bx=PX[Q];by=PY[Q];bz=PZ[Q];bw=near[Q];if(bw>=0)bw&=SEED-1;continue;}
+     if(win==ow){bx=PX[Q];by=PY[Q];bz=PZ[Q];bw=ow;}
+     else if(win==bw){best[Q]=e;PX[Q]=bx;PY[Q]=by;PZ[Q]=bz;near[Q]=bw;}
+     else{best[Q]=r;PX[Q]=bx=rx[l];PY[Q]=by=ry[l];PZ[Q]=bz=rz[l];near[Q]=bw=rn;}}
+    px=wasm_v128_load(PX+q);py=wasm_v128_load(PY+q);pz=wasm_v128_load(PZ+q);pw=wasm_v128_and(wasm_v128_load(near+q),plain);done4:;}}}}
+/* The box in slabs of layers and each slab in blocks of rows. A block asks only those before it, in its own slab and in the slab before: so several hands can be at it at once, and every cell still sees what it always saw. */
+static void pass(const Grid*G,int*near,float*best,float*PX,float*PY,float*PZ,int t,int A,int B,int C,const float*X,_Atomic int*done){if(!hands()||A*B*C<=8000){sweep(G,near,best,PX,PY,PZ,t,A,B,C,X,0,C,0,B);return;}
+ const int L=C/24+1,few=2400/(A*L)+1,rows=B/10+1>few?B/10+1:few,n=(C+L-1)/L,m=(B+rows-1)/rows;
+ strips(n,m,done,^(int k,int j){return !k||done[k-1]>j;},^(int k,int j){sweep(G,near,best,PX,PY,PZ,t,A,B,C,X,k*L,(k+1)*L<C?(k+1)*L:C,j*rows,(j+1)*rows<B?(j+1)*rows:B);});}
+
+/* Every point says to the eight cells round it how far it is. */
+#define TWO(p) wasm_f64x2_promote_low_f32x4(wasm_v128_load64_zero(p))
+static void sow(const float*restrict p,int n,double s,double gx,double gy,double gz,int A,int B,int C,int*restrict near,float*restrict best){const int A2=A+2,AB=A2*(B+2);const V corner=wasm_f64x2_make(gx,gy),wide=wasm_f64x2_splat(s);
+ for(int v=0;v<n;v++){const float*r=p+v*3;const double z=r[2]-gz;const int k=(int)__builtin_floor(z/s);const V xy=wasm_f64x2_sub(TWO(r),corner),cell=wasm_f64x2_floor(wasm_f64x2_div(xy,wide));const int i=(int)wasm_f64x2_extract_lane(cell,0),j=(int)wasm_f64x2_extract_lane(cell,1);
+  if(i<-1||j<-1||k<-1||i>=A||j>=B||k>=C)continue;const double x=wasm_f64x2_extract_lane(xy,0),y=wasm_f64x2_extract_lane(xy,1);const V u=wasm_f64x2_make(i*s-x,(i+1)*s-x),w=wasm_f64x2_make(j*s-y,(j+1)*s-y),t=wasm_f64x2_make(k*s-z,(k+1)*s-z),ex=wasm_f64x2_mul(u,u),ey=wasm_f64x2_mul(w,w),ez=wasm_f64x2_mul(t,t);
+  const int q=i+1+A2*(j+1)+AB*(k+1);
+  if(i>=0&&j>=0&&k>=0&&i+1<A&&j+1<B&&k+1<C){const V row0=wasm_f64x2_add(ex,wasm_i64x2_shuffle(ey,ey,0,0)),row1=wasm_f64x2_add(ex,wasm_i64x2_shuffle(ey,ey,1,1)),z0=wasm_i64x2_shuffle(ez,ez,0,0),z1=wasm_i64x2_shuffle(ez,ez,1,1),name=wasm_i32x4_splat(v|SEED);const int at[4]={q,q+A2,q+AB,q+AB+A2};
+   const V e[4]={wasm_f64x2_add(row0,z0),wasm_f64x2_add(row1,z0),wasm_f64x2_add(row0,z1),wasm_f64x2_add(row1,z1)};
+   for(int c=0;c<4;c++){float*b=best+at[c];const V was=TWO(b),less=wasm_f64x2_lt(e[c],was);if(!wasm_v128_any_true(less))continue;int*o=near+at[c];wasm_v128_store64_lane(b,wasm_f32x4_demote_f64x2_zero(wasm_v128_bitselect(e[c],was,less)),0);wasm_v128_store64_lane(o,wasm_v128_bitselect(name,wasm_v128_load64_zero(o),wasm_i32x4_shuffle(less,less,0,2,0,2)),0);}
+   continue;}
+  /* at the border: cells outside the box have no place */
+  const double x2[2]={wasm_f64x2_extract_lane(ex,0),wasm_f64x2_extract_lane(ex,1)},y2[2]={wasm_f64x2_extract_lane(ey,0),wasm_f64x2_extract_lane(ey,1)},z2[2]={wasm_f64x2_extract_lane(ez,0),wasm_f64x2_extract_lane(ez,1)};
+  for(int c=0;c<2;c++)for(int b=0;b<2;b++)for(int a=0;a<2;a++){const int I=i+a,J=j+b,K=k+c;if(I<0||J<0||K<0||I>=A||J>=B||K>=C)continue;const int o=q+a+A2*b+AB*c;const double e=x2[a]+y2[b]+z2[c];if(e<best[o]){best[o]=(float)e;near[o]=v|SEED;}}}}
 
 /* f: the whole field, X by Y cells per layer. The part [lo, lo+A) .. is changed. room: 5 numbers for every one of the (A+2)(B+2)(C+2) cells and 8 rows more. edge may be 0. */
 EXPORT("wrap") void wrap(float*restrict f,int X,int Y,int lx,int ly,int lz,int A,int B,int C,double s,double gx,double gy,double gz,const float*restrict p,const float*restrict n,const float*restrict edge,int N,int open,double deep,float*restrict room){
  const int A2=A+2,AB=A2*(B+2),all=AB*(C+2),pad=(all+7)&~3;int*restrict near=(int*)room;float*restrict best=room+pad,*restrict PX=best+pad,*restrict PY=PX+pad,*restrict PZ=PY+pad,*restrict xs=PZ+pad;_Atomic int*done=(_Atomic int*)(xs+((A+7)&~3));
  {const V none=wasm_i32x4_splat(-1),big=wasm_f32x4_splat(1e9f),far=wasm_f32x4_splat(FAR);share(pad>>2,1<<13,^(int from,int to){for(int i=from*4;i<to*4;i+=4){wasm_v128_store(near+i,none);wasm_v128_store(best+i,big);wasm_v128_store(PX+i,far);wasm_v128_store(PY+i,far);wasm_v128_store(PZ+i,far);}});}
  for(int i=0;i<((A+3)&~3);i++)xs[i]=(float)i*(float)s;
- const int slab=N>3000&&hands()?C/12+1:C;share(C,slab,^(int from,int to){for(int v=0;v<N;v++){const double z=p[v*3+2]-gz;const int k=(int)__builtin_floor(z/s);if(k+1<from||k>=to)continue;const double x=p[v*3]-gx,y=p[v*3+1]-gy;const int i=(int)__builtin_floor(x/s),j=(int)__builtin_floor(y/s);
-  if(i<-1||j<-1||k<-1||i>=A||j>=B||k>=C)continue;double ex[2],ey[2],ez[2];for(int a=0;a<2;a++){const double u=(i+a)*s-x,w=(j+a)*s-y,t=(k+a)*s-z;ex[a]=u*u;ey[a]=w*w;ez[a]=t*t;}
-  /* cells outside the box are the border: they may be written and are cleared below */
-  for(int c=0;c<2;c++)for(int b=0;b<2;b++)for(int a=0;a<2;a++){const int I=i+a,J=j+b,K=k+c;if(I<0||J<0||K<from||I>=A||J>=B||K>=to)continue;const int q=I+1+A2*(J+1)+AB*(K+1);const double e=ex[a]+ey[b]+ez[c];if(e<best[q]){best[q]=(float)e;near[q]=v|SEED;}}}});
- const int step=1+20000/(A*B);share(C,step,^(int from,int to){for(int k=from;k<to;k++)for(int j=0;j<B;j++)for(int i=0,q=1+A2*(j+1)+AB*(k+1);i<A;i++,q++){const int v=near[q];if(v>=0){const float*r=p+(v&(SEED-1))*3;const float a=PX[q]=(float)(r[0]-gx),b=PY[q]=(float)(r[1]-gy),c=PZ[q]=(float)(r[2]-gz),dx=xs[i]-a,dy=(float)j*(float)s-b,dz=(float)k*(float)s-c;/* from here on measured as sweep does it */best[q]=dx*dx+dy*dy+dz*dz;}}});
+ sow(p,N,s,gx,gy,gz,A,B,C,near,best);/* by one hand: several are no quicker at it */
+ const int step=1+20000/(A*B);share(C,step,^(int from,int to){for(int k=from;k<to;k++)for(int j=0;j<B;j++)for(int i=0,q=1+A2*(j+1)+AB*(k+1);i<A;i+=4,q+=4)if(!wasm_i32x4_all_true(wasm_i32x4_lt(wasm_v128_load(near+q),wasm_i32x4_splat(0))))for(int l=0;l<4&&i+l<A;l++){const int o=q+l,v=near[o];if(v>=0){const float*r=p+(v&(SEED-1))*3;const float a=PX[o]=(float)(r[0]-gx),b=PY[o]=(float)(r[1]-gy),c=PZ[o]=(float)(r[2]-gz),dx=xs[i+l]-a,dy=(float)j*(float)s-b,dz=(float)k*(float)s-c;/* from here on measured as sweep does it */best[o]=dx*dx+dy*dy+dz*dz;}}});
  const Grid G={p,s,gx,gy,gz};pass(&G,near,best,PX,PY,PZ,1,A,B,C,xs,done);pass(&G,near,best,PX,PY,PZ,-1,A,B,C,xs,done);if(!open)pass(&G,near,best,PX,PY,PZ,1,A,B,C,xs,done);
  const double sure=deep>.4?deep:.4;
  share(C,step,^(int from,int to){for(int k=from;k<to;k++)for(int j=0;j<B;j++){int q=1+A2*(j+1)+AB*(k+1),F=lx+X*(j+ly+Y*(k+lz));for(int i=0;i<A;i++,q++,F++){const int v0=near[q];if(v0<0)continue;const double old=f[F];
@@ -99,8 +126,8 @@ static void apart(float*restrict p,const float*restrict w,int N,double self,cons
  for(int i=N-1;i>=0;i--){const int k=keyOf(cellOf(p[i*3],self),cellOf(p[i*3+1],self),cellOf(p[i*3+2],self)),h=(int)((unsigned)k*2654435761u>>(32-bits));key[i]=k;next[i]=head[h];head[h]=i;}
  for(int i=0;i<N;i++){const int a=cellOf(p[i*3],self),b=cellOf(p[i*3+1],self),c=cellOf(p[i*3+2],self);for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){const int k=keyOf(a+x,b+y,c+z);for(int j=head[(unsigned)k*2654435761u>>(32-bits)];j>=0;j=next[j])if(key[j]==k&&j>i){int near=0;for(int e=start[i];e<start[i+1];e++)if(nb[e]==j){near=1;break;}if(near)continue;
   const double dx=(double)p[i*3]-p[j*3],dy=(double)p[i*3+1]-p[j*3+1],dz=(double)p[i*3+2]-p[j*3+2],d=root(dx*dx+dy*dy+dz*dz);if(d<self&&d>1e-6)solve(p,w,i,j,self,.5);}}}}
-enum{LOT=96,LOTS=2048,PLACES=65536};static int need[4][LOTS],lastOf[2][PLACES];static _Atomic int rounds[64];
-/* need[0], [1]: for threads of E, how far B and the last round of E must be; [2], [3]: for those of B, how far E and the last round of B. */
+enum{LOT=48,LOTS=2048,PLACES=65536};static int need[4][LOTS],lastOf[2][PLACES];static _Atomic int rounds[2*64+1];
+/* need[0], [1]: for pairs of E, how far B and the last round of E must be; [2], [3]: for those of B, how far E and the last round of B. */
 /* Seams and ties stand at the end of the list. Each is moved up to right behind the last thread before it that has a point with it in common: that changes nothing, and the next round need not wait for the end of this one. */
 static int movedE[2*16384],keyE[16384];static double movedL[16384];
 static void upward(int*E,double*L,int n,int N){int m=1;while(m<n&&E[m*2]>=E[m*2-2])m++;if(m>=n||n>16384)return;int*at=lastOf[0];for(int i=0;i<N;i++)at[i]=-1;for(int e=0;e<m;e++)at[E[e*2]]=at[E[e*2+1]]=e;
@@ -110,17 +137,42 @@ static void upward(int*E,double*L,int n,int N){int m=1;while(m<n&&E[m*2]>=E[m*2-
  for(int e=none;e>=0;e=link[e])GIVE(e);for(int e=0;e<m;e++){GIVE(e);for(int t=next[e];t>=0;t=link[t])GIVE(t);}
 #undef GIVE
  for(int e=0;e<n;e++){E[e*2]=movedE[e*2];E[e*2+1]=movedE[e*2+1];L[e]=movedL[e];}}
-static void following(const int*E,int nL,const int*B,int nB,int N){const int*D[2]={E,B},n[2]={nL,nB};for(int k=0;k<2;k++){for(int i=0;i<N;i++)lastOf[k][i]=0;for(int e=0;e<n[k]*2;e++)lastOf[k][D[k][e]]=(e>>1)+1;}
- for(int k=0;k<2;k++)for(int b=0,g=0;b<n[k];b+=LOT,g++){int x=0,y=0;const int e1=b+LOT<n[k]?b+LOT:n[k];for(int e=b*2;e<e1*2;e++){const int v=D[k][e],u=lastOf[1-k][v],w=lastOf[k][v];if(u>x)x=u;if(w>y)y=w;}need[k*2][g]=x;need[k*2+1][g]=y;}}
-/* Steps s0..s1 of the fall. force: xyz per point, or 0. */
+/* Threads that have no point in common may be pulled at the same time, but in the list one stands right behind another at the same point. So they are laid in pairs: always the next that wait for nobody any more, four at a time, the first in the list first.
+   Every thread still comes after all those before it that it shares a point with, so the cloth hangs the same to the last bit. O: the four points of every pair (the third -1: one thread alone), R: both lengths. A thread between two fixed points does nothing and
+   is left out, and one with a fixed end stands alone, so in a pair all points are free. room: N + 3n + 2(n/32 + 1) numbers. Returns how many pairs. tail: seams and ties stand at the end of the list (upward). */
+EXPORT("order") int order(int n,int*E,double*L,int N,const float*w,int tail,int*restrict O,double*restrict R,int*restrict room){enum{WIDE=96};if(tail&&N<PLACES)upward(E,L,n,N);const int W=(n>>5)+1;int*last=room,*then=last+N,*wait=then+2*n,left=0,pairs=0,lo=0;unsigned*ready=(unsigned*)(wait+n),*open=ready+W;
+ for(int i=0;i<N;i++)last[i]=-1;for(int i=0;i<n;i++)wait[i]=0;for(int i=0;i<W;i++)ready[i]=open[i]=0;
+ for(int e=n-1;e>=0;e--){const int a=E[e*2],b=E[e*2+1];if(!(w[a]+w[b])){wait[e]=-1;continue;}then[e*2]=last[a];then[e*2+1]=last[b];last[a]=last[b]=e;for(int k=0;k<2;k++)if(then[e*2+k]>=0)wait[then[e*2+k]]++;open[e>>5]|=1u<<(e&31);left++;}
+ for(int e=0;e<n;e++)if(!wait[e])ready[e>>5]|=1u<<(e&31);
+ while(left){int got[4],m=0;while(!open[lo])lo++;for(int i=lo;m<4&&i<W&&i<lo+WIDE;i++)for(unsigned b=ready[i];b&&m<4;b&=b-1)got[m++]=i*32+__builtin_ctz(b);left-=m;int one=-1;
+  for(int k=0;k<m;k++){const int e=got[k],a=E[e*2],b=E[e*2+1];ready[e>>5]&=~(1u<<(e&31));open[e>>5]&=~(1u<<(e&31));
+   if(one>=0&&w[a]==1&&w[b]==1){O[one*4+2]=a;O[one*4+3]=b;R[one*2+1]=L[e];one=-1;}else{O[pairs*4]=a;O[pairs*4+1]=b;O[pairs*4+2]=O[pairs*4+3]=-1;R[pairs*2]=L[e];R[pairs*2+1]=0;if(one<0&&w[a]==1&&w[b]==1)one=pairs;pairs++;}}
+  for(int k=0;k<m;k++)for(int c=0;c<2;c++){const int t=then[got[k]*2+c];if(t>=0&&!--wait[t])ready[t>>5]|=1u<<(t&31);}}
+ return pairs;}
+/* Both threads of a pair, as solve pulls them, where all four points are free. */
+static inline void both(float*restrict p,const int*restrict o,const double*restrict l,V k){float*A=p+o[0]*3,*B=p+o[1]*3,*C=p+o[2]*3,*D=p+o[3]*3;const V a=wasm_v128_load64_lane(C,wasm_v128_load64_zero(A),1),b=wasm_v128_load64_lane(D,wasm_v128_load64_zero(B),1);
+#define LOW(v) wasm_f64x2_promote_low_f32x4(v)
+ const V ax=LOW(wasm_i32x4_shuffle(a,a,0,2,0,2)),ay=LOW(wasm_i32x4_shuffle(a,a,1,3,1,3)),az=LOW(wasm_v128_load32_lane(C+2,wasm_v128_load32_zero(A+2),1)),bx=LOW(wasm_i32x4_shuffle(b,b,0,2,0,2)),by=LOW(wasm_i32x4_shuffle(b,b,1,3,1,3)),bz=LOW(wasm_v128_load32_lane(D+2,wasm_v128_load32_zero(B+2),1)),dx=wasm_f64x2_sub(bx,ax),dy=wasm_f64x2_sub(by,ay),dz=wasm_f64x2_sub(bz,az);
+#undef LOW
+ V d=wasm_f64x2_sqrt(wasm_f64x2_add(wasm_f64x2_add(wasm_f64x2_mul(dx,dx),wasm_f64x2_mul(dy,dy)),wasm_f64x2_mul(dz,dz)));d=wasm_v128_bitselect(wasm_f64x2_splat(1e-6),d,wasm_f64x2_eq(d,wasm_f64x2_splat(0)));
+ const V s=wasm_f64x2_mul(wasm_f64x2_div(wasm_f64x2_mul(k,wasm_f64x2_sub(d,wasm_v128_load(l))),d),wasm_f64x2_splat(.5)),mx=wasm_f64x2_mul(dx,s),my=wasm_f64x2_mul(dy,s),mz=wasm_f64x2_mul(dz,s);
+#define PUT(P,Q,x,y,z) {const V x_=wasm_f32x4_demote_f64x2_zero(x),y_=wasm_f32x4_demote_f64x2_zero(y),z_=wasm_f32x4_demote_f64x2_zero(z),xy=wasm_i32x4_shuffle(x_,y_,0,4,1,5);wasm_v128_store64_lane(P,xy,0);wasm_v128_store64_lane(Q,xy,1);wasm_v128_store32_lane(P+2,z_,0);wasm_v128_store32_lane(Q+2,z_,1);}
+ PUT(A,C,wasm_f64x2_add(ax,mx),wasm_f64x2_add(ay,my),wasm_f64x2_add(az,mz))PUT(B,D,wasm_f64x2_sub(bx,mx),wasm_f64x2_sub(by,my),wasm_f64x2_sub(bz,mz))
+#undef PUT
+}
+static void pulled(float*restrict p,const float*restrict w,const int*restrict O,const double*restrict R,int from,int to,double k){const V kk=wasm_f64x2_splat(k);for(int e=from;e<to;e++){const int*o=O+e*4;if(o[2]>=0)both(p,o,R+e*2,kk);else solve(p,w,o[0],o[1],R[e*2],k);}}
+static void following(const int*E,int nL,const int*B,int nB,int N){const int*D[2]={E,B},n[2]={nL,nB};for(int k=0;k<2;k++){for(int i=0;i<N;i++)lastOf[k][i]=0;for(int e=0;e<n[k]*4;e++)if(D[k][e]>=0)lastOf[k][D[k][e]]=(e>>2)+1;}
+ for(int k=0;k<2;k++)for(int b=0,g=0;b<n[k];b+=LOT,g++){int x=0,y=0;const int e1=b+LOT<n[k]?b+LOT:n[k];for(int e=b*4;e<e1*4;e++){const int v=D[k][e];if(v<0)continue;const int u=lastOf[1-k][v],w=lastOf[k][v];if(u>x)x=u;if(w>y)y=w;}need[k*2][g]=x;need[k*2+1][g]=y;}}
+/* Steps s0..s1 of the fall. E, L and B, BL: the threads in pairs (order). force: xyz per point, or 0. */
 EXPORT("fall") void fall(int s0,int s1,int N,float*restrict p,float*restrict q,const float*restrict w,int nL,const int*restrict E,const double*restrict L,int nB,const int*restrict B,const double*restrict BL,int iterations,double stretch,double bend,double gravity,double gap,double friction,const double*restrict force,
   const float*f,int X,int Y,int Z,double s,double ox,double oy,double oz,double self,const int*start,const int*nb,int*head,int*next,int*key,int bits,u8*seen,int marks){const Field S={f,X,Y,Z,s,{ox,oy,oz},seen,marks-1};
  /* Round after round of the threads, each a little behind the one before it: several hands work at several rounds at once, and every thread is still pulled after all those that were pulled before it. need: how far the round before (and
     the one before that) must have come before a lot of LOT threads may be pulled. */
- _Atomic int*const done=iterations*2<=64?rounds:0;const int ahead=hands()&&done&&iterations>1&&nL>1500&&(nL+nB)/LOT+2<LOTS&&N<PLACES;if(ahead){upward((int*)E,(double*)L,nL,N);following(E,nL,B,nB,N);}
- for(int t=s0;t<s1;t++){if(ahead)for(int r=0;r<iterations*2;r++)done[r]=0;for(int i=0;i<N;i++){if(!w[i])continue;for(int c=0;c<3;c++){const int o=i*3+c;const double v=((double)p[o]-q[o])*.90;q[o]=p[o];p[o]=(float)(p[o]+(v+(c==1?-gravity:0)+(force?force[o]:0)));}}
-  if(ahead)share(iterations*2,1,^(int from,int to){for(int r=from;r<to;r++){const int k=r&1,n=k?nB:nL;const int*D=k?B:E;const double*Le=k?BL:L,give=k?bend:stretch;for(int b=0,g=0;b<n;b+=LOT,g++){/* only where the two rounds before are through with these points */if(r)while(done[r-1]<need[k*2][g]);if(r>1)while(done[r-2]<need[k*2+1][g]);const int e1=b+LOT<n?b+LOT:n;for(int e=b;e<e1;e++)solve(p,w,D[e*2],D[e*2+1],Le[e],give);done[r]=e1;}done[r]=1<<30;}});
-  else for(int it=0;it<iterations;it++){for(int e=0;e<nL;e++)solve(p,w,E[e*2],E[e*2+1],L[e],stretch);for(int e=0;e<nB;e++)solve(p,w,B[e*2],B[e*2+1],BL[e],bend);}
+ _Atomic int*const done=iterations*2<=64?rounds:0;const int ahead=hands()&&done&&iterations>1&&nL>750&&(nL+nB)/LOT+2<LOTS&&N<PLACES;if(ahead)following(E,nL,B,nB,N);
+ for(int t=s0;t<s1;t++){for(int i=0;i<N;i++){if(!w[i])continue;for(int c=0;c<3;c++){const int o=i*3+c;const double v=((double)p[o]-q[o])*.90;q[o]=p[o];p[o]=(float)(p[o]+(v+(c==1?-gravity:0)+(force?force[o]:0)));}}
+  if(ahead)strips(iterations*2,((nL>nB?nL:nB)+LOT-1)/LOT,done,^(int r,int g){const int k=r&1;/* only where the two rounds before are through with these points */return g*LOT>=(k?nB:nL)||((!r||done[r-1]*LOT>=need[k*2][g])&&(r<2||done[r-2]*LOT>=need[k*2+1][g]));},
+   ^(int r,int g){const int k=r&1,n=k?nB:nL,b=g*LOT,e1=b+LOT<n?b+LOT:n;const int*D=k?B:E;const double*Le=k?BL:L,give=k?bend:stretch;pulled(p,w,D,Le,b,e1,give);});
+  else for(int it=0;it<iterations;it++){pulled(p,w,E,L,0,nL,stretch);pulled(p,w,B,BL,0,nB,bend);}
   if(self&&t%2==0)apart(p,w,N,self,start,nb,head,next,key,bits);
   const Field*const SS=&S;share(N,512,^(int from,int to){for(int i=from;i<to;i++){if(!w[i])continue;float*P=p+i*3,*Q=q+i*3;const double d=at(SS,P[0],P[1],P[2]);if(d<gap){double n[3];out(&S,P[0],P[1],P[2],n);for(int c=0;c<3;c++)P[c]=(float)(P[c]+n[c]*(gap-d));const double vx=(double)P[0]-Q[0],vy=(double)P[1]-Q[1],vz=(double)P[2]-Q[2],vn=vx*n[0]+vy*n[1]+vz*n[2];Q[0]=(float)(Q[0]+(vx-vn*n[0])*friction);Q[1]=(float)(Q[1]+(vy-vn*n[1])*friction);Q[2]=(float)(Q[2]+(vz-vn*n[2])*friction);}}});}}
 
@@ -206,43 +258,82 @@ EXPORT("calm") void calm(float*restrict F,int X,int Y,int Z,double low,double hi
  for(int i=0;i<N;i++)sharp[i]=f[i];
  for(int t=0;t<passes;t++)for(int c=0;c<3;c++){const int d=d3[c];share(Z-2,1+16000/T,^(int from,int till){for(int k=from+1;k<=till;k++)for(int j=1;j<Y-1;j++){const int o=j+Y*k,n=to[o]-at[o]+1;const float*restrict p=f+X*o+at[o];float*restrict r=g+X*o+at[o];for(int i=0;i<n;i++)r[i]=(float)(.4*p[i]+.3*((double)p[i-d]+p[i+d]));}});float*h=f;f=g;g=h;}
  for(int i=0;i<N;i++){const float v=f[i];F[i]=sharp[i]<v?sharp[i]:v;}}
-/* The nearest point of a garment (wear-women.js, tuckUnder: nearest, the same search in the same order, so that of two equally near points the same one is found). -1: none within reach.
-   lo, C, D: the boxes the points are sorted into (at, list); B, bx, reach: coarser ones that tell where the garment is out of reach; no: a sheet that does not count; want: only sleeves (1), only bodies (0), or all (-1). */
-typedef struct{double lo[3],C,B;int far,last,D[3],bx[3];int P,at,list,sheet,limb,reach;}Near;
-EXPORT("closest") int closest(Near*restrict H,double x,double y,double z,int no,int want){const float*P=(const float*)H->P;const int*at_=(const int*)H->at,*list=(const int*)H->list,*D=H->D,*bx=H->bx;const u8*sheet=(const u8*)H->sheet,*limb=(const u8*)H->limb,*reach=(const u8*)H->reach;const double*lo=H->lo,C=H->C;
 #define FL(v) ((int)__builtin_floor(v))
-#define SKIP(v) (sheet[v]==no||(want>=0&&limb[v]!=want))
-#define FARTHER(v) (((double)P[v*3]-x)*((double)P[v*3]-x)+((double)P[v*3+1]-y)*((double)P[v*3+1]-y)+((double)P[v*3+2]-z)*((double)P[v*3+2]-z))
- {const int a=FL((x-lo[0])/H->B)+H->far+1,b=FL((y-lo[1])/H->B)+H->far+1,c=FL((z-lo[2])/H->B)+H->far+1;if(a<0||b<0||c<0||a>=bx[0]||b>=bx[1]||c>=bx[2]||!reach[a+bx[0]*(b+bx[1]*c)])return -1;}
- const int i0=FL((x-lo[0])/C),j0=FL((y-lo[1])/C),k0=FL((z-lo[2])/C),last=H->last;
- if(last>=0&&!SKIP(last)){double best=FARTHER(last);int b=last;if(best<.06){
-  if(i0>=0&&j0>=0&&k0>=0&&i0<D[0]&&j0<D[1]&&k0<D[2]){const int c=i0+D[0]*(j0+D[1]*k0);for(int q=at_[c];q<at_[c+1];q++){const int v=list[q];if(SKIP(v))continue;const double d=FARTHER(v);if(d<best){best=d;b=v;}}}
-  const double r=root(best)+1e-6;const int a0=FL((x-r-lo[0])/C),a1=FL((x+r-lo[0])/C),b0=FL((y-r-lo[1])/C),b1=FL((y+r-lo[1])/C),c0=FL((z-r-lo[2])/C),c1=FL((z+r-lo[2])/C);
-  for(int k=c0<0?0:c0;k<=(c1<D[2]-1?c1:D[2]-1);k++){const double zk=lo[2]+k*C,dz=z<zk?zk-z:z>zk+C?z-zk-C:0;for(int j=b0<0?0:b0;j<=(b1<D[1]-1?b1:D[1]-1);j++){const double yj=lo[1]+j*C,dy=y<yj?yj-y:y>yj+C?y-yj-C:0,dd=dz*dz+dy*dy;if(dd>best)continue;
-   for(int i=a0<0?0:a0;i<=(a1<D[0]-1?a1:D[0]-1);i++){const double xi=lo[0]+i*C,dx=x<xi?xi-x:x>xi+C?x-xi-C:0;if(dd+dx*dx>best)continue;const int c=i+D[0]*(j+D[1]*k);for(int q=at_[c];q<at_[c+1];q++){const int v=list[q];if(SKIP(v))continue;const double e=FARTHER(v);if(e<best){best=e;b=v;}}}}}
-  return H->last=b;}}
- double best=.12;int b=-1;for(int r=0;r<4;r++){if(b>=0&&best<((r-1)*C)*((r-1)*C))break;for(int k=k0-r<0?0:k0-r;k<=(k0+r<D[2]-1?k0+r:D[2]-1);k++)for(int j=j0-r<0?0:j0-r;j<=(j0+r<D[1]-1?j0+r:D[1]-1);j++){const int face=k-k0==r||k0-k==r||j-j0==r||j0-j==r;for(int i=i0-r;i<=i0+r;i+=face||!r?1:2*r){if(i<0||i>=D[0])continue;const int c=i+D[0]*(j+D[1]*k);
-  for(int q=at_[c];q<at_[c+1];q++){const int v=list[q];if(SKIP(v))continue;const double e=FARTHER(v);if(e<best){best=e;b=v;}}}}}
- if(b>=0)H->last=b;return b;}
-
 /* ---- the loom (fabric.js): every pixel of a woven tile, as the lines there say ---- */
 /* As a Uint8ClampedArray takes a number: the nearest, of two equally near ones the even one. */
 static inline u8 tone(double v){return v<=0?0:v>=255?255:(u8)__builtin_rint(v);}
 typedef struct{double EP,PP,waver,rise,nap,felt,lump,slub,grain,cloud,shade,relief,face,faceW,dye,ink,ragged,sheen,ur,ug,ub,g0,g1,g2;int w,h,bn,coarseU,coarseV,sx,sy,x1,y1,x2,y2,x3,y3,S,PAD;
  int bt,A,B,gr,cl,so,sv,su,fe,na,lu,picture,figure,M,H;}Loom;
-EXPORT("weave") void weave(const Loom*restrict L){const int w=L->w,h=L->h,S=L->S,Q=S-1,PAD=L->PAD,bn=L->bn,cu=L->coarseU,x1=L->x1,x2=L->x2,x3=L->x3,sx=L->sx;const u8*bt=(const u8*)L->bt,*pic=(const u8*)L->picture,*fig=(const u8*)L->figure;u8*restrict M=(u8*)L->M;unsigned*restrict H=(unsigned*)L->H;
- const float*A=(const float*)L->A,*B=(const float*)L->B,*gr=(const float*)L->gr,*cl=(const float*)L->cl,*so=(const float*)L->so,*sv=(const float*)L->sv,*su=(const float*)L->su,*fe=(const float*)L->fe,*na=(const float*)L->na,*lu=(const float*)L->lu;
- const double EP=L->EP,waver=L->waver,rise=L->rise,nap=L->nap,felt=L->felt,lump=L->lump,slub=L->slub,grain=L->grain,cloud=L->cloud,shade=L->shade,relief=L->relief,face=L->face,faceW=L->faceW,dye=L->dye,ink=L->ink,ragged=L->ragged,sheen=L->sheen,ur=L->ur,ug=L->ug,ub=L->ub;
- share(h,1+16000/w,^(int from,int to){for(int y=from,o=from*w;y<to;y++){const int vy=h-1-y;const double v=(vy+.5)*L->PP/h;const int j=FL(v);const double b=v-j,pv=L->coarseV?1-(2*b-1)*(2*b-1):.72;const int row=(j%bn)*bn,k1=((y+L->y1)&Q)*S,k2=((y+L->y2)&Q)*S,k3=(((y>>L->sy)+L->y3)&Q)*S,kv=(y&Q)*S,ku=((j*29+L->y3)&Q)*S;const float*b0=B+(j+PAD)*3;
-  for(int x=0;x<w;x++,o++){const double u0=(x+.5)*EP/w,e0=u0-FL(u0),c3=cl[k3+(((x>>sx)+x3)&Q)];int i=FL(u0);const int up=bt[row+i%bn];double pa=(float)(cu?1-(2*e0-1)*(2*e0-1):.72);
-   if(waver){const double u=(x+.5)*EP/w+waver*c3*(cu?1:.5);i=FL(u);if(cu){const double a=u-i;pa=1-(2*a-1)*(2*a-1);}}
-   const double hi=up?pa*(.62+.38*pv)+rise:pv*(.62+.38*pa)-rise,s=up?sv[kv+((i*31+x2)&Q)]:su[ku+(x&Q)],g=gr[k1+((x+x1)&Q)],n=(nap?nap*na[k2+((x+x2)&Q)]:0)+(felt?felt*fe[k2+((x+x2)&Q)]:0)+(lump?lump*lu[k1+((x+x1)&Q)]:0);
-   double R,G,W,inked=1;if(pic){int q=o;if(ragged){const int dx=near1(ragged*(g*.55+s*.35)),dy=near1(ragged*so[k2+((x+x1)&Q)]*.6);q=((y+dy+h)%h)*w+((x+dx+w)%w);}R=pic[q*4];G=pic[q*4+1];W=pic[q*4+2];if(ink){inked=(mag(R-L->g0)+mag(G-L->g1)+mag(W-L->g2))/170;if(inked>1)inked=1;}}
-   else{const float*a=A+(i+PAD)*3;if(up){R=a[0]+((double)b0[0]-a[0])*faceW;G=a[1]+((double)b0[1]-a[1])*faceW;W=a[2]+((double)b0[2]-a[2])*faceW;}else{R=b0[0]+((double)a[0]-b0[0])*face;G=b0[1]+((double)a[1]-b0[1])*face;W=b0[2]+((double)a[2]-b0[2])*face;}}
-   double t=1+shade*(hi-.62)+slub*s*.6+grain*g+n+cloud*c3,z=hi*relief+slub*s+n*1.6+grain*g;
-   if(fig){const double f=fig[o]/255.;t+=sheen*(f-.35)+(f>.5?su[ku+(x&Q)]:s)*.02;z+=f*.35;}if(ink)t+=ink*so[k2+((x+x1)&Q)]*inked;
-   double p=dye*(.35+.32*c3+.35*s)*(.22+(R+G+W)*.00105);p=p<0?0:p>.6?.6:p;u8*m=M+o*4;m[0]=tone((R+(ur-R)*p)*t);m[1]=tone((G+(ug-G)*p)*t);m[2]=tone((W+(ub-W)*p)*t);m[3]=255;
-   z=(.16+z*.62)*255;const unsigned q=z<0?0:z>255?255:(unsigned)z;H[o]=0xff000000u|q<<16|q<<8|q;}}});}
+/* Two pixels at a time, in doubles, so that every number is the one of the lines in fabric.js. What depends only on how far across the tile a pixel lies (which thread, which place in the fields of chance) is looked up once for all rows.
+   But what comes out are whole numbers, 0 to 255, and floats, four pixels at a time, find the same ones wherever the sum does not lie just between two (JUST: the floats are wrong by less than a thousandth, from some ten sums and factors of a few hundred at most).
+   So plain cloth goes that way, and only four pixels with one such place among them, some five in a hundred, are asked again in doubles. */
+typedef struct{float pa;unsigned short i,m,s,c,g,n;}Cross;static Cross across[2048];static float paOf[2048+4],redOf[2048+4],greenOf[2048+4],blueOf[2048+4];static int upOf[16][2048+4];
+#define JUST .002f
+#define DD(v) wasm_f64x2_splat(v)
+#define PLUS wasm_f64x2_add
+#define LESS wasm_f64x2_sub
+#define TIMES wasm_f64x2_mul
+static inline V pair(const float*a,const float*b){return wasm_f64x2_promote_low_f32x4(wasm_v128_load32_lane(b,wasm_v128_load32_zero(a),1));}
+static inline V within(V v,V lo,V hi){return wasm_f64x2_pmin(hi,wasm_f64x2_pmax(lo,v));}
+static inline V size(V v){return wasm_f64x2_abs(v);}
+/* A row of a field from `at` on, four numbers, round the edge if need be; four from places of their own. */
+static inline V run4(const float*r,int at,int Q){at&=Q;return at<=Q-3?wasm_v128_load(r+at):wasm_f32x4_make(r[at],r[(at+1)&Q],r[(at+2)&Q],r[(at+3)&Q]);}
+static inline V any4(const float*a,const float*b,const float*c,const float*d){return wasm_v128_load32_lane(d,wasm_v128_load32_lane(c,wasm_v128_load32_lane(b,wasm_v128_load32_zero(a),1),2),3);}
+/* The four pixels from x on in floats. 0: one of them has to be asked in doubles. */
+static inline __attribute__((always_inline)) int woven(const Loom*restrict L,int x,int y,const int*restrict over,const float*r1,const float*k2,const float*k3,const float*kv,const float*ku,const float*f2,const float*l1,const u8*fig,const float*A,const float*b0,float pv,unsigned*restrict m,unsigned*restrict z1){
+#define FF(v) wasm_f32x4_splat((float)(v))
+#define FP wasm_f32x4_add
+#define FM wasm_f32x4_mul
+#define FS wasm_f32x4_sub
+ const int Q=L->S-1;const Cross*X=across+x;const V up=wasm_v128_load(over+x),k62=FF(.62),k38=FF(.38),k35=FF(.35),nil=FF(0),full=FF(255);V c3,pa,R,G,B;const float*p[4];
+ if(L->sx){const int a=((x>>1)+L->x3)&Q;const V t=wasm_v128_load32_lane(k3+((a+1)&Q),wasm_v128_load32_zero(k3+a),1);c3=wasm_i32x4_shuffle(t,t,0,0,1,1);}else c3=run4(k3,x+L->x3,Q);
+ if(L->waver!=0){/* which thread it is: in doubles, for here the last digit counts */float q[4],l[4];wasm_v128_store(l,c3);const float*a[4];for(int k=0;k<4;k++){const double u=(x+k+.5)*L->EP/L->w+L->waver*l[k]*(L->coarseU?1:.5);const int i=FL(u);const double e=u-i;q[k]=L->coarseU?(float)(1-(2*e-1)*(2*e-1)):X[k].pa;a[k]=A+i*3;p[k]=kv+((i*31+L->x2)&Q);}
+  pa=wasm_v128_load(q);R=any4(a[0],a[1],a[2],a[3]);G=any4(a[0]+1,a[1]+1,a[2]+1,a[3]+1);B=any4(a[0]+2,a[1]+2,a[2]+2,a[3]+2);}
+ else{pa=wasm_v128_load(paOf+x);R=wasm_v128_load(redOf+x);G=wasm_v128_load(greenOf+x);B=wasm_v128_load(blueOf+x);for(int k=0;k<4;k++)p[k]=kv+X[k].s;}
+ const V g=run4(r1,x+L->x1,Q),across4=run4(ku,x,Q),s=wasm_v128_any_true(up)?wasm_v128_bitselect(any4(p[0],p[1],p[2],p[3]),across4,up):across4,vv=FF(pv),rise=FF(L->rise),hi=wasm_v128_bitselect(FP(FM(pa,FP(k62,FM(k38,vv))),rise),FS(FM(vv,FP(k62,FM(k38,pa))),rise),up);
+ V n=nil;if(L->nap!=0)n=FM(FF(L->nap),run4(k2,x+L->x2,Q));if(L->felt!=0)n=FP(n,FM(FF(L->felt),run4(f2,x+L->x2,Q)));if(L->lump!=0)n=FP(n,FM(FF(L->lump),run4(l1,x+L->x1,Q)));
+ {const V r0=R,g0=G,bl=B,b00=FF(b0[0]),b01=FF(b0[1]),b02=FF(b0[2]);R=wasm_v128_bitselect(r0,b00,up);G=wasm_v128_bitselect(g0,b01,up);B=wasm_v128_bitselect(bl,b02,up);
+  if(L->face!=0||L->faceW!=0){const V f=wasm_v128_bitselect(FF(L->faceW),FF(L->face),up);R=FP(R,FM(FS(wasm_v128_bitselect(b00,r0,up),R),f));G=FP(G,FM(FS(wasm_v128_bitselect(b01,g0,up),G),f));B=FP(B,FM(FS(wasm_v128_bitselect(b02,bl,up),B),f));}}
+ const V ss=FM(FF(L->slub),s),gg=FM(FF(L->grain),g);V t=FP(FP(FP(FP(FP(FF(1),FM(FF(L->shade),FS(hi,k62))),FM(ss,FF(.6))),gg),n),FM(FF(L->cloud),c3)),z=FP(FP(FP(FM(hi,FF(L->relief)),ss),FM(n,FF(1.6))),gg);
+ if(fig){const V f=wasm_f32x4_mul(wasm_f32x4_convert_i32x4(wasm_u32x4_extend_low_u16x8(wasm_u16x8_extend_low_u8x16(wasm_v128_load32_zero(fig+x)))),FF(1/255.));t=FP(t,FP(FM(FF(L->sheen),FS(f,k35)),FM(wasm_v128_bitselect(across4,s,wasm_f32x4_gt(f,FF(.5))),FF(.02))));z=FP(z,FM(f,k35));}
+ const V p1=wasm_f32x4_pmin(FF(.6),wasm_f32x4_pmax(nil,FM(FM(FF(L->dye),FP(FP(k35,FM(FF(.32),c3)),FM(k35,s))),FP(FF(.22),FM(FP(FP(R,G),B),FF(.00105)))))),half=FF(.5-JUST);
+ const V r4=FM(FP(R,FM(FS(FF(L->ur),R),p1)),t),g4=FM(FP(G,FM(FS(FF(L->ug),G),p1)),t),b4=FM(FP(B,FM(FS(FF(L->ub),B),p1)),t),h4=FM(FP(FF(.16),FM(z,k62)),full),r5=wasm_f32x4_nearest(r4),g5=wasm_f32x4_nearest(g4),b5=wasm_f32x4_nearest(b4);
+ if(wasm_v128_any_true(wasm_v128_or(wasm_v128_or(wasm_f32x4_gt(wasm_f32x4_abs(FS(r4,r5)),half),wasm_f32x4_gt(wasm_f32x4_abs(FS(g4,g5)),half)),wasm_v128_or(wasm_f32x4_gt(wasm_f32x4_abs(FS(b4,b5)),half),wasm_f32x4_lt(wasm_f32x4_abs(FS(h4,wasm_f32x4_nearest(h4))),FF(JUST))))))return 0;
+#define BYTE(v) wasm_i32x4_trunc_sat_f32x4(wasm_f32x4_pmin(full,wasm_f32x4_pmax(nil,v)))
+ wasm_v128_store(m+x,wasm_v128_or(wasm_v128_or(BYTE(r5),wasm_i32x4_shl(BYTE(g5),8)),wasm_v128_or(wasm_i32x4_shl(BYTE(b5),16),wasm_i32x4_splat((int)0xff000000))));
+ wasm_v128_store(z1+x,wasm_v128_or(wasm_i32x4_mul(BYTE(h4),wasm_i32x4_splat(0x010101)),wasm_i32x4_splat((int)0xff000000)));return 1;
+#undef BYTE
+#undef FF
+#undef FP
+#undef FM
+#undef FS
+}
+EXPORT("weave") void weave(const Loom*restrict L){const int w=L->w,h=L->h,S=L->S,Q=S-1,PAD=L->PAD,bn=L->bn,cu=L->coarseU,x1=L->x1,x2=L->x2,x3=L->x3,sx=L->sx;const u8*bt=(const u8*)L->bt,*pic=(const u8*)L->picture,*fig=(const u8*)L->figure;unsigned*restrict M=(unsigned*)L->M;unsigned*restrict H=(unsigned*)L->H;
+ const float*A=(const float*)L->A+PAD*3,*B=(const float*)L->B,*gr=(const float*)L->gr,*cl=(const float*)L->cl,*so=(const float*)L->so,*sv=(const float*)L->sv,*su=(const float*)L->su,*fe=(const float*)L->fe,*na=(const float*)L->na,*lu=(const float*)L->lu;
+ const double EP=L->EP,waver=L->waver,nap=L->nap,felt=L->felt,lump=L->lump,ink=L->ink,ragged=L->ragged;const int mixes=L->face!=0||L->faceW!=0;Cross*const C=across;
+ for(int x=0;x<w;x++){const double u=(x+.5)*EP/w,e=u-FL(u);const int i=FL(u);C[x]=(Cross){(float)(cu?1-(2*e-1)*(2*e-1):.72),i,i%bn,(i*31+x2)&Q,((x>>sx)+x3)&Q,(x+x1)&Q,(x+x2)&Q};paOf[x]=C[x].pa;const float*a=A+i*3;redOf[x]=a[0];greenOf[x]=a[1];blueOf[x]=a[2];}
+ const int four=!pic&&ink==0&&bn<=16&&w>=8&&!(w&3);if(four)for(int j=0;j<bn;j++)for(int x=0;x<w;x++)upOf[j][x]=bt[j*bn+C[x].m]?-1:0;
+ share(h,1+16000/w,^(int from,int to){const V rise=DD(L->rise),shade=DD(L->shade),slub=DD(L->slub),grain=DD(L->grain),cloud=DD(L->cloud),relief=DD(L->relief),dye=DD(L->dye),sheen=DD(L->sheen),face=DD(L->face),faceW=DD(L->faceW),nil=DD(0),one=DD(1),full=DD(255),k62=DD(.62),k38=DD(.38),k35=DD(.35),pr=DD(L->ur),pg=DD(L->ug),pb=DD(L->ub);
+  for(int y=from;y<to;y++){const int vy=h-1-y;const double v=(vy+.5)*L->PP/h;const int j=FL(v);const double b=v-j,pv=L->coarseV?1-(2*b-1)*(2*b-1):.72;const u8*bits=bt+(j%bn)*bn;const float*r1=gr+((y+L->y1)&Q)*S,*k2=na+((y+L->y2)&Q)*S,*k3=cl+(((y>>L->sy)+L->y3)&Q)*S,*kv=sv+(y&Q)*S,*ku=su+((j*29+L->y3)&Q)*S,*f2=fe+((y+L->y2)&Q)*S,*l1=lu+((y+L->y1)&Q)*S,*s2=so+((y+L->y2)&Q)*S,*b0=B+(j+PAD)*3;
+   const V over=DD(.62+.38*pv),pvv=DD(pv),b00=DD(b0[0]),b01=DD(b0[1]),b02=DD(b0[2]);unsigned*restrict m=M+y*w,*restrict z1=H+y*w;
+   for(int x=0;x<w;x+=2){if(four&&!(x&3)&&woven(L,x,y,upOf[j%bn],r1,k2,k3,kv,ku,f2,l1,fig?fig+y*w:0,A,b0,(float)pv,m,z1)){x+=2;continue;}
+    const Cross*X=C+x,*Y=C+x+1;const int u0=bits[X->m],u1=bits[Y->m];int i0=X->i,i1=Y->i;const float*p0,*p1;const V up=wasm_i64x2_make(-(long long)u0,-(long long)u1),c3=pair(k3+X->c,k3+Y->c),g=pair(r1+X->g,r1+Y->g);V pa;
+    if(waver){double q[2];int n[2];for(int k=0;k<2;k++){const double u=(x+k+.5)*EP/w+waver*k3[C[x+k].c]*(cu?1:.5);n[k]=FL(u);const double a=u-n[k];q[k]=cu?1-(2*a-1)*(2*a-1):C[x+k].pa;}i0=n[0];i1=n[1];pa=wasm_f64x2_make(q[0],q[1]);p0=kv+((i0*31+x2)&Q);p1=kv+((i1*31+x2)&Q);}else{pa=pair(&X->pa,&Y->pa);p0=kv+X->s;p1=kv+Y->s;}
+    const float*const a0=ku+(x&Q),*const a1=ku+((x+1)&Q);const V s=pair(u0?p0:a0,u1?p1:a1),hi=wasm_v128_bitselect(PLUS(TIMES(pa,over),rise),LESS(TIMES(pvv,PLUS(k62,TIMES(k38,pa))),rise),up);
+    V n=nil;if(nap!=0)n=TIMES(DD(nap),pair(k2+X->n,k2+Y->n));if(felt!=0)n=PLUS(n,TIMES(DD(felt),pair(f2+X->n,f2+Y->n)));if(lump!=0)n=PLUS(n,TIMES(DD(lump),pair(l1+X->g,l1+Y->g)));
+    V R,G,W,inked=one;
+    if(pic){int q[2]={y*w+x,y*w+x+1};if(ragged!=0)for(int k=0;k<2;k++){const double gk=r1[C[x+k].g],sk=*(k?u1?p1:a1:u0?p0:a0);const int dx=near1(ragged*(gk*.55+sk*.35)),dy=near1(ragged*s2[C[x+k].g]*.6);q[k]=((y+dy+h)%h)*w+((x+k+dx+w)%w);}const u8*c=pic+q[0]*4,*d=pic+q[1]*4;R=wasm_f64x2_make(c[0],d[0]);G=wasm_f64x2_make(c[1],d[1]);W=wasm_f64x2_make(c[2],d[2]);
+     if(ink!=0)inked=wasm_f64x2_pmin(one,wasm_f64x2_div(PLUS(PLUS(size(LESS(R,DD(L->g0))),size(LESS(G,DD(L->g1)))),size(LESS(W,DD(L->g2)))),DD(170)));}
+    else{const float*c=A+i0*3,*d=A+i1*3;const V q0=pair(c,d),q1=pair(c+1,d+1),q2=pair(c+2,d+2);R=wasm_v128_bitselect(q0,b00,up);G=wasm_v128_bitselect(q1,b01,up);W=wasm_v128_bitselect(q2,b02,up);if(mixes){const V f=wasm_v128_bitselect(faceW,face,up);R=PLUS(R,TIMES(LESS(wasm_v128_bitselect(b00,q0,up),R),f));G=PLUS(G,TIMES(LESS(wasm_v128_bitselect(b01,q1,up),G),f));W=PLUS(W,TIMES(LESS(wasm_v128_bitselect(b02,q2,up),W),f));}}
+    const V ss=TIMES(slub,s),gg=TIMES(grain,g);V t=PLUS(PLUS(PLUS(PLUS(PLUS(one,TIMES(shade,LESS(hi,k62))),TIMES(ss,DD(.6))),gg),n),TIMES(cloud,c3)),z=PLUS(PLUS(PLUS(TIMES(hi,relief),ss),TIMES(n,DD(1.6))),gg);
+    if(fig){const V f=wasm_f64x2_div(wasm_f64x2_make(fig[y*w+x],fig[y*w+x+1]),full);t=PLUS(t,PLUS(TIMES(sheen,LESS(f,k35)),TIMES(wasm_v128_bitselect(pair(a0,a1),s,wasm_f64x2_gt(f,DD(.5))),DD(.02))));z=PLUS(z,TIMES(f,k35));}
+    if(ink!=0)t=PLUS(t,TIMES(TIMES(DD(ink),pair(s2+X->g,s2+Y->g)),inked));
+    const V p=within(TIMES(TIMES(dye,PLUS(PLUS(k35,TIMES(DD(.32),c3)),TIMES(k35,s))),PLUS(DD(.22),TIMES(PLUS(PLUS(R,G),W),DD(.00105)))),nil,DD(.6));
+#define TONE(c,of) wasm_i32x4_trunc_sat_f64x2_zero(within(wasm_f64x2_nearest(TIMES(PLUS(c,TIMES(LESS(of,c),p)),t)),nil,full))
+    const V ink3=wasm_v128_or(wasm_v128_or(TONE(R,pr),wasm_i32x4_shl(TONE(G,pg),8)),wasm_v128_or(wasm_i32x4_shl(TONE(W,pb),16),wasm_i32x4_splat((int)0xff000000)));
+#undef TONE
+    const V q=wasm_i32x4_trunc_sat_f64x2_zero(within(TIMES(PLUS(DD(.16),TIMES(z,k62)),full),nil,full)),three=wasm_v128_or(wasm_i32x4_mul(q,wasm_i32x4_splat(0x010101)),wasm_i32x4_splat((int)0xff000000));
+    wasm_v128_store64_lane(m+x,ink3,0);wasm_v128_store64_lane(z1+x,three,0);}}});}
 /* fabric.js, blur: a box blur that wraps round the edges of a square of S, over rx to each side and ry up and down. a is changed in place; b: room of the same size, s: a row. */
 EXPORT("smear") void smear(float*restrict a,float*restrict b,float*restrict s,int S,int rx,int ry,int times){const int Q=S-1;for(int t=0;t<times;t++){
  if(rx){const double k=1./(2*rx+1);for(int y=0;y<S;y++){const float*p=a+y*S;float*o=b+y*S;double v=0;for(int i=-rx;i<=rx;i++)v+=p[i&Q];for(int x=0;x<S;x++){o[x]=(float)(v*k);v+=(double)p[(x+rx+1)&Q]-p[(x-rx)&Q];}}for(int i=0;i<S*S;i++)a[i]=b[i];}

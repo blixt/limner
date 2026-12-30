@@ -23,6 +23,10 @@ Our sheet is 1024 px for 118 mm: 8.68 px to the millimetre, one pixel is 115 tho
 
 Whose hand it is depends on year and seed: `dutch` (Delff, to 1642), `nanteuil` (flicks and level rows, about 1650), `edelinck` (one swelling set and lozenges, to 1716), `wille` (level rows with dots, after). `spec.medium.hand` chooses one.
 
+**A dark face** in copper is a middle dark and never the darkest the plate has. Bartolozzi's *Ignatius Sancho* after Gainsborough (this impression 1802, The Metropolitan Museum of Art 17.3.756-2151; https://commons.wikimedia.org/wiki/File:Ignatius_Sancho_MET_DP820264.jpg), seen from a step away, has the face between L 43 and 61, the hair at 36 to 42, the paper at 92; Govert Kitsen's *Toussaint Louverture* (about 1802 to 1810, Rijksmuseum RP-P-1878-A-2156) between 37 and 60, the coat at 42. Both are stipple with etching; a line engraving of a black sitter was not found to measure. Ours lie at 40 to 68 and were left as they are.
+
+**Whose tone it is.** Lightness is the share of ink between the lines. A skin has a tone of its own from L 72 down, laid under all its planes; the shade of a fair cheek is shade and no colour. The lit side of a black coat is darker than the shade of a linen one. Black hair is nearly closed, its shine a few threads of paper; fair hair takes thin lines and an open crown, and the ground under it is hardly darker than the hair. The line between dark hair and a brown temple is not a step but goes over two or three furrows.
+
 ## The state of keeping
 
 Carbon ink does not fade. What goes is the plate (about 1000 pulls between reworkings; hairlines and flicks wear off first, and faces turn chalky) and the sheet. Ours is an early impression kept in a portfolio: hairlines there, gaps as clean as the margin, the rim of the sheet a little darker and yellower, no stains, no tears, nothing across the face.
@@ -49,6 +53,19 @@ A sheet hangs on its sitter's dress: engravers were paid by people of rank, so a
 - The ruff is one even wheel; real ones sag, and their pipes differ.
 - Under a hat a face in full shade is all crosshatching; the reflected light there could be bolder.
 - At 8.7 px to the millimetre the finest hairlines are grey pixels, not lines. Seen at the size of the real sheet this does not show.
+
+## The pots
+
+`SI.pots.of.engraving`: one black and one sheet.
+
+| What there was | Where and when | In a picture today | Source |
+|---|---|---|---|
+| Printer's black, burnt vines or bones in boiled oil | always | `#15130e` in the Netherlands before 1642, else `#1a1711` | (1), (2) |
+| Rag paper, kept in a portfolio | always | `#ebe7db` to `#efe6cf` | page by page in `docs/references/engraving.json` |
+
+Sanguine and brown belong to stipple, in London from the 1770s on (Bartolozzi: https://en.wikipedia.org/wiki/Francesco_Bartolozzi): these are other plates than ours, all dots. A line engraving is black; another ink can be asked for (`ink`).
+
+**How fine.** A furrow swells from nothing to .25 mm, lines lie .23 to .55 mm apart. Nothing had to be changed.
 
 ## Sources
 

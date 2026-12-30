@@ -25,7 +25,7 @@ All settings are in `world/pieces.cjs` (`HELD`), each with its least, greatest a
 
 **Two things at once.** Each piece says `hand: 'right' | 'left' | 'both'`, always the sitter's own. Two pieces with the same hand: the first one gets it. Without a word a thing takes the hand it is usually in, a shield the left one.
 
-**Way.** `way` is how it is held: `upright` (beside him, the foot on the ground), `raised`, `shoulder`, `across`, `breast`, `forth` (held out before him, as the sickle of a Mangbetu king), `low`, `lap`, `point` (the point on the ground, a hand on the hilt), `before`, `side` and `rim` (shields), `crossed` (crook and flail), `palm` (an orb). Every piece lists its own words. `crossed` stands alone too: a crook without its flail lies aslant on the breast. In a picture that ends at the chest a thing is raised or moved until something of it is seen.
+**Way.** `way` is how it is held: `upright` (beside him, the foot on the ground), `raised`, `shoulder`, `across`, `breast`, `forth` (held out before him, as the sickle of a Mangbetu king), `low`, `lap`, `point` (the point on the ground, a hand on the hilt), `before`, `side` and `rim` (shields), `crossed` (crook and flail), `palm` (an orb). A pipe that is smoked is held by its bowl whatever the word: the bowl looks up from between thumb and fingers, and the stem leads to the lips and ends a little before them (`SI.hand.smoker` finds the lips and a way past ruff and beard; the same for `hands: 'pipe'`). Every piece lists its own words. `crossed` stands alone too: a crook without its flail lies aslant on the breast. In a picture that ends at the chest a thing is raised or moved until something of it is seen.
 
 **Age.** Under 14 no weapon, under 18 no sword, dagger or pipe. The planner leaves the piece out, and the engine does too.
 
@@ -91,18 +91,17 @@ SI.heldPage.at({spec, place: (x, y, t) => [X, Y]})          // or as bare outlin
 | workshop | how it knows |
 |---|---|
 | oil, tempera, drawing, prints, slip painted pots of the Americas | they work from the sitter in the studio and see the thing itself |
-| codex (`media-atelier-codex.js`) | outlines of club, spear, staff, flower, shield; a club with edges of obsidian is drawn flat, its blades black squares |
-| court miniature (`media-atelier-court.js`) | flower, cup, fan, whisk, mirror, roll; sword under the fist, stone or flower in the lifted hand |
+| codex, the page of small figures (`media-codex-who.js`) | outlines of club, spear, staff, flower, shield; a club with edges of obsidian is drawn flat, its blades black squares |
+| court miniature, whole figures of the pattern books (`media-court-persian-*.js`, `media-courts-indian-*.js`) | flower, cup, fan, whisk, mirror, roll; sword under the fist, stone or flower in the lifted hand |
 | silk (`media-atelier-silk.js`) | a tablet between the joined hands, before the near sleeve |
-| hide painting (`media-atelier-hide.js`) | lance, club or pipe in the near hand, standing, in camp and on a horse |
-| painted pots (`media-vase.js`) | `SI.vase.arms(spec)` for the men in arms of Greece and Italy, `SI.vase.regalia(spec)` for the Americas: his own weapon, staff or shield in the hand of the painter's figure, in the slips of that town |
-| mosaic (`media-tesserae.js`) | `SI.heldWays.stones(B, ..)`: thing, sleeve and fist are laid before the person is |
-| stone, plaster, wood, clay (`media-stone.js`) | `SI.stoneWays.bears(spec)`: whoever holds something, or lifts a hand, is never a bust and never a pattern figure: he himself is carved, on a slab wide enough for his arm. Persia and Assyria have him among their own figures (`media-figures-stone.js`) |
+| codex on a leaf of his own, hide and ledger (`media-codex-sitter.js`, `media-ledger.js`) | they work from the sitter in the studio |
+| painted pots (`media-vase.js`) | `SI.vase.arms(spec)` for the men in arms of Greece and Italy, `SI.vase.regalia(spec)` for the Americas: his own weapon, staff or shield in the hand of the painter's figure, in the slips of that town. Only in the pattern book (`SI.vase.alone`); who sits for his pot is painted with what he holds in the studio |
+| stone, plaster, wood, clay (`media-stone.js`) | whoever holds something is never a bust on a foot: he is carved as he sits, on a slab that goes down to his hands (`plan` in `media-stone-sitter.js`) |
 | tomb walls of Egypt, illumination | they draw the crook, the staff and the orb by themselves |
 
-**Men in arms on pots** (`engine/media-vase-worn.js`, `SI.vase.arms(spec)`): the painter's own hoplite in the armour the plan names: corselet of linen with its flaps, muscle or bell form; helmet (Attic, Corinthian pushed up, Illyrian, pilos, boar's tusk) with or without crest; sword on its strap; the shield before him where its device is to be seen, else with its inside towards us. A brimmed hat is a petasos.
+**Men in arms on pots** (`engine/media-vase-worn.js`, `SI.vase.arms(spec)`): the painter's own hoplite in the armour the plan names: corselet of linen with its flaps, muscle or bell form; helmet (Attic, Corinthian pushed up, Illyrian, pilos, boar's tusk) with or without crest; sword on its strap; the shield before him where its device is to be seen, else with its inside towards us. A brimmed hat is a petasos. This too is the pattern book; the sitter on a pot (`SI.vase.life`) has his arms from the studio.
 
-**Hands in stone** (`engine/media-held-stone.js`, `SI.handCut`): the chisel goes in between the fingers and the nails are cut, however low the relief is, and no break of the stone comes within 6 cm of a hand. Babylon has the staff before him and the lifted hand with its first finger, the king of Persia the long staff and the lotus with two buds.
+**Hands in stone** (`engine/media-stone-sitter.js`): the hands are the sitter's own, laid into the block finger by finger; however low the relief is, each layer (arm, hand, body) keeps nearly all of its fine height, so that the fingers stay apart.
 
 **Lines on walls and panels** (`engine/media-held-lines.js`, `SI.antique.edges`): a flat way has no gloss to tell plates apart, so every edge of a plate gets a dark line under it and a light one along it; folds of cloth and the grooves between fingers are drawn with the pen. One call each in the fresco and in the panel.
 
@@ -155,6 +154,7 @@ Seen unless it says "text". Lengths in cm.
 | crozier 48 high with its socket: serpent, net of ridges, pearls, pierced knop | The Met 17.190.836: <https://www.metmuseum.org/art/collection/search/464686> |
 | crozier with leaves all along its back | The Met 17.190.590, of 1457: <https://www.metmuseum.org/art/collection/search/464501> |
 | knitted gloves with badge, bands and tassels | V&A 876&A-1897, 16th century: <https://collections.vam.ac.uk/item/O129530>. Its badge has letters; ours is a disc with eight leaves |
+| a pair of gloves in the hand (`hands: 'gloves'`): empty and limp, the fingers fall to one side of the fist, the cuffs flop over the other | Titian, Man with a Glove, Louvre INV 757: <https://commons.wikimedia.org/wiki/File:Titian_-_Man_with_a_Glove_-_WGA22939.jpg>; Frans Hals, Portrait of a Man holding Gloves, about 1645, National Gallery, London NG2528: <https://www.nationalgallery.org.uk/paintings/frans-hals-portrait-of-a-man-holding-gloves> |
 | rod with the hand | P. Texier, Le sceptre a la main des rois de France, 2012, text: <https://hal-unilim.archives-ouvertes.fr/hal-01236178> |
 | sceptre 70.5, orb 42.4 high | Moscow Kremlin Museums: <https://collectiononline.kreml.ru/en/entity/OBJECT/36550>, <https://collectiononline.kreml.ru/en/entity/OBJECT/36543> |
 | hussar armour and wings | Wawel Castle: <https://commons.wikimedia.org/wiki/File:Hussar_armour_Wawel_Museum_2.jpg>; measures, text: <https://myarmoury.com/feature_hussars.php> |
@@ -163,6 +163,7 @@ Seen unless it says "text". Lengths in cm.
 | court tablet of a Chinese official (`hu`) | portrait of Fan Zhongyan with one, and the Old Book of Tang, vol. 99, both in <https://en.wikipedia.org/wiki/Hu_(ritual_baton)> |
 | court tablet of Japan | Taira no Kanemori, Cleveland 1951.397: <https://clevelandart.org/art/1951.397> |
 | jade tablet of a queen of Joseon | Korea Heritage Service, National Folklore Heritage 265, 1922 |
+| a clay pipe held by the bowl, its stem to the lips | Gerrit Dou, Man Smoking a Pipe, about 1650-55, Rijksmuseum SK-A-86: <https://www.rijksmuseum.nl/en/collection/SK-A-86> |
 | pipe, fan of an eagle's wing | Boston Public Library, 1898: <https://ark.digitalcommonwealth.org/ark:/50959/70796k895> |
 | feathered lance | Catlin's Four Bears, 1832, Smithsonian American Art Museum: <https://americanart.si.edu/collections/search/artwork/?id=4064> |
 | belts of wampum over both hands | six chiefs reading the belts, 1871: <https://archive.org/details/indianssixnatio00donagoog/page/n67> |
@@ -171,8 +172,6 @@ Seen unless it says "text". Lengths in cm.
 | wahaika | Tawhiao by G. Lindauer, 1882: <https://commons.wikimedia.org/wiki/File:Tawhiao_Matutaera_Potatau_Te_Wherowhero%2C_by_Gottfried_Landauer.jpg> |
 | gladius high at the right ribs, sheath 6 to 7 wide, narrow strap, belt with plates and straps, folds from the belt | legionaries of Trajan's Column, as above |
 | man in arms on a pot: corselet, pleats, greaves, shield aslant | Attic oil jar, warrior in a corselet, 480-470 BC, Cleveland 1928.660: <https://clevelandart.org/art/1928.660> |
-| king of Babylon: staff, lifted hand with one finger | boundary stone of Marduk-apla-iddina II, Vorderasiatisches Museum Berlin, VA 2663: <https://search.smb.museum/object/obj-1743795> |
-| king of Persia: fist round the staff and the lotus with two buds | Persepolis, middle relief of the Apadana: <https://www.livius.org/pictures/iran/persepolis/persepolis-apadana/> |
 | orb and sceptre of an emperor about 1615 | Matthias, Rijksmuseum SK-A-1412: <https://id.rijksmuseum.nl/20026467> |
 
 Viking, Greek and Celtic shields and most swords follow what is generally known of the finds, not one piece that was measured.

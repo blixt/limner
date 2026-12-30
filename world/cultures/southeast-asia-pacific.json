@@ -283,7 +283,7 @@
  "western":[[1860,0],[1885,0.005],[1925,0.1],[1945,0.35],[1960,0.6],[1980,0.8],[2000,0.92],[2026,0.97]],
  "westernF":[[1860,0],[1885,0.002],[1925,0.01],[1945,0.04],[1960,0.15],[1980,0.45],[2000,0.75],[2026,0.92]],
  "seen":[
-  {"for":["vk_h_emperor"],"turn":[0,6],"body":[-1,1],"still":0.15,"things":["throne"],"seat":{"make":"dragon","panels":3,"col":"#7c3a1a"},"cut":"half","flat":[0,0],"by":{"silk_portrait":{"pose":"frontB","throne":"gilt","view":["whole","whole","near"]}}}
+  {"for":["vk_h_emperor"],"turn":[0,6],"body":[-1,1],"still":0.15,"things":["throne"],"seat":{"make":"dragon","panels":3,"col":"#7c3a1a"},"cut":"half","flat":[0,0],"by":{"silk_portrait":{"pose":"frontB","throne":"gilt","view":"near"}}}
  ],
  "behind":[
   {"for":["vk_h_emperor"],"id":"wall","make":"planks","col":"#7a2f22"}

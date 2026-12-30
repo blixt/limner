@@ -325,6 +325,7 @@ function leafed(S,r){const s=.60*S.u,x0=r()*s,no=noise2(hash(S.spec.seed>>>0,641
 
 /* How tall the head stands on the sheet (crown to chin): measured on real prints, where a bust with shoulders and arms has much air and ground round it. spec.frame.head overrules it. */
 
-const build=SI.build;SI.build=(spec,o={},...more)=>{const m=!o.wide&&SI.media[spec.medium?.id];return build(m&&m.air?{...spec,frame:{air:m.air,...(m.head?{head:m.head.call?m.head(spec):m.head}:{}),...spec.frame}}:spec,o,...more)}
+/* A request that was planned for another craft brings its own frame: hair is never cut by a plate or an oval, and in an oval nobody is larger than it can hold. */
+const build=SI.build;SI.build=(spec,o={},...more)=>{const m=!o.wide&&SI.media[spec.medium?.id];if(!m?.air)return build(spec,o,...more);const f=spec.frame||{},most=m.most?.(spec);return build({...spec,frame:{air:m.air,...(m.head?{head:m.head.call?m.head(spec):m.head}:{}),...f,...(f.top!=null?{top:Math.max(f.top,m.least??.04+m.air)}:{}),...(most&&f.head>most?{head:most}:{})}},o,...more)}
 SI.printLab={seen45,seenIn:SEEN,shrink,plateOf,piece,pull,spare,soften,study,contours,creases,sheaf,angleOf,fleshFlow,planes,Z,marked,features,contourWidths,brows,ears,lane,haze,mist,hash,flatHex,ruled,burin,byPiece,figured,parts,pieces,wrap,flats,rolled,leafed}
 }

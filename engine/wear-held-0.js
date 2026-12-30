@@ -31,6 +31,7 @@ const bar=r=>{const q=clamp(r,.03,.42);let i=0;while(i<GRIPS.length-2&&GRIPS[i+1
 /* The ways a hand holds. at, dir: where the thing is in the frame of the hand and where its upper end points (x to the thumb, y along the hand, z out of its back). */
 const grip=(kind,r=.12)=>{const G=SI.hand.GRIP;switch(kind){
  case'stalk':return{...G.flower};case'pinch':return{...G.pinch};case'fine':return{...G.fine}
+ /* the bowl of a pipe, whose stem goes back to the mouth: y runs from the mouth to the bowl */case'bowl':return{...G.bowl,held:{at:G.bowl.held.at,dir:G.bowl.held.dir.map(v=>-v)}}
  /* on the open palm, fingers a little up round it: an orb */case'palm':return{...G.ball,held:{at:[.05,.80,-(.22+r)],dir:[0,0,-1]}}
  /* a bowl on the tips of the fingers */case'tips':return{curl:[[38,34,14],[42,36,16],[44,38,18],[46,40,18]],spread:[12,3,-8,-18],thumb:[46,44,-4,8,18],held:{at:[.10,.95,-.86],dir:[.10,.20,-1]}}
  /* laid on the end of something that stands under it: a pommel, the rim of a shield */case'knob':return{...G.stick,held:{at:[.02,.80,-.38],dir:[0,0,1]}}

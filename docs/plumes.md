@@ -76,7 +76,7 @@ A bonnet of eagle feathers was not a hat. Each feather stood for a deed that oth
 
 Painters and carvers who showed everybody from the side (the Aztec books, painted hides, Maya vases, walls and reliefs) turned a fan so that it could be seen whole, from the brow over the crown to the nape. In those media `fan`, `disc` and `great_fan` stand so. In all others a sitter in strict profile shows a fan from its edge, as it would be.
 
-In the screenfold and on the clerk's paper (`media-atelier-codex.js`) a warrior in `outer_warrior_suit` is one close coat from neck to ankle, without a cloak: spots, paired bars or rows of quills with wings along the arms, the bound neck, the end of the loincloth, and the banner or half disc of `extra_back_device` on his back (Codex Mendoza, 64r and 65r). A man with a bare breast and a mantle wears it knotted on the shoulder and open over the loincloth (65r, 67r). `left: 'crest'` is the ridge of hair of the shorn one.
+On the pages of small figures in the Mexican books (`media-codex-who.js`, `media-codex-dress.js`) a warrior in `outer_warrior_suit` is one close coat from neck to ankle, without a cloak: spots, paired bars or rows of quills with wings along the arms, the bound neck, the end of the loincloth, and the banner or half disc of `extra_back_device` on his back (Codex Mendoza, 64r and 65r). A man with a bare breast and a mantle wears it knotted on the shoulder and open over the loincloth (65r, 67r). `left: 'crest'` is the ridge of hair of the shorn one.
 
 ## Added after the records of December 2026
 

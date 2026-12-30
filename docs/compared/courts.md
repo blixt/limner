@@ -1,6 +1,6 @@
 # Courts, cloths, books and hides beside real ones
 
-Since the third round these five are drawn as whole pictures without the studio: see `ateliers.md`. What follows is how the measured picture came to be, which is still drawn for `medium.figure: 'bust'` and for dress the workshops do not know.
+Kept as a record of what real leaves look like. `court_miniature` and `cloth_painting` have since gone back to the sitter himself, in the hand of the school and never with its face (`docs/media/courts.md`): where this page tells how a sitter is moved towards the tradition, that is over. The others are drawn as whole pictures without the studio: see `ateliers.md`. What follows is how the measured picture came to be, which is still drawn for `medium.figure: 'bust'` and for dress the workshops do not know.
 
 Compared in December 2026: `court_miniature`, `cloth_painting`, `codex`, `hide_painting`, `illumination`. The real works are listed with holder, licence and address in `docs/references/` (one file per technique; the numbers below are the files there). They were looked at whole and at the heads, for how such a thing is made. Holy pictures were used for ground, line and pigment only. Nothing is copied.
 

@@ -147,11 +147,11 @@ function fillIn(N,st,{mat,a0=0,E,plain=false}){
 const garments=(ctx,skip=null,{shift=true}={})=>Object.entries(ctx.parts||{}).filter(([k])=>/^(chest|outer|neck)_/.test(k)&&!skip?.test(k)).flatMap(([,o])=>{const l=(Array.isArray(o)?o:o.meshes||[]).flat().filter(m=>m?.idx);
  // material 21 is the shift that a bodice brings along (a shirt or a blouse consists of nothing else)
  return shift||!l.some(m=>m.mat?.id!==21&&m.p.length>6000)?l:l.filter(m=>m.mat?.id!==21)})
+// All of them as one net: a loop (sewing.js) is asked once and not for every button.
+const joined=ms=>{if(ms.length===1)return ms[0];let n=0,t=0;for(const m of ms){n+=m.p.length;t+=m.idx.length}const p=new Float32Array(n),idx=new Uint32Array(t);n=t=0;for(const m of ms){p.set(m.p,n);const x=m.idx,k=n/3;for(let i=0;i<x.length;i++)idx[t+i]=x[i]+k;n+=m.p.length;t+=x.length}return{p,idx}}
 function edgeOf(N,ms){
  const{K,c,ri,fr}=N,best=new Float32Array(NA).fill(-1e9),y=new Array(NA).fill(0),r=new Array(NA).fill(0),roof=(()=>{const e=Math.min(...[1,-1].map(s=>N.ctx.fig.near([.80*s,6.84,.5]).at[1]));return round((a,i)=>Math.min(N.seam[i]+.84*K,e-.06*K))})(),floor=tab(N.seam,0)-1.7*K
- for(const m of ms){const p=m.p,n=p.length/3,A=new Float32Array(n),R=new Float32Array(n);for(let i=0;i<n;i++){const x=p[i*3]-c[0],z=p[i*3+2]-c[2];if(p[i*3+1]<floor){R[i]=9;continue}R[i]=Math.hypot(x,z);A[i]=R[i]<1.6*K?Math.atan2(x*ri[0]+z*ri[2],x*fr[0]+z*fr[2]):0}
-  for(let t=0;t<m.idx.length;t+=3){const i=m.idx[t],j=m.idx[t+1],k=m.idx[t+2];if(R[i]>=1.6*K&&R[j]>=1.6*K&&R[k]>=1.6*K)continue;if(R[i]===9||R[j]===9||R[k]===9)continue
-   const da=wrap(A[j]-A[i]),db=wrap(A[k]-A[i]),n=Math.min(9,Math.ceil(Math.max(Math.abs(da),Math.abs(db),Math.abs(da-db))/TAU*NA)+1);for(let u=0;u<=n;u++)for(let v=0;u+v<=n;v++){const e=u/n,g=v/n,w=1-e-g,rr=R[i]*w+R[j]*e+R[k]*g,yy=p[i*3+1]*w+p[j*3+1]*e+p[k*3+1]*g,b=((Math.round((A[i]+da*e+db*g)/TAU*NA)%NA)+NA)%NA;if(yy>roof[b])continue;const q=yy-.8*rr;if(q>best[b]){best[b]=q;y[b]=yy;r[b]=rr}}}}
+ {const axes=Float64Array.of(c[0],c[2],ri[0],ri[2],fr[0],fr[2]),H=Float64Array.from(roof),Y=new Float64Array(NA),Q=new Float64Array(NA);const{p,idx}=joined(ms),n=p.length/3;SI.sew.neckline(p,idx,axes,1.6*K,floor,H,TAU,NA,n,best,Y,Q,n,n);for(let i=0;i<NA;i++){y[i]=Y[i];r[i]=Q[i]}}
  const has=[...best].map(v=>v>-1e8),any=has.filter(Boolean).length;if(any<NA*.5)return null
  for(let t=0;t<NA;t++)for(let i=0;i<NA;i++)if(best[i]<-1e8){const j=(i+NA-1)%NA;if(best[j]>-1e8){best[i]=best[j];y[i]=y[j];r[i]=r[j]}}
  const med=T=>T.map((v,i)=>[-2,-1,0,1,2].map(q=>T[(i+NA+q)%NA]).sort((p,q)=>p-q)[2]);return{y:soften(med(y),2),r:soften(med(r),2),has}}
@@ -159,14 +159,12 @@ function edgeOf(N,ms){
    the depth of the chest seen from the front, and the height of the shoulders seen from above. */
 function depthMap(N,ms,{s=.022,x0=-1.7,W=156,y0=tab(N.seam,0)-4.6,Hh=Math.ceil(5.9/.022),above=false}={}){
  const f=new Float32Array(W*Hh).fill(-9),{c,ri,fr}=N,roof=above?tab(N.seam,Math.PI*.55)+.62*N.K:1e9
- for(const m of ms){if(!m?.idx)continue;const n=m.p.length/3,q=new Float32Array(n*3);for(let i=0;i<n;i++){const x=m.p[i*3]-c[0],z=m.p[i*3+2]-c[2],F=x*fr[0]+z*fr[2],Yy=m.p[i*3+1];q[i*3]=(x*ri[0]+z*ri[2]-x0)/s;q[i*3+1]=((above?F:Yy)-y0)/s;q[i*3+2]=above?Yy:F}
-  const least=above?tab(N.seam,0)-1.6*N.K:0;for(let t=0;t<m.idx.length;t+=3){const a=m.idx[t]*3,b=m.idx[t+1]*3,d=m.idx[t+2]*3;if(q[a+2]<least&&q[b+2]<least||q[a+2]>roof||q[b+2]>roof||q[d+2]>roof)continue;const xa=q[a],ya=q[a+1],xb=q[b],yb=q[b+1],xd=q[d],yd=q[d+1],i0=Math.max(0,Math.ceil(Math.min(xa,xb,xd)-.5)),i1=Math.min(W-1,Math.floor(Math.max(xa,xb,xd)+.5)),j0=Math.max(0,Math.ceil(Math.min(ya,yb,yd)-.5)),j1=Math.min(Hh-1,Math.floor(Math.max(ya,yb,yd)+.5));if(i1<i0||j1<j0)continue;const A=(xb-xa)*(yd-ya)-(xd-xa)*(yb-ya);if(Math.abs(A)<1e-9)continue
-   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const v=((i-xa)*(yd-ya)-(xd-xa)*(j-ya))/A,w=((xb-xa)*(j-ya)-(i-xa)*(yb-ya))/A;if(v<-.15||w<-.15||v+w>1.15)continue;const z=q[a+2]+(q[b+2]-q[a+2])*clamp(v)+(q[d+2]-q[a+2])*clamp(w),k=j*W+i;if(z>f[k])f[k]=z}}}
- const grow=(g,n)=>{for(let t=0;t<n;t++){const h=g.slice();for(let j=1;j<Hh-1;j++)for(let i=1;i<W-1;i++){const k=j*W+i;h[k]=Math.max(g[k],g[k-1],g[k+1],g[k-W],g[k+W])}g=h}return g}
+ const axes=Float64Array.of(c[0],c[2],ri[0],ri[2],fr[0],fr[2]),least=above?tab(N.seam,0)-1.6*N.K:0;{const{p,idx}=joined(ms.filter(m=>m?.idx)),n=p.length/3;SI.sew.raster(p,idx,axes,x0,y0,s,least,roof,above?1:0,W,Hh,n,f,n*3)}
+ const grow=(g,n)=>{const h=new Float32Array(g.length);SI.sew.swell(g,W,Hh,n,h,g.length);return h}
  return{f,s,x0,y0,W,Hh,grow}}
-// Cloth bridges what it lies on: the highest point near by, then smoothed. Returns a reader at(x, y).
-function bridged({f,s,x0,y0,W,Hh,grow},wide=2){let g=grow(f,wide);for(let t=0;t<3;t++){const h=g.slice();for(let j=1;j<Hh-1;j++)for(let i=1;i<W-1;i++){const k=j*W+i;h[k]=Math.max(f[k],(g[k]*2+g[k-1]+g[k+1]+g[k-W]+g[k+W])/6)}g=h}
- return(x,y)=>{const i=clamp((x-x0)/s,0,W-1.01),j=clamp((y-y0)/s,0,Hh-1.01),I=i|0,J=j|0,k=J*W+I;return mix(mix(g[k],g[k+1],i-I),mix(g[k+W],g[k+W+1],i-I),j-J)}}
+// Cloth bridges what it lies on: the highest point near by, then smoothed. Returns a reader at(x, y); on: the map it reads.
+function bridged({f,s,x0,y0,W,Hh},wide=2){const g=new Float32Array(f.length);SI.sew.bridge(f,W,Hh,wide,g,f.length)
+ const at=(x,y)=>{const i=clamp((x-x0)/s,0,W-1.01),j=clamp((y-y0)/s,0,Hh-1.01),I=i|0,J=j|0,k=J*W+I;return mix(mix(g[k],g[k+1],i-I),mix(g[k+W],g[k+W+1],i-I),j-J)};at.on={g,s,x0,y0,W,Hh};return at}
 const wornCount=ctx=>Object.keys(ctx.parts||{}).length
 // Collars are left out, because a tie passes between their points. The map is made anew when something more has been put on.
 function relief(N,skip=/^neck_turned|^neck_dress_stand/){
@@ -176,22 +174,16 @@ const NOSKIP=/^$/
 /* Lift a grid of points clear of seams, welts and buttons. What one point needs its neighbours follow, so that no dent or tear shows where. */
 function clearRows(N,rows,gap=.03,{reach=3}={}){
  const{ctx,c,ri,fr,K}=N,key=wornCount(ctx),front=(N.frontMap?.key===key?N.frontMap:N.frontMap={key,at:bridged(depthMap(N,[ctx.shift,...garments(ctx)]),1)}).at,top=(N.topMap?.key===key?N.topMap:N.topMap={key,at:bridged(depthMap(N,[ctx.shift,...garments(ctx)],{s:.03,x0:-2.4,W:160,y0:-1.7,Hh:116,above:true}),1)}).at,S=ctx.solid,R=rows.length,C=rows[0].length
- // which way is out: the sheet's own direction, calmer than that of the solid where a seam or a welt stands up
- let L=new Float32Array(R*C);const mid=add(c,[0,tab(N.seam,0)-1.4*K,0]),dir=rows.map((r,i)=>r.map((p,j)=>{const a=rows[Math.min(R-1,i+3)][j],b=rows[Math.max(0,i-3)][j],d=r[Math.min(C-1,j+2)],e=r[Math.max(0,j-2)];let n=unit(cross(sub(a,b),sub(d,e)));if(dot(n,sub(p,mid))<0)n=mul(n,-1);if(!(len(n)>.5))n=S.out(p[0],p[1],p[2]);return[Math.max(0,dot(n,fr)),Math.max(0,n[1]),n]}))
- rows.forEach((row,i)=>row.forEach((p,j)=>{const[f,u,n]=dir[i][j],q=sub(p,c),x=dot(q,ri),z=dot(q,fr);let l=clamp(gap*.8-S.at(p[0],p[1],p[2]),0,.07);// a map says nothing beside a wall (a standing collar, the side of an arm)
-   if(u>.3){const h=top(x,z)+gap-p[1];if(h>0&&h<.45&&Math.abs(top(x+.06,z)-top(x-.06,z))+Math.abs(top(x,z+.06)-top(x,z-.06))<.26)l=Math.max(l,h*u)}if(f>.4){const h=front(x,p[1])+gap-z;if(h>0&&h<.40&&Math.abs(front(x+.05,p[1])-front(x-.05,p[1]))+Math.abs(front(x,p[1]+.05)-front(x,p[1]-.05))<.30)l=Math.max(l,h*f)}L[i*C+j]=l}))
- // one point alone that asks for much more than all its neighbours stands in a crack of the map: it goes with them
- {const O=L.slice();for(let i=0;i<R;i++)for(let j=0;j<C;j++){let a=0,b=0;for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)if(u||v){const q=O[clamp(i+u,0,R-1)*C+clamp(j+v,0,C-1)];if(q>a){b=a;a=q}else if(q>b)b=q}L[i*C+j]=Math.min(O[i*C+j],b+.012)}}
- const need=L.slice();for(let t=0;t<reach;t++){const M=L.slice();for(let i=0;i<R;i++)for(let j=0;j<C;j++){const a=L[Math.max(0,i-1)*C+j],b=L[Math.min(R-1,i+1)*C+j],d=L[i*C+Math.max(0,j-1)],e=L[i*C+Math.min(C-1,j+1)];M[i*C+j]=Math.max(need[i*C+j],(t<reach-1?Math.max(a,b,d,e)*.86:(a+b+d+e)/4))}L=M}
- for(let t=0;t<2;t++){const M=L.slice();for(let i=1;i<R-1;i++)for(let j=1;j<C-1;j++)M[i*C+j]=Math.max(need[i*C+j],(L[i*C+j]*2+L[(i-1)*C+j]+L[(i+1)*C+j]+L[i*C+j-1]+L[i*C+j+1])/6);L=M}
- return rows.map((row,i)=>row.map((p,j)=>{const l=L[i*C+j];if(l<1e-4)return p;const[f,u,n]=dir[i][j];return add(p,f+u>.3?unit(add(mul(fr,f),[0,u,0])):n,l)}))}
+ // Which way is out: the sheet's own direction, calmer than that of the solid where a seam or a welt stands up. A map says nothing beside a wall (a standing collar, the side of an arm). One point alone that asks for much more than all its neighbours stands in a crack of the map: it goes with them. All of it: lift in sewing.js.
+ const mid=add(c,[0,tab(N.seam,0)-1.4*K,0]),n=R*C,P=new Float64Array(n*3),Q=new Float64Array(n*3),L=new Float32Array(n),f=front.on,t=top.on;for(let i=0,o=0;i<R;i++)for(let j=0;j<C;j++,o+=3){const p=rows[i][j];P[o]=p[0];P[o+1]=p[1];P[o+2]=p[2]}
+ SI.sew.lift(S,P,f.g,t.g,Float64Array.of(f.x0,f.y0,f.s,t.x0,t.y0,t.s),Int32Array.of(f.W,f.Hh,t.W,t.Hh),Float64Array.of(...c,...ri,...fr,...mid),gap,reach,R,C,L,Q,n*3,n,n);return rows.map((row,i)=>row.map((p,j)=>{const k=i*C+j;return L[k]<1e-4?p:[Q[k*3],Q[k*3+1],Q[k*3+2]]}))}
 /* What is tucked in lies on the linen alone (the shift, a shirt, a band; material 21 is the shift that a bodice brings along) and goes in under the
    edge of everything else. solid: what it rests on. in(rows): the same points, slipped between the linen and the garment wherever a garment covers them,
    with, for every point, how deep it is inside. What is deeper inside than the margin is cut away, so nothing can come out anywhere else. */
 // Only the part of a garment near the neck, to keep the reckoning short.
 function nearNeck(N,m,down){const y0=tab(N.seam,0)-down*N.K,R2=(2.0*N.K)**2,p=m.p,map=new Int32Array(p.length/3).fill(-1),P=[],idx=[];let n=0;for(let i=0;i<m.idx.length;i+=3){let ok=false;for(let k=0;k<3;k++){const j=m.idx[i+k]*3;if(p[j+1]>y0&&(p[j]-N.c[0])**2+(p[j+2]-N.c[2])**2<R2)ok=true}if(!ok)continue;for(let k=0;k<3;k++){const j=m.idx[i+k];if(map[j]<0){map[j]=n++;P.push(p[j*3],p[j*3+1],p[j*3+2])}idx.push(map[j])}}return n?{p:new Float32Array(P),idx:new Uint32Array(idx),mat:m.mat}:null}
 // Distance (in cells) from the open part of a map to its covered part: how far inside the garment a point is.
-const inside=({f,W,Hh})=>{const d=new Float32Array(W*Hh);for(let k=0;k<d.length;k++)d[k]=f[k]>-5?99:0;const g=(k,j,w)=>{const v=d[j]+w;if(v<d[k])d[k]=v};for(let j=1;j<Hh;j++)for(let i=1;i<W-1;i++){const k=j*W+i;g(k,k-1,1);g(k,k-W,1);g(k,k-W-1,1.4);g(k,k-W+1,1.4)}for(let j=Hh-2;j>=0;j--)for(let i=W-2;i>0;i--){const k=j*W+i;g(k,k+1,1);g(k,k+W,1);g(k,k+W+1,1.4);g(k,k+W-1,1.4)}return d}
+const inside=({f,W,Hh})=>{const d=new Float32Array(W*Hh);SI.sew.sunk(f,W,Hh,d);return d}
 // Lace and frills sewn along a neckline (material 22) are neither linen below nor garment above.
 const trimming=m=>m.mat?.id===22
 // The slit where a bodice is laced or hooked together counts as closed: a gap up to n cells wide with cloth on both sides is filled.
@@ -444,7 +436,7 @@ function lace_(N,fl,w,mat,kind){const{hang:hg,edgeA,cols,list,depth}=fl,half=col
  // walk along the outline: first down the front edge, then round
  const pts=[];const side=s=>{const out=[];for(let i=0;i<cols.length;i++)out.push([cols[i],fl.depths[i]]);return out.map(([x,d])=>[s,x,d])},L=side(1),Rr=side(-1).reverse().slice(1),line=resample([...L,...Rr].map(([s,x,d])=>{const e=edgeA(d),q=e+(x/half)*(Math.PI-e);return[s>0?q:TAU-q,d,0]}).map(([a,d])=>[a,d]),kind==='frill'?520:260)
  const n=line.length,A0=edgeA(0),W=j=>{const[a,d]=line[j],e=Math.min(...[a-A0,TAU-A0-a].map(q=>Math.abs(q)))*Math.max(.35,hg.r(a,d));return mix(.30,1,smooth(.02,.55*w+.10,e))}
- for(let i=0;i<=6;i++){const v=i/6;rows.push(line.map(([a,d],j)=>{const p=line[Math.max(0,j-1)],q=line[Math.min(n-1,j+1)],r=Math.max(.35,hg.r(a,d)),ta=(q[0]-p[0])*r,td=q[1]-p[1],l=Math.hypot(ta,td)||1,na=-td/l*-1*-1,nd=ta/l;const ph=j*(kind==='frill'?.62:.33),am=kind==='frill'?.030:.007,h=.004+am*v*Math.sin(ph+3*nz(j*.05,1)),k=1;return hg.at(a+(-td/l)*w*W(j)*v/r*k+(kind==='frill'?.012*Math.cos(ph)*v:0),d+nd*w*W(j)*v-.006,h+.012*v)}))}
+ for(let i=0;i<=6;i++){const v=i/6;rows.push(line.map(([a,d],j)=>{const g=kind==='frill'?1:5/* the way out is taken over a finger's breadth: at a small kink of the outline the lace would fold over itself */,p=line[Math.max(0,j-g)],q=line[Math.min(n-1,j+g)],r=Math.max(.35,hg.r(a,d)),ta=(q[0]-p[0])*r,td=q[1]-p[1],l=Math.hypot(ta,td)||1,na=-td/l*-1*-1,nd=ta/l;const ph=j*(kind==='frill'?.62:.33),am=kind==='frill'?.030:.007,h=.004+am*v*Math.sin(ph+3*nz(j*.05,1)),k=1;return hg.at(a+(-td/l)*w*W(j)*v/r*k+(kind==='frill'?.012*Math.cos(ph)*v:0),d+nd*w*W(j)*v-.006,h+.012*v)}))}
  rows.splice(0,rows.length,...clearRows(N,rows,.026))
  const[m,thin]=cloth(N,rows,mat,kind==='frill'?.006:0);if(kind==='lace'){const W=n;let s=0;for(let i=0;i<m.uv.length/2;i++){const r=Math.floor(i/W);m.uv[i*2]=m.uv[(3*W+i%W)*2];m.uv[i*2+1]=(1-r/6)*(mat.tile?.[1]||.3)*.985}}return{thick:m,thin}}
 function bandStrings(N,st,{mat}){const B=bench(N,st.y(0)-.10*N.K,{}),out=[],r=N.ctx.rnd('strings');for(const s of[1,-1]){const L=(.42+r()*.12)*N.K,q=s*(.10+r()*.08),pts=Array.from({length:12},(_,i)=>{const f=i/11;return chestAt(N,Math.sin(q)*L*f+s*.015,B.y-L*f,.04)}),m=SI.tube(pts,.008*N.K,{sides:6,mat}),e=pts[11],T=SI.tube([0,1,2,3,4].map(i=>add(e,[0,-1,0],i*.022*N.K)),v=>N.K*[.008,.026,.028,.024,.018][Math.round(v*4)],{sides:10,mat});out.push({thick:m,thin:m},{thick:T,thin:T})}return out}
@@ -544,9 +536,10 @@ SI.wear.neck_cloth.layer=(o,ctx)=>overCape(ctx)&&(o.frill_cm>0||o.lace||/hanging
 // The collar is closed under the cloth, so the points come up close together and part to the sides of the chin.
 function points(N,{H,pts,mat,y}){const K=N.K,out=[],all=[],a0=.25;for(const s of[1,-1]){
  // each upright line of the linen goes up along the neck and leans out over the jaw, as far as stiff cloth can
- const line=[...Array(29).keys()].map(j=>{const u=j/28,a=a0+u*1.75,y0=tab(N.seam,a)+H*.45,want=H*.55*(1-.12*u)+pts*1.25*(Math.pow(1-u,1.4)*.85+.15),q=[];let r=N.wall(s*a,y0,N.ctx.bare)+.026;for(let i=0;i<=24;i++){const yy=y0+want*i/24,w=N.wall(s*a,yy,N.ctx.bare)+.026,d=want/24;if(w>r+1.25*d&&i>8)break;r=Math.max(r,Math.min(w,r+1.25*d))-(w<r-.03?.0:0);q.push(r)}return{a,u,y0,top:want*(q.length-1)/24,q,want}}),tops=line.map(l=>l.top);for(let t=0;t<2;t++)for(let j=1;j<28;j++)tops[j]=Math.min(line[j].top,(tops[j-1]+tops[j]*2+tops[j+1])/4)
+ const line=[...Array(29).keys()].map(j=>{const u=j/28,a=a0+u*1.75,y0=tab(N.seam,a)+H*.45,want=H*.55*(1-.12*u)+pts*1.25*(Math.pow(1-u,1.4)*.85+.15),q=[];let r=N.wall(s*a,y0,N.ctx.bare)+.026;for(let i=0;i<=24;i++){const yy=y0+want*i/24,w=N.wall(s*a,yy,N.ctx.bare)+.026,d=want/24;if((w>r+1.25*d||w>q[0]+.24*K)&&i>8)break;/* a full cheek hangs over it: the point ends below, or it would stand in the flesh */r=Math.max(r,Math.min(w,r+1.25*d))-(w<r-.03?.0:0);q.push(r)}return{a,u,y0,top:want*(q.length-1)/24,q,want}}),tops=line.map(l=>l.top);for(let t=0;t<2;t++)for(let j=1;j<28;j++)tops[j]=Math.min(line[j].top,(tops[j-1]+tops[j]*2+tops[j+1])/4)
  const rows=[];for(let i=0;i<=14;i++){const v=i/14;rows.push(line.map((l,j)=>{const h=tops[j]*v,k=clamp(h/l.want)*24,k0=Math.min(l.q.length-1,Math.floor(k)),r=mix(l.q[k0],l.q[Math.min(l.q.length-1,k0+1)],k-k0),a=l.a+(.16*v*v-.15*(1-v))*Math.pow(1-l.u,3);return N.at(s*a,r+.03*K*v*Math.pow(1-l.u,2),l.y0+h)}))}
  for(let t=0;t<2;t++)for(let i=1;i<14;i++)for(let j=1;j<28;j++)rows[i][j]=[0,1,2].map(k=>(rows[i][j][k]*2+rows[i][j-1][k]+rows[i][j+1][k])/4)
+ for(const R of rows)for(let j=0;j<29;j++){const q=N.polar(R[j]),w=N.wall(q.a,q.y,N.ctx.bare)+.022;if(q.r<w)R[j]=N.at(q.a,w,q.y)}
  const[a,b]=cloth(N,rows,mat,.016);out.push({thick:a,thin:b});all.push(rows.map(r=>r.map(p=>N.polar(p))))}
  // How far out the points stand at an angle and height: the cloth is wound outside them.
  out.r=(a,y)=>{const R=all[a<0?1:0],u=(Math.abs(a)-a0)/1.75;if(u<-.12||u>1.1)return 0;const j=Math.round(clamp(u)*28);let r=0;for(const row of R)if(row[j].y<y+.12*K&&row[j].r>r)r=row[j].r;return r?r+.022:0};return out}

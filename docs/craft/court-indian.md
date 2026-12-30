@@ -2,7 +2,9 @@
 
 How a leaf was painted at the Mughal, Rajput, Pahari and Deccan courts, what was measured on thirteen real ones, and how far ours is from them. It is the medium `court_miniature` in the styles `mughal`, `rajput`, `pahari` and `deccan`. Persia and Istanbul have a way of their own: `court-persian.md`.
 
-**State, 28 December 2026: rebuilt.** `engine/media-courts-indian-1.js` paints heads, hair, turbans, veils and jewels, `-2.js` dress, bodies, plants, borders and the leaf: `SI.courtIndian`. A leaf is a list of strokes in millimetres (`media-court-hand.js`), drawn from the plan alone; seated bodies, sleeves, hands, bolsters and carpets come from `media-court-persian-*.js`. The older workshop in `media-atelier-court.js` steps aside for these four styles (`A.shops.court_miniature.take` gives nothing back).
+**State, 28 December 2026: rebuilt.** `engine/media-courts-indian-1.js` paints heads, hair, turbans, veils and jewels, `-2.js` dress, bodies, plants, borders and the leaf: `SI.courtIndian`. A leaf is a list of strokes in millimetres (`media-court-hand.js`), drawn from the plan alone; seated bodies, sleeves, hands, bolsters and carpets come from `media-court-persian-*.js`. The older workshop is gone.
+
+**State, 29 December 2026: the sitter first.** Without a stance everybody is painted from the studio: own face, skin, hair, dress and jewels, in the pots and lines of the school (`media-courts-sitter-1.js`, `-2.js`), on the grounds, arches and borders of this page. The small figures described below are for men in one robe, a sash and a turban whose stance was asked for; `SI.courtBook` (`media-courts-gate.js`) decides. They wear their own colours; veils, bangles, henna, chains, daggers and flowers that nobody had asked for are gone.
 
 What the code does now, against section 3:
 
@@ -10,13 +12,13 @@ What the code does now, against section 3:
 |---|---|---|
 | 3.1 head | profile from the numbers of the sitter (nose, hook, chin, lip, brow, fullness, age, child); 5-6 contour strokes that swell and end by themselves, the jaw left open; an eye for each school, the iris near the inner corner under the upper lid | no Kishangarh type; lids have no lashes one by one |
 | 3.2 flesh, hair | `pardaz`: counted marks in two directions, brown and red, by school; beard, brow, temple and nape hair by hair; grey hair mixed from light and dark | a beard at the small scale has a soft base under its hairs; dark skin is a darker pot, not strokes on tan |
-| 3.3 dress | crossed jama with its tie, sash with two woven ends, lines from the gathers, seams hatched, dagger or staff-like sword only with a robe or mail, veil as sheer strokes with gold and pearl edge, bangles, henna | no double lines of white muslin; the sleeves of seated people are the Persian ones |
+| 3.3 dress | crossed jama with its tie, sash with two woven ends, lines from the gathers, seams hatched | no double lines of white muslin; the sleeves of seated people are the Persian ones |
 | 3.4 plants | sprigs of 5-6 dabs drawn anew each time, a scroll that grows and is never cut, shrubs as a dark mass with leaves on it, flowers with stem and leaves | leaves are of one kind |
 | 3.5 gold, pearls | thin, uneven shell gold with a brighter rim, raised pearls of uneven size, gems in gold rings, two painted borders for Agra and the Deccan | no pricked gold |
 | 3.6 ground | clean coats with grain and faint clouds, whites L* 86-90, red lead whole; no wood grain, varnish, blots or losses | no sheen strip on a dark ground |
 | 3.7 page | each school has its own width of picture and border; the sill runs across with the hand on it; sky, trees, rail, shrubs, somebody with a whisk behind people of the court | no pavilion, no second scene |
 
-Rules that hold in the code: under 18 covered to the throat; every grown man wears something on his head; iron only with a robe or mail; the whisk only for the dress of the court or by asking, never beside a child and not in the wide picture, where that person would lose their head. In shade the head is turned away to a lost profile, without eye, nose or mouth. `head` leaves a place for painted or tattooed marks between the flesh and the contour. The nose slider moves the outline of the face and nothing else: each part has its own row of chance.
+Rules that hold in the code: nobody under 18; no jewel, blade or flower that is not in the plan or asked for; the whisk only by asking (`pose: 'attend'`), not in the wide picture, where that person would lose their head. In shade the head is turned away to a lost profile, without eye, nose or mouth. `head` leaves a place for painted or tattooed marks between the flesh and the contour. The nose slider moves the outline of the face and nothing else: each part has its own row of chance.
 
 Marks: **M** measured, **S** read in a source (list at the end), **E** judged by eye on enlargements. A name such as `3-face` means a part of picture 3, there the face.
 
@@ -187,6 +189,23 @@ The iris hangs from the upper lid and sits near the nose. **In none of the seven
 ### 3.7 Composition
 Picture width to page width, from the museum's sizes: 1: .14 (the rest is painted borders), 5: .48, 7: .58, 9 and 11: .70, 2 and 12: .86. Ours .83 and .87. So: Mughal .55-.65 with **two** painted borders; Pahari .70 with plain burnished red; Rajput .85 with a narrow plain border or bare paper. Our figures have the right place and size (E). But the sill must run the full width of the opening, 15-16 % of the height (1, 2; ours is a loose box of 11 %), with a hand resting on it. Rajput arches have 7-9 round lobes with points between them, not steps. Above the seated woman 37 % of the field is empty; real ones have clouds with gold hairs, trees, a pavilion or an attendant there (8, 9).
 
+## Pots
+
+The chest of each court stands in `BOWLS` of `engine/media-courts-sitter-2.js`, and every colour of the leaf is dipped there. The Mughal pots are those of Persia (`court-persian.md`, "Pots") with Indian yellow; the Rajput, Pahari and Deccan ones are taken to be the same, because **no analysis of Pahari, Mewar or Basohli leaves was found**. The palettes were rich and are not made poorer here; brushes were finer than our pixel, so fineness is not limited either.
+
+| Pigment | Where and when | Source |
+|---|---|---|
+| lead white, lamp black, vermilion, red lead, red and yellow ochre, orpiment, lapis lazuli, azurite, malachite and other copper greens, indigo, lac, gold, silver | all courts, all years | S1, S6, S8 |
+| Indian yellow, alone; with indigo for a leaf green (Agra) | late 16th to 19th century | S8, S9 |
+| Prussian blue; with Indian yellow for a dark green (Rajasthan) | from the late 18th century; the code lets it in at 1780 | S10 |
+| emerald green, artificial ultramarine | middle of the 19th century; in the code 1835 and 1845 | S10 |
+| chrome yellow | 19th century; in the code 1830, a guess | not known for a court |
+| the yellow-green of Mughal and Pahari grounds | orpiment or Indian yellow with indigo, or with a copper green | S8 |
+
+**Gold on cloth.** The borders, sprigs and stripes of a stuff that are thread of gold are painted in shell gold, as are its jewels: a veil among our leaves has bands of it (`2-veil`), and robes of about 1890 from Jaipur are "light blue with an all-over gold design", in opaque watercolour and gold ([V&A O430482](https://collections.vam.ac.uk/item/O430482)). A yellow silk stays a yellow pigment (`gilt` in `BOWLS`, `court-persian.md`).
+
+Mixed: white with everything; yellow with indigo; lac with lapis lazuli or indigo for violet; vermilion with yellow for orange. Pigments mostly lie in single layers (S7), so a shade is a second colour in strokes, not a gradient.
+
 ## 4. State of keeping
 
 Red lead and white flake at rules (`5-rules`), gold breaks off along bands and shows white priming (`2-veil`), flesh has a net of .3-1 mm cracks (`3-face`), dark smudges on skin (7), scratches and worm holes, corners chipped, silver turned grey. Bare paper stays L* 92, whites L* 80-87.
@@ -215,4 +234,7 @@ Red lead and white flake at rules (`5-rules`), gold breaks off along bands and s
 - S5 Sialkoti paper used by Pahari artists, *Heritage Science*, 2024. https://www.nature.com/articles/s40494-024-01360-9
 - S6 The palette of a Jaipuri workshop of today, *Heritage Science*, 2025. https://www.nature.com/articles/s40494-025-01729-4
 - S7 Isacco and Darrah, *Artibus Asiae* 53, 1993, pp. 470-491 (extract only).
+- S8 Knipe and others, *Materials and techniques of Islamic manuscripts*, Heritage Science 6:55, 2018 (with leaves of Agra). https://doi.org/10.1186/s40494-018-0217-y
+- S9 On Indian yellow from the late 16th to the 19th century, UCL. https://discovery.ucl.ac.uk/id/eprint/10064620/
+- S10 *Identifying the pichwai painter's palette*, Smithsonian (cloths of Nathdwara). https://asia.si.edu/whats-on/blog/posts/identifying-the-pichwai-painters-palette (read in summary only)
 - Pictures: Cleveland Museum of Art, Open Access (CC0); addresses in the table above and in `docs/references/court_miniature.json`.

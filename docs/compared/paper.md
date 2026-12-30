@@ -71,3 +71,16 @@ Critics who did not know which was which still found every drawing of ours: one 
 - **Wash:** a mount with lines ruled in ink and a band of colour, pencil hatching beside the head, pools with a dried rim, less in the face.
 - Still off: the later pastel is still a drawing that was coloured, with hair and jaw too definite, beside a real one that finds the form with the chalk; a picture on the wall behind it is out of focus, which chalk never is; the locks of
   miniatures are too regular and nobody has the loose curls of 1790; the outlines of a wash are equally strong everywhere.
+
+## Fourth look (December 2026): the colours of the box, and the threads
+
+- **Colours.** A violet, magenta, cyan or bright green coat was as loud in 1770 as it is today, and a royal blue came out as a greyish violet. All three now keep to what their pots could give in that year (`docs/craft/pots-of-painters.md`); whoever is dressed in ordinary colours looks as before.
+- **Threads.** On white woven cloth miniature and pastel showed the weave, thread by thread, with dark gaps and moire. A miniature is 5 to 8 cm high: a thread would be .03 mm wide. Threads and the light on them now melt into the cloth (`SI.painted.print`); a print, a cross, a bead and a flower stay.
+
+## Fifth look (30 December 2026): what each of them is made of
+
+- **Wash** looked airbrushed: soft gradients over a whole sleeve, a cloud for a ground. Folds, shade on skin and the ground are now laps of a brush: each a flat tone with an edge, dried crisp on one side and drawn out with water on the other (`LAID`; `setting(…, {edge})` for the ground, which ends in two laps). Skin and hair are no longer lifted out of the wash by a last glaze that knew every hair.
+- **Wash and miniature** had no white paint, by a rule that was never one (sources in `docs/craft/pots-of-painters.md`). A wash has a few touches of body colour, a miniature has its linen painted with opaque white on the lights.
+- **Miniature and pastel** broke braids into beads: hair between two ribbons was taken for hair that thins out. Hair with cloth or hair on both sides is whole now.
+- **Pastel** dragged the broad stick over small figures in their own colour and lost the crosses and leaves of a dress. They are set down again with a harder stick. Its rouge made brown faces red; it is half as strong there, and flesh that has drifted more than three steps from the sitter is brought back. A cap from before there were pots (`cap`) made every red and blue a tired one; now the box of the year is the limit. The shade in which the old pastel lets a figure go under turned a straw skirt brown: it takes half as much from cloth as from the ground. And the blue of the sheet, seen through dark hair, made a black beard grey: hair has its own colour under it.
+- Still off: in a wash the face itself is still shaded more smoothly than a hand does it with a brush.

@@ -1,0 +1,15 @@
+/* The loops of the drawings in WebAssembly (drawn.c). Each answers null where it cannot be had, and draw.js and media-pencil.js do the work themselves; both ways give the same numbers to the last bit (test/quick.test.cjs).
+     SI.drawn.zones(mask, kind, part, w, h, to, eyes, brow, Z) -> {x0, y0, x1, y1, odd, bows, bowLow}      what every pixel is (look)
+     SI.drawn.flow(tone, o) -> true                                                                        strokes along the locks and round the forms (Tone.flow) */
+{
+const ROW=76,{mix,smooth}=SI,whole=v=>v?1:0,at=(Q,a)=>a?Q.in(a):0
+SI.drawn={zones(mask,kind,part,w,h,to,eyes,brow,Z){const Q=SI.quick?.(w*h);if(!Q||!(mask instanceof Float32Array)||!(kind instanceof Uint8Array)||!(part instanceof Uint8Array))return null;Q.open();const f=Q.get(7),z=Z.buffer===Q.buffer?Z.byteOffset:Q.get(w*h,1);Q.x.d_zones(Q.in(mask),Q.in(kind),Q.in(part),w,h,Q.in(to),Q.doubles(eyes.flatMap(e=>[e.x,e.y,e.r])),eyes.length,brow,z,f);Q.out(z,w*h,Z);const[x0,y0,x1,y1,odd,bows,bowLow]=new Int32Array(Q.buffer,f,7);return{x0,y0,x1,y1,odd,bows,bowLow}},
+ /* is: {zones: 256 numbers, 1 for a zone that belongs to it; T, hands, want: and only the things for which hands[T] is that; seam, above: and only what lies above or below this line}, tan: the ways as two numbers a pixel (without: DX, DY of the tone) */
+ flow(t,{is,tan,cells,sep,half,len,q,thr,over,far,box,r,fade,bend,turn,lace,firm,stay,sheaf}){const{w,h,ppm}=t,Q=is&&r.at&&SI.quick?.(w*h);if(!Q)return null;const PTS=12,[x0,y0,x1,y1]=box,bw=x1-x0+1,bh=y1-y0+1,R=Math.max(1,sep*ppm*.5),g=Math.max(2,sep*ppm*.95),gc=t.g,cn=cells.length,all=Math.ceil(cn*gc*gc/g/g),st=Math.max(1.6,.46*ppm);if(!Number.isInteger(gc)||!(cells instanceof Int32Array)||all<1)return null;
+  let jump=1+(all*.61803|0);const gcd=(a,b)=>b?gcd(b,a%b):a;while(gcd(jump,all)>1)jump++;const disc=[];for(let j=-Math.ceil(R);j<=R;j++)for(let i=-Math.ceil(R);i<=R;i++)if(i*i+j*j<=R*R)disc.push(j*bw+i)
+  try{Q.open();const room=Math.min(60000,sheaf?all*(2+Math.ceil(sheaf[1])):all),out=Q.get(room*ROW),chance=Q.in(Uint32Array.of(r.at())),f=Q.get(300),D=new Float64Array(Q.buffer,f,28),I=new Int32Array(Q.buffer,f+224,48);
+   D.set([sep,half,len[0],len[1],thr,over,far,firm,bend,ppm,st,g,sheaf?sheaf[0]:0,sheaf?sheaf[1]:0,Math.cos(turn),Math.sin(turn)]);for(let i=1;i<=PTS;i++){const u=(i-1)/(PTS-1);D[15+i]=mix(firm,1,smooth(0,fade[0],u))*mix(.16,1,smooth(1,fade[1],u))}
+   I.set([w,h,gc,t.cw,cn,all,jump,x0,y0,bw,bh,y1,disc.length,t.nw,t.nh,whole(turn),whole(sheaf),whole(lace),whole(is.above),is.want||0,t.cw,t.ch,gc,room,...[0,1,2,3,4,5,6,7].map(a=>Math.round(Math.cos(a*.785)*ppm)+Math.round(Math.sin(a*.785)*ppm)*w),
+    Q.in(cells),Q.in(Int32Array.from(disc)),at(Q,is.seam),Q.in(t.Z),Q.in(is.zones),at(Q,is.T),at(Q,is.hands),at(Q,stay),Q.in(t.N),at(Q,tan),tan?0:Q.in(t.DX),tan?0:Q.in(t.DY),Q.in(q),Q.zero(Q.get(bw*bh,1),bw*bh),chance,out]);
+   const n=Q.x.d_flow(f);if(n<0)return null;r.at(new Uint32Array(Q.buffer,chance,1)[0]|0);t.more(n);t.L.A.set(new Float32Array(Q.buffer,out,n*ROW),t.L.n*ROW);t.L.n+=n;t.L.strokes+=n;return true}catch(e){if(/no room/.test(e.message))return null;throw e}}}
+}

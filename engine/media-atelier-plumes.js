@@ -5,7 +5,7 @@
      a shape is {area: [[x, y], ..], col, ink: 0..1 how strong a line goes round it} | {line: [[x, y], ..], w, col} | {dot: [x, y, r], col, ink}     the same form as SI.pierced.outlines gives
    SI.plumed.draw(S, spec, 'back' | 'front', k)   lays them down with the pen of a sheet of the atelier (S.ink or S.pencil); k: its line in the head's own frame
    SI.plumed.at({spec, place(x, y) -> [X, Y], scale})  the same shapes carried into the frame of a maker with a brush of his own (vase, wall, silk): place says where a point of the head lies.
-   Used by engine/media-atelier-codex.js and engine/media-atelier-hide.js: they ask for it in the head. */
+   Used by engine/media-codex-who.js: it asks for it in the head. */
 {
 const A=SI.atelier,{clamp,mix,smooth}=SI,PI=Math.PI,cos=Math.cos,sin=Math.sin,range=(n,f)=>Array.from({length:n},(_,i)=>f(i,n>1?i/(n-1):0)),num=(v,d)=>typeof v==='number'&&Number.isFinite(v)?v:d
 const MM=1/227,cm=10*MM,WEAR=/^(head_feather_|head_roach|extra_plumes|extra_tall_plumes|head_beast_helm)/

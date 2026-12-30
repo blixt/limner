@@ -28,7 +28,7 @@ Second round, December 2026. The first round (`courts.md`, `stone.md`) ended eac
 
 ## How it is made
 
-`engine/media-figures.js` is the kit: it keeps the studio's head, hair and hat, takes away what lies below the chin, and draws the body as flat shapes with clean edges, in the colours of the sitter's own dress. The shapes go into the studio's measurements before the technique looks at them, so paint, wear, flaking and shadow treat them like everything else. Lines are drawn along the shapes themselves. `media-figures-ways.js` holds the ways to sit and stand, `media-figures-stone.js` those of the carvers: there the shapes become thin layers with rounded edges, or, on a bust from the front, half round arms and hands laid on the studio's own body.
+Until 29 December 2026 a kit (`media-figures.js`) kept the studio's head, hair and hat and drew a body of its own under it: the sitter's clothes were lost in it, so it is gone. Now the whole sitter comes from the study, and the pages with small figures open only for who asks.
 
 - `medium.figure` names another way where a tradition has more than one (`half`, `seated`, `kneeling`, `standing`), and `'bust'` gives the old picture.
 - The wide sheet always shows the bust.
@@ -52,7 +52,7 @@ No gods, holy persons or their signs. No name signs or speech scrolls in the Mex
 - **Courts**: jewels, sashes and carpets are simple. The standing noble is a little doll-like.
 - **Kalighat**: the sari lies behind the hair with its black border, as there; its sweep is stiffer than the real brush, and the eyes are smaller and quieter.
 - **Egypt**: chair, mat and lotus are right in kind, the same in every picture; the paint is too even at the edges.
-- **Low relief**: Egypt, Nineveh and Persepolis come closest of all. Left: fewer small things (fringes, sandals, bracelets) than the real ones.
+- **Low relief** (these figures are gone since 29 December 2026, see `docs/craft/relief.md`): Egypt, Nineveh and Persepolis came closest of all. Left: fewer small things (fringes, sandals, bracelets) than the real ones.
 - **Palmyra and Rome**: arms and hands sit right; the folds are still ribs of one width, and real hands hold a leaf, a spindle or a key with more care.
 - **Benin**: the figure is right in kind and stands on the right ground; the real ones are covered with worked detail.
 

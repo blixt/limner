@@ -26,7 +26,9 @@ How a head was drawn with black, red and white chalk on blue or buff paper, what
 
 Options: `style`, `mm` (width of the sheet), `tint` (`buff`, `bluegrey`, `greige`, `grey`, `brown`, `greygreen`), `col '#hex'` (the sheet), `red` and `white` 0 to 1.5, `angle`, `ground` true or false (the wall), `edge` true or false (the cut sheet on its mount), `dress` 0 to 1.
 
-**Dark skin.** From Lancret (20): red and black beside each other over the whole face, the lights are paper, hardly any white. `plan` takes how dark the skin is by itself (`dusk`, `ebon` for the darkest), keeps the study's planes as they are, lays the red as a broad grained tone under all but the lights and the black over it as deep as the plane lies; a fifth to a third of a face stays paper, on forehead, cheek bone, the tip of the nose and the lip; the ridge of the nose is skin between two lights, not a stripe. The hatches keep more to the slant of the hand (`follow` .32) than on pale skin, for a comb of lines round a cheek is a banknote. The features are the only pressed blacks. The hair is darker than the skin by its bed.
+**Whose tone it is.** Hair and every stuff are as dark on the sheet as they are themselves, measured against the paper: how much black each of them has is measured once the light is planned, and moved to what its own colour asks for (`SI.own.key`), and the rubbed bed goes the same way. So a black plait stays darker than the brow beside it and a white shift takes no black at all on a toned sheet. After the stump, black hair and black cloth get a second bed of the black stick, pressed until the grain is nearly shut; without it they came out as dark grey wool. A red cloth is told by the red stick in every hand: it brings most of the tone, and black only what is still missing, so that a red jersey is not one with a black coat. Blue, green and yellow have no stick here: such stuffs are told by how dark they are. On a blue or a grey sheet bare paper is no skin, so a fair face there gets a thin red under all of it and a thin white over its lit planes; without them it was as blue as the wall.
+
+**Dark skin.** From Lancret (20): red and black beside each other over the whole face, the lights are paper, hardly any white. `plan` takes how dark the skin is by itself (`dusk`, `ebon` for the darkest), keeps the study's planes as they are, lays the red as a broad grained tone under all and the black over it as deep as the plane lies, with a thin film of black for how dark he is and most of it for the form, so that the darkest face runs over as many steps as a fair one; forehead, cheek bone, the tip of the nose and the lip are left to the paper and the red, on a blue sheet mostly to the red, for bare blue paper on brown skin is ash; the ridge of the nose is skin between two lights, not a stripe. The hatches keep more to the slant of the hand (`follow` .32) than on pale skin, for a comb of lines round a cheek is a banknote. The features are the only pressed blacks. The hair is darker than the skin by its bed. A light brown skin counts as brown already: on a tan sheet with white all over its lights it was that of a fair man.
 
 **The head in the shade** (`light: 'shroud'`): built like any other shade, of open strokes laid over each other: broad ones round the skull and down the neck, a second set across, a third where it is deepest, a few in red, a few that run over hair and face alike; the hair goes its own way over the darkest bed. They follow the round of the skull (`S.form.way`) and never the features: strokes that go round eyes and nose give a hidden head a face, even when nothing else does. No feature reaches the medium, and no jewel at an ear. On the side of the lamp two or three crisp pulls of white stand on the ground beside cheek and neck (`edgeLight`), in one sheet of three none. No rim of light goes round it. The ground is always there in loose handfuls. (The veil that `B.veil` lays over a hidden face must not be added here: it lifts the whole head to one tone.)
 
@@ -109,6 +111,22 @@ Four sitters, a whole sheet each. Three states of the engine (before the rounds 
 So a whole drawing costs what it cost; its last step is about a tenth dearer. (`tools/cost.cjs` measures one state after the other, and on a computer whose load changes it said anything from 3 % cheaper to 23 % dearer for nearly the same code: only drawing in turns gives an answer.) The study takes three to four fifths of the step, the chalks' own code 60 to 90 ms. The aim of 200 ms for the step is not reached.
 
 What was won back: handfuls of strokes that lie over nothing are left out whole (`apart` in `SI.chalk.sheaves`), slow clouds are asked once for a cell of the grid (`kept`), and of the tones only the planned light is taken, not the steps nobody uses here (`plain`).
+
+## The pots
+
+`SI.pots.of.chalks`: black, one red, white, and the sheet, with what comes of rubbing them into each other. No brown stick, no blue one, no yellow: brown is black over red, a cold grey is black over blue paper.
+
+| What there was | Where and when | In a picture today | Source |
+|---|---|---|---|
+| Black chalk, a slate that holds carbon | dug; Italy from the late 1400s, then everywhere | `#3b3831`, pressed `#292622` | (4) |
+| Red chalk, clay with haematite | dug; the three together from the 1500s, the fashion of France from about 1710 | four pairs, from `#c08058` to `#85462a`; one to a sheet | (4), (5) |
+| White chalk, or soapstone | dug | `#f4eedd`, on blue paper colder | (1) |
+| Blue paper, of blue rags (indigo, woad, later logwood) | Bologna names it in 1389; drawn on in North Italy from the 1400s, in Venice from about 1500, north of the Alps from the early 1500s, much in France in the 1700s | `#7d8a8c` to `#8c9189`, some gone greenish | (3), https://en.wikipedia.org/wiki/Blue_paper |
+| Buff, brown, grey paper | the same centuries; brown was often a wash on white | ten sheets, weighed by century (`RAGS`) | (1), (7) |
+
+Left out on purpose: a second red. Watteau has two on one sheet (https://www.britishmuseum.org/collection/object/P_1895-0915-941), so it would not be wrong. Made sticks in other colours are as old as Barocci, Holbein and Goltzius (6), but a drawing with them is a coloured one, not three chalks.
+
+**How fine.** A blunt stick: no line under about .5 mm, no hair by hair, and a smooth tone only where a stump went. A figured cloth is told by its darks and its reds and by nothing smaller than such a stroke. Nothing had to be changed.
 
 ## Sources
 

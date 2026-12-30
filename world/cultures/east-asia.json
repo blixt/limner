@@ -262,11 +262,11 @@
  "western":[[1900,0.01],[1912,0.05],[1930,0.13],[1949,0.07],[1966,0.05],[1979,0.18],[1986,0.55],[1993,0.86],[2005,0.95],[2026,0.965]],
  "westernF":[[1900,0.002],[1912,0.01],[1930,0.04],[1949,0.04],[1966,0.05],[1979,0.18],[1986,0.58],[1993,0.88],[2005,0.955],[2026,0.965]],
  "seen":[
-  {"for":["cn_h_ming"],"turn":[0,9],"hands":{"knees":1},"body":[-2,2],"still":0.15,"things":["throne"],"seat":{"make":"dragon"},"cut":"half","flat":[0,0],"by":{"silk_portrait":{"pose":"front","throne":"screen","view":["whole","whole","near"]}}},
+  {"for":["cn_h_ming"],"turn":[0,9],"hands":{"knees":1},"body":[-2,2],"still":0.15,"things":["throne"],"seat":{"make":"dragon"},"cut":"half","flat":[0,0],"by":{"silk_portrait":{"pose":"front","throne":"screen","view":"near"}}},
   {"for":["cn_h_ming_f","cn_h_qing_fest","cn_h_qing_f_fest"],"turn":[0,9],"body":[-2,2],"still":0.15,"cut":{"half":4,"bust":6},"flat":[0,0],"by":{"silk_portrait":{"pose":"front","throne":"none","view":"near"}}},
   {"for":["cn_h_qing","cn_h_qing_fest"],"hands":{"hang":1}},
   {"for":["cn_h_qing_f","cn_h_qing_f_fest","cn_h_ming_f"],"hands":{"clasped":1}},
-  {"for":["cn_h_qing","cn_h_qing_f"],"turn":[0,9],"body":[-2,2],"still":0.15,"cut":{"half":4,"bust":6},"flat":[0,0],"by":{"silk_portrait":{"pose":"front","throne":"gilt","view":["whole","near"]}}}
+  {"for":["cn_h_qing","cn_h_qing_f"],"turn":[0,9],"body":[-2,2],"still":0.15,"cut":{"half":4,"bust":6},"flat":[0,0],"by":{"silk_portrait":{"pose":"front","throne":"gilt","view":"near"}}}
  ],
  "behind":[
   {"for":["cn_tang_*"],"id":"glow","col":["#a98c5e","#b39a6e","#9c8156"]},
@@ -732,8 +732,8 @@
  "western":[[1900,0.01],[1912,0.06],[1930,0.14],[1949,0.1],[1966,0.06],[1979,0.2],[1986,0.55],[1993,0.88],[2026,0.97]],
  "westernF":[[1900,0.002],[1912,0.012],[1930,0.05],[1949,0.05],[1966,0.05],[1979,0.2],[1986,0.57],[1993,0.89],[2026,0.97]],
  "seen":[
-  {"for":["ma_h_emperor"],"turn":[0,10],"body":[-2,2],"still":0.15,"things":["throne"],"seat":{"make":"dragon","high":92,"wide":120},"cut":{"half":6,"bust":4},"flat":[0,0],"by":{"silk_portrait":{"pose":["front","frontB"],"throne":"gilt","view":["whole","near"]}}},
-  {"for":["ma_h_empress"],"turn":[0,10],"body":[-2,2],"still":0.15,"cut":{"half":4,"bust":6},"flat":[0,0],"by":{"silk_portrait":{"pose":["front","frontB"],"throne":"gilt","view":["whole","near"]}}}
+  {"for":["ma_h_emperor"],"turn":[0,10],"body":[-2,2],"still":0.15,"things":["throne"],"seat":{"make":"dragon","high":92,"wide":120},"cut":{"half":6,"bust":4},"flat":[0,0],"by":{"silk_portrait":{"pose":["front","frontB"],"throne":"gilt","view":"near"}}},
+  {"for":["ma_h_empress"],"turn":[0,10],"body":[-2,2],"still":0.15,"cut":{"half":4,"bust":6},"flat":[0,0],"by":{"silk_portrait":{"pose":["front","frontB"],"throne":"gilt","view":"near"}}}
  ],
  "behind":[
   {"for":["ma_h_*"],"id":"glow","col":["#b39a6e","#a98c5e","#bfa67a"]}
@@ -1372,7 +1372,7 @@
  "seen":[
   {"for":["ko_h_king"],"turn":[4,25],"hands":{"knees":1},"still":0.2,"things":["throne"],"seat":{"make":"dragon","panels":3},"cut":"half","flat":[0,0],"by":{"silk_portrait":{"pose":["turn","turn","front"],"throne":"red","view":"near"}}},
   {"for":["ko_h_queen"],"turn":[0,15],"still":0.2,"cut":{"half":5,"bust":5},"flat":[0,0],"by":{"silk_portrait":{"pose":"front","throne":"none","view":"near"}}},
-  {"for":["ko_jo_m","ko_jo_m_early"],"by":{"ink_wash":{"pose":["calm","calm","knee"],"size":1.32,"colour":0.8}}},
+  {"for":["ko_jo_m","ko_jo_m_early"],"by":{"ink_wash":{"colour":0.8}}},
   {"for":["ko_h_silla"],"turn":[0,18],"hands":{"hang":1},"cut":{"half":6,"bust":2}}
  ],
  "behind":[
@@ -1470,12 +1470,12 @@
  "western":[[1868,0.002],[1885,0.04],[1900,0.08],[1912,0.14],[1925,0.33],[1935,0.5],[1945,0.75],[1955,0.9],[1965,0.97],[2026,0.985]],
  "westernF":[[1868,0],[1885,0.008],[1900,0.01],[1912,0.015],[1925,0.04],[1935,0.15],[1945,0.35],[1955,0.68],[1965,0.87],[1970,0.96],[2026,0.97]],
  "seen":[
-  {"for":["jp_w_*"],"to":1867,"things":"none","turn":[18,42],"still":0.4,"flat":[24,40],"cut":{"half":7,"bust":3},"by":{"silk_portrait":{"view":["whole","whole","near"]}}},
+  {"for":["jp_w_*"],"to":1867,"things":"none","turn":[18,42],"still":0.4,"flat":[24,40],"cut":{"half":7,"bust":3}},
   {"from":900,"to":1350,"by":{"yamatoe":{"room":[true,false]}}},
   {"for":["jp_heian_f","jp_med_f"],"to":1350,"by":{"yamatoe":{"room":true,"size":1.2}}},
   {"for":["jp_edo_f","jp_edo_f_young"],"from":1785,"to":1867,"by":{"ukiyoe":{"big":[true,true,false]}}},
-  {"for":["jp_h_tenno"],"turn":[30,44],"hands":{"hang":1},"cut":{"half":8,"bust":2},"by":{"yamatoe":{"support":"paper","under":"#cf4130","pose":"tenno"}}},
-  {"for":["jp_h_courtier"],"turn":[30,44],"cut":{"half":8,"bust":2},"by":{"yamatoe":{"size":1.32,"pose":"courtWide"}}}
+  {"for":["jp_h_tenno"],"turn":[30,44],"hands":{"hang":1},"cut":{"half":8,"bust":2},"by":{"yamatoe":{"support":"paper"}}},
+  {"for":["jp_h_courtier"],"turn":[30,44],"cut":{"half":8,"bust":2}}
  ],
  "behind":[
   {"for":["jp_h_*"],"id":"wall","make":"paper","p":0.6},

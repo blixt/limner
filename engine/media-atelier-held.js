@@ -5,7 +5,7 @@
    SI.heldPage.draw(S, item, {x, y, k, a, flip, w})   lays it down with the pen of a sheet of the atelier (S.ink or S.pencil): k units of the sheet for a dm, turned by a, w: the width of its line there
    SI.heldPage.thing(item, k)      (S, part) => ..  the same for A.hand: in the frame of a hand (one long), between its fingers
    SI.heldPage.at({spec, place(x, y, item) -> [X, Y], scale})   the same shapes carried into the frame of a maker with a brush of his own (vase, wall, stone)
-   Used by the codex, the court miniature, silk, hide painting and, through SI.heldWays (media-held.js), by pots and mosaic. Workshops that work from the sitter in the studio (oil, tempera, drawing, prints, stone where he holds something) see the thing itself and need none of this. */
+   Used by the codex, the court miniature, silk, hide painting and pots. Workshops that work from the sitter in the studio (oil, tempera, drawing, prints, stone where he holds something) see the thing itself and need none of this. */
 {
 const A=SI.atelier,clampB=v=>Math.max(0,Math.min(255,Math.round(v)))
 /* a colour of the studio (light) as one on paper */

@@ -1,23 +1,36 @@
 /* The editor as a web site: a folder any static host can serve (GitHub Pages does: .github/workflows/pages.yml).
 
-     node tools/site.cjs [DIR]          (default: dist/site)
+     node tools/site.cjs [DIR] [--plain]          (default: dist/site; --plain: without the opening paintings)
 
    index.html, and beside it the engine, the planner and the small pictures, packed with gzip; the page unpacks them itself. Nothing is asked from any other host.
-   sw.js gives the page the two headers a static host cannot send, without which a browser does not let threads share memory; it is used on computers only and keeps nothing. Without it everything works, only slower. */
-const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib'),B=require('./bundle.cjs')
-const SW=`/* Cross-origin isolation for a static host: the same answers with two more headers, so that threads may share memory. Nothing is kept. */
+   sw.js gives the page the two headers a static host cannot send, without which a browser does not let threads share memory; it is used on computers only and keeps nothing. Without it everything works, only slower.
+   The engine lies there twice: packed, and as a plain script (asset/engine.js, 7 MB, which the host should pack on the way, as GitHub Pages does). Chrome and its kin take the script: what comes from an address of its own they keep compiled from the third visit on.
+   The people the page opens with are painted here (tools/first.cjs) and lie in asset/first, their documents in the page: a visitor sees one of them at once. Where nothing can be painted the site is made without them, and the first painting waits for the engine.
+   Of the engine only what everybody needs comes first; its other parts lie in asset/parts, one by one for whoever needs them, and all in one (rest.gz), which a computer fetches when nothing else is to be done (lib/later.js).
+   The pictures of the choosers lie apart, in asset/thumbs: each is asked for when it comes into view. */
+const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib'),crypto=require('node:crypto'),B=require('./bundle.cjs')
+const SW=`/* Cross-origin isolation for a static host: the same answers with two more headers, so that threads may share memory. Nothing is kept.
+   The engine as a script passes untouched: Chrome keeps a script compiled only when it is the very answer of the network, and a script needs no such headers. */
 self.addEventListener('install',()=>self.skipWaiting())
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))
-self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||q.cache==='only-if-cached'&&q.mode!=='same-origin'||new URL(q.url).origin!==location.origin)return
+self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||q.cache==='only-if-cached'&&q.mode!=='same-origin'||new URL(q.url).origin!==location.origin||/\\/asset\\/engine\\.js$/.test(new URL(q.url).pathname))return
  e.respondWith(fetch(q).then(r=>{if(!r.status)return r;const h=new Headers(r.headers);h.set('Cross-Origin-Opener-Policy','same-origin');h.set('Cross-Origin-Embedder-Policy','require-corp');return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h})}))})
 `
 /* Before anything is loaded: a computer that is not isolated yet gets the worker and starts over, once. */
-const FIRST=`(()=>{const c=navigator.serviceWorker;if(!c||self.crossOriginIsolated||!isSecureContext||matchMedia('(pointer: coarse)').matches||sessionStorage.limnerAlone)return;sessionStorage.limnerAlone=1;window.LIMNER_WAIT=new Promise(go=>{const t=setTimeout(go,4000);c.register('sw.js').then(()=>c.ready).then(()=>{clearTimeout(t);location.reload()},()=>{clearTimeout(t);go()})})})()`
+const FIRST=`(()=>{const c=navigator.serviceWorker;if(!c||self.crossOriginIsolated||!isSecureContext||matchMedia('(pointer: coarse)').matches||sessionStorage.limnerAlone)return;sessionStorage.limnerAlone=1;window.LIMNER_WAIT=new Promise(go=>{let over=false;const on=()=>{over=true;clearTimeout(t);for(const k of T)removeEventListener(k,on,true);go()},t=setTimeout(on,4000),T=['pointerdown','keydown','paste','drop'];/* whoever has touched something already keeps what he did: then without threads, until he comes again */for(const k of T)addEventListener(k,on,true);c.register('sw.js').then(()=>c.ready).then(()=>window.LIMNER_FIRST?.picture.catch(()=>{})).then(()=>{if(!over){over=true;location.reload()}},on)})})()`
+/* Who sits there: the one of last time, if he is one of the opening people and nobody changed him; the same as before the page started over; or any of them. His painting is asked for before anything else. */
+const SEAT=table=>`(()=>{const F=${table};let S={},f;try{S=sessionStorage;const l=!localStorage.getItem('limner-opening')&&localStorage.getItem('limner-last');if(l){const t=JSON.stringify(JSON.parse(l).spec);f=F.find(f=>JSON.stringify(f.doc.spec)===t);if(!f)return}}catch{}f||=F.find(f=>f.id===S.limnerFirst)||F[Math.floor(Math.random()*F.length)];try{S.limnerFirst=f.id}catch{}const q=f.pictures[matchMedia('(pointer: coarse)').matches||navigator.deviceMemory<6?0:1],get=async u=>{const r=await fetch(u);if(!r.ok)throw Error('Could not load '+u);return createImageBitmap(await r.blob())},picture=get(q.sight);picture.catch(()=>{});document.documentElement.classList.add('seated');window.LIMNER_FIRST={id:f.id,name:f.name,doc:f.doc,w:q.w,h:q.h,head:q.head,picture,whole:()=>get(q.whole)}})()`
 const HEAD=v=>`<meta name="description" content="Make a drawn or painted portrait of an invented person of any time and place. Everything is drawn by code, in your browser.">
 <meta property="og:title" content="Limner"><meta property="og:description" content="Portraits of invented people of any time and place, drawn by code in your browser."><meta property="og:image" content="https://blixt.github.io/limner/wall.jpg">
-<script>${FIRST}</script>`
-exports.make=dir=>{const p=B.parts(),names=Object.keys(p.assets);fs.rmSync(dir,{recursive:true,force:true});fs.mkdirSync(path.join(dir,'asset'),{recursive:true})
- for(const n of names)fs.writeFileSync(path.join(dir,'asset',n+'.gz'),zlib.gzipSync(p.assets[n],{level:9}))
- fs.writeFileSync(path.join(dir,'index.html'),B.page(p,{packed:true}).replace('<title>',()=>HEAD(p.version)+'\n<title>'));fs.writeFileSync(path.join(dir,'sw.js'),SW);fs.writeFileSync(path.join(dir,'.nojekyll'),'')
+`
+/* make(dir, {first}): first: what tools/first.cjs painted. */
+exports.make=(dir,{first=[]}={})=>{const p=B.parts({apart:true}),names=Object.keys(p.assets);fs.rmSync(dir,{recursive:true,force:true});fs.mkdirSync(path.join(dir,'asset'),{recursive:true})
+ for(const n of names)if(n!=='thumbs')fs.writeFileSync(path.join(dir,'asset',n+'.gz'),zlib.gzipSync(p.assets[n],{level:9}))
+ fs.writeFileSync(path.join(dir,'asset/engine.js'),p.assets.engine);fs.cpSync(path.join(B.ROOT,'editor/thumbs'),path.join(dir,'asset/thumbs'),{recursive:true,filter:f=>!path.basename(f).startsWith('.')})
+ fs.mkdirSync(path.join(dir,'asset/parts'));/* each says which engine it belongs to: a page that was open while the site was renewed must not mix two */const all=Object.fromEntries(Object.entries(p.later).map(([id,t])=>[id,`/*${B.stampOf(p.later)}*/${t}`]));for(const id in all)fs.writeFileSync(path.join(dir,'asset/parts',id+'.js'),all[id]);fs.writeFileSync(path.join(dir,'asset/parts/rest.gz'),zlib.gzipSync(JSON.stringify(all),{level:9}))
+ if(first.length)fs.mkdirSync(path.join(dir,'asset/first'));const put=(name,b)=>{fs.writeFileSync(path.join(dir,'asset/first',name),b);return`asset/first/${name}?v=${crypto.createHash('sha256').update(b).digest('hex').slice(0,12)}`},table=first.map(({id,name,doc,pictures})=>({id,name,doc,pictures:pictures.map(q=>({w:q.w,h:q.h,head:q.head,sight:put(`${id}-${q.w}.webp`,q.sight),whole:put(`${id}-${q.w}-whole.webp`,q.whole)}))}))
+ fs.writeFileSync(path.join(dir,'index.html'),B.page(p,{packed:true,apart:true}).replace('<title>',()=>`${HEAD(p.version)}\n<script>${table.length?B.safe(SEAT(JSON.stringify(table)))+';\n':''}${FIRST}</script>\n<title>`));fs.writeFileSync(path.join(dir,'sw.js'),SW);fs.writeFileSync(path.join(dir,'.nojekyll'),'')
  const wall=path.join(B.ROOT,'docs/wall.jpg');if(fs.existsSync(wall))fs.copyFileSync(wall,path.join(dir,'wall.jpg'));return dir}
-if(require.main===module){const dir=exports.make(path.resolve(process.argv[2]||path.join(B.ROOT,'dist/site')));let n=0;for(const f of fs.readdirSync(dir,{recursive:true})){const s=fs.statSync(path.join(dir,f));if(s.isFile())n+=s.size}console.log(`${dir}: ${(n/1e6).toFixed(1)} MB`)}
+/* Painted if it can be; said loudly if not, and never old ones instead. */
+exports.build=async(dir,{plain=false,log=console.log}={})=>{let first=[];if(!plain)try{first=await require('./first.cjs').paint({log})}catch(e){log(`${process.env.GITHUB_ACTIONS?'::warning::':''}The opening paintings could not be made, so the first visit waits for the engine: ${e.message.split('\n')[0]}`)}return exports.make(dir,{first})}
+if(require.main===module){const a=process.argv.slice(2),plain=a.includes('--plain');exports.build(path.resolve(a.find(x=>!x.startsWith('--'))||path.join(B.ROOT,'dist/site')),{plain}).then(dir=>{let n=0;for(const f of fs.readdirSync(dir,{recursive:true})){const s=fs.statSync(path.join(dir,f));if(s.isFile())n+=s.size}console.log(`${dir}: ${(n/1e6).toFixed(1)} MB`)}).catch(e=>{console.error(e);process.exit(1)})}

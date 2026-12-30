@@ -1,6 +1,6 @@
 /* The engine in node, without a browser and without waiting for a turn: everything up to the finished sitter (figure, face, clothes, hair, weaving), nothing of the drawing. For tests and for measuring.
 
-     const SI = require('./still.cjs').engine()            the engine of this folder, once per thread (engine(dir): of another folder)
+     const SI = require('./still.cjs').engine()            the engine of this folder, once per thread (engine(dir): of another folder; engine(undefined, {later: true}): only what every sitter needs, the rest when it is asked for, lib/later.js)
      const b = SI.build(SI.faceless(spec))                 as in a page
      still.unlike(still.digest(a), still.digest(b))        the names of everything that differs in two results, to the last bit
      still.ran()                                           milliseconds this thread has really run on a processor
@@ -37,10 +37,10 @@ class Still{constructor(w,h){this.w=w;this.h=h;this.clean()}clean(){this.mark=ne
 /* The graphics card, for recolouring only (paint.js): it remembers what it was asked. */
 const card={from:c=>({w:c.width,h:c.height,mark:new Mark().put(c)}),tex:(w,h)=>({w,h,mark:new Mark()}),pass:(code,{to,in:q={},set={}})=>{to.mark=new Mark().put(code).put(q).put(set)},canvas:t=>{const c=new Still(t.w,t.h);c.mark=new Mark().put(t);return c},free(){}}
 let mine=null
-exports.engine=(dir=path.join(__dirname,'..'))=>{if(mine){if(mine.dir!==dir)throw Error('still: one engine per thread');return mine.SI}globalThis.OffscreenCanvas=Still;const files=require(path.join(dir,'lib/engine-files.cjs')).files();for(const f of files)(0,eval)(fs.readFileSync(path.join(dir,'engine',f),'utf8')+'\n//# sourceURL='+f)
+exports.engine=(dir=path.join(__dirname,'..'),{later}={})=>{if(mine){if(mine.dir!==dir)throw Error('still: one engine per thread');return mine.SI}globalThis.OffscreenCanvas=Still;const E=require(path.join(dir,'lib/engine-files.cjs')),keep=require('./compiled.cjs'),place=path.resolve(dir);if(later){const{start,parts}=E.program(),n=start.findIndex(x=>x[0]==='later.js')+1;keep.run(start.slice(0,n),place+' start');globalThis.SI.later.text=id=>parts[id];globalThis.SI.later.run=(text,id)=>new(require('node:vm').Script)(text,{filename:id}).runInThisContext();keep.run(start.slice(n),place+' later')}else keep.run(E.files().map(f=>[f,fs.readFileSync(path.join(dir,'engine',f),'utf8')]),place)
  const SI=globalThis.SI,b=fs.readFileSync(path.join(dir,'engine/figure.bin'));SI.figure.load(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));Object.assign(SI.gpu,card);mine={dir,SI};return SI}
 /* Several hands for the loops in WebAssembly, as a page has them (SI.quick.hire): await still.hands(3). close() lets the program end. */
-exports.hands=async n=>{const{Worker}=require('node:worker_threads'),SI=exports.engine(mine?.dir),Q=SI.quick(1),{STACK}=SI.quick.parts,from=(Q.x.base()+15)&~15,code="const{workerData:{mod,mem,top},parentPort}=require('node:worker_threads'),x=new WebAssembly.Instance(mod,{env:{memory:mem},m:Math}).exports;x.__stack_pointer.value=top;parentPort.postMessage(1);x.serve()",
+exports.hands=async n=>{const{Worker}=require('node:worker_threads'),SI=exports.engine(mine?.dir),Q=SI.quick(1),{STACK}=SI.quick.parts,from=(Q.x.base()+15)&~15,code="const{workerData:{mod,mem,top},parentPort}=require('node:worker_threads'),x=new WebAssembly.Instance(mod,{env:{memory:mem},m:Math,k:{covered(){}}}).exports;x.__stack_pointer.value=top;parentPort.postMessage(1);x.serve()",
  staff=await Promise.all(Array.from({length:n},(_,i)=>new Promise((ok,no)=>{const w=new Worker(code,{eval:true,workerData:{mod:Q.mod,mem:Q.mem,top:from+(i+1)*STACK}});w.once('message',()=>{w.unref();ok(w)});w.once('error',no)})));Q.x.hire(Q.hands=n);return{n,close:()=>{Q.x.hire(Q.hands=0);return Promise.all(staff.map(w=>w.terminate()))}}}
 exports.Still=Still
 exports.Mark=Mark

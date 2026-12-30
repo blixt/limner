@@ -1,6 +1,6 @@
 # Earth and stone beside real works
 
-What gave our drawings away next to real ones, what was changed, what still does. Numbers after a set are its works in `docs/references/<set>.json`. L and b are lightness and yellowness in Lab, measured on the photographs.
+What gave our drawings away next to real ones, what was changed, what still does. Numbers after a set are its works in `docs/references/<set>.json`. **Since 29 December 2026 no yard has heads of its own any more: the sitter himself is carved (`docs/craft/relief.md`). The tables below tell how the stone, its wear and its light were found; files and functions they name for heads, hair, hats and hands of the yards are gone.** L and b are lightness and yellowness in Lab, measured on the photographs.
 
 ## Eighth round: limestone and sandstone, as one cut would do it
 
@@ -161,7 +161,9 @@ References: `wall_egypt` 1-8 (seven facsimiles made in the tombs, one piece of w
 - Round one and two: grounds from yellow mud wash to grey white, paint worn along the strokes, losses with corners and a rim of gypsum, a plain dark band above.
 - Third round (`media-tomb.js`): the figure is put together from its clearest sides on one square grid, as those painters did. Seated on a chair with lion's feet before a table, on a mat, or standing; a neighbour or a servant; columns with rows of strokes that only look like writing; a base band; losses run through picture and wall alike and spare the face; brush-dry wall in short sweeps.
 - Withheld: the painted figure goes into one flat dark, never the wall.
-- Left: contours swell too evenly; colours lie flat where theirs are laid twice; the offering table is poor in things; the row of strokes repeats itself. Nubia and Mesopotamia still go the old way through the studio.
+- Left: contours swell too evenly; colours lie flat where theirs are laid twice; the offering table is poor in things; the row of strokes repeats itself.
+- Fourth round (`media-walls-nile.js`): the book of figures made everybody an Egyptian in linen and a wig, with red or yellow skin. Now the sitter himself stands on the wall, compared with the oil portraits of the same thirty-six people: own profile, skin, hair, clothes with their figures and jewels, in the flat colour and the even line of the tombs. Better for it too: the eye sits right in the head, and no two faces are the same.
+- Left in the fourth round: from the side a fringe or a veil hides much of a face, more than from the front; a wide collar still rises a little at the throat; no whole figure for anybody but the few the old book fits.
 
 ## earth_wall
 
@@ -169,4 +171,6 @@ References: `earth_wall` 1-3 (Tadrart Acacus twice, a giraffe of the Round Head 
 
 - Critics gave the big heads on rock 1 of 10. Nobody ever painted a portrait there.
 - Third round (`media-rock.js`): small flat figures in action on a real rock face, several together. Each region has its own: southern Africa (thin runners, eland, white and dark red), Sahara (cattle, giraffes), eastern Spain (tiny archers), central India (white stick figures with boxes for bodies), the Americas (long bodies without legs, hands), elsewhere a sandstone shelter. No beasts and no spirits where a living people still owns the pictures. The sitter is among them by dress, hair, size and place, and has no face. So marks of the skin cannot be shown either, and the test leaves this technique out.
-- Left: paint is one tone where theirs has flaked in layers; the same three or four poses return; the rock is one kind of sandstone in different colours. The painted house wall (`clay`) still goes the old way, with a face.
+- Left: paint is one tone where theirs has flaked in layers; the same three or four poses return; the rock is one kind of sandstone in different colours.
+- Fourth round (`media-walls-rock.js`): a tiny red figure without a face is nobody, so the sitter is large again, but not as the big heads of round one, which were a studio picture stained red: masses in earth colours, each thing in the pot nearest to its own, a rubbed edge, a broad line, eyes drawn for a distance. The old scene is left for whoever asks for it by name.
+- Left in the fourth round: it is a portrait in their materials and not in their manner, for they made none; blue and green clothes are told by lightness and a tinge, not by colour.

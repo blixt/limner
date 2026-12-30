@@ -1,0 +1,36 @@
+/* What the drawings (draw.js, media-pencil.js) do per pixel and per stroke without the graphics card. The JavaScript these loops stand in for is still beside them and gives the same numbers to the last bit. Built by tools/build-kernel.cjs. */
+#include <wasm_simd128.h>
+#define EXPORT(n) __attribute__((export_name(n)))
+typedef unsigned char u8;typedef unsigned u32;typedef const float*restrict CF;typedef const u8*restrict CB;
+#define I static inline
+I double root(double v){return __builtin_sqrt(v);}I double mag(double v){return __builtin_fabs(v);}I double mix(double a,double b,double t){return a+(b-a)*t;}
+/* d_zones: what every pixel is (look in draw.js). To: 256 numbers for each kind: the zone of a part of it; 254 hair of the head, 255 hair that may be a brow or a lash. eyes: x y r each. found: x0 y0 x1 y1 of what is there, how many brows and lashes,
+   how many pixels of a bow at the neck (cloth, part 31) and the last row with one. */
+EXPORT("d_zones") void d_zones(CF mask,CB kind,CB part,int w,int h,CB to,const double*restrict eyes,int m,double brow,u8*restrict Z,int*restrict found){int X0=w,Y0=h,X1=0,Y1=0,odd=0,bows=0,low=-1;const v128_t least=wasm_f64x2_splat(.3);for(int y=0;y<h;y++){const float*M=mask+y*w;const u8*K=kind+y*w,*P=part+y*w;u8*z=Z+y*w;int a=-1,b=0;for(int x=0;x<w;x++){
+  if(x+4<=w){const v128_t v=wasm_v128_load(M+x);if(!wasm_v128_any_true(wasm_v128_or(wasm_f64x2_ge(wasm_f64x2_promote_low_f32x4(v),least),wasm_f64x2_ge(wasm_f64x2_promote_low_f32x4(wasm_i32x4_shuffle(v,v,2,3,2,3)),least)))){*(int*)(z+x)=0;x+=3;continue;}}
+  if(M[x]<.3){z[x]=0;continue;}if(a<0)a=x;b=x;const int p=P[x],t=to[K[x]*256+p];if(t<254){z[x]=t;if(p==31&&t==4){bows++;low=y;}continue;}
+  int v=3;if(t==255&&y<brow){v=p==4?5:3;for(int e=0;e<m;e++)if(mag(x-eyes[e*3])<eyes[e*3+2]*1.9&&y>eyes[e*3+1]-eyes[e*3+2]*1.0&&y<eyes[e*3+1]+eyes[e*3+2]*1.3){v=6;break;}if(v!=3)odd++;}z[x]=v;}
+  if(a>=0){if(a<X0)X0=a;if(b>X1)X1=b;if(y<Y0)Y0=y;Y1=y;}}found[0]=X0;found[1]=Y0;found[2]=X1;found[3]=Y1;found[4]=odd;found[5]=bows;found[6]=low;}
+/* d_flow: strokes that run along the locks or round the forms (Tone.flow in media-pencil.js). All it needs lies in one block; out: 76 numbers for a stroke, as Tone.put writes them. Returns how many, or -1 where there is no room for more than `room`; chance: the state of
+   the generator, before and after. */
+typedef struct{double sep,half,len0,len1,thr,over,far,firm,bend,ppm,st,g,sheaf0,sheaf1,tc,ts;double fade[12];
+ int w,h,gc,cw,cn,all,jump,x0,y0,bw,bh,y1,nd,nw,nh,turn,sheaf,lace,above,want,gw,gh,gg,room;int ring[8];
+ const int*cells,*disc,*seam;const u8*Z,*zones,*T,*hands,*stay,*N;const float*tan,*DX,*DY,*q;u8*occ;u32*chance;float*out;}Flow;
+I double rnd(u32*s){const u32 z=*s=*s+0x6D2B79F5u;u32 t=(z^z>>15)*(1|z);t=(t+(t^t>>7)*(61|t))^t;return(t^t>>14)/4294967296.;}
+I int is(const Flow*f,int i){if(f->zones[f->Z[i]]!=1)return 0;if(f->hands&&(f->hands[f->T[i]]==1)!=f->want)return 0;return!f->seam||(i<f->seam[i%f->w])==f->above;}
+I int want(const Flow*f,double x,double y){const int i=x<0?0:(int)x>>1,j=y<0?0:(int)y>>1;return f->N[(j>=f->nh?f->nh-1:j)*f->nw+(i>=f->nw?f->nw-1:i)];}
+typedef struct{double x,y;}Way;
+I Way way(const Flow*f,int i,double x,double y){double a,b;if(f->tan){a=f->tan[i*2];b=f->tan[i*2+1];}else{int c=(int)(x/f->gg),d=(int)(y/f->gg);if(c>=f->gw)c=f->gw-1;if(d>=f->gh)d=f->gh-1;a=f->DX[d*f->gw+c];b=f->DY[d*f->gw+c];}return f->turn?(Way){a*f->tc-b*f->ts,a*f->ts+b*f->tc}:(Way){a,b};}
+EXPORT("d_flow") int d_flow(const Flow*restrict f){enum{PTS=12,HALF=200};static double PX[400],PY[400];double X[PTS+2],Y[PTS+2],Q[PTS+2];u32 z=*f->chance;const int w=f->w,h=f->h,bw=f->bw,size=bw*f->bh;const double ppm=f->ppm,st=f->st,sep=f->sep;int made=0,left=0;double ax=0,ay=0,bx=0,by=0,ar=.5,sd=1;
+ for(int n=0,k=(int)(rnd(&z)*f->all);n<f->all;){double sx,sy,rr;const double rt=rnd(&z);if(f->sheaf&&left>0){left--;const double d=sep*ppm*(.92+.22*rnd(&z))*sd;ax+=bx*d;ay+=by*d;sx=ax;sy=ay;rr=ar+(rnd(&z)-.5)*.3;rr=rr<0?0:rr>1?1:rr;}else{n++;k=(k+f->jump)%f->all;const int c=f->cells[(int)((double)k*f->cn/f->all)];sx=(c%f->cw+rnd(&z))*f->gc;sy=(c/f->cw+rnd(&z))*f->gc;rr=rnd(&z);}
+  const int first=left<=0;left=f->sheaf&&!first?left:0;if(sx<2||sy<2||sx>w-3||sy>h-3)continue;const int i0=(int)sy*w+(int)sx;if(!is(f,i0))continue;{const int i=(int)sx-f->x0,j=(int)sy-f->y0;if(!(i<1||j<1||i>=bw-1||sy>=f->y1-1)&&f->occ[j*bw+i])continue;}
+  if(f->lace){int c=0;for(int a=0;a<8;a++){const int i=i0+f->ring[a];if(i>=0&&i<w*h&&is(f,i))c++;}if(c<3)continue;}const double least=f->thr*255*(.02+.10*rt);{const int v=want(f,sx,sy);if(v<=least||f->q[v]<.02)continue;}
+  const int most=(int)(mix(f->len0,f->len1,rr)*ppm/st/2);int lo=HALF,hi=HALF;PX[HALF]=sx;PY[HALF]=sy;for(int s=1;s>=-1;s-=2){const Way w0=way(f,i0,sx,sy);double x=sx,y=sy,cx=w0.x,cy=w0.y,turn=0;int out=0;const double let=rnd(&z)<f->over?f->far*ppm/st*(.3+.9*rnd(&z)):1;{double l=root(cx*cx+cy*cy)*s;if(!l)l=1;cx/=l;cy/=l;if(!cx&&!cy)cx=s;}const double curl=f->bend*(rnd(&z)-.5);
+   for(int j=1;j<=most+let;j++){x+=cx*st;y+=cy*st;if(x<2||y<2||x>w-3||y>h-3)break;const int i=(int)y*w+(int)x;double a=curl;if(is(f,i)){if(j>most)break;if(want(f,x,y)<least*.8&&j>2)break;const Way t=way(f,i,x,y);if(t.x*t.x+t.y*t.y>.01){double v=(cx*t.y-cy*t.x)/root(t.x*t.x+t.y*t.y);if(cx*t.x+cy*t.y<0)v=-v;v*=.48;turn=.45*turn+.55*(v>.30?.30:v<-.30?-.30:v);a+=turn;}out=0;}else if(++out>let||(f->stay?!f->stay[f->Z[i]]:f->Z[i]==4)&&out>2)break;
+    {const double k=1-a*a*.5,l=cx;cx=cx*k-cy*a;cy=cy*k+l*a;const double m=1.5-.5*(cx*cx+cy*cy);cx*=m;cy*=m;}if(s>0){hi++;PX[hi]=x;PY[hi]=y;}else{lo--;PX[lo]=x;PY[lo]=y;}if(hi-lo>2*HALF-4||hi>398||lo<1)break;}}
+  const int m=hi-lo;if(m*st<1.6*ppm)continue;if(f->sheaf){const int c=(lo+hi)>>1;const double tx=PX[hi]-PX[lo],ty=PY[hi]-PY[lo];double l=root(tx*tx+ty*ty);if(!l)l=1;if(first){left=(int)mix(f->sheaf0,f->sheaf1,rnd(&z));sd=rnd(&z)<.5?-1:1;ar=rr;bx=-ty/l;by=tx/l;ax=sx;ay=sy;}else{const double nx=-ty/l,ny=tx/l,s=nx*bx+ny*by<0?-1:1;bx=nx*s;by=ny*s;}ax=mix(ax,PX[c],.5);ay=mix(ay,PY[c],.5);}
+  for(int j=lo;j<=hi;j++){const int o=((int)PY[j]-f->y0)*bw+(int)PX[j]-f->x0;for(int d=0;d<f->nd;d++){const int p=o+f->disc[d];if(p>=0&&p<size)f->occ[p]=1;}}
+  if(made>=f->room)return-1;const int way1=rnd(&z)<.5;const double k0=.78+.44*rnd(&z);double keep=0;for(int i=1;i<=PTS;i++){const double t=(i-1)/11.,p=way1?lo+t*m:hi-t*m;const int j=hi-1<(int)p?hi-1:(int)p;const double e=p-j,x=PX[j]+(PX[j+1]-PX[j])*e,y=PY[j]+(PY[j+1]-PY[j])*e;double v=f->q[want(f,x,y)];if(!is(f,(int)y*w+(int)x)||v<keep*.6)v=v>keep*.72?v:keep*.72;keep=v;X[i]=x;Y[i]=y;Q[i]=(v>.035?v:.035)*k0*f->fade[i-1];}
+  const double half=f->half*(.8+.4*rnd(&z)),seed=rnd(&z),k=1/ppm;X[0]=2*X[1]-X[2];Y[0]=2*Y[1]-Y[2];Q[0]=Q[1];X[PTS+1]=2*X[PTS]-X[PTS-1];Y[PTS+1]=2*Y[PTS]-Y[PTS-1];Q[PTS+1]=Q[PTS];double len=0;for(int i=1;i<PTS;i++){const double a=X[i+1]-X[i],b=Y[i+1]-Y[i];len+=root(a*a+b*b);}len*=k;float*A=f->out+made++*76;for(int i=0;i<PTS+2;i++){*A++=(float)(X[i]*k);*A++=(float)(Y[i]*k);*A++=(float)half;*A++=(float)Q[i];}
+  const float R[20]={0,(float)(len/(PTS-1)),(float)len,3,(float)seed,1e4f,0,30,1,0,1,0,0,0,0,0,1,0,0,0};for(int i=0;i<20;i++)*A++=R[i];}
+ *f->chance=z;return made;}

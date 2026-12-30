@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path'),ROOT=path.join(__dirname,'../..'),E=path.join(process.env.LIMNER||ROOT,'engine')+'/'
 exports.ROOT=ROOT
 global.SI=undefined
-const code=['base.js','figure.js'].map(f=>fs.readFileSync(E+f,'utf8')).join('\n')
+const code=['base.js','figure.js','figure-body.js'].map(f=>fs.readFileSync(E+f,'utf8')).join('\n')
 const SI=new Function(code.replace(/^\s*(?:var|let|const) SI\s*=/m,'var SI=')+'\nreturn SI')()
 const b=fs.readFileSync(E+'figure.bin');SI.figure.load(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))
 const likeness=require(E+'likeness.js');exports.likeness=likeness;exports.SI=SI

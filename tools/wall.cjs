@@ -19,7 +19,7 @@ exports.make=q=>{const{i,medium,seed,set,...a}=q,L=require('../lib/index.cjs'),i
 if(require.main===module)(async()=>{const[,,out,which]=process.argv,L=require('../lib/index.cjs')
  if(!out)return console.log('node tools/wall.cjs OUT.jpg [0,6,14] | plan')
  if(out==='plan'){for(const q of list){const p=exports.make(q);console.log(q.i,q.place,q.year,q.medium.id||q.medium,'|',p.about.title||'',p.about.refused?'REFUSED':'','|',p.spec.wear.map(w=>w.id.replace(/^[a-z]+_/,'')).join(' '))}return}
- const some=which?which.split(',').map(i=>list[+i]):list,dir=fs.mkdtempSync(path.join(os.tmpdir(),'limner-wall-')),studio=await L.open({pages:3})
+ const some=which?which.split(',').map(i=>list[+i]):list,dir=fs.mkdtempSync(path.join(os.tmpdir(),'limner-wall-')),studio=await L.open({pages:require('../lib/browser.cjs').pagesFor()})
  try{const files=await Promise.all(some.map(async q=>{const f=path.join(dir,q.i+'.webp');fs.writeFileSync(f,(await studio.pictures(exports.make(q).spec,[{type:'webp',size:480}]))[0]);return f}))
   execFileSync('magick',['montage',...files,'-tile',which?files.length+'x1':'16x10','-geometry','240x300+3+3','-background','#15120f','miff:'+dir+'/wall.miff']);execFileSync('magick',[dir+'/wall.miff','-bordercolor','#15120f','-border','3','-interlace','JPEG','-quality','87',path.resolve(out)])
  }finally{await studio.close();fs.rmSync(dir,{recursive:true,force:true})}})().catch(e=>{console.error(e.message);process.exit(1)})

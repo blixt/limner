@@ -55,6 +55,8 @@ Still off: this is the furthest of the five. The dress is plain where the real o
 
 Third round (`media-tesserae.js`): laid as a setter lays it. First the lines, one row of dark stones each; then rows of four to six flat colours that follow the form inwards; face in stones half as large; the ground last, in rows round the figure and then in courses, on floors with a few small sprigs. Glass for walls, tilted so that single stones flash. No veiled woman on gold and no blue or purple mantle: that would be a holy figure.
 
+Fourth round (`media-tesserae-sitter.js`): the pattern book of heads and Roman dress is gone; the same stones, rows and ground now lay the sitter of the studio, with his own features, hair and clothes (`docs/craft/mosaic.md`).
+
 Still off: every row is laid with the same care; the best floors have finer flesh than ours; no gold-and-pearl dress of the court; real floors are uneven and dusty.
 
 ## Painted pottery (41 pictures)

@@ -91,7 +91,7 @@ Pieces with a pattern of their own: `outer_feather_cloak` (`pattern: rows`: the 
 - The illuminated page, the court miniature and every workshop that lays a motif with `S.figured` take the figure of the cloth (`A.sewn.dress`, `coat`): the same lily, as high and as far apart as on the cloth, giving way at the folds.
 - The painted books of Mexico take the mantle of a lord, its colour and its pattern (`A.sewn.mantle`).
 
-- The painters of Ethiopia and of the Copts (`media-antique-2.js`) fill embroidery with flat colours and draw no folds into it.
+- The painters of Ethiopia and of the Copts (`media-tempera_gold-nile.js`) fill embroidery with flat colours and draw no folds into it.
 
 A new cloth gets a line in the table `SPREAD` of `engine/media-atelier-sewn.js`; a new figure (`SI.motif.add`) is known to all of them at once. In a figure, `row` and a `dash` draw a line of pearls or beads, `SI.motif.dye(motif, colours)` says what colour a slot gets; `SI.motif.sawLeaf` is the toothed leaf of the great velvets.
 

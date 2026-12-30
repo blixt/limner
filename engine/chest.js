@@ -1,20 +1,16 @@
-/* The bare chest of a grown person (spec.bare 'chest'; SI.bareChest in compose.js says whose may be bare). Two things nobody needs under clothes:
+/* The bare chest of a grown person (spec.bare 'chest'; SI.bareChest in compose.js says whose may be bare). What nobody needs under clothes (the form of the body itself is in figure-body.js):
 
-     SI.chest.form(P, s, base)   what the base figure leaves out of a trunk: collar bones and the hollows beside them, the furrow between shoulder and chest, the breast bone, ribs of the thin, what the years do. figure.js calls it
-                                 before the sitter is posed. All of it follows body.weight, body.muscle, skin.collar and the age; a woman's is ordinary for her years.
      SI.chest.skin(ctx)          the skin below the neck as a mesh of its own, ctx.trunk. Its colour goes on where the face's ends (y 5.0 on the standard body); its picture is the front of the body as seen from in front, 6.6 dm wide,
-                                 with nipples, hair, freckles, spots and the marks somebody placed there.
+                                 with the navel and the marks somebody placed there. Areolas, moles, spots and freckles: skin-base.js; hair: skin-down.js.
 
-   skin.chestHair 0..1: how much hair grows on the chest; without the word it follows from age and seed (SI.chest.hairOf). Drawn as single short curls in the picture of the skin, never as a rug. */
+   skin.chestHair 0..1: how much hair grows on the chest; without the word it follows from age and seed (SI.chest.hairOf). */
 {
-const {clamp,mix,smooth,linear,normal}=SI,PI=Math.PI,gauss=d=>Math.exp(-d*d)
-// How near a point is to a line of [x, y, strength] points: [distance, strength there, + above it].
-const along=(L,x,y)=>{let best=9,k=0,up=0;for(let i=0;i<L.length-1;i++){const[a,b,s]=L[i],[c,d,t]=L[i+1],ux=c-a,uy=d-b,q=clamp(((x-a)*ux+(y-b)*uy)/(ux*ux+uy*uy)),e=Math.hypot(x-a-ux*q,y-b-uy*q);if(e<best){best=e;k=mix(s,t,q);up=ux*(y-b)-uy*(x-a)>0?1:-1}}return[best,k,up]}
-const BONE=[[.10,5.255,.5],[.24,5.335,1],[.50,5.405,1],[.80,5.455,.95],[1.06,5.535,.85],[1.30,5.60,.45],[1.46,5.60,0]],GROOVE=[[1.02,5.36,.2],[1.20,5.20,1],[1.33,4.98,1],[1.40,4.76,.7],[1.42,4.60,0]],FOLD=[[.14,3.62,0],[.34,3.47,.7],[.70,3.38,1],[1.00,3.46,.9],[1.24,3.80,.4],[1.34,4.10,0]]
+const {clamp,mix,smooth,linear,normal}=SI,PI=Math.PI
 const TRUNK=5.0/* below this the face's own colours end */,X0=-3.3,WIDE=6.6,TOP=5.3,LOW=.7/* as far as anything is seen above the cloth; what lies further down is plain skin */,N=1536,PER=N/WIDE,TALL=Math.ceil((TOP-LOW)*PER)
 /* A part of the figure: the triangles for which keep(lowest y on the standard body) holds. No triangle is cut, so both parts share points along the join, with the same place, slope and colour: no seam. */
-const part=(fig,keep,off)=>{const{p,n,uv,rest:R,idx:I}=fig,at=new Int32Array(R.length/3).fill(-1),of=[],idx=[],out=off&&(i=>off(Math.abs(R[i*3]),R[i*3+1],R[i*3+2]));for(let t=0;t<I.length;t+=3){if(!keep(Math.min(R[I[t]*3+1],R[I[t+1]*3+1],R[I[t+2]*3+1]))||off&&out(I[t])&&out(I[t+1])&&out(I[t+2]))continue;for(let k=0;k<3;k++){const v=I[t+k];if(at[v]<0){at[v]=of.length;of.push(v)}idx.push(at[v])}}
- const take=(a,d)=>{const o=new Float32Array(of.length*d);for(let i=0;i<of.length;i++)for(let k=0;k<d;k++)o[i*d+k]=a[of[i]*d+k];return o};return{p:take(p,3),n:take(n,3),uv:take(uv,2),rest:take(R,3),idx:new Uint32Array(idx)}}
+const part=(fig,keep,off)=>{const{p,n,uv,rest:R,idx:I}=fig,at=new Int32Array(R.length/3).fill(-1),of=new Int32Array(at.length),idx=new Uint32Array(I.length),out=off&&(i=>off(Math.abs(R[i*3]),R[i*3+1],R[i*3+2]));let N=0,m=0
+ for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2];if(!keep(Math.min(R[a*3+1],R[b*3+1],R[c*3+1]))||off&&out(a)&&out(b)&&out(c))continue;if(at[a]<0){at[a]=N;of[N++]=a}if(at[b]<0){at[b]=N;of[N++]=b}if(at[c]<0){at[c]=N;of[N++]=c}idx[m++]=at[a];idx[m++]=at[b];idx[m++]=at[c]}
+ const take=(a,d)=>{const o=new Float32Array(N*d);for(let i=0,j=0;i<N;i++)for(let k=0,q=of[i]*d;k<d;k++)o[j++]=a[q++];return o};return{p:take(p,3),n:take(n,3),uv:take(uv,2),rest:take(R,3),idx:idx.slice(0,m)}}
 // The front of the body as a sheet to draw on: what skin.js asks of an unrolled head.
 const SHEET={trunk:true,uv:(x,y)=>[(x-X0)/WIDE,1-(TOP-y)/WIDE],wide:()=>1}
 // The hand that draws on that sheet: r its chances, told: a list of what it sets down (marks.js).
@@ -38,23 +34,13 @@ SI.chest={
  paint(ctx,q){const{spec}=ctx,G=q.ground,base=linear(spec.skin?.col||'#d8a98e'),c=new OffscreenCanvas(N,TALL),x=c.getContext('2d',{willReadFrequently:true}),g8=Math.round(255*SI.toSRGB(G)),r=ctx.rnd('chest'),px=(a,y)=>[(a-X0)*PER,(TOP-y)*PER],css=(rgb,a)=>`rgba(${rgb.map(v=>Math.round(255*SI.toSRGB(clamp(v)))).join()},${a})`,ink=(col,a)=>css(col.map((v,i)=>G*v/base[i]),a),dark=smooth(.30,.05,base[1]);x.fillStyle=`rgb(${g8},${g8},${g8})`;x.fillRect(0,0,N,TALL);x.lineCap='round'
   const{dot,line}=handOf(x,r,px,G)
   x.globalCompositeOperation='multiply'
-  // Nipples: a small round place in a deeper tone of the same skin, soft at its edge.
-  const tone=[mix(.86,.72,dark),mix(.68,.66,dark),mix(.64,.66,dark)];for(const e of[1,-1]){const X=.80*e+(r()-.5)*.02,Y=3.80+(r()-.5)*.02,R=.120*(.9+.25*r());for(let i=0;i<4;i++)dot(X,Y,R*(1.05-.10*i),tone.map(v=>Math.round(255*SI.toSRGB(v))).join(),.24,.45);dot(X,Y,.040,tone.map(v=>Math.round(255*SI.toSRGB(v*.86))).join(),.45,.7)}
+  const tone=[mix(.86,.72,dark),mix(.68,.66,dark),mix(.64,.66,dark)]
   /* The navel lies in its own shade; skin that is stretched over a belly or bent under a breast keeps a darker line there. */
-  {const w=clamp(spec.body?.weight??.5,0,1.3),fat=ctx.female?.35:clamp((w-.42)*1.5+.35*smooth(45,82,ctx.age)),T=tone.map(v=>Math.round(255*SI.toSRGB(v*mix(.80,.66,dark)))).join(),a=.11*fat+.055;for(let i=0;i<9;i++){const t=i/4-1;dot(t*a*.62,1.895-.022*fat*(1-t*t),mix(.052,.036,fat)*(1-.35*t*t),T,.42,.75)}}
-  // Freckles on shoulders and upper chest, the spots of age, a few faint moles that everybody has.
-  if(q.freckles>.25){const N=Math.round(900*(q.freckles-.2)*(spec.skin?.freckleAt==='all'?1.6:1));for(let i=0;i<N;i++){const e=r()<.5?-1:1,a=e*(r()<.6?1.35+normal(r)*.42:.5+normal(r)*.35),y=5.05-Math.abs(normal(r))*.55-Math.max(0,Math.abs(a)-1.4)*.5;dot(a,y,.008+.013*r()*r(),'186,120,78',.12+.30*r()*q.freckles,.7)}}
-  {const N=Math.round(q.spots*22);for(let i=0;i<N;i++){const a=(r()*2-1)*1.5,y=5.1-r()*1.0,R=.012+.024*r()*r();for(let k=0;k<3;k++)dot(a+R*(r()-.5),y+R*(r()-.5),R*(.5+.6*r()),'190,142,106',.08+.10*r(),.8)}}
-  for(let i=Math.floor(r()*5);i>0;i--)dot((r()*2-1)*1.5,3.2+r()*1.7,.010+.008*r(),'124,82,64',.38+.2*r(),.6)
-  // Hair: single curls, thickest along the breast bone and round the nipples, a thin line down to the navel. They all start growing downwards and turn towards the middle.
-  const h=this.hairOf(ctx);if(h>.02){const grey=linear('#c2bcb0'),gr=clamp((spec.hair?.grey||0)*.8+.35*q.late),coil=spec.hair?.coil||0,count=Math.round(4200*Math.pow(h,1.3)),wide=mix(.16,.62,h);x.globalCompositeOperation='source-over'
-   for(let i=0;i<count;i++){const z=r(),e=r()<.5?-1:1;let a,y;if(z<.52){a=normal(r)*wide*.55;y=4.28+normal(r)*mix(.30,.42,h)}else if(z<.86){a=e*(.62+normal(r)*wide*.55);y=3.98+normal(r)*mix(.20,.36,h)}else{a=normal(r)*.10;y=3.7-r()*1.7}if(y>5.0||Math.abs(a)>1.3||r()>smooth(5.0,4.55,y)*smooth(1.3,1.0,Math.abs(a)))continue
-    const L=mix(.055,.125,r())*mix(1,.7,coil),turn=(r()<.5?-1:1)*mix(1.6,6.0,coil)*(.4+r()),way=-PI/2-clamp(a/.5,-1,1)*.75+(r()-.5)*1.5,P=[];let X=a,Y=y,w=way;for(let k=0;k<5;k++){P.push([X,Y]);X+=Math.cos(w)*L/4;Y+=Math.sin(w)*L/4;w+=turn/4}
-    const white=r()<gr,col=(white?grey:q.beardCol).map((v,k)=>mix(base[k],v*(.8+.5*r()),white?.55:.72));line(P,.0040+.0020*r(),css(col.map((v,k)=>G*v/base[k]),1).slice(5,-3),mix(.26,.52,r()))}}
+  {const w=clamp(spec.body?.weight??.5,0,1.3),fat=clamp((w-.55)*1.5+.35*smooth(45,82,ctx.age)),T=tone.map(v=>Math.round(255*SI.toSRGB(v*mix(.80,.66,dark)))).join(),a=.11*fat+.055;for(let i=0;i<9;i++){const t=i/4-1;dot(t*a*.62,1.895-.022*fat*(1-t*t),mix(.052,.036,fat)*(1-.35*t*t),T,.42,.75)}}
   x.globalCompositeOperation='multiply';SI.skinwork?.over(ctx,SHEET,q,{x,n:N,per:PER,px,line,dot,ground:G});c.marks={s:SHEET,q,chosen:[],size:N,tall:TALL,x0:X0,wide:WIDE,top:TOP,deep:TALL/PER,kit:(x,told)=>handOf(x,ctx.rnd('chest again'),px,G,told)};return c},
  /* The few lines a hand draws on a chest where a face would get its features: collar bones, the edge of the chest muscle, the breast bone, nipples, and where the arm lies on the trunk. For media that hold a form by lines, not by shade.
     B: the drawn pictures of the sitter. Returns [{p:[x,y,..] in pixels, w 0..1 how heavy, name}], only what can be seen; nothing for a chest that is covered. */
- lines(B){const ctx=B.ctx;if(!ctx?.trunk)return[];if(B.chestLines)return B.chestLines;const{w,h,rest:R,kind,mask}=B,K=B.KIND.skin,C=.05,GW=112,GH=100,Y0=.75/* down to the cloth at the waist */,X=new Float32Array(GW*GH),Y=new Float32Array(GW*GH),T=new Uint16Array(GW*GH),veil=B.veil,arms=[[],[]],b=ctx.spec.body||{},her=ctx.female,m=her?.2:clamp(b.muscle??.5),fat=her?.4:clamp(b.weight??.5),out=[]
+ lines(B){const ctx=B.ctx;if(!ctx?.trunk)return[];if(B.chestLines)return B.chestLines;const{w,h,rest:R,kind,mask}=B,K=B.KIND.skin,C=.05,GW=112,GH=100,Y0=.75/* down to the cloth at the waist */,X=new Float32Array(GW*GH),Y=new Float32Array(GW*GH),T=new Uint16Array(GW*GH),veil=B.veil,arms=[[],[]],b=ctx.spec.body||{},her=ctx.female,m=clamp(b.muscle??.5)*(her?.6:1),fat=clamp(b.weight??.5),out=[]
   for(let y=0;y<h;y++)for(let x=1,i=y*w+1;x<w;x++,i++){if(kind[i]!==K||mask[i]<.5)continue;const o=i*3,b=R[o+1];if(b>5.75||b<Y0-.05)continue;if(veil&&veil[i]>.55)continue;const a=R[o],g=Math.floor((a+2.8)/C),j=Math.floor((b-Y0)/C);if(g>=0&&g<GW&&j>=0&&j<GH&&T[j*GW+g]<60000){const q=j*GW+g;X[q]+=x;Y[q]+=y;T[q]++}
    if(b<5.0&&kind[i-1]===K&&mask[i-1]>.5&&Math.hypot(R[o]-R[o-3],b-R[o-2])>.30){const e=a+R[o-3]>0?1:0,L=arms[e];if(L.length&&L[L.length-1]===y)L[L.length-2]=x;else L.push(x,y)}}
   const at=(x,y)=>{const g=Math.floor((x+2.8)/C),j=Math.floor((y-Y0)/C);let a=0,b=0,n=0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){const q=(j+v)*GW+g+u;if(g+u<0||g+u>=GW||j+v<0||j+v>=GH||!T[q])continue;const k=(u||v?1:3)/T[q];a+=X[q]*k;b+=Y[q]*k;n+=u||v?1:3}return n>=7?[a/n,b/n]:null},even=(P,k=5)=>{for(let t=0;t<k;t++){const Q=P.slice();for(let i=2;i<P.length-2;i++)P[i]=(Q[i-2]+2*Q[i]+Q[i+2])/4}return P}
@@ -63,17 +49,6 @@ SI.chest={
   if(!her)draw('middle',[[0,4.75],[.01,4.4],[0,4.0],[.01,3.62]],.22+.25*m*(1-.5*fat));
   if(ctx.trunk.limb){/* the belly: its middle line, the navel, and the line from the hip bone inwards */draw('navel',[[-.10,1.96],[-.04,1.85],[.04,1.85],[.10,1.95]],.55,14);if(!her&&fat<.75)draw('belly',[[.01,3.1],[0,2.7],[.01,2.35],[0,2.12]],.14+.22*m*(1-fat));for(const e of[1,-1])draw('hip',[[1.30*e,1.62],[1.08*e,1.24],[.84*e,.96]],.22+.25*m)}
   for(const L of arms){let run=[];const put=()=>{if(run.length>=h*.05)out.push({name:'arm',w:1,p:even(run,14).filter((v,i)=>(i>>1)%3===0)});run=[]};for(let i=0;i<L.length;i+=2){const n=run.length;if(n&&(L[i+1]-run[n-1]>5||Math.abs(L[i]-run[n-2])>7+2*(L[i+1]-run[n-1])))put();run.push(L[i],L[i+1])}put()}
-  return B.chestLines=out},
- form(P,Q,R,s,[fx,fy,fz]){const her=s.female>.5,w=her?.5:clamp(s.weight??.5,-.1,1.3),lean=clamp(1.05-1.15*w,0,1.1),m=her?.2:clamp(s.muscle??.5),old=smooth(45,82,s.age),bone=clamp((her?0:s.skin?.collar??0)*.7+(her?.36:.46)+.62*lean+.20*old-.12*m,.16,1.25),groove=(.45+.75*m)*(.55+.55*lean),fold=her?0:Math.max(.42,smooth(.35,1,m)*.6+smooth(.75,1.2,w)*.8)/* the lower edge of the breast muscle is seen on every grown man */,thin=smooth(.36,.02,w)*(1-.4*m),thin2=clamp(.95-1.15*w)*mix(1,.55,her?1:0),cut=clamp((m-.30)*1.5)*smooth(.78,.30,w),fat=clamp((w-.42)*1.5+.35*old)
-  for(let o=0;o<R.length;o+=3){const x=Math.abs(R[o]),y=R[o+1],z0=R[o+2];if(y>6.0||y<.9||x>1.75||y<2.4&&x>1.34)continue;const front=smooth(-.05,.45,Q[o]*fx+Q[o+1]*(fy+(y>5?.35:0))+Q[o+2]*fz);if(front<=0)continue;let d=0
-   if(y>4.7){const[e,k,up]=along(BONE,x,y);d+=k*bone*(.062*gauss(e/.085)-(up>0?.060*gauss((e-.19)/.13)*smooth(.1,.35,x):.030*gauss((e-.20)/.15)*smooth(.2,.6,x)))}
-   if(y>4.3&&x>.8){const[e,k]=along(GROOVE,x,y);d-=k*groove*.050*gauss(e/.11);/* the round of the shoulder outside it, the breast muscle inside */d+=groove*(.030*gauss(Math.hypot((x-1.60)/.24,(y-4.98)/.42))+(her?0:.026)*gauss(Math.hypot((x-.98)/.34,(y-4.72)/.36)))}
-   if(!her)d-=(.026+.030*m*lean)*gauss(x/.10)*smooth(3.2,3.7,y)*smooth(5.15,4.8,y);d-=.030*bone*gauss(Math.hypot(x/.09,(y-5.27)/.09))
-   if(fold>0&&y<4.4){const[e,k,up]=along(FOLD,x,y);d-=k*fold*.050*gauss(e/.10)*(up<0?.8:1)}
-   if(thin>0&&x>.35&&y<4.3){const h=y+.28*(x-.4)-.10*Math.sin(x*1.5);d+=thin*.020*Math.sin(h*2*PI/.42)*smooth(.35,.7,x)*smooth(1.55,1.35,x)*smooth(4.2,3.7,y)}
-   /* The belly: the arch of the ribs, the groove down the middle and the cross lines of the straight muscle on who is lean and strong; the navel on everybody, a pit in the thin and a deep slit with a fold over it in the heavy. */
-   if(y<3.7&&z0>.2){const L=y<3.55&&x<1.0?(x-.10)*.95-(3.52-y):9;if(L<9&&thin2>.02)d+=thin2*(.034*gauss(L/.085)-.030*gauss((L+.17)/.12))*smooth(.06,.22,x)*smooth(1.0,.75,x);if(!her&&cut>.02&&y<3.35)d-=cut*(.040*gauss(x/.055)*smooth(1.55,2.0,y)+.034*gauss((x-.60)/.075)*smooth(1.55,1.95,y)/* nothing under a belt: what hangs there is measured on him */*smooth(3.1,2.7,y)+.022*(gauss((y-2.98+.12*x)/.055)+gauss((y-2.52+.06*x)/.055)+.7*gauss((y-2.08)/.055))*smooth(.62,.48,x));const u=x/mix(.080,.155,fat),v=(y-1.90)/mix(.090,.060,fat);d-=mix(.075,.13,fat)*gauss(Math.hypot(u,v))-mix(.012,.040,fat)*gauss(Math.hypot(x/.17,(y-1.90-mix(.12,.10,fat))/.055))}
-   if(her)d-=.040*gauss(Math.hypot(x-.80,y-3.80)/.055)+.055*gauss(Math.hypot((x-.80)/.42,(y-3.80)/.40))*(1-old)+.05*old*gauss(Math.hypot((x-.80)/.40,(y-4.15)/.30))
-   if(!d)continue;d*=front;P[o]+=Q[o]*d;P[o+1]+=Q[o+1]*d;P[o+2]+=Q[o+2]*d}}
+  return B.chestLines=out}
 }
 }

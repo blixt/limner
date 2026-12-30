@@ -8,14 +8,25 @@ typedef unsigned char u8;typedef v128_t V;typedef float*restrict F;typedef const
 MATH(exp) double m_exp(double);MATH(cos) double m_cos(double);MATH(sin) double m_sin(double);MATH(log) double m_log(double);MATH(pow) double m_pow(double,double);MATH(atan2) double m_atan2(double,double);MATH(tanh) double m_tanh(double);
 extern u8 __heap_base;
 EXPORT("base") int base(void){return (int)&__heap_base;}
-/* The hands (threads.h). turn counts the jobs, and is what the others sleep on; next: the piece nobody has taken yet; busy: how many others are at it; job: a job is not over before the last of them is ready, and until then a share() inside it is done by whoever asks. */
-static struct{_Atomic int turn,next,open,busy,job;int end,step,hands;Work f;}J;
+/* The hands (threads.h). turn counts the calls, and is what the others sleep on; asleep: how many do; next: the piece nobody has taken yet; busy: how many others are at it; job: a job is not over before the last of them is ready, and until then a share() inside it is done by whoever asks; strips: the job is one of strips(). */
+static struct{_Atomic int turn,next,open,busy,job,asleep;int end,step,hands,strips;Work f;}J;
 void*_NSConcreteStackBlock[32],*_NSConcreteGlobalBlock[32];/* what the compiler wants of a block; nobody looks at it */
 #define SEQ __ATOMIC_SEQ_CST
 static void take(void){for(;;){const int a=__c11_atomic_fetch_add(&J.next,J.step,SEQ);if(a>=J.end)return;const int b=a+J.step;J.f(a,b<J.end?b:J.end);}}
-EXPORT("serve") void serve(void){int seen=0;for(;;){const int t=J.turn;if(t==seen){__builtin_wasm_memory_atomic_wait32((int*)&J.turn,seen,-1);continue;}seen=t;__c11_atomic_fetch_add(&J.busy,1,SEQ);if(J.open)take();__c11_atomic_fetch_sub(&J.busy,1,SEQ);}}
+EXPORT("serve") void serve(void){int seen=0;for(;;){const int t=J.turn;if(t==seen){__c11_atomic_fetch_add(&J.asleep,1,SEQ);__builtin_wasm_memory_atomic_wait32((int*)&J.turn,seen,-1);__c11_atomic_fetch_sub(&J.asleep,1,SEQ);continue;}seen=t;__c11_atomic_fetch_add(&J.busy,1,SEQ);if(J.open){if(J.strips)J.f(0,1);else take();}__c11_atomic_fetch_sub(&J.busy,1,SEQ);}}
 EXPORT("hire") void hire(int n){J.hands=n;}int hands(void){return J.hands;}
-void share(int n,int step,Work f){if(step<1)step=1;if(!J.hands||n<=step||J.job){if(n>0)f(0,n);return;}J.job=1;J.end=n;J.step=step;J.f=f;J.next=0;J.open=1;J.turn++;__builtin_wasm_memory_atomic_notify((int*)&J.turn,J.hands);take();J.open=0;while(J.busy);J.job=0;}
+void share(int n,int step,Work f){if(step<1)step=1;if(!J.hands||n<=step||J.job){if(n>0)f(0,n);return;}J.job=1;J.end=n;J.step=step;J.f=f;J.next=0;J.open=1;J.turn++;if(J.asleep)__builtin_wasm_memory_atomic_notify((int*)&J.turn,J.hands);take();J.open=0;while(J.busy);J.job=0;}
+/* held: who has the strip in hand; first: the first one that is not finished. Nobody waits for a piece that another has in hand: he looks for something else, and a helper who finds nothing for some 20 microseconds goes back to serve() and sleeps, until
+   somebody has finished a piece that opens the next strip and calls one. So a thread that the system has put aside (a full computer) holds up only what depends on its own piece, and costs nobody processor time. He who shared the work out stays to the end, for the
+   first thread of a page may not sleep. */
+void strips(int n,int m,_Atomic int*done,May may,Piece f){if(!J.hands||J.job){for(int k=0;k<n;k++)for(int j=0;j<m;j++)f(k,j);return;}
+ _Atomic int*const held=done+n,*const first=held+n;for(int k=0;k<=2*n;k++)done[k]=0;
+ J.f=^(int from,int to){volatile u8 here=0;const int helper=(int)&here>=(int)&__heap_base;/* the stacks of the helpers lie above everything else (quick.js: hire) */
+  for(int idle=0;;){int did=0;for(int k=*first;k<n&&!did;k++){int j=done[k];if(j>=m){int e=k;__c11_atomic_compare_exchange_strong(first,&e,k+1,SEQ,SEQ);continue;}
+    if(!may(k,j)){if(!j)break;continue;}int none=0;if(held[k]||!__c11_atomic_compare_exchange_strong(held+k,&none,1,SEQ,SEQ))continue;
+    for(j=done[k];j<m&&may(k,j);did=1){f(k,j);done[k]=++j;if(J.asleep&&k+1<n&&!held[k+1]&&done[k+1]<m&&may(k+1,done[k+1])){J.turn++;__builtin_wasm_memory_atomic_notify((int*)&J.turn,1);}}held[k]=0;}
+   if(*first>=n)return;if(did)idle=0;else if(helper&&++idle>500)return;}};
+ J.job=1;J.strips=1;J.open=1;J.turn++;if(J.asleep)__builtin_wasm_memory_atomic_notify((int*)&J.turn,J.hands);J.f(0,1);J.open=0;while(J.busy);J.strips=0;J.job=0;}
 static inline double root(double v){return __builtin_sqrt(v);}static inline double mag(double v){return __builtin_fabs(v);}static inline double fl(double v){return __builtin_floor(v);}static inline double ce(double v){return __builtin_ceil(v);}
 static inline double lo2(double a,double b){return a<b?a:b;}static inline double hi2(double a,double b){return a>b?a:b;}static inline int imin(int a,int b){return a<b?a:b;}static inline int imax(int a,int b){return a>b?a:b;}
 static inline double clamp(double v,double a,double b){return v<a?a:v>b?b:v;}static inline double c01(double v){return v<0?0:v>1?1:v;}
@@ -203,10 +214,6 @@ EXPORT("press") void press(F f,F best,F t,int n,const double*restrict Q,int M,do
  const int big=(double)(x1-x0)*(y1-y0)>3e4;share(y1-y0+1,big?imax(8,(y1-y0)/12):1<<30,^(int from,int to){const int Y0=y0+from,Y1=y0+to-1;for(int k=0;k<M;k++){const double ax=Q[k*2],ay=Q[k*2+1],bx=Q[k*2+2],by=Q[k*2+3],ex=(bx-ax)*kx,ey=(by-ay)*ky;double L=ex*ex+ey*ey;if(!(L!=0))L=1e-9;const int j0=(int)hi2(Y0,fl(lo2(ay,by)-ry)),j1=(int)lo2(Y1,ce(hi2(ay,by)+ry)),i0=(int)hi2(x0,fl(lo2(ax,bx)-rx)),i1=(int)lo2(x1,ce(hi2(ax,bx)+rx));
   for(int j=j0;j<=j1;j++){float*B=best+j*n,*T=t+j*n;const double py=(j-ay)*ky;for(int i=i0;i<=i1;i++){const double px=(i-ax)*kx,h=c01((px*ex+py*ey)/L),u=px-ex*h,v=py-ey*h,b=mag(B[i]);if((u*u+v*v)*.999999>b*b)continue;const double d=hypot2(u,v);if(d<b){const double q=ex*py-ey*px>=0?d:-d;B[i]=(float)(q!=0?q:1e-6);T[i]=(float)((k+h)/M);}}}}
  const double pa=mag(puff),ps=puff<0?-1:1;for(int j=Y0;j<=Y1;j++)for(int i=x0;i<=x1;i++){const int o=j*n+i;const double d=best[o];if(d==9)continue;best[o]=9;const double q=t[o],a=smooth(0,e0,q)*smooth(1,1-e1,q);if(a==0)continue;const double e=a*(1-rough*(.5+.5*m_sin(q*9+ph)*m_cos(q*5.3+ph*.7)));if(e<=0)continue;double h=-gauss(d/width);if(puff!=0){const double g=d*ps/width;h+=pa*gauss((g-1.9)/1.15);}f[o]=(float)(f[o]+h*depth*e);}});}
-/* relit: light and shade of the folds of a face on its paint D (n x n, from above down). f: fine folds, b: broad ones (B x B); hot: which of the HOT x HOT tiles have any. c: KX, KS of every column. H, at, part: room. */
-EXPORT("relit") void relit(u8*restrict D,CF f,CF b,int n,int B,const u8*restrict hot,int HOT,const double*restrict KX,const double*restrict KS,double dy,F H,int*restrict at,double*restrict part){const int T=n/HOT;for(int i=0;i<n;i++){const double u=lo2(B-1.01,(double)i*B/n);at[i]=(int)u;part[i]=u-at[i];}
- share(HOT,2,^(int J0,int J1){for(int J=J0;J<J1;J++)for(int I=0;I<HOT;I++)if(hot[J*HOT+I])for(int j=J*T;j<J*T+T;j++){const int y=at[j]*B;const double g=part[j];for(int i=I*T,o=j*n+i;i<I*T+T;i++,o++){const double e=part[i];const int q=y+at[i];const double b0=b[q],b1=b[q+1],b2=b[q+B],b3=b[q+B+1],z=(b0!=0||b1!=0||b2!=0||b3!=0)?(b0*(1-e)+b1*e)*(1-g)+(b2*(1-e)+b3*e)*g:0;H[o]=(float)(f[o]+z);}}});
- share(HOT,1,^(int J0,int J1){for(int J=J0;J<J1;J++)for(int I=0;I<HOT;I++)if(hot[J*HOT+I])for(int j=imax(1,J*T);j<imin(n-1,J*T+T);j++)for(int i=imax(1,I*T),o=j*n+i;i<imin(n-1,I*T+T);i++,o++){const double h=H[o],hx=(double)H[o+1]-H[o-1],hy=(double)H[o+n]-H[o-n];if(h==0&&hx==0&&hy==0)continue;double s=-(hx*KX[i]+hy*dy)*KS[i]*.82;s=s<0?-.42*m_tanh(-s/.42):.20*m_tanh(s/.20);const double cv=h<0?-h/(.009-h):0,r=1+s*.86-.25*cv,g=1+s-.36*cv,e=1+s*1.03-.37*cv;u8*p=D+((n-1-j)*n+i)*4;p[0]=u8c(p[0]*m_pow(r,.44));p[1]=u8c(p[1]*m_pow(g,.44));p[2]=u8c(p[2]*m_pow(e,.44));}});}
 /* bump: a height field as grey, +-range. */
 EXPORT("bump") void bump_(CF f,unsigned*restrict D,int n,const u8*restrict hot,int HOT,double range){const int T=n/HOT;for(int i=0;i<n*n;i++)D[i]=0xff808080u;for(int J=0;J<HOT;J++)for(int I=0;I<HOT;I++)if(hot[J*HOT+I])for(int j=J*T;j<J*T+T;j++){unsigned*row=D+(n-1-j)*n;for(int i=I*T,o=j*n+i;i<I*T+T;i++,o++)if(f[o]!=0){const unsigned v=(unsigned)clamp(round5(128+f[o]/range*127),0,255);row[i]=0xff000000u|v<<16|v<<8|v;}}}
 
@@ -256,80 +263,44 @@ EXPORT("aired") void aired(F f,int X,int Y,int Z,int J,double least,u8*restrict 
 #undef TO
 
 // ---------------------------------------------------------------- pose.js
-/* nearest: for each of m questions (x y z, direction, which sort not) the point of the skin that lies nearest and looks the same way, or -1. start, of: the points in their cells (A x B x C, .27 wide, from l). */
-EXPORT("nearest") void nearest(CF p,CF n,const u8*restrict sort,CN start,CN of,int A,int B,int C,double lx,double ly,double lz,const double*restrict Q,int m,N_ out){share(m,64,^(int from,int to){const double W=.27;const double*q=Q+from*7;for(int e=from;e<to;e++,q+=7){const double x=q[0],y=q[1],z=q[2],nx=q[3],ny=q[4],nz=q[5];const int no=(int)q[6],a=(int)fl((x-lx)/W),b=(int)fl((y-ly)/W),c=(int)fl((z-lz)/W),off=imax(0,imax(imax(-a,a-A+1),imax(imax(-b,b-B+1),imax(-c,c-C+1))));double best=1e9,far=1e18;int at=-1;
- for(int r=off;r<off+11;r++){if(at>=0&&(r-1)*W>best)break;for(int k=imax(-r,-c);k<=r&&c+k<C;k++)for(int j=imax(-r,-b);j<=r&&b+j<B;j++){const int edge=k==-r||k==r||j==-r||j==r;for(int i=-r;i<=r;i+=edge||!r?1:2*r){if(a+i<0||a+i>=A)continue;const int l=a+i+A*(b+j+B*(c+k));for(int u=start[l];u<start[l+1];u++){const int g=of[u];if(sort[g]==no)continue;const float*P=p+g*3,*N=n+g*3;const double dx=x-P[0],dy=y-P[1],dz=z-P[2],s=dx*dx+dy*dy+dz*dz;if(s>far)continue;const double v=root(s)+.45*(1-(nx*N[0]+ny*N[1]+nz*N[2]));if(v<best){best=v;at=g;far=(best+1e-4)*(best+1e-4);}}}}}out[e]=at;}});}
+/* nearest: for each of m questions (x y z, direction, which sort not) the point of the skin that lies nearest and looks the same way, or -1. start, of: the points in their cells (A x B x C, .27 wide, from l). room: 7 numbers for every point of the net, and 21 more.
+   One question lies beside the last one, so the answer to that says how near it has to be: then only the rows of cells that come so near are looked through, four points at a time in floats, and whoever may be nearer is asked again in doubles. Without such an answer (the first
+   question, or nothing within a hand's breadth) it goes in rings round the place. Of two equally near ones that of the inner ring counts, then the one that comes first in the cells: both ways find the same point. */
+EXPORT("nearest") void nearest(CF p,CF n,const u8*restrict sort,CN start,CN of,int A,int B,int C,double lx,double ly,double lz,const double*restrict Q,int m,N_ out,F room){const double W=.27;const int all=start[A*B*C],each=all+3;int*const S4=(int*)(room+each*6);
+ for(int u=0;u<each;u++){const int g=u<all?of[u]:-1;for(int c=0;c<3;c++){room[each*c+u]=g<0?1e9f:p[g*3+c];room[each*(c+3)+u]=g<0?0:n[g*3+c];}S4[u]=g<0?0:sort[g];}
+ share(m,64,^(int from,int to){const double*q=Q+from*7;int had[4]={-1,-1,-1,-1};/* one for each sort that is not asked for */for(int e=from;e<to;e++,q+=7){const double x=q[0],y=q[1],z=q[2],nx=q[3],ny=q[4],nz=q[5],X=x-lx,Y=y-ly,Z=z-lz;const int no=(int)q[6],a=(int)fl(X/W),b=(int)fl(Y/W),c=(int)fl(Z/W),last=had[no&3];double best=1e9,far=1e18;int at=-1;
+#define FF wasm_f32x4_splat
+#define FP wasm_f32x4_add
+#define FS wasm_f32x4_sub
+#define FM wasm_f32x4_mul
+#define APART(g) const float*P=p+(g)*3,*N=n+(g)*3;const double dx=x-P[0],dy=y-P[1],dz=z-P[2],s=dx*dx+dy*dy+dz*dz;
+#define UNLIKE (root(s)+.45*(1-(nx*N[0]+ny*N[1]+nz*N[2])))
+#define NEARER(v) {best=v;far=(best+1e-4)*(best+1e-4);}
+ if(last>=0&&sort[of[last]]!=no){APART(of[last])const double v=UNLIKE;if(v<2.5){NEARER(v)at=last;}}
+ if(at>=0){const V x4=FF(x),y4=FF(y),z4=FF(z),a4=FF(nx),b4=FF(ny),c4=FF(nz),no4=wasm_i32x4_splat(no);
+#define GAP(i,a,X) ((i)>0?((a)+(i))*W-(X):(i)<0?(X)-((a)+(i)+1)*W:0)
+#define RING(u) ({const float*P=p+of[u]*3;imax(imax(__builtin_abs((int)fl((P[0]-lx)/W)-a),__builtin_abs((int)fl((P[1]-ly)/W)-b)),__builtin_abs((int)fl((P[2]-lz)/W)-c));})
+  for(int k_=0,more=1;more;k_++){more=0;for(int k=k_;k>=-k_;k-=k_?2*k_:1){const double gz=GAP(k,c,Z),z2=gz*gz;if(z2>far)continue;more=1;if(c+k<0||c+k>=C)continue;
+   for(int j_=0,on=1;on;j_++){on=0;for(int j=j_;j>=-j_;j-=j_?2*j_:1){const double gy=GAP(j,b,Y),y2=z2+gy*gy;if(y2>far)continue;on=1;if(b+j<0||b+j>=B)continue;const int l=A*(b+j+B*(c+k));if(start[l]==start[l+A])continue;const double w=root(far-y2);const int i0=imax(0,(int)fl((X-w)*(1/W))),i1=imin(A-1,(int)fl((X+w)*(1/W)));if(i1<i0)continue;const int end=start[l+i1+1];
+    for(int u=start[l+i0];u<end;u+=4){const float*o=room+u;const V dx=FS(wasm_v128_load(o),x4),dy=FS(wasm_v128_load(o+each),y4),dz=FS(wasm_v128_load(o+each*2),z4),d=FP(FP(FM(wasm_v128_load(o+each*3),a4),FM(wasm_v128_load(o+each*4),b4)),FM(wasm_v128_load(o+each*5),c4)),
+      v4=FP(wasm_f32x4_sqrt(FP(FP(FM(dx,dx),FM(dy,dy)),FM(dz,dz))),FM(FF(.45f),FS(FF(1),d)));int may=wasm_i32x4_bitmask(wasm_v128_and(wasm_f32x4_lt(v4,FF(best+2e-4)),wasm_i32x4_ne(wasm_v128_load(S4+u),no4)));
+     for(;may;may&=may-1){const int t=u+__builtin_ctz(may),g=of[t];if(t==at)continue;APART(g)const double v=UNLIKE;if(v<best){NEARER(v)at=t;}else if(v==best){const int r=RING(t),h=RING(at);if(r<h||r==h&&t<at)at=t;}}}}}}}
+#undef GAP
+#undef RING
+ }else{const int off=imax(0,imax(imax(-a,a-A+1),imax(imax(-b,b-B+1),imax(-c,c-C+1))));for(int r=off;r<off+11;r++){if(at>=0&&(r-1)*W>best)break;for(int k=imax(-r,-c);k<=r&&c+k<C;k++)for(int j=imax(-r,-b);j<=r&&b+j<B;j++){const int edge=k==-r||k==r||j==-r||j==r;for(int i=-r;i<=r;i+=edge||!r?1:2*r){if(a+i<0||a+i>=A)continue;const int l=a+i+A*(b+j+B*(c+k));
+  for(int u=start[l];u<start[l+1];u++){const int g=of[u];if(sort[g]==no)continue;APART(g)if(s>far)continue;const double v=UNLIKE;if(v<best){NEARER(v)at=u;}}}}}}
+ had[no&3]=at;out[e]=at<0?-1:of[at];}});}
+#undef FF
+#undef FP
+#undef FS
+#undef FM
+#undef APART
+#undef UNLIKE
+#undef NEARER
 /* soften: v of the points in act drawn to the middle of their neighbours, times over (o: room for all n). */
 EXPORT("soften") void soften(F v,F o,int n,CN at,CN to,CN act,int m,int times){for(int t=0;t<times;t++){for(int i=0;i<n;i++)o[i]=v[i];for(int k=0;k<m;k++){const int i=act[k],s=at[i],e=at[i+1];double u=0;for(int j=s;j<e;j++)u+=o[to[j]];v[i]=(float)(.35*o[i]+.65*u/(e-s));}}}
 
-// ---------------------------------------------------------------- hair
-static inline double mix(double a,double b,double t){return a+(b-a)*t;}
-static inline double hypot3(double x,double y,double z){x=mag(x);y=mag(y);z=mag(z);const double m=hi2(hi2(x,y),z),w[3]={x,y,z};if(m==0)return 0;double s=0,c=0;for(int i=0;i<3;i++){const double n=w[i]/m,e=n*n-c,p=s+e;c=(p-s)-e;s=p;}return root(s)*m;}
 static inline double some(double v){return v!=0?v:1;}/* v||1 */
-/* locks: hair-women.js, combed: the walked hairs (K points of xyz each) cut to length, drawn to their leaders, laid in locks, waves and curls. who: the leader or -1. s: 13 numbers a hair, o: what they have in common. */
-EXPORT("locks") void locks(CF T,CF Ls,const int*restrict who,const double*restrict S,int n,int K,const double*restrict o,F P){share(n,96,^(int from,int to){
- const double cl=o[0],pinch=o[1],wv=o[3],ws=o[4],cu=o[5],cs=o[6],cm=o[7],taper=o[9],c0=o[10],c1=o[11],c2=o[12];const int knot=o[2]!=0,frizz=o[8]!=0;
- for(int i=from;i<to;i++){const float*tmp=T+i*K*3,*L=who[i]<0?0:Ls+who[i]*K*3;const double*s=S+i*13;const double trim=s[0],rise=s[2],swing=s[3],spring=s[4],own=s[5],fa=s[6],fb=s[7],w=s[8],Lq=s[9],La=s[10],wm=s[11];const int cut=(int)s[1]&1,hangs=(int)s[1]&2,line=(int)s[1]&4;float*p=P+i*K*4;
-  for(int k=0;k<K;k++,p+=4){const double t=(double)k/(K-1),kk=t*trim*(K-1);const int a=imin(K-2,(int)kk);const double f=kk-a;const float*q=tmp+a*3;double x=q[0]+((double)q[3]-q[0])*f,y=q[1]+((double)q[4]-q[1])*f,z=q[2]+((double)q[5]-q[2])*f;
-   if(L){const double c=(cl*smooth(.02,.6,t)+(1-cl)*pinch*smooth(.45,1,t))*(cut?0:1);if(c!=0){const float*l=L+a*3;x+=(l[0]+((double)l[3]-l[0])*f-x)*c;y+=(l[1]+((double)l[4]-l[1])*f-y)*c;z+=(l[2]+((double)l[5]-l[2])*f-z)*c;}}
-   const double tx=(double)q[3]-q[0],ty=(double)q[4]-q[1],tz=(double)q[5]-q[2];
-   if(rise!=0&&a){const double ox=x-c0,oy=(y-c1)*(hangs?.3:1),oz=z-c2,ol=some(hypot3(ox,oy,oz)),tl=hypot3(tx,ty,tz);if(tl>1e-5){const double e=knot?m_pow(m_sin(3.141592653589793*lo2(1,t)),.8):smooth(.04,.40,t),up=(rise*e+spring*m_pow(smooth(.55,1,t),1.5))/ol,sw=swing*(knot?e*.6:m_pow(t,1.5)*(spring!=0?2.2:1))/tl/ol;x+=ox*up+(ty*oz-tz*oy)*sw;y+=oy*up+(tz*ox-tx*oz)*sw;z+=oz*up+(tx*oy-ty*ox)*sw;}}
-   if((wv!=0||cu!=0)&&a){const double l=hypot3(tx,ty,tz);if(l>1e-5){const double ox=x-c0,oy=(y-c1)*.25,oz=z-c2,ol=some(hypot3(ox,oy,oz));double ax=(ty*oz-tz*oy)/l/ol,ay=(tz*ox-tx*oz)/l/ol,az=(tx*oy-ty*ox)/l/ol;const double al=some(hypot3(ax,ay,az));ax/=al;ay/=al;az/=al;const double bx=(ay*tz-az*ty)/l,by=(az*tx-ax*tz)/l,bz=(ax*ty-ay*tx)/l,arc=t*trim*Lq;
-     if(wv!=0){const double u=(arc/ws+wm)*6.2832,g=wv*smooth(.05,.35,arc),p1=m_sin(u)*g,p2=m_cos(u)*g*.35;x+=ax*p1+bx*p2;y+=ay*p1+by*p2;z+=az*p1+bz*p2;}
-     if(cu!=0){const double u=arc/cs*6.2832*(L&&La>3.14?1:-1)+(L?La:0)+own*cm,g=cu*smooth(.08,.4,arc),p1=m_cos(u)*g,p2=m_sin(u)*g;x+=ax*p1+bx*p2;y+=ay*p1+by*p2;z+=az*p1+bz*p2;}}}
-   if(frizz){const double e=t*(.35+.65*t);x+=(fa*.05+m_sin(t*8+own)*.010*fb)*e;y+=(fb*.05+m_cos(t*7+own)*.010*fa)*e;z+=(fa*.03-fb*.03)*e;}
-   p[0]=(float)x;p[1]=(float)y;p[2]=(float)z;p[3]=(float)(w*(k==0?(line?.8:.35):k==1?(line?1:.75):1)*(1-taper*smooth(.6,1,t)));}}});}
-/* Along, out and across at point j of a wisp: nine numbers into t, or the way out alone into only. was: the way out of the point before. */
-static inline void across(const float*Q,const float*Nn,int K,int j,const float*was,float*only,float*t){const float*a=Q+imax(0,j-1)*3,*b=Q+imin(K-1,j+1)*3;double tx=(double)b[0]-a[0],ty=(double)b[1]-a[1],tz=(double)b[2]-a[2],l=some(hypot3(tx,ty,tz));tx/=l;ty/=l;tz/=l;double nx=Nn[j*3],ny=Nn[j*3+1],nz=Nn[j*3+2];if(l<1e-5)tx=1;const double d=nx*tx+ny*ty+nz*tz;if(mag(d)>.97){nx=was[0];ny=was[1];nz=was[2];}
- const double e=nx*tx+ny*ty+nz*tz;nx-=tx*e;ny-=ty*e;nz-=tz*e;l=hypot3(nx,ny,nz);if(l<1e-4){nx=0;ny=-tz;nz=ty;l=some(hypot2(ny,nz));}nx/=l;ny/=l;nz/=l;if(only){only[0]=(float)nx;only[1]=(float)ny;only[2]=(float)nz;return;}
- t[0]=(float)tx;t[1]=(float)ty;t[2]=(float)tz;t[3]=(float)nx;t[4]=(float)ny;t[5]=(float)nz;t[6]=(float)(ty*nz-tz*ny);t[7]=(float)(tz*nx-tx*nz);t[8]=(float)(tx*ny-ty*nx);}
-/* tufts: hair-men.js, combed, 3.: `per` hairs round each of G wisps. Q, Nn: the wisp's way and the way out of the skin (K x xyz); g: 11 numbers a wisp, h: 8 a hair, o: what they have in common. */
-EXPORT("tufts") void tufts(CF Qs,CF Ns,const double*restrict Gs,const double*restrict H,int G,int per,int K,const double*restrict o,F P,F R0){
- /* A root that stands straight up takes the way across from the wisp before: so the first of each is found one after the other (R0: 3 G, room). */
- R0[0]=R0[1]=R0[2]=0;for(int w=0;w<G;w++){float t[3];const float*r=R0+w*3;across(Qs+w*K*3,Ns+w*K*3,K,0,r,t,0);if(w+1<G){R0[w*3+3]=t[0];R0[w*3+4]=t[1];R0[w*3+5]=t[2];}}
- share(G,12,^(int from,int to){
- const double spread=o[0],clump=o[1],rootSpread=o[2],deep=o[3],wave=o[4],waveSize=o[5],curl=o[6],curlSize=o[7],along=o[8],taper=o[10];const int press=o[9]!=0;float T[K*9];
- for(int w=from;w<to;w++){const float*Q=Qs+w*K*3,*Nn=Ns+w*K*3;const double*g=Gs+w*11,ph=g[0],pc=g[1],hand=g[2],small=g[3],root_=g[4],flat=g[5],L=g[6],gc=g[7],gb=g[8],oc=g[9];
-  for(int j=0;j<K;j++)across(Q,Nn,K,j,j?T+(j-1)*9+3:R0+w*3,0,T+j*9);
-  for(int c=0;c<per;c++){const double*h=H+(w*per+c)*8,o1=h[0],o2=h[1],o3=h[2],f1=h[3],f2=h[4],f3=h[5],len=h[6],wi=h[7];float*p=P+(w*per+c)*K*4;
-   for(int j=0;j<K;j++,p+=4){const double t0=(double)j/(K-1),t=lo2(1,t0*len),v=t*(K-1);const int i=imin(K-2,(int)v);const double f=v-i;const float*q=Q+i*3,*b=T+(j==K-1?i:(int)round5(v))*9;const double sp=spread*mix(.95,1.25,smooth(0,.25,t))*(1-clump*smooth(.35,1,t)),se=L*t,near=1-smooth(0,.3,t);
-    double A=(o1*sp*(1+near*rootSpread*root_))+f1*t*t*.10+m_sin(se*11+f3)*f2*.010*smooth(0,.2,t),B=(o2*sp*deep+f2*t*t*.06)*(flat<1?mix(flat,1,smooth(.3,.9,t)):1);const double x=q[0]*(1-f)+q[3]*f,y=q[1]*(1-f)+q[4]*f,z=q[2]*(1-f)+q[5]*f;
-    if(wave!=0){const double u=se/(waveSize*(.78+.5*gc))*6.2832+ph,k=wave*(.6+.8*gb)*small*small*smooth(.02,.35,t);A+=m_sin(u)*k;B+=m_cos(u)*k*.42;}
-    if(curl!=0){const double u=se/(curlSize*(.85+.3*oc))*6.2832*hand+pc+o1*.35,k=curl*c01(L/.4)*smooth(.05,.40,t);A+=m_cos(u)*k;B+=(m_sin(u)*.8+.2)*k;}
-    const double e=(o3*spread*along*root_+(1-root_)*.02)*(1-smooth(0,.7,t));B=B*smooth(0,.12,t)+(j?0:-.004);if(B<0&&press)B*=.5;p[0]=(float)(x+b[6]*A+b[3]*B+b[0]*e);p[1]=(float)(y+b[7]*A+b[4]*B+b[1]*e);p[2]=(float)(z+b[8]*A+b[5]*B+b[2]*e);
-    p[3]=(float)(wi*(1-taper*smooth(.5,1,t0))*(j<3?mix(root_,1,j==0?.25:j==1?.65:.9):1));}}}});}
-/* whose: hair-locks.js, SI.masses: which of the ns seeds (x y z, direction, k) every one of m strands belongs to; count: how many each has, C: the middle line of each (K x xyz, all zero before). mid, a, b: where along a strand it is asked. */
-EXPORT("whose") void whose(CF P,int m,int K,int mid,int a,int b,const double*restrict seeds,int ns,double size,u8*restrict own,int*restrict count,F C){const int W=K*4;
- share(m,256,^(int from,int to){for(int i=from;i<to;i++){const float*p=P+i*W,*A=p+a*4,*B=p+b*4,*M=p+mid*4;double x=(double)B[0]-A[0],y=(double)B[1]-A[1],z=(double)B[2]-A[2];const double l=some(hypot3(x,y,z));x/=l;y/=l;z/=l;double bd=1e9;int best=0;
-  for(int j=0;j<ns;j++){const double*s=seeds+j*7,dx=M[0]-s[0],dy=M[1]-s[1],dz=M[2]-s[2],al=dx*s[3]+dy*s[4]+dz*s[5],d=(dx*dx+dy*dy+dz*dz-al*al*.86+.55*size*size*hi2(0,.92-x*s[3]-y*s[4]-z*s[5]))/s[6];if(d<bd){bd=d;best=j;}}own[i]=(u8)best;}});
- share(ns,1,^(int from,int to){for(int j=from;j<to;j++){float*c=C+j*K*3;int n=0;for(int i=0;i<m;i++)if(own[i]==j){n++;const float*p=P+i*W;for(int k=0;k<K;k++)for(int d=0;d<3;d++)c[k*3+d]=(float)(c[k*3+d]+(double)p[k*4+d]);}count[j]=n;}});}
-/* wide: how far the strands of every lock lie from its middle, across (B). */
-EXPORT("wide") void wide(CF P,int m,int K,int mid,const u8*restrict own,CF C,CF B,double*restrict w){for(int i=0;i<m;i++){const int j=own[i];const float*p=P+(i*K+mid)*4,*c=C+(j*K+mid)*3,*b=B+(j*K+mid)*3;w[j]+=mag(((double)p[0]-c[0])*b[0]+((double)p[1]-c[1])*b[1]+((double)p[2]-c[2])*b[2]);}}
-/* lay: every strand moved with its lock, and its ink told where the pockets are. l: 12 numbers a lock (w, len, level, tilt, a, ph, f, free, dark, tone, gloss, draw), r: 2 a strand (off, lean), o: what they have in common; S: numbers of ink a strand. */
-EXPORT("lay") void lay(F P,F I,int m,int K,int S,int mid,const u8*restrict own,CF Cs,CF Ts,CF Bs,CF Ns,const double*restrict Ls,const double*restrict R,const double*restrict o){share(m,128,^(int from,int to){
- const double can=o[0],size=o[1],body=o[2],turn=o[3],pocket=o[4],draw=o[5],cy=o[7],big=can*size,PI=3.141592653589793;const int knot=o[6]!=0;
- for(int i=from;i<to;i++){const int j=own[i];const double*l=Ls+j*11;const float*C=Cs+j*K*3,*T=Ts+j*K*3,*B=Bs+j*K*3,*N=Ns+j*K*3;float*p=P+i*K*4;const int q=mid*3;const double half=l[0],len=l[1],level=l[2],tilt=l[3],la=l[4],ph=l[5],lf=l[6],freed=l[7],dark=l[8],ltone=l[9],gloss=l[10],off=R[i*2],lean=R[i*2+1];
-  const double ex=(double)p[mid*4]-C[q],ey=(double)p[mid*4+1]-C[q+1],ez=(double)p[mid*4+2]-C[q+2],v0=clamp((ex*B[q]+ey*B[q+1]+ez*B[q+2])/half,-1.6,1.6),shift=(ex*T[q]+ey*T[q+1]+ez*T[q+2])/some(len),round=hi2(0,1-v0*v0),lift=body*big*(.75*level+.70*round+.42*tilt*clamp(v0,-1.2,1.2));
-  for(int k=1;k<K;k++){const double t=(double)k/(K-1),s=clamp(t+shift*.8,0,1.3);float*g=p+k*4;const int b=k*3;const double Bx=B[b],By=B[b+1],Bz=B[b+2],up=smooth(.03,knot?.35:.48,t)*(knot?smooth(1,.72,t):1)*mix(1,.10,smooth(.50,.88,(g[1]-cy)/size)),x=(double)g[0]-C[b],y=(double)g[1]-C[b+1],z=(double)g[2]-C[b+2],v=x*Bx+y*By+z*Bz,pull=knot?0:draw*can*smooth(.40,1.05,s),
-    side=(knot?turn*big*la*m_pow(m_sin(PI*lo2(1,t)),2)*.9:turn*big*la*(m_sin(ph+s*lf)-m_sin(ph))*smooth(0,.4,t)+freed*.10*big*la*m_pow(smooth(.45,1.1,s),1.6))-v*pull+lean*t*t,out=(lift+off)*up+freed*.085*big*m_pow(smooth(.40,1.1,s),1.5);
-   g[0]=(float)(g[0]+(Bx*side+N[b]*out));g[1]=(float)(g[1]+(By*side+N[b+1]*out));g[2]=(float)(g[2]+(Bz*side+N[b+2]*out));}
-  if(off!=0)for(int k=0;k<K;k++)p[k*4+3]=(float)(p[k*4+3]*.75);
-  const double under=smooth(.40,.95,-v0*tilt),over=smooth(.80,1.15,v0*tilt),pk=pocket*can*dark*c01(under+.45*over);float*z=I+i*S;z[0]=(float)(z[0]*mix(1,.72,can));z[2]=(float)(z[2]*mix(1,.7,can)+can*(ltone+.9*round-.3)*pocket-3.6*pk);z[3]=(float)(z[3]*(1-.85*lo2(1,pk)));z[8]=(float)(z[8]+(can*(gloss+.9*round-.6)*lo2(1,pocket)-.45*pk));}});}
-/* hairline: hair.js, the same: the skin (n points, R on the standard head, p where they are) a little darker towards wherever hairs are rooted (q: nr places). Room: head 65536 numbers, next nr, yes n bytes, g h and all one number a cell. */
-EXPORT("hairline") int hairline(CF R,CF p,int n,F col,CF q,int nr,double low,double k,int*restrict head,int*restrict next,u8*restrict yes,float*g,float*h,unsigned short*restrict all){enum{X=60,Y=64,Z=64,XY=X*Y,ALL=XY*Z};const double NEAR=.045,SIDE=.055,A0=-1.6,A1=5.4,A2=-1.3;
-#define BUCKET(a,b,c) (((unsigned)(a)*73856093u^(unsigned)(b)*19349663u^(unsigned)(c)*83492791u)>>7&65535)
- for(int i=0;i<65536;i++)head[i]=-1;for(int i=0;i<nr;i++){const unsigned b=BUCKET((int)fl(q[i*3]/NEAR),(int)fl(q[i*3+1]/NEAR),(int)fl(q[i*3+2]/NEAR));next[i]=head[b];head[b]=i;}for(int i=0;i<ALL;i++){g[i]=0;all[i]=0;}
-#define PLACE(i) ({const int a=(int)fl((R[(i)*3]-A0)/SIDE),b=(int)fl((R[(i)*3+1]-A1)/SIDE),c=(int)fl((R[(i)*3+2]-A2)/SIDE);a<2||b<2||c<2||a>X-3||b>Y-3||c>Z-3?-1:a+b*X+c*XY;})
- share(n,1024,^(int from,int to){u8*Q=yes;for(int i=from;i<to;i++){const double ry=R[i*3+1],rz=R[i*3+2];Q[i]=0;if(ry<low-.2||(mag(R[i*3])>.68&&ry>6.70&&ry<7.44&&rz>.14&&rz<.84)||PLACE(i)<0)continue;const double x=p[i*3],y=p[i*3+1],z=p[i*3+2];const int a=(int)fl(x/NEAR),b=(int)fl(y/NEAR),c=(int)fl(z/NEAR);u8 near=1;
-  for(int u=-1;u<2&&near==1;u++)for(int v=-1;v<2&&near==1;v++)for(int w=-1;w<2&&near==1;w++)for(int e=head[BUCKET(a+u,b+v,c+w)];e>=0;e=next[e]){const double dx=q[e*3]-x,dy=q[e*3+1]-y,dz=q[e*3+2]-z;if(dx*dx+dy*dy+dz*dz<NEAR*NEAR){near=2;break;}}Q[i]=near;}});
- int any=0;for(int i=0;i<n;i++)if(yes[i]){const int o=PLACE(i);all[o]++;if(yes[i]==2){g[o]++;any=1;}}if(!any)return 0;for(int o=0;o<ALL;o++)if(g[o]!=0)g[o]=(float)((double)g[o]/all[o]);
- const int D[6]={1,X,XY,1,X,XY};for(int t=0;t<6;t++){const int d=D[t];const float*restrict a=g;float*restrict b=h;for(int i=0;i<d;i++)b[i]=b[ALL-1-i]=0;for(int i=d;i<ALL-d;i++)b[i]=(float)(((double)a[i-d]+a[i]+a[i+d])/3);float*w=g;g=h;h=w;}
- const float*G=g;share(n,1024,^(int from,int to){for(int i=from;i<to;i++){const double rx=R[i*3],ry=R[i*3+1],rz=R[i*3+2];if(ry<low)continue;const double aside=1-smooth(.56,.70,mag(rx))*smooth(6.60,6.74,ry)*smooth(7.58,7.42,ry)*smooth(.02,.18,rz)*smooth(1.0,.80,rz);if(aside<.01)continue;
-  const double x=(rx-A0)/SIDE-.5,y=(ry-A1)/SIDE-.5,z=(rz-A2)/SIDE-.5;const int a=(int)fl(x),b=(int)fl(y),c=(int)fl(z);if(a<0||b<0||c<0||a>X-2||b>Y-2||c>Z-2)continue;const double e=x-a,f=y-b,t=z-c;const float*o=G+a+b*X+c*XY;
-  const double v=c01((((o[0]*(1-e)+o[1]*e)*(1-f)+(o[X]*(1-e)+o[X+1]*e)*f)*(1-t)+((o[XY]*(1-e)+o[XY+1]*e)*(1-f)+(o[XY+X]*(1-e)+o[XY+X+1]*e)*f)*t)*3.2)*aside;if(v>.01){float*r=col+i*3;r[0]=(float)(r[0]*(1-.26*k*v));r[1]=(float)(r[1]*(1-.33*k*v));r[2]=(float)(r[2]*(1-.36*k*v));}}});
-#undef PLACE
-#undef BUCKET
- return 1;}
 
 // ---------------------------------------------------------------- media-atelier-0.js, media-atelier-1.js: the kit of the ateliers
 static inline unsigned hash2(unsigned s,int k){unsigned h=(s^(unsigned)(k+1)*0x9E3779B1u)*0x85EBCA6Bu;h^=h>>13;h*=0xC2B2AE35u;return h^h>>16;}
@@ -437,8 +408,8 @@ EXPORT("stepped") void stepped(CF m,F g,double a,double b,int n){for(int i=0;i<n
 static inline void by(const double*restrict M,double g,double*restrict v){const double k=g*32;const int i=k<32?(int)k:31;const double f=k-i,e=1-f,*a=M+i*9,*b=a+9,x=v[0],y=v[1],z=v[2];for(int r=0;r<3;r++)v[r]=(a[r*3]*e+b[r*3]*f)*x+(a[r*3+1]*e+b[r*3+1]*f)*y+(a[r*3+2]*e+b[r*3+2]*f)*z;}
 static double cutIn(double x,double c,double kb,double slim){const double o=smooth(.15,-.75,c),near=m_exp(-(x*x)/.10),low=smooth(-1.75,-.45,x),high=smooth(2.0,1.0,x);return 1-slim*low*mixd(.45,1,high)*mixd(.10,mixd(.24,.24-.34*near,o),kb)+slim*.05*kb*o*m_exp(-((x+.05)*(x+.05))/.02);}
 /* moved: the points p (step numbers each) and their directions n0 where they go: into q and nn, which hold copies already. w t d o: the shares (or 0). A: for each arm S E down shift kb bend held unit (16), then neck: top and end of the
-   leaning, low (3), front (3), slim, inner, u0, u. M: ramps of the left arm (fold twist swing), of the right one, of the trunk. mid: the middle of a sleeve, left and right. rd rq on: an even sleeve (or 0). Returns whether anything moved. */
-EXPORT("moved") int moved(CF p,int step,int n,F q,CF n0,F nn,CF w,CF t,CF d,CF go,const double*A0,const int*M,CF midl,CF midr,CF rd,CF rq,CN on,CF uv){int any=0,*any_=&any;const double*Z=A0+32,ya=Z[0],yb=Z[1],*O=Z+2,*F0=Z+5,slim=Z[8],inner=Z[9],u0=Z[10],us=Z[11];
+   leaning, low (3), front (3), slim, inner, u0, u, the ribs, the knees (P.levels). M: ramps of the left arm (fold twist swing), of the right one, of the back, and how far it is shifted. mid: the middle of a sleeve, left and right. rd rq on: an even sleeve (or 0). Returns whether anything moved. */
+EXPORT("moved") int moved(CF p,int step,int n,F q,CF n0,F nn,CF w,CF t,CF d,CF go,const double*A0,const int*M,CF midl,CF midr,CF rd,CF rq,CN on,CF uv){int any=0,*any_=&any;const double*Z=A0+32,ya=Z[0],yb=Z[1],*O=Z+2,*F0=Z+5,slim=Z[8],inner=Z[9],u0=Z[10],us=Z[11],yr=Z[12],yc=Z[13];
  share(n,2048,^(int from,int to){int some=0;for(int i=from;i<to;i++){const float*P=p+i*step;const double g0=w?w[i]:0,g=mag(g0),y0=P[1];const int lean=M[6]&&y0<ya;if(g<.002&&!lean)continue;some=1;double v[3]={P[0],P[1],P[2]},D[3]={0,0,0};if(n0)for(int k=0;k<3;k++)D[k]=n0[i*3+k];
   if(g>=.002){const int r=!(g0>0);const double*A=A0+r*16,*S=A,*E=A+3,*a=A+6,*sh=A+9,kb=A[12];const int*R=M+r*3;const double tt=(double)t[i]+(d?d[i]:0),h=smooth(DOWN-.52,DOWN+.52,tt)*g,tw=smooth(.2,2.1,tt)*g;if(go)for(int k=0;k<3;k++)v[k]+=go[i*3+k];
    if(slim>0&&tt>.8&&rd&&uv){const double y=clamp((tt-1)*4,0,16-1.001);const int j=(int)y;const double b=y-j,k=slim*g*smooth(.8,1.5,tt)*(on[j]?on[j+1]:0);if(k>0){double u=(uv[i*2]-u0)*us;u-=16*__builtin_trunc(u/16);const int hh=(int)u;const double f=u-hh;const int o0=(j*16+hh)*3,o1=(j*16+(hh+1)%16)*3;const double x=v[0]-S[0],y=v[1]-S[1],z=v[2]-S[2],l=x*a[0]+y*a[1]+z*a[2];
@@ -451,7 +422,7 @@ EXPORT("moved") int moved(CF p,int step,int n,F q,CF n0,F nn,CF w,CF t,CF d,CF g
    if((d&&d[i])||(inner&&tt>DOWN-.9)){const double e=d?d[i]*A[15]:0,k=(1-(e?.24:0)*smooth(DOWN,WRIST,tt))*(1-inner*smooth(DOWN-.9,DOWN+.4,tt));if(k<1){const double x=v[0]-S[0],y=v[1]-S[1],z=v[2]-S[2],l=x*a[0]+y*a[1]+z*a[2];v[0]=S[0]+a[0]*l+(x-a[0]*l)*k;v[1]=S[1]+a[1]*l+(y-a[1]*l)*k;v[2]=S[2]+a[2]*l+(z-a[2]*l)*k;}for(int c=0;c<3;c++)v[c]+=a[c]*e;}
    if(h>0&&A[13]){const double*G=(const double*)R[0];for(int c=0;c<3;c++)v[c]-=E[c];by(G,h,v);for(int c=0;c<3;c++)v[c]+=E[c];if(n0)by(G,h,D);}
    for(int c=0;c<3;c++)v[c]-=S[c];if(tw>0){by((const double*)R[1],tw,v);if(n0)by((const double*)R[1],tw,D);}by((const double*)R[2],g,v);if(n0)by((const double*)R[2],g,D);for(int c=0;c<3;c++)v[c]+=S[c]+sh[c]*g;}
-  if(lean){const double k=smooth(ya,yb,y0);const double*L=(const double*)M[6];for(int c=0;c<3;c++)v[c]-=O[c];by(L,k,v);for(int c=0;c<3;c++)v[c]+=O[c];if(n0)by(L,k,D);}
+  if(lean){const double yy=g>0&&y0<yr?y0+g*(yr-y0):y0,k=yy>=yb?smooth(ya,yb,yy)*4/32:(4+28*clamp((yb-yy)/(yb-yc),0,1))/32,m=k*32;const int j=m<32?(int)m:31;const double f=m-j,e=1-f,*L=(const double*)M[6],*T=(const double*)M[7]+j*3;for(int c=0;c<3;c++)v[c]-=O[c];by(L,k,v);for(int c=0;c<3;c++)v[c]+=O[c]+(T[c]*e+T[c+3]*f);if(n0)by(L,k,D);}
   for(int c=0;c<3;c++)q[i*step+c]=(float)v[c];if(n0){double l=root(D[0]*D[0]+D[1]*D[1]+D[2]*D[2]);if(!l)l=1;for(int c=0;c<3;c++)nn[i*3+c]=(float)(D[c]/l);}}
  if(some)__atomic_store_n(any_,1,__ATOMIC_RELAXED);});return any;}
 // ---------------------------------------------------------------- scene.js: arrays from the graphics card

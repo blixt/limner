@@ -1,6 +1,14 @@
 # The painted book of Mexico (`codex`)
 
-How the real books were made, what was measured on them, and what the code does for each step. Code: `engine/media-codex-0.js` (sheet, paints, ink, the pass on the card), `-head.js` (heads, hands, feet), `-dress.js` (cloth, bodies), `-hats.js` (what is on heads, arms of war), `-things.js` (seats, plants, jars, houses, discs, speech), `-who.js` (who wears what, the page, the door). The real works with their addresses: `docs/references/codex.json`.
+How the real books were made, what was measured on them, and what the code does for each step. Code: `engine/media-codex-0.js` (sheet, paints, ink, the pass on the card), `-head.js` (heads, hands, feet), `-dress.js` (cloth, bodies), `-hats.js` (what is on heads, arms of war), `-things.js` (seats, plants, jars, houses, discs, speech), `-sitter.js` (the sitter as he is, large on a leaf of his own: what everybody gets), `-who.js` (the page of small figures, its gate, what is worn there), and `study-flats.js` (a sitter as closed fields of one colour). The real works with their addresses: `docs/references/codex.json`.
+
+## 0. Who is drawn, and how
+
+A style decides how somebody is drawn, never who it is. So there are two ways, and the first is the rule.
+
+**The sitter on a leaf of his own** (`C.sitter`). The person is built in the studio like for every other technique, turned to the side, and `SI.flats` takes him apart into closed fields: skin, each garment, each figure woven into it, hair, beads, glasses, hands. The scribe then does what he always does: each field gets one flat paint and an even black line round it, no shade, a few folds, the lines of the comb in the hair, coils as small hooks. The head stands a quarter to two fifths of the sheet high. Own are: the profile, the lips and nostril, the length and cut of the eye, lines of age, moles and scars; his skin as dark as it is and his hair by its depth, every cloth in the paint of the school that comes nearest to it (section 1b; seven paints for all he wears, white stuff is the bare whitening); paint, clay and tattoos on the skin; what goes through ear, nose and lip. What is finer than the brush is made as broad as the brush: small beads are strung again as discs, fewer of them, the threads of a grass skirt are combed out to one line for every two breadths. Feathers are painted one by one, each in its own colour with its dark end (`SI.vanes`). A sprig, a dot or a spiral that is only a few pixels broad is still found and set down in its own colour, larger and in fewer places, a cross as a cross (`sprigged` in `study-flats.js`); a weave finer than that is left out, and the cloth has the colour it has from afar. From the books come the leaf, the red lines, the small things in the margin and the band at the foot, never anything on the person. A withheld face stays withheld: the head is one flat field of the same dark shade for everybody, so that it tells nothing, not even how light the skin is; against the light (`silhouette`) the whole sitter is that shade, with the ink lines on it.
+
+**The page of small figures** (`medium.pose`), the pattern book of the third round. It is painted only when a scene is asked for by name, and only when the gate `C.may` finds that the book knows every single piece of the sitter: hair in one of its eight forms and straight, no beard, no hat but bands, plumes, the turquoise diadem and the helms of the suits, tunic, mantle, cape with a point, loincloth and wrap in plain cloth, beads and ear jewels, shield and club, no paint on the skin, no glasses, no scars, no cloth of the colour of his flesh. Whoever passes keeps his own skin, hair, cloth colours and measures of the face; nothing is put on him by lot any more (no cord round the hair, no garter, bracelet, hem or flower). Everybody else gets the leaf of his own.
 
 ## 1. The real thing
 
@@ -15,7 +23,7 @@ How the real books were made, what was measured on them, and what the code does 
 4. The colours one after another, never two wet ones touching: red, yellow, blue; green is mixed, or blue over yellow.
 5. Black again: details, and outlines that a colour had covered. Wet colour dissolves a little of the ink.
 
-**Paint.** Carbon black of plants; cochineal lake; yellow plant dye on alum or clay; indigo or flower blue on clay; gums as binder [1, 2, 7]. Red, yellow and grey are transparent, teal and green cover better. White is the ground left bare.
+**Paint.** Carbon black of plants; cochineal lake; yellow plant dye on alum or clay; indigo or flower blue on clay; gums as binder [1, 2, 7]. Red, yellow and grey are transparent, teal and green cover better. White is the ground left bare; only on our bark paper it is laid on (see the table of colours).
 
 **The line** is a *frame line* [8]: it encloses a colour and says nothing by getting thicker or thinner. It is not mechanical, though.
 
@@ -37,6 +45,30 @@ How the real books were made, what was measured on them, and what the code does 
 **Fills.** Red pools: 57 of 61 reds are paler a quarter of a millimetre from their edge than in the middle, small fields by 1 to 2 L*, large ones by 4 to 6. Yellow hardly does it, but every pore of the ground shows in it as a brown speck. Bodley's ochre is a cloudy wash, 20 to 25 L* from end to end within one hand. Purple is thick and a little shiny. No streaks, no hatching, no shading.
 
 **Colour** (what the museum's photographs give, dark; the facsimile, bright; and what is painted here, between the two): ground #bdb7ae, #e9e5e0; red #7a252c, #9e1317; yellow #ad9b5b, #dcb340; orange #906243, #c16128; green #848567, #a8af7a; teal #647064, #839b83; black #332e2a, #1f1716. The paints of the four schools are the table `BOX` at the head of `media-codex-0.js`.
+
+### 1b. Which paints there were
+
+`C.chest` makes the chest of a school out of `BOX`, so there is one truth. A blue coat is Maya blue or, where the books hardly use it, soot; a violet one is cochineal with soot; a navy one is black or dark grey; a pale blue one is Maya blue let down over the white; nothing is sky blue, magenta or lemon.
+
+| Paint | Made of | Where found | Source |
+|---|---|---|---|
+| black, grey | carbon of plants, thick and thin | every book | [1] [10] [11] |
+| red, and brown | cochineal lake | Borgia group, Nuttall, Huexotzinco 1531; in the Maya book in Mexico City beside an iron red | [10] [11] [12] |
+| yellow | flower dye on clay or alum | Borgia group, Huexotzinco, Florentine Codex; orpiment instead on Codex Fejervary-Mayer, the back of Cospi and the front of Nuttall | [10] [11] [13] |
+| orange | an orange clay (Huexotzinco), else yellow with cochineal | | [10] |
+| blue | Maya blue: indigo in palygorskite | thirteen books before and after 1521 | [14] |
+| green, blue green | Maya blue with more or less yellow | Borgia group, Huexotzinco | [10] [11] |
+| white | the gypsum ground left bare; the bare sheet on rag paper | | [1] |
+| white on bark paper | gypsum laid on the tan sheet: ours | The sheets of Huexotzinco 1531 are light tan, with gypsum in them as a filler and no white among the colours. The older books were whitened first; Codex Borbonicus has a layer of preparation under its paint | [1] [3] [17] |
+| red lead | brought from Spain | Florentine Codex, 1570s; here on `paper` from 1540 on | [13] |
+| cinnabar | brought from Europe | Codex Mendoza, only in the red writing; not used here for that reason | [15] |
+
+- **Mixed**: Maya blue with yellow, red with yellow, black let down to grey. In the books on hide red, orange, grey and blue are also laid thin: Codex Vaticanus B has light and dark blue places of two makings [14], the front of Zouche-Nuttall two blues [16]. Fur and leather are orange with soot; whether the scribes rubbed those two together is not known. On bark and rag paper, in washes, all of them are. Blue with red as a violet: not found, so there is none; the purple of the box is cochineal with soot.
+- **How many**: five to seven paints on a page. All that a sitter wears is dealt out at once, seven at most and white, which is the ground.
+- **A ground of another colour** that is asked for is painted on the leaf in the paint that is nearest to it; a paler or darker leaf is a paler or darker leaf.
+- **Before and after 1521**: the paints stay the same for fifty years and more; what changes is the sheet, the pen and how thin the colour lies. Only red lead is new.
+- **How fine**: no field is smaller than one and a half breadths of the black line. A print of leaves or a check finer than that becomes fewer and larger ones of the same form. No shading.
+- **Not known**: what the yellow of most books was (several flowers are named), and what the paints of Codex Bodley are; its box is taken from one photograph.
 
 **The books of the Spanish years.** In Codex Mendoza people are taller and slimmer (six to seven heads), the line is a pen's, the washes are thin and grainy. Warriors who had taken captives have grey hands, necks and legs and a brown face (folio 64r); a feather skirt hangs from the shield. A ruler sits on a seat of reeds with a high back, in a blue mantle with a point over the brow. A curl of 1 cm before the mouth is speech.
 
@@ -75,7 +107,7 @@ What happens to them [1]: the plaster cracks where the skin bends, flakes, and t
 
 **Without a graphics card** (tests, node) the same page is laid flat on a sheet of the atelier (`Page.onto`).
 
-**What can be asked** in `spec.medium`: `school` nuttall, front, bodley; `style` hide, amate, paper; `ground` a colour; `hold` 0, 1, 'flower'; `pose` pair, hall, offer, house, walk, march, alone; `figure` seated, standing, bust; `view` near, whole. A plain background with a colour is the colour of the sheet, an interior becomes the house, a landscape the road.
+**What can be asked** in `spec.medium`: `school` nuttall, front, bodley; `style` hide, amate, paper; `ground` a colour; `hold` 0, 1, 'flower'; `pose` pair, hall, offer, house, walk, march, alone (this alone asks for the page of small figures; `figure` seated, standing, bust and `view` near, whole then say how much of it is seen). A plain background with a colour is the colour of the sheet; a room or a landscape changes nothing.
 
 ## 4. Left out on purpose
 
@@ -102,11 +134,12 @@ Measured on finished sheets at 16 px per mm (28 December 2026, after the third r
 - **Fewer small fields than the originals.** The room is filled now, but a real page is full of names, dates and places, drawn as small intricate signs of a dozen fields each. They are left out on purpose; what hangs there instead (a bird, a basket, a mirror, cloth, a sheaf of feathers) has three to eight.
 - **Dress is plainer than that of nobles**: bells only at a band below the knee, and four kinds of back ornament where the books have dozens.
 - **The red** is a little more uneven at the scale of a millimetre than in the best preserved pages.
+- **White cloth on bark paper** is laid on with gypsum. Our sheet is the light tan kind of 1531, not whitened first as the older books were [1]. How a scribe drew white cloth on such a sheet we have not found; left bare, a white shirt would be a tan one, and the same as buckskin.
 - **Bark paper** is measured on one small photograph (4 px per mm); its fibres follow descriptions, not a macro photograph. The ground of the real sheet is more stained and grainier than ours.
 - **Codex Bodley** rests on one photograph through the glass of a case.
 - **European paper** is the emptiest of the kinds, as Codex Mendoza is; without its Spanish writing it looks barer than the real leaves. Nothing readable is ever drawn.
 - **Children** have a rounder brow and a shorter nose, but they frown as grown people do, as they do in Codex Mendoza. They are drawn larger than their age asks, for there is nobody grown on the page to be small beside.
-- **Modern and European dress** is told in the words of these books (a tunic, a mantle, a felt hat): a suit or a crinoline is not to be recognised.
+- **On the leaf of his own** the eye is the long almond of the books in everybody's face; its length, height and place are the sitter's. Seen from the front (`view: 'front'`) the face is flat and emptier than from the side, which the books hardly ever drew. In very dark hair the lines of the comb are only just seen.
 - A sheet on rag paper costs more than before the third round, because the paper now has a grain and grain is dear to pack: 1024 x 1280, one page of the browser, busy computer, least of many: drawing 11.0 -> 12.7 ms, packing as PNG 12.0 -> 15.3, as WebP 104 -> 141 (the file grows from 111 to 207 kB). Through `pictures` colonial sheets go from about 137 to 183 ms as WebP and from 54 to 70 as PNG; pages on plaster stay the same or get a little cheaper. Leaving out steps of the shader where nothing is seen saved nothing that could be measured; only less grain would, and the grain is already at or below that of the real sheets.
 
 ## Sources
@@ -120,5 +153,13 @@ Measured on finished sheets at 16 px per mm (28 December 2026, after the third r
 7. T. Falcón, "The Study of Color in the Colombino Codex", in *Painting the Skin*, 2018 (summary read): https://www.researchgate.net/publication/333707012
 8. D. Robertson, "The Cacaxtla Murals", 1985 (the frame line): https://www.mesoweb.com/pari/publications/RT06/Robertson1985.pdf
 9. Codex Mendoza, Bodleian Library, MS. Arch. Selden A. 1: https://digital.bodleian.ox.ac.uk/objects/2fea788e-2aa2-4f08-b6d9-648c00486220/
+10. Pigments of the Huexotzinco codex: https://heritagesciencejournal.springeropen.com/articles/10.1186/s40494-021-00524-1
+11. Codex Cospi and the Borgia group: the same as [2]; overview of the painted books: https://www.cambridge.org/core/product/FBEA4A6D0E5EF843FBB38C12BCD9B773
+12. The Maya book in Mexico City: https://www.getty.edu/news/ancient-or-fake-the-mystery-of-a-maya-book
+13. The colours of the Florentine Codex: https://www.getty.edu/research/exhibitions_events/events/florentine_codex.html
+14. Maya blue in thirteen books: https://link.springer.com/10.1186/s40494-019-0345-z
+15. Pigments of Codex Mendoza: https://www.scielo.org.mx/scielo.php?script=sci_arttext&pid=S0071-16752024000100255
+16. The two sides of Codex Zouche-Nuttall: https://www.facsimiles.com/facsimiles/codex-zouche-nuttall
+17. The study of Codex Borbonicus, which tells sheet, preparation layer and colours apart: https://www.culture.gouv.fr/Thematiques/Sciences-du-patrimoine/Thematiques-de-recherche/Etude-des-materiaux/L-examen-du-codex-Borbonicus
 
 Thin evidence: nearly all fine detail comes from one book; no cross-section and no measure of gloss was found; the two witnesses for colour differ by up to 16 L*; the scale comes from matching details to whole pages (about 5 % either way).

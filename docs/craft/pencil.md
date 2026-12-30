@@ -28,6 +28,10 @@ What there is to draw comes from the study (`SI.study`, docs/ENGINE.md): edges, 
 
 Options: `style`, `mm` (width of the sheet, else by the head), `col` or `paper: '#hex'`, `ground: false`, `edge` true or false (the mount), `signed: false`.
 
+**Whose tone it is.** Each hand has three keys (skin, hair, cloth: how dark white and black come out in it, of what graphite can do). The mean tone of the skin, the hair and every stuff is measured once the light is planned, and moved to what its own colour asks for (`SI.own.key`); the light on it stays as it was planned. Fair hair stays pale (its key is a curve, so that only dark hair gets much graphite), a figured belt keeps its light leaves. Black hair is rubbed in first: with bare paper between the hairs it was as grey as brown hair.
+
+**Dark skin.** Every skin gets a window of the same height on the scale of the tool, and how dark somebody is only moves the window; below it lie hair, pupils, nostrils and the parting of the lips. So the light runs over a dark face in as many steps as over a fair one (`planned`, some 35 L* from the bone in the light to the deep shade), and that whole range is then moved down as far as the sitter's own colour asks for, never deeper than `foot`. The soft coats that are rubbed in carry how dark he is (`RUB`), and the strokes lie over them round the form. The lines of the features are pressed harder, for the same touch tells less on a tone than on bare paper. The white of an eye is as dark as it is itself and never bare paper. Before (December 2026) the tone of the skin and the shade were laid on top of each other, both ran into the last steps of the lead, and what came out was an even net with two white eyes. We measured on real drawings (L* of the face at the fifth, the middle and the last twentieth of its places, blurred to arm's length): Dürer's man 64, 83, 89 and his Katharina 72, 82, 85, both light hands that move the window little; Girodet's Belley 20, 38, 60. No pencil portrait of a dark sitter was at hand to measure: that graphite, which ends at L 30, can only move the window half as far as charcoal is our conclusion. (Dürer: https://blackcentraleurope.com/sources/1500-1750/albrecht-durers-sketches-1508-1521/; Belley: https://www.artic.edu/artworks/44272)
+
 **The head in the shade** (`light: 'shroud'`): not a face but an egg that stands in the shade of its own hair or hat (`shroudTone`). A band of light runs along temple, cheek and jaw on the side of the window, planned at dL 3 to 8 (on a finished sheet about 8, the core 36); the core of the shade lies beyond the middle, a paler turn at the far edge; the shadow of the hair is dark at the brow and gone half way down. The strokes lie in four broad directions, one to a plane: brow, lit side, shade, jaw. Of the sitter's own face nothing is asked, not even its slopes; hair, linen and coat are drawn as for anybody.
 
 ## The state of keeping
@@ -82,6 +86,20 @@ Four sitters, all on a very busy machine (load 45 to 56), each pair measured one
 | this one in the engine of today | 2.17 s | 1667 ms |
 
 So most of what a sheet costs more than before comes from the engine: hands that are laid on the lap, sleeves that let them out. By stages (`tools/stages.cjs`, three rounds, mean) the drawing step takes 347 ms, the maker before 214 in the same engine. The study is the difference, some 100 to 150 ms at that load (who is who 30 to 60, outlines and face 45 to 80, clothes 15 to 30, the light 4 to 15). The hand itself takes 90 to 180: reading the sitter 25 to 45, the plan 30 to 45, rows and sheaves 45 to 70, folds, lines and features 15 to 30. That is over the 200 ms that were asked for; how it stands on a machine that is not busy was not measured.
+
+## The pots
+
+`SI.pots.of.pencil`: graphite, light and pressed, and the sheet.
+
+| What there was | Where and when | In a picture today | Source |
+|---|---|---|---|
+| Graphite from Borrowdale in England, sawn | known by the 1560s, Gesner draws the holder in 1565, in Italy in the 1580s | `#494644`, pressed `#3e3c3a` | (9), https://en.wikipedia.org/wiki/Plumbago_drawing |
+| Graphite powder baked with clay, in grades from hard to soft | Conté, France, 1795 | the same grey; the soft grades lie thicker | (1) |
+| Wove paper, cream, now and then tinted | the style begins in 1790 | twelve sheets, whiter after 1935 | (6) |
+
+Was never there: black. Pressed as hard as it goes graphite shines, and a photograph shows it at L 25 to 28; black chalk gets to 15. A black coat is a dark grey one, and that is what we draw.
+
+**How fine.** Finer than our pixel: .06 to .10 mm. Threads, lace and single hairs are right here.
 
 ## Sources
 

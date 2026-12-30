@@ -425,7 +425,6 @@
  "westernF":[[1890,0.01],[1930,0.06],[1960,0.2],[2026,0.5]],
  "seen":[
   {"for":["be_h_king"],"turn":[0,10],"face":true,"cut":{"half":8,"bust":2},"hands":{"hang":3,"none":1}},
-  {"for":["be_h_king"],"to":1659,"by":{"relief":{"attendants":true}}},
   {"for":["be_h_king"],"from":1660,"by":{"relief":{"style":"bronze","form":"head"}}},
   {"for":["be_h_iyoba"],"turn":[0,10],"face":true,"by":{"relief":{"style":"bronze","form":"head"}}}
  ],
@@ -1182,8 +1181,8 @@
  "periods":[
   {"from":1,"to":950,"name":"Kingdom of Aksum","about":"Coins show kings in crowns or headcloths; how others dressed is told in few words. Royal dress is drawn only when asked for.","media":[{"id":"relief","stone":"limestone","w":2},{"id":"relief","stone":"bronze","w":2},{"id":"tempera_gold","style":"ethiopian","w":1}],"sure":"thin","sources":["w_axcoin","w_eth"]},
   {"from":951,"to":1632,"name":"Zagwe and Solomonic kingdoms","about":"White cotton had become the dress of the highlands. Saints were painted on walls and wood; living people only now and then as donors.","media":[{"id":"tempera_gold","style":"ethiopian","w":5},{"id":"fresco","w":4},{"id":"hide_painting","w":0.2}],"sure":"fair","sources":["cma_gondar","w_eth"]},
-  {"from":1633,"to":1854,"name":"Gondar","about":"Church painting dressed saints and donors in imported Indian cloth.","media":[{"id":"tempera_gold","style":"ethiopian","w":6},{"id":"fresco","w":3},{"id":"pencil","w":1}],"sure":"good","sources":["cma_gondar","parkyns"]},
-  {"from":1855,"to":1935,"name":"Empire of Ethiopia","about":"Travellers and then studio photographers portrayed all ranks. Lion manes, given for deeds in war, are drawn only when asked for; priests' vestments are left out.","media":[{"id":"tempera_gold","style":"ethiopian","w":3},{"id":"pencil","w":3},{"id":"oil","w":2},{"id":"charcoal","w":2},{"id":"crayon","w":1,"from":1870,"to":1925}],"sure":"good","sources":["va_kamis","parkyns"]},
+  {"from":1633,"to":1854,"name":"Gondar","about":"Church painting dressed saints and donors in imported Indian cloth.","media":[{"id":"tempera_gold","style":"ethiopian","w":6},{"id":"fresco","w":3},{"id":"pencil","w":1},{"id":"cloth_painting","style":"gondar","w":1}],"sure":"good","sources":["cma_gondar","parkyns"]},
+  {"from":1855,"to":1935,"name":"Empire of Ethiopia","about":"Travellers and then studio photographers portrayed all ranks. Lion manes, given for deeds in war, are drawn only when asked for; priests' vestments are left out.","media":[{"id":"tempera_gold","style":"ethiopian","w":3},{"id":"cloth_painting","style":"gondar","w":1},{"id":"pencil","w":3},{"id":"oil","w":2},{"id":"charcoal","w":2},{"id":"crayon","w":1,"from":1870,"to":1925}],"sure":"good","sources":["va_kamis","parkyns"]},
   {"from":1936,"to":2026,"name":"Modern Ethiopia and Eritrea","about":"White cotton with coloured woven borders for church and feasts, factory clothes on other days.","media":[{"id":"oil","w":3},{"id":"gouache","w":3},{"id":"charcoal","w":3},{"id":"tempera_gold","style":"ethiopian","w":1},{"id":"linocut","w":1},{"id":"screenprint","w":1}],"sure":"good","sources":["w_eth"]}],
  "waist":[
   {"for":["hb_m_shamma*","hb_h_lion"],"wear":[{"id":"waist_shorts","cloth":{"name":"cotton-plain","col":["#e6dfcc","#ddd4bd","#d2c7ab"]},"leg_cm":[62,80],"wide":[0.35,0.6],"cord":false,"band_cm":[2,4]}],"note":"White cotton trousers go with it."}],

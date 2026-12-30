@@ -2,7 +2,8 @@
 {
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)}
 const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2]),unit=a=>{const x=a[0],y=a[1],z=a[2],l=Math.sqrt(x*x+y*y+z*z)||1;return[x/l,y/l,z/l]},lerp=(a,b,t)=>a.length===3?[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]:a.map((v,i)=>v+(b[i]-v)*t)
-const random=seed=>{let z=(seed>>>0)||1;return()=>{z=(z+0x6D2B79F5)|0;let t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// (at: where the row of numbers stands, asked or set: for loops in WebAssembly that go on with the same row.)
+const random=seed=>{let z=(seed>>>0)||1;const r=()=>{z=(z+0x6D2B79F5)|0;let t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};r.at=v=>v===undefined?z:z=v|0;return r}
 const normal=r=>Math.sqrt(-2*Math.log(1-r()*.999999))*Math.cos(6.28318*r())
 // Tiling value noise, 0..1. noise2(x,y) and noise3(x,y,z) have one feature per unit; fbm adds octaves.
 // The tables of the last few seeds are kept: many garments ask for the same.
@@ -28,7 +29,7 @@ const grid=(rows,{closed=false,mat}={})=>{const R=rows.length,C=rows[0].length,W
 const meshNormals=m=>{const n=normals(m.p,m.idx);for(const[a,b]of m.seam||[]){const x=n[a*3]+n[b*3],y=n[a*3+1]+n[b*3+1],z=n[a*3+2]+n[b*3+2],l=Math.sqrt(x*x+y*y+z*z)||1;n[a*3]=n[b*3]=x/l;n[a*3+1]=n[b*3+1]=y/l;n[a*3+2]=n[b*3+2]=z/l}return n}
 // Thickness: a second skin inside plus a rim, so hems and collars read as cloth and not as paper.
 const thicken=(m,t)=>{const n=m.n||meshNormals(m),N=m.p.length/3,I=m.idx,M=I.length,p=new Float32Array(N*6),uv=new Float32Array(N*4),{E,a,b,n:shared}=SI.edgesOf(I,N);let open=0;for(let e=0;e<E;e++)if(shared[e]===1)open++;p.set(m.p);uv.set(m.uv);uv.set(m.uv,N*2);for(let i=0;i<N*3;i++)p[N*3+i]=m.p[i]-n[i]*t;const idx=new Uint32Array(M*2+open*6);idx.set(I);let w=M;for(let i=0;i<M;i+=3){idx[w++]=I[i]+N;idx[w++]=I[i+2]+N;idx[w++]=I[i+1]+N}for(let e=0;e<E;e++)if(shared[e]===1){const u=a[e],v=b[e];idx[w++]=u;idx[w++]=u+N;idx[w++]=v+N;idx[w++]=u;idx[w++]=v+N;idx[w++]=v}
- const out={...m,p,uv,idx,n:null,seam:null};for(const k of['c','rest'])if(m[k]){out[k]=new Float32Array(N*6);out[k].set(m[k]);out[k].set(m[k],N*3)}return out}
+ const out={...m,p,uv,idx,n:null,seam:null,thick:t/* so far lies the second half of the points under the first */};for(const k of['c','rest'])if(m[k]){out[k]=new Float32Array(N*6);out[k].set(m[k]);out[k].set(m[k],N*3)}return out}
 const join=(...ms)=>{ms=ms.flat().filter(Boolean);let P=0,U=0,K=0;for(const m of ms){P+=m.p.length;U+=m.uv.length;K+=m.idx.length}const p=new Float32Array(P),uv=new Float32Array(U),idx=new Uint32Array(K);P=U=K=0;for(const m of ms){const o=P/3;p.set(m.p,P);uv.set(m.uv,U);for(let i=0;i<m.idx.length;i++)idx[K+i]=m.idx[i]+o;P+=m.p.length;U+=m.uv.length;K+=m.idx.length}return{p,uv,idx,mat:ms[0].mat}}
 // Button, bead, pin: a flattened dome facing n.
 const button=(at,n,r,h=.35,mat)=>{const a=unit(Math.abs(n[1])<.9?cross([0,1,0],n):cross([1,0,0],n)),b=cross(n,a),rows=[];for(let i=0;i<=6;i++){const t=i/6*1.5708,R=r*Math.cos(t),H=r*h*Math.sin(t);rows.push([...Array(20).keys()].map(j=>{const q=j/20*6.28318;return add(add(add(at,a,R*Math.cos(q)),b,R*Math.sin(q)),n,H)}))}return grid(rows,{closed:true,mat})}

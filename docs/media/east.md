@@ -1,43 +1,43 @@
 # East Asia: silk portrait, ink, yamato-e, colour woodblock
 
-Files: silk has a maker of its own, `engine/media-silk_portrait*.js`, described in `docs/craft/silk_portrait.md`; of what follows only the table of options, the hats and the list of works are about it. The workshop `media-atelier-scroll.js` (ink_wash and yamatoe; hats and hair in `media-atelier-silk.js`) draws whole pictures from nothing (with the kit in `media-atelier-0.js`, `-1.js` and `-2.js`). The older makers, which turn the measured sitter into one: `engine/media-east.js` (ink_wash, yamatoe and the shared brush), `engine/media-east-3.js` (how each school builds a figure: proportions, folds, cloth figures), `engine/media-east-5.js` (the composed seated figure of the scrolls). Beside real works: `docs/compared/east.md`. The colour woodblock is a press of its own, `engine/media-ukiyoe*.js`: `docs/craft/ukiyoe.md`. All sitters are invented; no work below is copied. Pictures were looked at small, for material and manner only.
+Whoever sits is drawn as he is: his own features, skin, hair and beard, and every garment and jewel with its figure. Its colour is the nearest that the painters or printers of that place and year had: `docs/craft/east-pots.md` and, for the prints, `docs/craft/ukiyoe.md`, "The pots". Silk, ink and yamato-e are three hands on one likeness. What lies on the sheet is worked out once in `engine/media-east-0.js` (`SI.east`: skin, hair by its colours, cloth with its patterns, eyes, lips, beard and brows hair by hair, every line) from the measured sitter (`SI.study`); the hand is in `engine/media-silk_portrait.js` (silk) and `engine/media-east.js` (ink_wash, yamatoe). Two pattern books of whole figures stand beside them: silk's own (`engine/media-silk_portrait-*.js`, `docs/craft/silk_portrait.md`) and `media-atelier-scroll.js` for ink and yamato-e (with the emperor of `media-atelier-tenno.js`, the armour of `media-atelier-armour*.js`, hats in `media-atelier-silk.js` and the kit in `media-atelier-0.js`, `-1.js` and `-2.js`). Beside real works: `docs/compared/east.md`. The colour woodblock is a press of its own, `engine/media-ukiyoe*.js`: `docs/craft/ukiyoe.md`. All sitters are invented; no work below is copied. Pictures were looked at small, for material and manner only.
 
 ## Who draws, and what can be asked for
 
-The workshops draw unless something is asked for that only the older makers do: `figure: 'bust'`, `seated: false` (the robe as it was measured on the sitter), `canon: 0`, a head turned another way (`view: 'profile'`, `'three_quarter'`, `'front'`, `'given'`), a chosen `spec.background`, a light of another kind (`spec.light` other than window, flat, overcast, skylight and shroud, for instance a candle), or western clothes. `view: 'old'` asks for the older maker by name. `view: 'near'` shows the head and hands of the workshop's picture instead of all of it; avatars and the wide sheet always do.
+**The measured sitter, nearly always.** Without a word from the user everybody is drawn from the studio, near: the head is a quarter to a half of the height.
 
-All of `spec.medium`; what is not said comes from place, year and seed. A word that nobody knows counts as not said. One option changes only what it names: the same person stays in the same place. A `pose` that is not usual for a man, a woman or a child is drawn all the same, with two exceptions in the colour woodblock: under 18 comb becomes letter, and after 1870, when they were put away, swords becomes stand. Pipe and swords leave the hands of anybody under 18, who keeps the pose.
+**The pattern books, for those they were made for.** A book opens only if somebody asks for a whole figure and wears what its pages show, to the last piece. One function decides for each: `SI.silk.able` (with `SI.silk.asked`) in `media-silk_portrait-worn.js`, and `SI.atelier.east.opens` in `media-atelier-scroll.js`. Both ask first whether the sitter is one the brush of the book can show at all (`SI.east.plainly`: dark straight hair, dark eyes, no paint, tattoo, scar, piercing or freckles), then look at every piece of clothing, hat, jewel and beard by itself. One thing more than the book knows, and it stays shut. Then the measured sitter is drawn and nothing is said about it. Who passes keeps his own skin, hair colour, cloth, trims and hat, and on silk his own face, measured. A chosen `spec.background` or a light of a room keeps the books shut too.
+
+All of `spec.medium`; what is not said comes from place, year and seed. A word that nobody knows counts as not said. One option changes only what it names: the same person stays in the same place. A `pose` that is not usual for a man or a woman is drawn all the same, with one exception in the colour woodblock: after 1870, when they were put away, there are no swords and the arms rest. The poses of the woodblock are those of its pattern book, so they only move somebody who is in it; children never are, and everybody else keeps the pose and the hands of the sitter.
 
 | id | Option | Values | What it does |
 |---|---|---|---|
 | silk_portrait | `style` | tang, song, ming, qing, joseon, vietnam, japan | the school: its silk, its threads, its pots, its line and its chairs. Whoever wears a Japanese head of hair or cap is painted as in Japan, whatever is said here |
 | | `ground` | '#hex' | the colour of the silk |
-| | `view` | near, whole | head and breast, or the whole figure from hat to shoes; an upright sheet is whole unless `figure: 'bust'`, a cut of head or bust or a background of one's own is asked for |
+| | `view` | near, whole | head and breast, or the whole figure from hat to shoes; whole and the poses are for the robes and caps of China, Korea, Vietnam and Japan |
 | | `pose` | front, turn (on a chair), desk (a table beside it), mat, stand | how a whole figure sits; what the hands do is `spec.hands`: fan, book, letter, knees, hang, folded |
 | | `throne` | none, screen, red, gilt | a ruler's seat, only with the front poses (`media-atelier-thrones.js`): screen is Ming, a gold-lined seat before a carved screen with dragons; red is Joseon, a red lacquer throne with dragon finials before a plain silk with a painted mat; gilt is Qing and Vietnam, gold dragons on back and arms. He sits on it square to us, the gown spread over his knees (`media-atelier-rulers.js`); `discs` true or false: dragons in rounds on the gown; on the gilt throne from 1644 a dark blue front with small dragons and clouds in colours instead (`media-atelier-dragonrobe.js`). none also takes the carpet and the stool away |
-| ink_wash | `colour` | 0 to 1 | how much of the cloth's own colour lies under the ink; without it a faint stain after 1700, now and then |
+| ink_wash | `colour` | 0 to 1 | how strong the washes of colour are, indigo, lac, red ochre and rattan yellow; 0 is ink alone, .9 if nothing is said |
 | | `ground` | '#hex' | the colour of the paper |
-| | `figure` | half, seated, standing | |
-| | `pose` | bust (a few strokes of a full brush), bust2, calm, knee, court, staff, rock, pine | |
+| | `seal` | false | no red mark |
+| | `pose` | calm, knee, staff, rock, pine; court | a whole figure from the book: men in one plain robe, in their own cap or their own knot. court needs the round-necked robe and the cap |
+| | `figure` | half, seated, standing | half is the measured sitter; the others let the book choose |
 | yamatoe | `support` | silk, paper | |
 | | `ground` | '#hex' | the colour of that silk or paper |
-| | `weave` | 0 | no figure woven into the robes |
-| | `mist` | true, false | flat fingers of mist across the top and over the near floor; none unless asked for |
-| | `size` | .8 to 1.5 | how large the sitter is on the sheet; with `pose: 'tenno'` .8 to 1.12 |
-| | `room` | true | blinds, a curtain of state with its cords, and mats with woven edges behind a lady; before 1350 every lady has it |
-| | `under` | '#hex' | the lower robe that shows at sleeve and hem |
-| | `pose` | tenno (an emperor: one low triangle on bare paper, the wide sheet mounted between silks, `media-atelier-tenno.js`), courtWide (low and broad: how the portrait scrolls of the 14th century seat emperors and courtiers in the round-necked robe, with red or white trousers beside the sleeves), court, courtUp, courtBack, court2, calm, calm2, knee, wings (a warrior off duty); lady, lady2, ladySide, ladyRead | |
+| | `mist` | false | no fingers of gold leaf and mist behind the sitter |
+| | `room` | true | a hanging blind, its cords and mats behind the sitter, for anybody |
+| | `pose` | calm, knee, wings; court, courtUp, courtBack, court2, courtWide, tenno; lady, lady2, ladySide, ladyRead | whole figures from the book. The robe of the court is worn with its cap, courtWide and tenno with the kanmuri; ladies need their layered silks and hair to the floor; wings the wide shoulders. Nothing of it comes with the pose |
+| | `size`, `weave` | .8 to 1.5; 0 | in the book only: how large he sits, and no figure woven into the robes |
 | ukiyoe | `style` | ukiyoe, meiji, nianhua | the pots and the sheet of that time, whatever the sitter's year |
 | | `ground` | mica (dark, it glitters), lightmica, yellow, grey, paper | one block behind the figure; paper is none, and no sky either |
-| | `pattern` | 0 to 4 | figure of the robe: none, stripes, dots, checks, roundels |
 | | `cartouche` | true, false | the narrow label in the corner |
 | | `margin` | true, false | the bare edge of the sheet round the design |
 | | `big` | true, false | true: the large head and shoulders cut by the edge (okubi, from 1791); false: down to the waist. Two in five are large if nobody says |
 | | `pose` | quiet, mirror, letter, fan, comb, tea, sleeve, write, pipe, cross, chin, book, ball, swords; stand, look, floor, umbrella (whole figures, in a kimono; other dress gets the half figure). Under 18: no comb, pipe or swords | |
 
-**What is on the head** is what the clothes of the sitter (`spec.wear`) put there, in silk, ink and yamato-e alike. A cap of standing (a scholar's, an official's, a gat, an eboshi) comes only with them. Everybody else wears his own headcloth, band, straw or felt hat, round or pointed cap, in the colour it has there, or his own hair: a knot on the crown, a shaven brow with the tail folded forward or hanging as a queue, long down the back, or short. The ladies of yamato-e are the exception: their layered robes and their loose hair to the floor belong to the tradition and go together. In ink and yamato-e the robe of the court (`pose: 'court'` and its kin) comes by lot only to who has the cap for it. Asked for by name it brings that cap with it, in yamato-e always and in ink for who wears the hair as in Japan. Four things a woman may have are not drawn, and she is shown in her own hair: the coat worn over the head in Korea, the open veil of Samarkand or Manila, the tall column of the Mongols and the frame of pearls of Lhasa. A turban, of Vietnam or of anywhere else, is drawn as a low black cap. The colour woodblock keeps to the heads of its own fashion.
+**What is on the head and the body** is what the clothes of the sitter (`spec.wear`) put there, in silk, ink and yamato-e alike: veils, turbans, wigs, crowns, helmets, headphones, spectacles, body paint, a lip plate. No cap, slat, fan or mantle comes with a pose. The colour woodblock keeps to the heads of its own fashion.
 
-**Under the collar.** Everybody under 18 wears one more collar inside, closed at the throat. In the colour woodblock it is a printed under-collar that comes from behind the neck, crosses at the throat and runs on under the white one.
+**Under the collar.** Everybody under 18 wears one more collar inside, closed at the throat. The colour woodblock draws nobody under 18 from its pattern book: they are studied, in their own clothes.
 
 ## What was looked at
 
@@ -72,46 +72,36 @@ Working order of Korean silk portraits: Journal of Korean Art and Archaeology 5 
 
 ## How each is made here
 
-**In the workshops.** Ink: a figure of few shapes, one wash that misses its lines by a hair and strokes of a full brush that break where it ran dry; some robes black with the folds left open; a stone, a pine, a poem and a seal. Yamato-e: flat ground stones with a thin even line, court cloth in angular folds, ladies in layer over layer with the hair down to the floor.
-
-**In the older makers**, all that follows.
-
-**The figure first.** `study` hands the measured picture to `SI.eastHand.bend`, which lays it out anew in the proportions of the school (`FORM` in both files: length and width of the face, slope and width of the shoulders, length of the neck, lean, size and place on the sheet). Everything asked of the studio later (`B.project`, strands, marks, the backdrop) goes through the same map. `calm`, `hairline` and `cords` then give cloth, hair and strings the edges a brush would give them. Eyes are written anew in the shape of the school (`slender`), the nose of a turned head is one line (`profile`), the ear is composed (`EAR`).
+**What lies where.** `E.look` reads the study: which pixel belongs to which thing, what kind of thing it is, the sitter's skin and hair as colours. `E.paint` gives every place its own colour without any light: cloth with its pattern, skin with its paint, scars and shaven beard, hair with its light and dark locks. `E.forms` tells where a face or a cloth bends inwards, from the shape alone. `E.hairs` puts down brows and beard hair by hair, `E.tell` the lines.
 
 **silk_portrait**: `docs/craft/silk_portrait.md`.
-Pigments behind the limits of colour: vermilion, red earth, lac, azurite, malachite, indigo, orpiment, ochre, lead white, soot ink.
 
-**ink_wash**: paper with long bast fibres and mould lines. Every layer is transparent and adds up in optical density. Grey comes from how dark the cloth is, hue is a thin stain (`colour`; without it little before 1700, more after 1880). Washes miss their lines by a hair and gather at the rim. The width of the brush is the painter's own; most dark robes are a thin grey with black lines on it, about a fifth (before 1650 nearly half) are laid in black with lines left open. Robe lines are pressed and lifted, darker where the brush was full, and break where it ran dry; a second wash lies along the folds with an edge of its own; the face is a small brush in thin ink. The colour behind the sitter is three flat washes, each with its own rim, and no bristle marks.
+**ink_wash**: every layer is transparent and adds up in optical density. Light and hollow are laid as two or three washes with edges, the later ones into the earlier while it is damp, each with a darker rim; a wash misses its line by a hair, least of all in a face; paper stays bare where the light falls. How dark a cloth or a skin is becomes how much ink lies there. Colour goes over it as a wash, never as a covering paint, and there are four: indigo, lac, red ochre and rattan yellow (`colour`). What they do not give, a vermilion or the blue of a stone, becomes the nearest wash. A pale cloth is shaded with thin ink, not with more of its own colour, or an undyed shirt would look like skin. The line is pressed, runs and dries. Fair hair is a stain of ochre and rattan yellow with a few lines, black hair is a full wash with lights left open.
 
-**yamatoe**: silk or paper, ground stones with their own grain (azurite, malachite, vermilion, shell white), colour stopping a hair short of the line, court cloth straightened to angular folds, woven figures tone on tone, some of them great roundels, the face found with several hair-fine passes. Banks of mist by chance after 1330: two to four thin flat fingers with a fine edge. Small losses of pigment, never in the face.
+**yamatoe**: flat ground stones, one for each colour a thing has, all cloths of the sitter dealt out together among about twelve bowls. Then the even line, drawn again on top (kakiokoshi), lighter than the cloth where the cloth is dark. A face is a likeness in fine lines (nise-e), not the slit eye and hooked nose that court romances gave everybody. A skin is one flat of the sitter's own tone with the lines on it, dark or pale: no shadow in the hollows, no blush that nobody wears, the hair of a breast as single strokes. A mole, a scar or a birthmark is a second flat with an edge. Leaf and mist lie behind, never on, the figure.
+
+**A chosen background** had no soft focus in these crafts (`E.wall`). What hardly differs from what is round it becomes one even wash; where light falls off it does so in one or two steps with a wavering edge, as a second wash laid over a dry one; where one thing ends and another begins the edge is drawn together. A sky gets painted clouds that way on ink. On silk and in yamato-e a wall is two or three flat colours, a column or a curtain in front of it one of its own, and a landscape is hills of green and blue stone, one behind the other, with bare silk or paper between them (`E.hills`). The sitter throws no shadow on a wall (`cast: 0`).
 
 **ukiyoe**, without a style by dress and year (a queue, or a robe closed at the side after 1600, gives nianhua; from 1870 meiji; otherwise ukiyoe). The medium cannot know the country, so a Chinese or Vietnamese sitter should be given a style by whoever plans the picture. How the blocks are cut, rubbed and laid, the hands, poses and grounds: `docs/craft/ukiyoe.md`. Labels and signatures are strokes that are no letters.
 
-## Shared by all four
+## Shared
 
-- **Beard.** The studio is rendered once more without the beard, so clothes and jaw below it are known and nothing is guessed. A dense beard is a body of colour with hairs on top; a few long hairs are only hairs. This second look costs about half a second on a busy Mac, and only for bearded sitters.
+- **Beard.** The study tells the hairs of a beard one by one before the face is seen, so clothes and jaw below them are known. A dense beard is a body of colour with hairs on top; a few long hairs are only hairs. Its colour is the one that was asked for, white hairs as many as there are; measured hair by hair there would be skin in it.
 - **Neck and shoulder.** The jaw line stops where the jaw does; a bare shoulder is one skin with the neck.
-- **Parting.** The bare strip the studio shows between combed hair goes to the hair; its middle, smoothed, is drawn again as one hairline (`parted`).
-- **Dark skin.** Lips are never much lighter than the skin and keep its warmth; rouge is scaled down; skin is painted a few pixels under the hair, so no ground shines through at the hairline. Tested with #744e39 and #52372d.
-- **Folds.** Contours take a deep tone of the cloth they lie on, light lines on dark cloth. Long folds hang from shoulder, armpit and elbow; short gaps in a line are joined.
-- **Age.** Cut clouds of brown stretched along the warp, a few creases and stains. Losses never touch the face.
-- **Dusk, backlight, candle.** One thin transparent wash over the finished drawing: the features stay visible. Coloured light colours flesh less than half as much as cloth.
+- **Folds.** Lines take a deep tone of the cloth they lie on, light lines on dark cloth.
+- **Coils, cornrows, locks.** The parting and every row are lines of the study; the mass between them keeps its own light and dark.
+- **Dusk, backlight, candle.** One thin transparent wash over the finished drawing: the features stay visible.
 
 ## Withholding a face
 
-In the workshops face, neck and hands take one flat dark tone, the same for every skin, and no feature is drawn; hair, hats and clothes keep theirs. The rest of this part is about the older makers.
+In the books face, neck and hands take one flat dark tone, the same for every skin, and no feature is drawn; hair, hats and clothes keep theirs. So does the measured sitter: one neutral wash with an edge of its own, and no line inside it. On silk it is the ground in shade.
 
-None of these crafts knew cast shadow, so nothing is lit from the side. The head must be read as a head in a dim room, not as a hole. Measured L* (median): face about 30 (26 to 40, lighter where the form turns to the lamp), hair 16 to 21, hats between the two, ground 50 to 60 and darker near the sitter. Cloth keeps its hue as it comes out of the shade.
-- Ink: one even wash, pooled a little only at the outline, no tide marks inside the head; the paper round the sitter is washed grey, the outline is paper left bare.
-- Yamato-e: a dark glaze, an outline the colour of cut gold, pale mist behind the figure, as clouds open and close a scene in a hand scroll.
-- Woodblock: a second grey block over the face, darkest in the middle and wiped out towards hair and collar; skin in half-tone. The silhouette is a shadow on a paper screen.
-The line of light is taken from the outline of the whole sitter, so it never crosses the inside of the figure; it tapers and follows the two lamps.
-Skin is first brought to one neutral tone, so the shade is the same for every sitter. No line of a feature is drawn. A beard is left out where it lies on the face, so that it cannot tell where the mouth is, and comes out of the shade little by little below the chin, with no upper edge.
+None of these crafts knew cast shadow, so nothing is lit from the side. The head must be read as a head in a dim room, not as a hole. No line of a feature is drawn, and a beard is left out where it lies on the face, so that it cannot tell where the mouth is; what hangs below the chin stays.
+- Woodblock: inside the hair one even tone, the same for everybody, and no feature is cut. The silhouette is a shadow on a paper screen.
 
 ## Time
 
-One medium alone, after the studio, 25 December 2026. Never measured on a quiet Mac.
-- Load about 300: 1.1 to 3.2 s without a beard, 1.9 to 3.6 s with a full beard, one peak of 4.2 s.
-- Beside the first version, same sitters in turn at load 450, best of four: silk and ink 0.97 to 1.15 times, yamato-e 1.03 to 1.18 times.
-- By the profiler (load about 100): 1.0 to 1.1 s without a beard, 1.6 s with one. The most goes to the medium's own pixel loop, blurring, and changing between RGB and Lab.
-`SI.eastTimes = true` prints it.
+820 by 1025, one person after the other in one browser, the whole of `SI.draw`, 29 December 2026. Never measured on a quiet Mac.
+- Load about 107, eighteen people from everywhere: ink wash 1.0 to 2.7 s, 1.7 on average; yamato-e 1.0 to 2.2, 1.5; silk .9 to 2.0, 1.4. An oil portrait in the same run took .95 to 3.6 s. With a second browser drawing beside it everything took about half as long again.
+- A page of a book takes .03 to .06 s.
+- A ruler seen near with his throne behind him: 1.0 to 1.2 s; before the carved screen with dragons, drawn first in that run, 1.4 to 2.7 s.

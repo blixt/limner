@@ -29,8 +29,7 @@ function vLine(ctx,m,depth,{half=0,wide=0,bow=0,shut=null,top=null}={}){const F=
 
 /* ================================================================== edges and strips
    The open edges of a mesh, as chains of vertex numbers with the cloth on their left (seen from outside). */
-function edges(m){const E=new Map();for(let i=0;i<m.idx.length;i+=3)for(let k=0;k<3;k++){const a=m.idx[i+k],b=m.idx[i+(k+1)%3],q=a<b?a*4e5+b:b*4e5+a;E.set(q,E.has(q)?null:[a,b])}
- const next=new Map(),into=new Set();for(const e of E.values())if(e){next.set(e[0],e[1]);into.add(e[1])}
+function edges(m){const E=SI.openEdges(m.idx,m.p.length/3),next=new Map(),into=new Set();for(let i=0;i<E.length;i+=2){next.set(E[i],E[i+1]);into.add(E[i+1])}
  const seen=new Set(),out=[],walk=s=>{const c=[s];seen.add(s);let v=next.get(s);while(v!==undefined&&!seen.has(v)){c.push(v);seen.add(v);v=next.get(v)}c.closed=v===s;return c}
  for(const s of next.keys())if(!into.has(s)&&!seen.has(s))out.push(walk(s));for(const s of next.keys())if(!seen.has(s))out.push(walk(s));return out}
 /* Make a cut edge a clean, even curve. Returns the curve as points `step` apart. pick(rest) says which edge is meant. */
@@ -61,21 +60,22 @@ const ribWave=(u,P)=>{const p=u/P-Math.floor(u/P);return p<.70?Math.sin(p/.70*Ma
 /* ================================================================== the body of a garment: the sitter's own shape, with room, weight and folds */
 /* Move the cloth clear of what is under it, along the cloth's own smooth normals: between arm and body the solid has no clear outside, so there the
    cloth is left where it is. The push is spread over the neighbours, so that nothing spikes. */
-function clear(ctx,m,gap){const S=ctx.solid,n=SI.meshNormals(m),p=m.p,R=m.rest,N=p.length/3;let K=new Float32Array(N);for(let i=0,o=0;i<N;i++,o+=3){const d=S.at(p[o],p[o+1],p[o+2]);if(d>=gap)continue;const at=l=>S.at(p[o]+n[o]*l,p[o+1]+n[o+1]*l,p[o+2]+n[o+2]*l);K[i]=R&&R[o+1]<4.7&&Math.abs(R[o])>.95&&Math.abs(R[o])<1.8?Math.min(.02,gap-d):at(.14)<d+.05||at(.28)<d+.12||at(.42)<d+.16?Math.min(.03,gap-d):Math.min(.2,gap-d)}
+function clear(ctx,m,gap){const n=SI.meshNormals(m),p=m.p,N=p.length/3,K=new Float32Array(N);SI.sew.clear(ctx.solid,p,n,m.rest||null,gap,N,K)
  const B=spread(m,K,1);for(let i=0;i<N;i++){const k=Math.max(K[i]*.85,B[i]);for(let q=0;q<3;q++)p[i*3+q]+=n[i*3+q]*k}m.n=null;return m}
 // Average with the neighbours, triangle by triangle. D numbers per vertex.
-function spread(m,a,D){const s=new Float32Array(a.length),w=new Float32Array(a.length/D),x=m.idx;for(let t=0;t<x.length;t+=3){const i=x[t],j=x[t+1],k=x[t+2];w[i]+=2;w[j]+=2;w[k]+=2;for(let c=0;c<D;c++){const u=a[i*D+c],v=a[j*D+c],y=a[k*D+c];s[i*D+c]+=v+y;s[j*D+c]+=u+y;s[k*D+c]+=u+v}}for(let i=0;i<w.length;i++)for(let c=0;c<D;c++)s[i*D+c]=w[i]?s[i*D+c]/w[i]:a[i*D+c];return s}
+function spread(m,a,D){const s=new Float32Array(a.length),N=a.length/D;SI.sew.spread(a,m.idx,D,N,N,s);return s}
 // Smooth where weight (one number per vertex) says so.
-function iron(m,weight,times){for(let t=0;t<times;t++){const s=spread(m,m.p,3);for(let i=0;i<weight.length;i++)if(weight[i])for(let c=0;c<3;c++)m.p[i*3+c]+=(s[i*3+c]-m.p[i*3+c])*weight[i]}m.n=null;return m}
-function bodice(ctx,{ease=.12,room=.10,smoothing=16,folds=1,soft=1,mat,slack=1}){if(Object.keys(ctx.parts).length)tuck(ctx);
- const loose=q=>{const x=Math.abs(q[0]),arm=smooth(1.35,1.75,x)*smooth(5.6,5.0,q[1]),chest=smooth(5.3,4.4,q[1])*smooth(1.6,1.2,x);return ease+room*(chest*.8+arm*.6)+(q[2]>.1?smooth(4.4,2.6,q[1])*smooth(1.7,1.1,x)*(.10+room*.9):0)}
- const hem=ctx.child?1.45:2.2;/* more of a small child is in the picture */let m=SI.shell(ctx,q=>Math.min(6.14-q[1],q[1]-(Math.abs(q[0])>1.9?.5:hem)),{ease:loose,smooth:smoothing,mat,push:false});SI.bridge(ctx,m);clear(ctx,m,.03);if(folds)m=hang(ctx,m,folds,soft,slack)
+function iron(m,weight,times){const N=m.p.length/3;SI.sew.iron(m.p,m.idx,weight,times,N,N,N*3);m.n=null;return m}
+function bodice(ctx,{ease=.12,room=.10,smoothing=9,folds=1,soft=1,mat,slack=1,free=-99/* the height where a short sleeve ends, and the long one under it comes out */}){let flat=0;if(Object.keys(ctx.parts).length){tuck(ctx);/* a sleeve that was full is pressed flat under a knitted one */flat=SI.robes.pushIn(ctx,SI.men.marks(ctx),.075*size(ctx),free,true)}
+ /* Cloth hangs from the shoulders: on top of them it lies on the body whatever its size, and what it has too much gathers further down, before the belly, at the sides and at the elbow. */
+ const K=size(ctx),loose=q=>{const x=Math.abs(q[0]),t=(x-1.68)*.636+(5.25-q[1])*.772,arm=smooth(1.35,1.75,x)*smooth(-.1,1.9,t),chest=smooth(5.0,3.6,q[1])*smooth(1.6,1.2,x),top=smooth(4.5,5.1,q[1])*(1-arm);return ease*(1-.45*top)+room*(chest*.8+arm*.7)+(q[2]>.1?smooth(4.0,2.6,q[1])*smooth(1.7,1.1,x)*(.06*K+room*.7):0)}
+ const hem=/half|lap|thigh/.test(ctx.spec.frame?.cut||'')?1.08/* it is worn over the belt, and one sees where it ends */:ctx.child?1.45:2.2;/* more of a small child is in the picture */let m=SI.shell(ctx,q=>Math.min(6.14-q[1],q[1]-(Math.abs(q[0])>1.9?.5:hem)),{ease:loose,smooth:smoothing,mat,push:false,bend:3.2});if(ctx.child)SI.bridge(ctx,m);clear(ctx,m,.03);if(folds)m=hang(ctx,m,folds,soft,slack)
  // Between arm and body cloth crumples in a simulation: iron it there, and only there.
- {const c=crevice(ctx,m),R=m.rest;for(let i=0;i<c.length;i++){const y=R[i*3+1],x=Math.abs(R[i*3]);if(y<5.0&&x<1.7)c[i]=Math.max(c[i],mix(.30,.10,soft)*smooth(5.0,4.2,y)+.4*smooth(.55,.85,x)*smooth(4.3,3.8,y)*(1-soft*.4))}iron(m,c,16)}iron(m,crevice(ctx,m),16);clear(ctx,m,.035);iron(m,crevice(ctx,m),10);m=SI.refine(m);clear(ctx,m,.032);iron(m,crevice(ctx,m),5);clear(ctx,m,.030);const R=m.rest,side=new Float32Array(R.length/3);for(let i=0;i<side.length;i++){const x=Math.abs(R[i*3]);side[i]=.7*smooth(.9,1.08,x)*smooth(1.9,1.7,x)*smooth(4.75,4.35,R[i*3+1])}iron(m,side,12);
+ {const c=crevice(ctx,m),R=m.rest;for(let i=0;i<c.length;i++){const y=R[i*3+1],x=Math.abs(R[i*3]);if(y<5.0&&x<1.7)c[i]=Math.max(c[i],mix(.30,.10,soft)*smooth(5.0,4.2,y)+.4*smooth(.55,.85,x)*smooth(4.3,3.8,y)*(1-soft*.4))}iron(m,c,16)}iron(m,crevice(ctx,m),16);clear(ctx,m,.035);iron(m,crevice(ctx,m),10);m=SI.refine(m);clear(ctx,m,.032);iron(m,crevice(ctx,m),5);clear(ctx,m,.030);const R=m.rest,side=new Float32Array(R.length/3);for(let i=0;i<side.length;i++){const x=Math.abs(R[i*3]);side[i]=.7*smooth(.9,1.08,x)*smooth(1.9,1.7,x)*smooth(4.75,4.35,R[i*3+1])}iron(m,side,12);SI.span.fill(ctx,m,{bend:3.2,down:true,over:[ctx.shift,...Object.entries(ctx.parts).filter(([k])=>/^chest_/.test(k)).flatMap(([,o])=>(Array.isArray(o)?o:o.meshes||[]).flat())]})/* ironed, it has gone in under the breast again */;if(flat)iron(m,Float32Array.from({length:R.length/3},(_,i)=>.8*Math.exp(-(((Math.abs(R[i*3])-1.45)/.30)**2)-((R[i*3+1]-4.55)/.42)**2)),16)/* at the pit of the arm, where the pressed sleeve bunches */;
  // The arms of the figure stop above the wrist, which shows on the smallest children: let their sleeves run on out of the picture.
  if(ctx.age<8)for(const s of[1,-1]){const along=i=>(R[i]*s-1.68)*.636+(5.25-R[i+1])*.772,mean=(lo,hi)=>{const c=[0,0,0,0];for(let i=0;i<R.length;i+=3)if(R[i]*s>1.9){const t=along(i);if(t>lo&&t<hi){for(let q=0;q<3;q++)c[q]+=m.p[i+q];c[3]++}}return c[3]?c.slice(0,3).map(v=>v/c[3]):null};let far=0;for(let i=0;i<R.length;i+=3)if(R[i]*s>1.9)far=Math.max(far,along(i));const A=mean(far-.95,far-.65),B=mean(far-.4,far-.1);if(!A||!B)continue;const d=unit(add(mul(unit(sub(B,A)),.35),[0,-1,0]));for(let i=0;i<R.length;i+=3)if(R[i]*s>1.9){const k=.6*smooth(far-.75,far-.12,along(i));for(let q=0;q<3;q++)m.p[i+q]+=d[q]*k}}return m}
 // 0..1: how much a point of the cloth faces another part of the body close by (arm against breast), looking along its normal.
-function crevice(ctx,m){const S=ctx.solid,n=SI.meshNormals(m),p=m.p,N=p.length/3,R=m.rest;let w=new Float32Array(N);for(let i=0,o=0;i<N;i++,o+=3){if(R[o+1]>5.15)continue;const d=S.at(p[o],p[o+1],p[o+2]),at=l=>S.at(p[o]+n[o]*l,p[o+1]+n[o+1]*l,p[o+2]+n[o+2]*l);w[i]=at(.14)<d+.05||at(.28)<d+.12||at(.42)<d+.16||at(.6)<d+.2?1:0}
+function crevice(ctx,m){const n=SI.meshNormals(m),N=m.p.length/3,w=new Float32Array(N);SI.sew.crevice(ctx.solid,m.p,n,m.rest,N,w)
  for(let t=0;t<3;t++){const b=spread(m,w,1);for(let i=0;i<N;i++)w[i]=Math.max(w[i]*.9,b[i])}for(let i=0;i<N;i++)w[i]=Math.min(.8,w[i]);return w}
 /* Real folds: the cloth gets more width than the body and falls. First a few faint creases where a garment always has them (rays out of the armpits,
    long falls down the front, slack over the elbow), then a short simulation that lets the extra cloth find its own way.
@@ -100,9 +100,8 @@ function outerSide(ctx,m){const n=m.n||SI.meshNormals(m),p=m.p,x=m.idx,to=new In
 const finish=(ctx,m,{thick=.03,worn}={})=>solidify(SI.worn(m,worn),thick)
 /* Thickness for a garment that clothUV has cut into sleeves and body: like SI.thicken, but it keeps the normals of the whole garment and builds no
    wall where two pieces are sewn together, so the seams close. */
-function solidify(m,t){const n=m.n||SI.meshNormals(m),N=m.p.length/3,E=new Map(),x=m.idx,p=new Float32Array(N*6),nn=new Float32Array(N*6),uv=new Float32Array(N*4),key=i=>Math.round(m.p[i*3]*2e3)+','+Math.round(m.p[i*3+1]*2e3)+','+Math.round(m.p[i*3+2]*2e3);p.set(m.p);nn.set(n);uv.set(m.uv);uv.set(m.uv,N*2);for(let i=0;i<N*3;i++){p[N*3+i]=m.p[i]-n[i]*t;nn[N*3+i]=-n[i]}
- for(let i=0;i<x.length;i+=3)for(let k=0;k<3;k++){const a=x[i+k],b=x[i+(k+1)%3],q=a<b?a*4194304+b:b*4194304+a;E.set(q,E.has(q)?null:[a,b])}
- const open=[...E.values()].filter(Boolean),seen=new Map();for(const[a]of open){const q=key(a);seen.set(q,(seen.get(q)||0)+1)}const walls=[];for(const[a,b]of open)if(!(seen.get(key(a))>1&&seen.get(key(b))>1))walls.push(a,a+N,b+N,a,b+N,b)
+function solidify(m,t){const n=m.n||SI.meshNormals(m),N=m.p.length/3,x=m.idx,p=new Float32Array(N*6),nn=new Float32Array(N*6),uv=new Float32Array(N*4),key=i=>Math.round(m.p[i*3]*2e3)+','+Math.round(m.p[i*3+1]*2e3)+','+Math.round(m.p[i*3+2]*2e3);p.set(m.p);nn.set(n);uv.set(m.uv);uv.set(m.uv,N*2);for(let i=0;i<N*3;i++){p[N*3+i]=m.p[i]-n[i]*t;nn[N*3+i]=-n[i]}
+ const E=SI.openEdges(x,N),seen=new Map(),walls=[];for(let i=0;i<E.length;i+=2){const q=key(E[i]);seen.set(q,(seen.get(q)||0)+1)}for(let i=0;i<E.length;i+=2){const a=E[i],b=E[i+1];if(!(seen.get(key(a))>1&&seen.get(key(b))>1))walls.push(a,a+N,b+N,a,b+N,b)}
  const idx=new Uint32Array(x.length*2+walls.length);idx.set(x);for(let i=0;i<x.length;i+=3){idx[x.length+i]=x[i]+N;idx[x.length+i+1]=x[i+2]+N;idx[x.length+i+2]=x[i+1]+N}idx.set(walls,x.length*2);const out={mat:m.mat,p,uv,idx,n:nn};for(const k of['c','rest'])if(m[k]){out[k]=new Float32Array(N*6);out[k].set(m[k]);out[k].set(m[k],N*3)}return out}
 /* What is worn underneath is pulled in a little at the sides and arms, where an outer garment covers it for certain. */
 function tuck(ctx,by=.05){for(const m of[ctx.shift,...Object.values(ctx.parts).flatMap(o=>(Array.isArray(o)?o:o.meshes||[]).flat())]){if(!m?.rest||m.mat?.kind==='skin')continue;const n=m.n||SI.meshNormals(m),R=m.rest,p=m.p,H=p.length/2;let thick=H%3===0;for(let t=0;thick&&t<9;t++){const i=Math.floor(H/3*t/9)*3;if(Math.hypot(p[i]-p[i+H],p[i+1]-p[i+1+H],p[i+2]-p[i+2+H])>.12)thick=false}
@@ -110,7 +109,9 @@ function tuck(ctx,by=.05){for(const m of[ctx.shift,...Object.values(ctx.parts).f
  for(let i=0;i<p.length;i+=3){const x=Math.abs(R[i]),k=by*smooth(1.02,1.22,x)*smooth(5.4,5.1,R[i+1]),j=thick&&i>=H?i-H:i;if(k)for(let q=0;q<3;q++)p[i+q]-=n[j+q]*k}}}
 
 // Nothing worn below may come through (see tuckUnder in wear-women.js). Sleeves and body are one mesh here: they are told apart by the rest position.
-const covers=(ctx,m)=>SI.tuckUnder?.(ctx,[{...m,whole:true}])
+const covers=(ctx,m)=>{if(!ctx.child)sunk(ctx);return SI.tuckUnder?.(ctx,[{...m,whole:true}])}
+/* In the pit of the arm a sleeve that comes down draws the cloth of the breast in with it, by more than there is between two layers of a stout sitter. Nobody sees what is worn below there: it is put well inside him. */
+const sunk=ctx=>{const S=ctx.bare;for(const m of[ctx.shift,...Object.entries(ctx.parts).filter(([k])=>/^chest_/.test(k)).flatMap(([,o])=>(Array.isArray(o)?o:o.meshes||[]).flat())]){if(!m?.rest||m.sunk||m.mat?.kind==='skin')continue;m.sunk=true;const p=m.p,R=m.rest;let any=false;for(let i=0;i<p.length;i+=3){const x=Math.abs(R[i]),y=R[i+1],w=smooth(1.02,1.16,x)*smooth(2.15,1.85,x)*smooth(5.0,4.75,y)*smooth(3.3,3.8,y);if(w<=0)continue;const h=(S.at(p[i],p[i+1],p[i+2])+.12)*w;if(h<=0)continue;const n=S.out(p[i],p[i+1],p[i+2]);for(let c=0;c<3;c++)p[i+c]-=n[c]*h;any=true}if(any&&m.n)m.n=null}}
 
 /* ================================================================== bands and collars
    A Table is a sheet of points: rows from the seam to the free edge, columns along the seam. It is made coarse, smoothed, and then
@@ -183,7 +184,7 @@ function yokeCloth(ctx,o,g){const c=o.cloth||{},cols=[c.col||'#67625a',c.col2||'
 
 SI.wear.chest_knit=(ctx,o)=>{o={...o};const g=num(o.gauge_st_cm,3),fit=clamp(num(o.fit,.4)),K=size(ctx),thick=clamp(.11/g,.012,.045)*K,soft=clamp((8-g)/4),style=o.neck||'crew',neck=num(o.neck_cm,{V:14,crew:2.5,roll:5,polo:5,zip:4,collar:4}[style]??3)*CM*K,mat=knitCloth(ctx,o,{id:24}),plain=g>=13,rib=plain?{mat,period:.06,rise:0,plain}:ribbing(ctx,o,{n:g>=5?1:2}),t=thick*1.6+.012,up=neckwards(ctx),band=.26*K,right=ctx.fig.chest.right,slit=style==='zip'||style==='collar',U=ctx.fig.head.up,jaw=(n,k)=>k>.3&&dot(n,U)<-.12
  const seam=(style==='crew'?Math.max(.08,neck*.85-.10*K):style==='V'?band*.75:slit?.06*K:.09*K)/K
- let m=bodice(ctx,{mat,ease:(mix(.13,.05,fit)+thick*.8)*K,room:mix(.22,.02,fit)*K,folds:mix(1.35,.8,fit)*K,soft})
+ let m=bodice(ctx,{mat,ease:(mix(.10,.05,fit)+thick*.8)*K,room:mix(.20,.02,fit)*K,folds:mix(1.35,.8,fit)*K,soft})
  if(style==='V'){const mitre=Math.atan(.62/(neck+.25)),line=vLine(ctx,m,neck+band*.9/Math.sin(mitre),{wide:band*.45});m=SI.cut(m,(q,i)=>Math.min(ringAt(q).d-seam,line(i)))}
  else if(slit){const line=style==='zip'?vLine(ctx,m,.62*K,{half:.032,top:.15*K,shut:.75*K}):vLine(ctx,m,1.0*K,{half:.02,top:.045*K,shut:0});m=SI.cut(m,(q,i)=>Math.min(ringAt(q).d-seam,line(i)))}
  else m=SI.cut(m,q=>ringAt(q).d-seam)

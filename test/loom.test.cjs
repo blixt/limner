@@ -1,0 +1,6 @@
+/* The loom in WebAssembly and the one in JavaScript weave the same cloth, whatever is asked of it. */
+const {test}=require('node:test'),assert=require('node:assert'),still=require('../tools/still.cjs')
+test('a cloth woven in the kernel is the one woven without it, to the last bit',()=>{const SI=still.engine(),{loom}=SI.loomKit,pic=(w,h)=>Uint8ClampedArray.from({length:w*h*4},(_,i)=>i%4===3?255:(i*7919>>>5)%256),fig=(w,h)=>Uint8Array.from({length:w*h},(_,i)=>i*31>>>4&255)
+ const orders={plain:{warp:'#8e3428'},'two colours':{warp:'#e8e1d0',weft:'#1f1d1b',epd:95,ppd:85,shade:.2,slub:.1,uneven:.12},twill:{bind:'twill',epd:160,face:.35,faceW:.2,weft:'#30508c'},'threads that wander':{waver:.35,epd:95,slub:.1},'fine threads that wander':{waver:.3,epd:512,bind:'satin'},'nap, felt and lumps':{nap:.05,felt:.04,lump:.03,relief:0},white:{warp:'#ffffff',cloud:.2,grain:.2},black:{warp:'#000000',dye:.6},
+  'a wide one':{w:1024,h:512,tile:[4,2]},'a tall one':{w:256,h:1024},damask:{figure:fig(512,512),sheen:.75},print:{picture:pic(512,512)},'a worn print':{picture:pic(512,512),ink:.05,ragged:.6,warp:'#c6baa2'}},{kernel}=SI
+ for(const k in orders){const o={seed:5,...orders[k]},a=loom(o);SI.kernel=()=>null;let b;try{b=loom(o)}finally{SI.kernel=kernel}for(const m of['map','bump'])assert.ok(Buffer.from(a[m].px.buffer).equals(Buffer.from(b[m].px.buffer)),k+': '+m)}})

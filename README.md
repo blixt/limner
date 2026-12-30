@@ -60,7 +60,7 @@ npx limner help
 - Crowns, war bonnets and other dress that was earned comes only when asked for. What a people does not want shown is left out.
 - Some peoples are drawn bare-chested, where the records show that grown people dressed so. `chest: 'covered'` turns that off. Children are always covered.
 
-More: [the full guide](docs/GUIDE.md) · [adding a culture](docs/WORLD.md) · [how the engine works](docs/ENGINE.md) · [skin and body marks](docs/BODY.md)
+More: [the full guide](docs/GUIDE.md) · [adding a culture](docs/WORLD.md) · [how the engine works](docs/ENGINE.md) · [skin](docs/SKIN.md) · [body marks](docs/BODY.md)
 
 ## Licence
 

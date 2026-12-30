@@ -1,4 +1,4 @@
-/* THE ATELIER: whole pictures drawn from nothing, for the traditions that never measured a sitter.   (used by ukiyoe, ink_wash, yamatoe, silk_portrait, court_miniature, cloth_painting, codex, hide_painting, illumination)
+/* THE ATELIER: whole pictures drawn from nothing, for the traditions that never measured a sitter.   (used by ukiyoe, ink_wash, yamatoe, silk_portrait, court_miniature, cloth_painting, codex, illumination)
    A scroll, a book page or a print shows a small person in a composition its workshop had learnt: a seat, two arms, something in the hands, a headdress, writing beside it. Nothing of that comes out of a studio with a window. So here the
    person is not built and lit first: the sitter's words (age, sex, skin, hair, beard, hat, robe, colours, form of nose and jaw) go straight into a drawing. That is also cheaper than building him.
      SI.atelier.take(spec, o) -> the workshop that draws this sitter, or null: then the old way (measured sitter, media-east.js, media-courts.js, media-page.js) does it

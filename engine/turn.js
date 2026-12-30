@@ -1,0 +1,58 @@
+/* The loops of pose.js and folds.js in WebAssembly (turn.c). Every function answers something true when it did the work, and pose.js and folds.js do it themselves where it did not: no WebAssembly, no room, something it does not know. Both ways give
+   the same numbers to the last bit (test/quick.test.cjs).
+
+     const T = SI.turn(n)        null where it cannot be had for n points
+     T.shares(...)  T.tail(...)  which point of a mesh goes along with which arm, and how far a sleeve is drawn out (sharesOf, out)
+     T.middle  T.slim  T.round  T.cover      the shape of a sleeve (middleOf, slimOf, roundOf, coverOf)
+     T.keep(idx, gone)           the triangles that stay when all whose three points are marked go (idx itself when none goes)
+     T.arm  T.trunk  T.slack     folds.js
+     T.heard  T.fit              wear-patterns-even.js */
+{
+const LONG=2.28,WRIST=4.42,END=3.3,ROUND=16,BINS=16,{mix,clamp,unit,cross}=SI
+const axesIn=(Q,A,C)=>Q.doubles([...A.l.S,...A.l.down,A.l.unit,...A.r.S,...A.r.down,A.r.unit,...C.right,...A.mid,...C.front])
+/* The skin that is asked (netOf in pose.js): only the points that can be an answer, cell by cell, and they stay in the memory of the loops for the last few sitters. */
+const homes=[]
+const netIn=(Q,net)=>{let h=homes.find(h=>h.net===net);if(h){if(homes[0]!==h){homes.splice(homes.indexOf(h),1);homes.unshift(h)}return h}const m=net.of.length,cells=net.start.length,at=Q.room(m*37+cells*4+64);if(!at)return null;while(homes.length>2)Q.leave(homes.pop().at);
+ h={net,m,at,p:at,n:at+m*12,W:at+m*24,T:at+m*28,ids:at+m*32,start:at+m*36,sort:at+m*36+cells*4};const B=Q.buffer,p=new Float32Array(B,h.p,m*3),n=new Float32Array(B,h.n,m*3),w=new Float32Array(B,h.W,m),ids=new Int32Array(B,h.ids,m),t=new Float32Array(B,h.T,m),sort=h.kind=new Uint8Array(B,h.sort,m),{f,of}=net;new Int32Array(B,h.start,cells).set(net.start);
+ for(let k=0;k<m;k++){const i=of[k];for(let e=0;e<3;e++){p[k*3+e]=f.p[i*3+e];n[k*3+e]=f.n[i*3+e]}w[k]=net.W[i];ids[k]=k;t[k]=net.T[i];sort[k]=net.sort[i]}homes.unshift(h);return h}
+const ask=(Q,h,q,m,out)=>{const{d,lo}=h.net;Q.x.nearest(h.p,h.n,h.sort,h.start,h.ids,d[0],d[1],d[2],lo[0],lo[1],lo[2],q,m,out,Q.get(h.m*7+21))}
+/* what the loops can read: floats, and whole numbers of 32 bits */const floats=(...l)=>l.every(a=>!a||a instanceof Float32Array),whole=a=>!a||a instanceof Uint32Array||a instanceof Int32Array
+const view=(Q,T,o,n)=>new T(Q.buffer,o,n),fetch=(Q,o,n)=>new Uint32Array(Q.buffer,o,n).slice()
+const T={
+ /* nearestOf: which point of the skin lies nearest, for many places at once. */
+ nearest(Q,net,q,m){const h=netIn(Q,net);if(!h)return null;Q.open();const a=Q.get(m);ask(Q,h,Q.in(q),m,a);const o=view(Q,Int32Array,a,m).slice();for(let i=0;i<m;i++)if(o[i]>=0)o[i]=net.of[o[i]];return o},
+ shares(Q,fig,m,G,A,cloth,net,nor,top,judge){const n=G.n,C=fig.chest;if(!floats(m.p,m.rest)||!whole(m.idx))return false;if(m.rest&&m.rest.length===n*3){Q.open();const w=Q.get(n),t=Q.get(n);Q.x.t_rest(Q.in(m.p),Q.in(m.rest),n,axesIn(Q,A,C),cloth?1:0,w,t);Q.out(w,n,G.w);Q.out(t,n,G.t);return true}
+  if(!m.idx)return false;const h=netIn(Q,net());if(!h)return false;const N0=nor();Q.open();const M=m.idx.length,I=Q.in(m.idx),part=Q.get(n);if(Q.x.t_parts(I,M,n,part)>8)return false/* beads: stiff piece by piece */;
+  const p=Q.in(m.p),X=axesIn(Q,A,C),t0=Q.get(n),no=Q.get(n),l=Q.get(n),I4=Q.get(32),hi=Q.get(8,8),k=Q.x.t_vote(p,n,X,part,t0,no,l,I4,hi),v4=view(Q,Int32Array,I4,32),tops=view(Q,Float64Array,hi,8),t_=view(Q,Float32Array,t0,n),V=[];G.sleeve=G.both=false;let from=0,all=0;for(let i=0;i<k;i++){const v={l:view(Q,Int32Array,l+from*4,v4[i*4+1]-from),arm:0,all:0,top:tops[i],left:v4[i*4+2],right:v4[i*4+3]};from=v4[i*4+1];v.step=Math.max(1,Math.floor(v.l.length/160));all+=Math.ceil(v.l.length/v.step);V.push(v)}
+  const S=Q.get(8,8),own=Q.get(8);if(k){const q=Q.get(all*7,8),a=Q.get(all),Z=view(Q,Float64Array,q,all*7),P=m.p;let c=0;for(const v of V)for(let j=0;j<v.l.length;j+=v.step){const o=v.l[j]*3;Z[c]=P[o];Z[c+1]=P[o+1];Z[c+2]=P[o+2];Z[c+3]=N0[o];Z[c+4]=N0[o+1];Z[c+5]=N0[o+2];Z[c+6]=0;c+=7}ask(Q,h,q,all,a);const told=view(Q,Int32Array,a,all);let said=0;V.forEach((v,i)=>{judge(v,t_,j=>{const q=told[said++];return q<0?-1:h.kind[q]});view(Q,Float64Array,S,8)[i]=v.s;view(Q,Int32Array,own,8)[i]=v.side})}
+  const w=Q.zero(Q.get(n),n*4),t=Q.zero(Q.get(n),n*4),left=Q.get(n,1),who=Q.get(n),q=Q.get(n*7,8),mixed=Q.get(1),c=Q.x.t_asks(p,Q.in(N0),n,X,part,no,S,own,t0,w,t,left,top,h.net.low,who,q,mixed),a=Q.get(c);ask(Q,h,q,c,a);Q.x.t_told(p,X,part,no,S,who,a,c,h.W,h.T,h.sort,w,t);
+  const at=Q.get(n+1),to=Q.get(M*2);Q.x.around(I,M,n,at,to,Q.get(n));Q.x.t_even(p,n,X,at,to,left,t0,view(Q,Int32Array,mixed,1)[0],w,t,Q.get(n),Q.get(n));Q.out(w,n,G.w);Q.out(t,n,G.t);return true},
+ /* any, d, o, ends, reach of G */
+ tail(Q,fig,m,G,A){const n=G.n,{wr=WRIST,was=1}=A/* where the wrist lies, and how much of a grown arm this one is */;if(!m.idx||!floats(m.p)||!whole(m.idx))return false;Q.open();const w=Q.in(G.w),t=Q.in(G.t);G.any=!!Q.x.t_any(w,n);G.d=null;let d=0;if(G.any&&!m.limb){const X=axesIn(Q,A,fig.chest),p=Q.copy(m.p),free=!m.rest,part=free?Q.get(n):0;if(free)Q.x.t_parts(Q.in(m.idx),m.idx.length,n,part);const no=Q.get(2*n),l=Q.get(n),g=Q.get(6*n),k=Q.x.t_group(w,t,n,part,Math.max(LONG-.02,(LONG+.05)*was),no,l,g),L=view(Q,Int32Array,g,k*3);
+   if(free&&L.some((v,i)=>i%3===2&&v>=250)){const no2=Q.get(2*n),l2=Q.get(n),g2=Q.get(6*n),k2=Q.x.t_group(w,t,n,part,1.5,no2,l2,g2),L2=view(Q,Int32Array,g2,k2*3),line=view(Q,Int32Array,Q.zero(Q.get(2*n),8*n),2*n),E=[],mids=[],lasts=[],lo=Q.get(64),hi=Q.get(64);for(let i=0;i<k;i++){if(L[i*3+2]<250)continue;const key=L[i*3],j=view(Q,Int32Array,no2,2*n)[key],a=key&1?A.r:A.l,q=a.down,e1=unit([q[1],-q[0],0]),e2=cross(q,e1),last=Q.x.t_reach(p,t,l2+L2[j*3+1]*4,L2[j*3+2],X+(key&1?56:0),Q.doubles([...e1,...e2]),32,lo,hi),mid=span(view(Q,Float32Array,lo,64),view(Q,Float32Array,hi,64),last,a.unit);if(mid){E.push(...e1,...e2);for(const c of mid)mids.push(...c,...new Array(40-c.length).fill(0));lasts.push(last);line[key]=lasts.length}}
+    if(lasts.length){const o=Q.zero(Q.get(n*3),n*12);Q.x.t_shift(p,w,t,n,part,line.byteOffset,Q.doubles(E),Q.doubles(mids),Q.in(Int32Array.from(lasts)),o);G.o=Q.out(o,n*3)}}
+   const ends=[],even=[],rim=new Float32Array(k*ROUND),r=Q.get(ROUND);for(let i=0;i<k;i++){const c=L[i*3+2],at=l+L[i*3+1]*4,who=view(Q,Int32Array,at,c),v=new Float32Array(c);for(let j=0;j<c;j++)v[j]=G.t[who[j]];v.sort();const end=c>250||c>60&&v[c-1]>3.9*was?v[Math.floor(c*.985)]:END*was;ends.push(end);even.push(c<=250?1:0);const e=rim.subarray(i*ROUND,i*ROUND+ROUND).fill(end);if(c>250){Q.x.t_rim(p,w,t,at,c,X,r);const m=view(Q,Float32Array,r,ROUND);if(m.every(v=>v>end-1.35))for(let r=0;r<ROUND;r++)e[r]=.25*m[(r+ROUND-1)%ROUND]+.5*m[r]+.25*m[(r+1)%ROUND]}}
+   const o=Q.get(n);if(Q.x.t_draw(p,w,t,n,part,X,no,Q.doubles(ends),Q.in(Int32Array.from(even)),Q.in(rim),wr,was,o)){d=o;G.d=Q.out(o,n)}}
+  G.ends={l:0,r:0};if(G.any){const e=Q.get(2,8);Q.x.t_ends(w,t,d,n,e);[G.ends.l,G.ends.r]=view(Q,Float64Array,e,2)}G.reach=Math.max(G.ends.l,G.ends.r);return true},
+ middle(Q,A,C,m,G){if(!floats(m.p))return null;Q.open();const b=Q.get(192);Q.x.t_middle(Q.in(m.p),G.o?Q.in(G.o):0,Q.in(G.w),Q.in(G.t),G.d?Q.in(G.d):0,G.n,axesIn(Q,A,C),b);const B=view(Q,Float32Array,b,192).slice();return[B.subarray(0,48),B.subarray(48,96),B.subarray(96,144),B.subarray(144)]},
+ slim(Q,A,C,m,G,mid){if(!floats(m.p))return null;Q.open();const o=Q.get(2,8);Q.x.t_slim(Q.in(m.p),G.o?Q.in(G.o):0,Q.in(G.w),Q.in(G.t),G.n,axesIn(Q,A,C),Q.in(mid.l),Q.in(mid.r),o);return[...view(Q,Float64Array,o,2)]},
+ round(Q,A,C,m,G){if(!floats(m.p,m.uv))return null;Q.open();const P=Q.get(768),K=Q.get(256),u=Q.get(3,8),ok=Q.x.t_round(Q.in(m.p),G.o?Q.in(G.o):0,Q.in(G.w),Q.in(G.t),G.d?Q.in(G.d):0,Q.in(m.uv),G.n,axesIn(Q,A,C),P,K,u),[u0,u1,s]=view(Q,Float64Array,u,3);return ok?{P:Q.out(P,768),K:Q.out(K,256),u0,u1,s}:{}},
+ cover(Q,A,C,m,G,top,low){if(!floats(m.p))return null;Q.open();const o=Q.get(32),l=Q.get(2,8);Q.x.t_cover(Q.in(m.p),G.o?Q.in(G.o):0,Q.in(G.w),Q.in(G.t),G.d?Q.in(G.d):0,G.n,axesIn(Q,A,C),o,l);const O=view(Q,Float32Array,o,32);top.l.set(O.subarray(0,16));top.r.set(O.subarray(16));[low.l,low.r]=view(Q,Float64Array,l,2);return true},
+ keep(Q,idx,gone){if(!(idx instanceof Uint32Array))return null;Q.open();const o=Q.get(idx.length),n=Q.x.t_keep(Q.in(idx),idx.length,Q.in(gone),o);return n<idx.length?fetch(Q,o,n):idx},
+ blend(Q,o,N,w,n){if(!floats(o,N))return null;Q.open();const a=Q.in(o);Q.x.t_blend(a,Q.in(N),Q.in(w),n);Q.out(a,n*3,o);return true},
+ /* folds.js: a sleeve round the bent arms. Answers one more than there are points on them. */
+ arm(Q,p,G,arms,no,st){const n=G.n;Q.open();const F=['l','r'].flatMap(k=>arms[k].F.flatMap(f=>[...f.c,...f.u,...f.v])),R=Q.get(1120),M=Q.get(1120,2);if(!st){return 1+Q.x.f_arm(Q.in(p),Q.in(G.w),Q.in(G.t),G.d?Q.in(G.d):0,n,Q.doubles(F),R,M,no,0,0)}
+  ['l','r'].forEach((k,i)=>{view(Q,Float32Array,R+i*2240,560).set(arms[k].tube.R);view(Q,Int16Array,M+i*1120,560).set(arms[k].tube.M)});const t=Q.in(st.t),a=Q.in(st.a),on=Q.x.f_arm(Q.in(p),Q.in(G.w),Q.in(G.t),G.d?Q.in(G.d):0,n,Q.doubles(F),R,M,no,t,a);Q.out(t,n,st.t);Q.out(a,n,st.a);['l','r'].forEach((k,i)=>{arms[k].tube.R.set(view(Q,Float32Array,R+i*2240,560));arms[k].tube.M.set(view(Q,Int16Array,M+i*1120,560))});return 1+on},
+ slack(Q,F,kb,big,hull,U){Q.open();const D=Q.in(F.D);Q.x.f_slack(D,F.T,F.A,F.t0,F.t1,kb,big,Q.in(hull),Q.doubles(U.flat()));Q.out(D,F.D.length,F.D);return true}}
+/* The middle of a sleeve at every height (centred in pose.js), from how far it reaches there; null where it hangs as it pleases. */
+const span=(lo,hi,last,u)=>{const wide=[],mid=[0,1].map(s=>{const c=[];for(let k=0;k<=last;k++){const a=lo[s*32+k],b=hi[s*32+k],ok=b>a+.2;c.push(ok?(b+a)/2:c.at(-1)??0);if(ok&&k>3)wide.push(b-a)}return c.map((v,k)=>.25*(c[k-1]??v)+.5*v+.25*(c[k+1]??v))});return last<5||wide.length&&wide.sort((x,y)=>x-y)[wide.length*.6|0]>2.5*u?null:mid}
+const ON={};for(const k in T)ON[k]=(...a)=>{const Q=SI.quick(1);if(!Q)return null;try{return T[k](Q,...a)}catch(e){if(/no room/.test(e.message))return null;throw e}}
+SI.turn=n=>n>60&&!SI.turn.off&&SI.quick?.(n*3)?ON:null
+ON.heard=(M,x0,y0,h,nx,ny,ku,kv)=>{const Q=SI.quick(1);if(!Q||M.some(m=>!floats(m.p,m.uv)||!whole(m.idx)))return null;Q.open();const n=nx*ny*4,S=Q.zero(Q.get(n,8),n*8);for(const m of M)Q.x.e_heard(Q.in(m.p),Q.in(m.uv),Q.in(m.idx),m.idx.length,x0,y0,h,nx,ny,ku,kv,S);return view(Q,Float64Array,S,n).slice()}
+ON.fit=(S,nx,ny,h,U,V,rounds,steps)=>{const Q=SI.quick(1),n=nx*ny;if(!Q)return false;Q.open();const u=Q.get(2*n,8),v=view(Q,Float64Array,u,2*n);for(let k=0;k<n;k++){v[k*2]=U[k];v[k*2+1]=V[k]}Q.x.e_fit(Q.in(S),nx,ny,h,u,rounds,steps,Q.get(18*n,8));for(let k=0;k<n;k++){U[k]=v[k*2];V[k]=v[k*2+1]}return true}
+/* The trunk in folds.js is measured in three goes over the same points: they are laid down once. use: [{p, w (or null), first, no}] */
+ON.trunk=(use,{lo,hi,mid,C})=>{const Q=SI.quick(1);if(!Q||use.some(u=>!floats(u.p)))return null;Q.open();const Z=Q.doubles([lo,hi,mid[0],mid[2],C.right[0],C.right[2],C.front[0],C.front[2]]),L=use.map(u=>({p:Q.in(u.p),w:u.w?Q.in(u.w):0,n:u.p.length/3,first:u.first?1:0,no:u.no}));return{
+ box(H,...A){const a=A.map(v=>Q.in(v));for(const u of L)Q.x.f_box(u.p,u.w,u.n,Z,H,u.first,...a);A.forEach((v,i)=>Q.out(a[i],H,v))},
+ tube(t,cx,cz){const R=Q.in(t.R),M=Q.in(t.M),x=Q.in(cx),z=Q.in(cz);for(const u of L)Q.x.f_tube(u.p,u.w,u.n,Z,t.T,t.A,x,z,R,M,u.no);Q.out(R,t.R.length,t.R);Q.out(M,t.M.length,t.M)},
+ front(half,FX,FY,F){const f=Q.in(F);for(const u of L)Q.x.f_front(u.p,u.w,u.n,Z,half,FX,FY,f);Q.out(f,F.length,F)}}}
+}

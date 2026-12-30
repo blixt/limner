@@ -1,8 +1,8 @@
 # East Asia beside real works
 
-Since the third round ukiyoe, silk, ink and yamato-e are drawn as whole pictures without the studio: see `ateliers.md`. What follows is how the measured picture came to be, which is still drawn for `medium.figure: 'bust'` and for dress the workshops do not know.
+On 29 December 2026 silk, ink and yamato-e went back to the measured sitter for everybody (`docs/media/east.md`): the rounds told below had made each of them a doll of the school, with its proportions, its eyes, its white skin and its robe, whoever sat. What they found out about line, wash, cloth and sheet is kept; bending the figure (`bend`, `robes`, `slender`, `profile`) is not. Whole figures from the pattern books: `ateliers.md`.
 
-What gave our drawings away next to real ones, what was changed, what still does. Numbers after a set are its works in `docs/references/<set>.json`. How the figure is built is in `engine/media-east-3.js` (proportions), `media-east-4.js` (the figure of a colour print) and `media-east-5.js` (the seated figure of a scroll).
+What gave our drawings away next to real ones, what was changed, what still does. Numbers after a set are its works in `docs/references/<set>.json`. The files `media-east-3.js`, `-4.js` and `-5.js` that built those figures are gone.
 
 One thing held for all four: the studio measures a person, and none of these painters did. Our sitters stood square, were as broad as a photograph, had round eyes, and wore cloth that fell as cloth falls, in thirty short ticks. The line was fine; what it was asked to draw was not.
 
@@ -17,11 +17,12 @@ One thing held for all four: the studio measures a person, and none of these pai
 | Ears as grey loops, a hook under the lobe | rim, inner fold, the lid before the opening, the lobe | `EAR`: composed, and put where the measured ear is |
 | As clean as on the first day | white is a warm grey, black is no longer black, level cracks where a scroll was rolled | `aged`: over sitter and ground alike, stronger with the years (not on prints, which have their own) |
 | A robe of gauze painted as bare skin | a robe is a robe, whatever it lets through | `veiled` |
+| The colours of a photograph: every coat its own hue, a red jumper on an ink painting, the weave of the wool, a studio wall gone soft behind him | the bowls of a workshop, five to twelve in a picture, each laid flat; on ink soot and a stain or two | 30 December 2026: each hand names its pots by place and year, and all cloths of a sitter are dealt out among them (`docs/craft/east-pots.md`, `docs/craft/ukiyoe.md`) |
 | Cloth figures as fine as on the loom, with moire | large, in two to four flat inks | `figure` |
 
 ## ukiyoe
 
-Drawn anew in December 2026 as a print from blocks; the measured body is no longer used for it. What was compared, measured and what is left: `docs/craft/ukiyoe.md`.
+Drawn anew in December 2026 as a print from blocks. The measured body came back for everybody who is not in the shop's pattern book. What was compared, measured and what is left: `docs/craft/ukiyoe.md`.
 
 ## silk_portrait
 

@@ -3,7 +3,7 @@
    So the kind of head is chosen here before anything is drawn, by the seed; the tradition says how often it uses which kind, and what all its heads have in common; the sitter's own numbers stay underneath (keep).
 
    SI.heads.of(spec)          -> the name of the range for a technique, a time and a place, or null (oil, pencil, prints of Europe after about 1520: there the sitter is measured)
-   SI.heads.sit(spec)         -> the spec with that head: other shapes, brows, eyes. Done once for a spec: SI.build calls it. medium.canon 0 leaves it out; with the face in shadow only neck and shoulders follow.
+   SI.heads.sit(spec)         -> the spec with that head: other shapes, brows, eyes. A head of the school is not the sitter's own: SI.build lays it on only where the picture asks for it, medium.canon 1, and nothing in this library does so by itself. With the face in shadow only neck and shoulders follow.
    SI.heads.like(spec)        -> {wide, tall, jaw, chin, cheek, brow, nose, hook, wing, mouth, lips, eye, lid}: this sitter in thirteen numbers, -1..1, 0 the middle, of any spec, sat or not: for schools that draw a face from a pattern of their own (Edo, Kyoto, ink) and would else
                                  draw one face for all. jaw -1 pointed .. 1 square, chin - short .. + long, cheek - hollow .. + full, brow + high, nose + long, hook - hollow .. + curved, wing + broad
    SI.heads.told(spec)        -> {key, head:'long', nose:'hooked', force 0..1, eye, brow, join, iris, lid, like}: the same choice in words, and how eye and brow stand on works of that kind (a guide, not a count), for a hand that draws eye and brow itself:
@@ -102,10 +102,11 @@ function put(spec,range,key){if(!range||spec.medium?.canon===0||spec.headed===ke
 const sit=spec=>{const key=of(spec);return key?put(spec,RANGES[key],key):spec}
 /* A handful of numbers out of three hundred: each sums the shapes that a draughtsman would see as one thing. */
 const LIKE={wide:{'head-scale-horiz':1.6,'head-round':.7,'head-fat':.6,'head-oval':-.6},tall:{'head-scale-vert':1.8,'head-rectangular':.6,'head-round':-.5,'forehead-scale-vert':.5},jaw:{'jaw-taper':-1,'jaw-width':.9,'chin-width':.9,'head-square':1,'head-triangular':.7,'head-invertedtriangular':-.8,'chin-triangle':-.6},chin:{'chin-height':1.6,'chin-prominent':.6},cheek:{'cheek-volume':1.2,'cheek-inner':.7,'head-fat':.9,'cheek-low':.6,'age-jowl':.5,'age-skull':-.5},brow:{'eyebrows-trans':2.2},nose:{'nose-scale-vert':1.5,'nose-point':-.6,'nose-base':-.4},hook:{'nose-hump':1.4,'nose-curve':-1,'nose-saddle':-1,'nose-greek':.3},wing:{'nose-width3':1.4,'nose-scale-horiz':.9,'nose-flaring':.6,'nose-volume':.6},mouth:{'mouth-scale-horiz':1.3},lips:{'mouth-lowerlip-volume':.8,'mouth-upperlip-volume':.8,'mouth-lowerlip-height':.6,'mouth-upperlip-height':.6,'age-sunken':-.5},eye:{'eye-scale':1.3}}
-const raw=spec=>{const S=(sit(spec).body||{}).shapes||{},T={};for(const n in S){const[b,s,p]=split(n);T[b]=(T[b]||0)+S[n]*s*(p&&p[0]==='concave'?-1:1)}const o={};for(const k in LIKE){let v=0;for(const n in LIKE[k])v+=(T[n]||0)*LIKE[k][n];o[k]=v}return o}
+const asked=spec=>spec.medium?.canon===1?sit(spec):spec
+const raw=spec=>{const S=(asked(spec).body||{}).shapes||{},T={};for(const n in S){const[b,s,p]=split(n);T[b]=(T[b]||0)+S[n]*s*(p&&p[0]==='concave'?-1:1)}const o={};for(const k in LIKE){let v=0;for(const n in LIKE[k])v+=(T[n]||0)*LIKE[k][n];o[k]=v}return o}
 /* The average and the spread of 260 grown sitters from ten towns. */
-const MID={wide:[-.17,.38],tall:[.53,.40],jaw:[-1.52,.62],chin:[.07,.50],cheek:[-.11,.65],brow:[-.27,.54],nose:[.43,.58],hook:[-.22,.86],wing:[-.10,.54],mouth:[.43,.37],lips:[-.01,.77],eye:[-.01,.40]},like=spec=>{const o=raw(spec);for(const k in o){const[m,d]=MID[k]||[0,.5];o[k]=Math.round(Math.tanh((o[k]-m)/(2*d))*1e3)/1e3}o.lid=clamp(((sit(spec).eyes?.lid??.5)-.62)*2.4,-1,1);return o}
+const MID={wide:[-.17,.38],tall:[.53,.40],jaw:[-1.52,.62],chin:[.07,.50],cheek:[-.11,.65],brow:[-.27,.54],nose:[.43,.58],hook:[-.22,.86],wing:[-.10,.54],mouth:[.43,.37],lips:[-.01,.77],eye:[-.01,.40]},like=spec=>{const o=raw(spec);for(const k in o){const[m,d]=MID[k]||[0,.5];o[k]=Math.round(Math.tanh((o[k]-m)/(2*d))*1e3)/1e3}o.lid=clamp(((asked(spec).eyes?.lid??.5)-.62)*2.4,-1,1);return o}
 const told=(spec,range,key=of(spec))=>{range??=RANGES[key];if(!range)return null;const c=chosen(spec,range,key);return{key,head:c.head,nose:c.nose,force:c.force,eye:range.eye,brow:range.browAt,join:c.join<(range.brow?.join||0)?1:0,iris:range.iris,lid:range.lid||0,like:like(spec)}}
 SI.heads={RANGES,KINDS,NOSES,of,sit,put,told,like,raw}
-const build=SI.build;SI.build=(spec,...more)=>build(sit(spec),...more)
+const build=SI.build;SI.build=(spec,...more)=>build(asked(spec),...more)
 }

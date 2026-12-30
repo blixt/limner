@@ -39,7 +39,9 @@ Our sheet is 1024 px for 140 mm: 7.31 px to the millimetre, one pixel is .14 mm.
 
 `W.marks`, between the rows of the skin and everything that lies over it: painted faces and tattoos as closer rows and solid strokes, scars pale, moles, freckles, birthmarks, an open mouth.
 
-**Brown skin** is a tone of its own, not a pattern laid over a fair face: rows .50 mm apart over the whole head, at one steady distance, that carry the form by their breadth and by where they bend; a second set at 40 degrees only on the shaded side; on forehead, bridge of the nose, cheekbone and chin the lines are at their thinnest, but they are there. The features are drawn first and the rows stop a sliver before them; eyes white, the edge of the lips drawn. Hands get the same rows. On the sheets of the test a dark sitter is 25 of 255 darker than a fair one (at least 22 is asked). What is wrong: rows wound round the head like a bandage, a second set over the whole face, white rings round the eyes, bare lips.
+**Brown skin** is a tone of its own, not a pattern laid over a fair face: rows .50 mm apart over head, arms and hands alike, that carry the form by their breadth and by where they bend. How broad they are at each place is what the window of that skin on the scale says (`SI.tone`, `engine/media-tone.js`): in the light thin ridges, on forehead, bridge of the nose, cheekbone and chin the thinnest; into the shade they close, and where two would nearly touch the block is left standing, with the last cuts running into it as points. Rows that draw together where the form bends are made finer, and those that part are made broader; before, a shoulder had a dark band beside a bright one and looked like a puffed sleeve, and a hand with its own wide rows looked like a glove at the end of it. The features are drawn first and the rows stop a sliver before them, but they go over the lips: bare lips with short strokes in them are teeth. The white of the eye lies under the shade of the lid and is never bare paper. A narrow opening between an arm and a body that are both dark is closed with short level rows, for as bare paper it is a white splinter on the skin. Elizabeth Catlett's *Man* (1972, printed 2003, https://www.artic.edu/artworks/282839), seen from a step away, lies between L 16 and 54 with its middle at 31. What is wrong: rows wound round the head like a bandage, a second set over the whole face, white rings round the eyes, bare lips.
+
+**Whose tone it is.** What is black is left standing black in every hand, and a dark stuff that is not has rows all over, the closer the darker it is dyed. Combed black hair is block with thin white lines in it, so that it stays darker than any skin; tight curls and locks get lines so broad that hardly half of the white is left. Skin that is dark all over has its rows as broad as its own window on the scale asks for, with the lights of brow, nose and cheek kept open. Paint on the face is counted by how thick it lies and how much of the face it covers: a thin red over a brown face takes a few lines more, not the block.
 
 **The withheld face** is a head turned from the light, no hole: one quiet shade of rows .56 mm apart, crossed at 41 degrees, darkest under hair or cap and opening towards jaw and light. Hair, ear and clothes are drawn as on every other sheet, and nothing is said of eyes, nose or mouth. In front of a dark ground a thin white edge stays on the lit side only.
 
@@ -77,8 +79,28 @@ As well kept as the best: ink black, paper L* 90 to 92, a 0 to 1.5, b 7 to 11 (s
 - Where a veil lies on a shoulder the outline has a step; the armhole of a boy's doublet is a hard line.
 - All clouds are of one kind. No landscapes and no arms behind the sitter; no tablet, no date and no monogram, on purpose: nothing on our sheets may be read.
 - One width of knife for the whole block; real cutters change hands between face and coat.
-- No portrait of a dark-skinned sitter in woodcut of the time was found to measure; brown skin is worked out from (3), (8) and the shaded sides of other faces.
+- No portrait of a dark-skinned sitter in woodcut of the time was found to measure; brown skin is worked out from (3), (8), the shaded sides of other faces, and woodcuts and linocuts of the twentieth century.
 - It is no cheaper than before. The whole sheet costs about 2.6 processor seconds and 1.8 s on the clock on a busy computer (28 December 2026, six sitters, side by side with the hand before: 2.60 and 2.65 s). The step itself takes about 460 ms there against 370; a good part of the difference is what the richer study of clothes, hands and trimmings costs.
+
+## The pots
+
+`SI.pots.of.woodcut`: one black and one sheet; with `colour` (0 to 1, off unless it is asked for) also the thin waters that somebody brushed over the print afterwards.
+
+| What there was | Where and when | In a picture today | Source |
+|---|---|---|---|
+| Lampblack in boiled linseed oil, dabbed on | always | `#322e28` | above, *Ink and press* |
+| Rag paper | always | six sheets | above |
+| Azurite, indigo, smalt | books and prints coloured in the workshop, 1470 to 1600 | thin, a grey blue `#8296a0` | https://link.springer.com/article/10.1186/s40494-024-01306-1 (an astronomy of 1540, copies by several hands) |
+| Verdigris | the same | with yellow, browned: `#8b8857` | the same |
+| Vermilion, red lead | the same | `#b4604a`, `#d49468` | the same |
+| Red, purple and yellow of plants (brazilwood, madder, weld) | the same | `#9c5f5c`, `#e2c98c`, much faded | the same |
+| Ochres, brown earth, thin ink | the same | `#d3ae68`, `#a3805c`, `#b9ab8c` | the same |
+
+What a thing gets is dealt from these by the shared rules (`chest.deal`), no colour is mixed for one sitter. Skin and linen stay paper, as they mostly did; how dark a skin is the rows of the cut say.
+
+Not in the engine: chiaroscuro cuts, a black block over one to four tone blocks in one family of colour (Germany from 1508: https://en.wikipedia.org/wiki/Woodcut ; Ugo da Carpi 1516: https://www.lacma.org/sites/default/files/press/2018-11/Chiaroscuro-Technique%20description.pdf). They are another style, not a colour of this one.
+
+**How fine.** A line of .10 mm at the least, a white of .09 mm; a pattern smaller than two rows (about 1 mm) is no pattern but a tone. Where two rows of a dark coat had come to lie a row and a half apart the white between them shone as a streak through a skirt; there a cutter leaves one more line standing, and so does `field` now (`tight`).
 
 ## Sources
 

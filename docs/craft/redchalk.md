@@ -26,7 +26,9 @@ How a portrait was drawn with sanguine on laid paper, what was measured on real 
 
 Options: `style`, `mm` (width of the sheet), `col '#hex'` (the stick), `paper '#hex' | 'blue' | 'brown' | 'wove'`, `angle`, `ground` true or false (the wall), `edge` true or false (the cut sheet on its mount), `white`, `dress` 0 to 1.
 
-**Dark skin.** A scale of its own (`DARK`), no veil over a light drawing: only the highest places (forehead, bridge of the nose, cheekbone, lip, chin) come near the paper, the whites of the eyes are toned, the grain is laid harder, each plane keeps its own direction of strokes, and the edge of the jaw stands light against a pressed neck. Measured on two sheets (tone 0 paper, 1 the pressed stick): a broad hand has a face of .42, 17 % of it in the light, and hair of .68; a thin hand (`line`) a face of .35, only 7 % in the light, and hair of .52, which is still too close to the skin.
+**Whose tone it is.** Red chalk ends half way to black, so the whole scale has to fit in: the mean tone of the skin, the hair and every stuff is measured once the light is planned, and moved to what its own colour asks for (`SI.own.key`), black hair and black cloth to the darkest the stick gives, so that they still lie below a brown face. A brown face never goes that far: closed up, it loses the planes that make it one. A light brown one keeps a breath of chalk in the light as well.
+
+**Dark skin.** Every skin gets a window of the same height on the scale of the tool, and how dark somebody is only moves the window; below it lie hair, pupils, nostrils and the parting of the lips. The planes run evenly from the lit bones into the shade, without steps, over about six tenths of what the stick can do, and are then moved down together (`foot` of `SI.own.key`; `fieldOf` keeps how far as `lift`). That own tone is rubbed in under everything and closed with the stump, and the sheaves over it are asked for the form alone, without the lift: told of the whole tone they closed cheek and beard into one patch and left the lights as bare as paper. Long streaks of the flat stick are held back on a dark face, they would cut through its form. The white of an eye is as dark as it is itself by the same scale, and the edge of the jaw stands light against a pressed neck. The red ends at L 30 to 34 and the face lies near 60, so the black hair beside it is some ten steps darker and no more.
 
 **The head in the shade** (`light: 'shroud'`): a lost profile. The face is one grained shade with about a third of the scale inside it (.21 to .56 measured), its sheaves go straight through at the slant of the hand (strokes round the form would tell where the features are), and beside cheekbone and jaw the wall thins out towards the paper over the last .16 of the height of the face, so that the head stands against light and sinks into the dark behind. Hair and queue are quiet. No feature is drawn, because none reaches the medium.
 
@@ -94,6 +96,20 @@ Whole sheets on a busy computer (load 40 to 60), `tools/cost.cjs --base e591113`
 | four of them, clock | 1570, 1522, 1412 ms | 1593, 1551, 1583 ms |
 
 So a sheet has become 13 to 14 % dearer on eight sitters, 6 % on the four, and the rule that nothing gets dearer is not kept. By function (`tools/stages.cjs`, eight sitters): the medium takes 375 ms where it took 260. The code of this file is 45 ms, 20 less than before; the study's core (`study.js`) is 156 ms of script where the old finders in `draw.js` were 90, and its parts for hair, cloth and hands are 50 more. What is dear there: `trace` (45), `things` (35), `tidy` (15). A saving has to be made in the study, where every medium that uses it gains.
+
+## The pots
+
+`SI.pots.of.redchalk`: one stick as it was dug, thin, laid and pressed, and the sheet; white only where the sheet is toned.
+
+| What there was | Where and when | In a picture today | Source |
+|---|---|---|---|
+| Red chalk, haematite in clay | Italy from the late 1400s, France above all in the 1700s, everywhere since | seven stones, from orange `#c46f48` to violet `#855a46` | (1), (4) |
+| White chalk | on toned paper only | `#f3eee2` | (3) |
+| Laid paper, cream or buff; toned now and then; blue on request | always | eight sheets, four toned ones | (5) |
+
+Was never there: black. The darkest that the stone gives is a brown of L 30 to 34, so a black dress is a dark red one. Laid broad with the grain of the sheet between, that dress looks lighter and browner than a pressed line beside it: it is the same stick.
+
+**How fine.** With a sharpened point .3 to .6 mm, as a rule 1 to 2.4 mm. No tone smoother than the stump leaves it.
 
 ## Sources
 

@@ -315,13 +315,13 @@ SI.skinArt.each({spec, skin: '#b98a68', least: .004, up: true,
   {fill: (P, mark) => brush.fill(P, mark.ink), line: (P, w, mark) => brush.line(P, w, mark.ink)})
 ```
 
-- `SI.skinArt.lines(B)` gives outlines and lines in the pixels of a measured picture, `SI.skinArt.lines({...})` in the maker's own frame. Each is `{make, col, ink, wear, amount, raise, id, slot, sheet}` with `area`, `line` and `w`, or `dot`. `ink` is the flat colour to use on that flesh. What lies in the skin comes first.
+- `SI.skinArt.lines(B)` gives outlines and lines in the pixels of a measured picture, `SI.skinArt.lines({...})` in the maker's own frame. Each is `{make, col, ink, wear, amount, raise, id, slot, sheet}` with `area`, `line` and `w`, or `dot`. `ink` is the flat colour to use on that flesh. Paint put on lightly over a whole face (`amount` under .8) is a thin coat: whoever has only a flat ink for it mixes `ink` with the skin by the layer's `thin` (`SI.skinArt.shapes`), or a powdered woman is a white mask and a red wash a dark skin. Its stripes and dots stay as strong as they are. What lies in the skin comes first.
 - `least` is the thinnest line that still reads: thinner ones are drawn so broad, and patterns get fewer lines.
 - Three places of a head are enough, more are better. A place that begins with `-` is the one on your left, as on the sheet.
-- `SI.skinArt.chisel(...)`, `.carve(block, p, view)` and `.relief(M, H)` cut it into heights: points and welts stand up, all else is a groove.
+- `SI.skinArt.chisel(...)` and `.relief(M, H)` cut it into heights: points and welts stand up, all else is a groove.
 - For the painters of `media-atelier-*.js`, `A.spots` and `A.hand` do it; a bare arm asks `SI.skinArt.pageArm`.
 
-Who uses it today: vases, tomb walls, codices, the Delhi court, Edo prints, silk and hide paintings, cloth paintings, Kolkata scrolls, reliefs, bronzes, heads of clay and stone, and the live view of the editor. Not yet: mosaic (`media-tesserae.js`) and the tiny painters on rock (`earth_wall`), which have no faces that could carry it. A silhouette and a face in shadow show nothing, and should not.
+Who uses it today: vases, tomb walls, codices, the Delhi court, Edo prints, silk and hide paintings, cloth paintings, Kolkata scrolls, reliefs, bronzes, heads of clay and stone, mosaics (rows of small stones), painted rock, and the live view of the editor. A silhouette and a face in shadow show nothing, and should not.
 
 The head of `engine/skin-art-page.js` says all of this again, exactly.
 
@@ -336,9 +336,9 @@ SI.pierced.lines({spec, up, head: {view, at: {mouth: [x, y], chin: [x, y], 'nose
   // -> [{make: 'thing', ink: '#hex', edge: 0..1, area: [[x, y, x, y, …]] | line: [x, y, …], w: [breadth, …] | dot: [x, y, r]}]
 ```
 
-In the maker's own units, back to front, to be laid over the finished head; `SI.pierced.each(o, {fill, line})` is the same for a brush of one's own. Jewels at neck, breast, ears and brow come the same way from `SI.jewelled.lines` and `.each` (`docs/jewels.md`), with the pit of the neck and the shoulders among the places where they are known; the ateliers draw both by themselves. `mouth` and `chin` are needed, the rest is better given; `view` 0 from the front, 90 looking to your right, −90 to your left; `edge` is how strong a line goes round the shape. The stretched lip is among the shapes, in the colour of the flesh. The atelier (`media-atelier-*.js`) needs nothing at all: its call of `A.spots` brings them. A painted pot, a mosaic, a carved head or a wall that is drawn without a sitter asks `SI.pierced.sitter(spec)`: for somebody with something through lips, nose or cheeks the measured way is taken instead (`compose.js`).
+In the maker's own units, back to front, to be laid over the finished head; `SI.pierced.each(o, {fill, line})` is the same for a brush of one's own. Jewels at neck, breast, ears and brow come the same way from `SI.jewelled.lines` and `.each` (`docs/jewels.md`), with the pit of the neck and the shoulders among the places where they are known; the ateliers draw both by themselves. `mouth` and `chin` are needed, the rest is better given; `view` 0 from the front, 90 looking to your right, −90 to your left; `edge` is how strong a line goes round the shape. The stretched lip is among the shapes, in the colour of the flesh. The atelier (`media-atelier-*.js`) needs nothing at all: its call of `A.spots` brings them. A painted pot, a carved head or a wall that is drawn without a sitter asks `SI.pierced.sitter(spec)`: for somebody with something through lips, nose or cheeks the measured way is taken instead (`compose.js`).
 
-A painter who lifts the head off the studio's sitter and draws the body himself (`media-figures.js`) keeps every piece of `extra_lip`, `extra_nose`, `extra_face` and `extra_ear` with the head. Who wraps a function of the atelier (`A.take`, `A.spots`) hands on all its arguments.
+Who wraps a function of the atelier (`A.take`, `A.spots`) hands on all its arguments.
 
 ### Waist
 
@@ -387,6 +387,6 @@ No mark is left out because it is a mark. These are not drawn, each for a reason
 | readable or holy | sak yant with its letters, holy figures of pilgrims (their crosses, stars and ships are drawn) |
 | nobody knows how it looked | woad on Britons and Picts, paint on Minoan and Cycladic figurines, the lines on the heads of Ife, the patterns of the Taíno |
 | no record measured yet | **a gap, not a rule**: Bororo, Xavante and the Upper Xingu, Emberá, Waiwai, Panare, Hiwi, Cofán, Suruí, Asurini and Araweté, Timbira, Charrúa, Wayuu, Tehuelche; Baka and Aka, Mbuti, Hamar, Dassanech, Nuba, Dagomba and their neighbours, Senufo, Luba, Chokwe, Sara; Dani, Asmat, Marind; Orang Asli, Aeta, Nias, Dai men, Palawa; body paint of Rapa Nui; henna of Yemen, indigo of the Tuareg. The text of such a people says "not drawn yet" |
-| the technique cannot show it | mosaic and the small figures on rock; silhouette and shroud show no face at all |
+| the technique cannot show it | the small figures on rock; silhouette and shroud show no face at all |
 
 An entry for one of the gaps is welcome as soon as somebody has looked at dated records and measured them (section 1).

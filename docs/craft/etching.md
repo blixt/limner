@@ -10,7 +10,7 @@ Before 1800 our sheet is the trimmed print, 142 to 152 mm wide, 6.9 px to the mi
 
 | The workshop | Measured on the prints | In our code |
 |---|---|---|
-| **The plan.** The etcher decides the masses before the first stroke: what stays paper, what gets one row, what is crossed, what closes. | On full plates 10 to 54 % of the picture is a closed dark mass (median 32 %); a black coat is 31 to 97 % dark. Our first maker: 1 %. | `E.wants`: a map of the tone wanted, one value to 4 px. Skin comes from the study's tones, measured against the light places of *this* skin, so that a dark face keeps its lights and is told with as many lines as a pale one. Every garment is spread about its own mean; wool in the light keeps one open row, and a garment that is paper in the light is crossed in the shade and never closed (else its shade looks like another thing). `E.plan` then settles the face: how much of it stays paper (with the close hand about half to two thirds; with Zorn's hand a quarter to a third, on the side of the lamp), and where rows may cross. A cloak is planned by itself (`masses`): its light is made calm over 4 mm and set in steps, a step for a row, and three to five of the study's strongest folds, no two nearer than 5.5 mm, are laid in: closed and crisp along the valley, dying towards the ridge, with a crest of uneven breadth beside the edge. |
+| **The plan.** The etcher decides the masses before the first stroke: what stays paper, what gets one row, what is crossed, what closes. | On full plates 10 to 54 % of the picture is a closed dark mass (median 32 %); a black coat is 31 to 97 % dark. Our first maker: 1 %. | `E.wants`: a map of the tone wanted, one value to 4 px. Skin comes from the study's tones, measured against the light places of *this* skin, so that a dark face keeps its own lights; how dark all of it is comes from its colour ("Whose tone it is", below). Every garment is spread about its own mean; wool in the light keeps one open row, and a garment that is paper in the light is crossed in the shade and never closed (else its shade looks like another thing). `E.plan` then settles the face: how much of it stays paper (with the close hand about half to two thirds; with Zorn's hand a quarter to a third, on the side of the lamp), and where rows may cross. A cloak is planned by itself (`masses`): its light is made calm over 4 mm and set in steps, a step for a row, and three to five of the study's strongest folds, no two nearer than 5.5 mm, are laid in: closed and crisp along the valley, dying towards the ridge, with a crest of uneven breadth beside the edge. |
 | **Ground and needle.** Copper under a skin of wax, mastic and asphaltum, blackened. The needle only has to lay the copper bare, so the hand is as free as with a pen, and pressure does not swell the line (Faithorne). Where it fails to go through, the line breaks. | One breadth from end to end, blunt ends, gaps of about .3 mm. Free lines 60 to 280 thousandths wide, median 100 to 140 before 1700, 160 to 280 with Zorn. | `E.Plate.line`: a list of short straight furrows with round ends, 7 % of the lines with a gap, breadth ±7 % from line to line (±16 % for a broad needle, which turns in the hand). Needle .045 to .06 mm, for the quick hand .08. |
 | **The rows.** The wrist lies still and pulls line beside line, all bowed the same way; then it is set down again. | 3.3 to 4.4 mm of line on a square millimetre in crossed darks. Rembrandt: 23 to 34 % of the strokes within the strongest 30 degrees. Zorn: 63 to 90 %. | `E.lay`: runs of 8 to 24 lines from one base, 2 to 11 mm long, .25 to .37 mm apart, along the form (`form.way`, and small shapes of shade along themselves, `E.along`). Up to four rows, each from its own depth of tone on. `E.slash`: one slant for the whole plate, through wall, coat and face. On skin the same slant (within 6 degrees) with a finer needle (.10 mm, bitten to .12 to .16), .78 mm apart in the half tone and .39 in the shade, 8 to 20 mm long (measured on Granberg: .85 mm on the brow, .73 on the cheek); short rows cross it only in the knots of eye, nose and mouth. On skin of the close hand the lines are 1.4 to 3.4 mm long and .27 mm apart and follow a way made calm over 2.4 mm (`E.calmed`), a nest of 7 to 18 lines bends as the cheek bends (`follow`). On a cloak the first row runs down the cloth as its folds hang (`Z.fall`), and the others cross it. |
 | **Towards the light** the line breaks into flicks and then points. | 19 to 129 points to the square centimetre in the light of a face before 1700, 4 to 14 with Zorn. | `E.flicks`: at the edge of the light, along the row they continue; few on young women and children. |
@@ -26,6 +26,10 @@ Before 1800 our sheet is the trimmed print, 142 to 152 mm wide, 6.9 px to the mi
 | **Paper.** 1650: laid or Asian paper, trimmed to the plate mark. 1890: broad cream sheets, now and then with a golden tissue glued on in the press. | Lutma #dfdac8, Tholinx #d8d1c0, Brueghel #ebe5d3, De Jonghe #c4b99c; later margins #ecd6bb to #f2decb, blank plate #d6c0a6 to #dbc4ad; tissue #d0a982 to #ddba93. | `PAPERS`, by year and seed. The tissue on one sheet in five of the later etchings: that share is a guess (one of the seven looked at has it). |
 
 An ink ridge stands about 20 µm over the sheet (from a patent on intaglio relief): too low to be seen in flat light, so none is drawn.
+
+**A dark face.** Wenceslaus Hollar etched the head of a young black boy in 1645 (https://www.artic.edu/artworks/18605): one fine crossed net over the whole face, opened where the light stands (brow, the bone over the eye, cheek, nose, lip), the hair darker than any part of the skin, the white of the eye toned with rows of its own. Seen from a step away his face lies between L 28 and 46, its middle at 36, the hair at 26. So in ours every place of a brown skin gets the ink that the window of that skin says (`SI.tone.share`, `engine/media-tone.js`), whichever hand holds the needle; the rows cross in its darkest third only; the white of the eye has fine level rows. The quick hand's slant over a brown face is closer, swells with the shade, is crossed wherever the tone asks for it, and a few rows go round the form.
+
+**Whose tone it is.** The map of the tone wanted (`E.wants`) is measured once the light is planned, and moved to what its own colour asks for (`SI.own.key`): hair and cloth in every plate, brown skin by a base of rows that is the closer the darker it is. The slant that a quick hand throws over everything is a shade and no colour; on a fair face it stays open. On a plate that is worked closely the rows that model a fair face are many and thin, so it needs less of them for the same tone than a brown one. After the key the light half of a fair face is left bare again: with even a thin row all over, a very fair woman came out darker than a man painted red. Short fair hair is fair: few lines, wide apart. The middle browns ask for less than the scale says, for close rows cover more than they were planned to.
 
 ## Whose hand
 
@@ -46,7 +50,7 @@ The ink is carbon and does not fade. What goes is the plate (burr first, then th
 
 - Strokes that fade out: they read as soft pencil. A bitten line cannot do that.
 - A new slant for every patch of cloth: fur.
-- Dark skin by the absolute tone: a solid black face with glaring eyes. Now the lights of a skin are its own.
+- Dark skin by the absolute tone: a solid black face with glaring eyes. Now the lights of a skin are its own. The next plan took that of a fair face and laid it darker: rows cover more than they are planned to, nose and lips closed, and a quick hand's slant stood before the face like a fence. See "A dark face".
 - One even width for a broad needle: ruled by a machine.
 - Flicks as a pattern over a whole cheek: beard or measles. They belong to the last millimetres before the light.
 - Rows in the way of every small patch of tone: a young woman gets a beard. One calm way, and few crossings.
@@ -69,6 +73,20 @@ The ink is carbon and does not fade. What goes is the plate (burr first, then th
 - There is no chair, table or window: only wall, pillar, shade, picture and door.
 - Dresses with a plain chest get one even row; an etcher would invent folds. A small pattern in a neck-cloth becomes a grey mesh.
 - The noses, lips and eyes are the studio's, set down with a needle. Rembrandt's search for a contour, two or three lines where one would do, is not there.
+
+## The pots
+
+`SI.pots.of.etching`: one ink and one sheet.
+
+| What there was | Where and when | In a picture today | Source |
+|---|---|---|---|
+| Carbon black in burnt oil, with a little bistre or burnt sienna | always | `#2d2923` as it stands on the paper | (3) |
+| Rag paper; warm Japanese paper now and then | before 1800 | five sheets | (6) |
+| Cream papers; a thin gold sheet pasted under the picture | round 1900 | five sheets, `#dcb98f` | page by page in `docs/references/etching.json` |
+
+Other inks can be asked for (`ink`). Several inks dabbed on one plate (à la poupée) were known from Teyler's workshop on, 1685 to 1697, and in the late 1700s for stipple (https://en.wikipedia.org/wiki/%C3%80_la_poup%C3%A9e); we found no portrait of the kind that this style follows printed so, and it is not in the engine.
+
+**How fine.** A furrow is .06 to .25 mm, a wall between two lines holds down to .05 mm. Nothing had to be changed.
 
 ## Sources
 

@@ -1,16 +1,14 @@
 /* The sections of the panel. */
-const{h,fill}=require('./dom.js'),store=require('./store.js'),M=require('./model.js'),U=require('./controls.js'),T=require('./parts.js'),K=require('./chance.js'),rules=require('./rules.js'),{put}=store
+const{h,fill}=require('./dom.js'),store=require('./store.js'),M=require('./model.js'),U=require('./controls.js'),T=require('./parts.js'),K=require('./chance.js'),{put}=store
 let app;exports.wire=a=>{app=a}
 const change=(...a)=>app.change(...a)
 /* Teeth are made only behind open lips; without a word one would draw at sliders that change nothing. */
 const hintLine=(text,verb,act)=>h('p.hint',{},h('span',text+' '),verb?h('button.link',{onclick:act},verb):null)
 const shut=()=>{const p=hintLine('Behind closed lips the teeth do not show.','Open them',()=>change('Mouth open',s=>M.shapes.apply(s,{'expression/open':.4,'expression/smile':.6}),{}));return U.keep(p,s=>{p.hidden=s.body?.shapes?.['x-mouth-open']>.05})}
-/* Why there are so few sliders for the figure of a woman in such dress. */
-const held=grid=>{const why=h('p.hint','In this dress her figure is that of any woman of her age, and is not for choosing.'),box=h('div',{},why,grid);return U.keep(box,s=>{const on=rules.held(s);why.hidden=!on;grid.hidden=on})}
 /* What says itself what it is: the first of a page as well. Everything else has its name above it. Nothing is folded away: one scrolls. */
-const PLAIN=new Set(['person','build','iris','eyes','haircolour','lamp','chest','framing','beardcolour'])
-const group=(g,first)=>U.group({id:g.id,...(first||PLAIN.has(g.id)?{}:{name:g.name}),controls:g.controls,kids:[g.presets?.length?(L=>g.id==='build'?held(L):L)(U.grid({label:g.name,items:g.presets,icon:M.placeOf(g.id),on:(s,x)=>x.on(s),pick:x=>change(`${g.name}: ${x.name.toLowerCase()}`,s=>x.apply(s),{})})):null,g.id==='teeth'?shut():null]})
-const plainSection=id=>M.groupsOf(id).map((g,i)=>group(g,!i))
+const PLAIN=new Set(['iris','eyes','haircolour','lamp','chest','framing','beardcolour'])
+const group=(g,first)=>U.group({id:g.id,...(first||g.plain||PLAIN.has(g.id)?{}:{name:g.name}),controls:g.controls,kids:[g.presets?.length?U.grid({label:g.name,items:g.presets,icon:M.placeOf(g.id),on:(s,x)=>x.on(s),pick:x=>change(`${g.name}: ${x.name.toLowerCase()}`,s=>x.apply(s),{})}):null,g.id==='teeth'?shut():null]})
+const plainSection=id=>M.pageOf(id).map((g,i)=>group(g,!i))
 const only=(id,kids)=>U.group({id,kids})
 const quick=(section,id)=>U.quick(M.groupsOf(section).flatMap(g=>g.controls).find(c=>c.id===id))
 /* What is only in the picture brings one back to it. */
@@ -33,8 +31,11 @@ const S={
 /* A technique that leaves its ground bare has nothing here to choose from. */
 const whenPainted=el=>U.keep(el,s=>{el.hidden=!!M.cat()?.media?.find(x=>x.id===s.medium?.id)?.bare})
 /* Where nothing one does here can be seen in the picture, that is said, with the way out. */
-const FACE=new Set(['head','face','eyes','nose','mouth','brows','skin','ears']),hint=id=>{const p=h('p.hint',{hidden:true}),say=(text,verb,act)=>fill(p,h('span',text+' '),verb?h('button.link',{onclick:()=>{act();p.update(store.spec())}},verb):null);let was
+const FACE=new Set(['head','face','eyes','nose','mouth','brows','skin','ears']),ENDS={head:'neck',bust:'shoulders',half:'waist'},hint=id=>{const p=h('p.hint',{hidden:true}),say=(text,verb,act)=>fill(p,h('span',text+' '),verb?h('button.link',{onclick:()=>{act();p.update(store.spec())}},verb):null);let was
  if(id==='background')return U.keep(p,s=>{const m=M.cat()?.media?.find(x=>x.id===s.medium?.id),now=m?.bare?m.id:'';if(now===was)return;was=now;p.hidden=!now;if(now)say(`${m.name} ${m.bare}.`.replace('..','.'),'Another technique',()=>app.go('medium'))})
+ const in3d=()=>app.setView('model')
+ /* A body goes on below the picture: the model stands up for it (stage.js). A word leads there, and back. */
+ if(id==='body')return U.keep(p,s=>{const end=app.short(s)&&(app.shape()==='sheet'&&ENDS[s.frame?.cut]||'shoulders'),three=app.view()==='model',now=[end,three].join();if(now===was)return;was=now;p.hidden=!three&&!end;if(three)say('The whole figure.','Back to the picture',()=>app.setView('picture'));else if(end)say(`The picture ends at the ${end}.`,'See the whole figure',in3d)})
  if(!FACE.has(id))return null
- return U.keep(p,s=>{const dark=/^(shroud|silhouette)$/.test(s.light?.id||''),cut=s.medium?.id==='silhouette',now=(dark?'dark':cut?'cut':'')+app.view();if(now===was)return;was=now;p.hidden=!dark&&!cut||app.view()==='model';if(!p.hidden)say(dark?'In this light the face does not show.':'A silhouette shows only the outline.','Look in 3D',()=>app.setView('model'))})}
+ return U.keep(p,s=>{const dark=/^(shroud|silhouette)$/.test(s.light?.id||''),cut=s.medium?.id==='silhouette',now=(dark?'dark':cut?'cut':'')+app.view();if(now===was)return;was=now;p.hidden=!dark&&!cut||app.view()==='model';if(!p.hidden)say(dark?'In this light the face does not show.':'A silhouette shows only the outline.','Look in 3D',in3d)})}
 exports.render=(id,into)=>{const s=M.SECTIONS.find(x=>x.id===id);fill(into,h('h2.unseen',s.name),hint(id),id==='start'?app.start.panel():(S[id]||(()=>plainSection(id)))())}

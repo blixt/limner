@@ -4,23 +4,25 @@ How an ancestor or an official was painted in China, Korea, Vietnam and Japan, w
 
 **In one sentence.** A pale flat face, made of lines as fine as a hair with a warm wash on one side of each, lies *behind and between* the threads of a translucent cloth, over a robe that is one flat field of colour with a figured ground.
 
-## Why it is drawn and not measured
+## The sitter first, the pattern book second
 
-These painters did not look at light. They had a pattern book: a closed ring round the hollow of the eye, one line from the brow to the wing of the nose, a comma for the nostril, a sleeve with its eight folds, three kinds of chair. The face was filled in after the sitter, everything else came from the shop. A picture made from a lit figure, however it is washed over afterwards, stays an airbrushed photograph of a doll; two rounds of this style failed on that.
+These painters had a pattern book for the body, the sleeves and the chair, and filled in the face after the sitter. The book is right for the people it was made for and wrong for everybody else: a woman of Cairo, laid over it, became a Korean scholar. So there are two ways, and the first is the usual one.
 
-So the whole picture is now drawn from such a book, out of the words of the request, and no sitter is built at all (the hook `SI.media.silk_portrait.alone`). Only a request that wears something the book does not have (armour seen near, a coat of Lyon, paint on the skin, a loincloth) goes the measured way, and then only near: flat skin at the colour of the ground, a third of the old hollows, and the same pens, cloth and hands. Of 800 people the planner made for ten places of this style, 2 went that way.
+**After the measured sitter** (`media-silk_portrait.js`, with `media-east-0.js`). Everybody, near: his own features, skin, hair, beard, every garment with its pattern and its colour, as near as the bowls of that school and year come to it (`docs/craft/east-pots.md`), every jewel, paint and scar. What makes it a painting on silk is the hand: skin as one flat colour behind the threads, a breath of brown in its hollows found from the shape of the face and not from a light, a hairline with a wash on one side of it, mineral colour on the front of the cloth, hair one by one. Deep skin has its high places lifted a tone and its washes set further apart, or lines of brown on brown would say nothing. No skin is paled, no nose made finer, no eye narrowed: white lead is laid only on whom the plan powders.
+
+**From the pattern book** (`SI.media.silk_portrait.alone`), when somebody asks for a whole figure, a pose or a throne, does not say `view: 'near'`, and wears what the book has. A ruler too is painted near unless a whole figure is asked for: his own face and the very robe of the wardrobe, with his throne behind him (`Q.behind`). `Q.asked` reads the request, `Q.able` is the gate: it knows the robes, caps, beards, jewels and hairdos of the courts of China, Korea, Vietnam and Japan piece by piece (`PAGES`), asks the same of the head and the skin (`SI.east.plainly`), and says no at the first thing that would be left out, swapped or invented. The face is the sitter's there too: `Q.measure` makes his head once, bare and looking ahead, and tells each measure as more or less than the mean of mankind; the brush gives that much more or less to the mean of ten painted heads.
 
 | File | What is in it |
 |---|---|
 | `media-silk_portrait-0.js` | the pen: `Fig` (areas, lines, folds, hairs, in mm of life), the numbers of all places on the sheet, the silk and how colour is seen through it, the schools |
-| `-face.js` | `Q.traits` (the request turned into millimetres, ten kinds of head), `Q.Face`: contour, washes that model, ears, eyes, brows, nose, mouth, years, hatching, marks on the skin, the withheld face |
+| `-face.js` | `Q.measure` (the sitter's bare head), `Q.traits` (his measures turned into millimetres of a painted face), `Q.Face`: contour, washes that model, ears, eyes, brows, nose, mouth, years, hatching, marks on the skin, the withheld face |
 | `-hats.js` | hair in fifteen forms, pins and combs, beards, hats, turbans |
 | `-body.js` | arms, laps and the folds in them: `Q.ARMS`, `Q.leaf` (a fold), `Q.strip` (a trim), `Q.manner` (which ink on which cloth), `Q.loose` (looks for trims that hang in the air) |
 | `-dress.js` | woven patterns, collars, belts, badges, cuffs, what hands do |
 | `-square.js` | the badge of an office |
 | `-room.js` | who sits how, chairs, pelts, footstool, shoes, table, mats and carpets, the scroll, the window on the figure, `Q.alone`, `Q.figure` (the plan without a picture, for tests) |
-| `-worn.js` | what rulers wear and sit on, taken from the outlines all flat painters share: `F.stamp` lays them into the figure |
-| `media-silk_portrait.js` | the measured way |
+| `-worn.js` | the gate (`Q.asked`, `Q.able`), and what rulers wear and sit on, taken from the outlines all flat painters share: `F.stamp` lays them into the figure |
+| `media-silk_portrait.js`, `media-east-0.js` | the measured sitter |
 
 Everything is in millimetres of life, 0, 0 between the eyes, the chin at 118. The painting is .76 of life, line widths are in mm of the painting. The near view is a window on the same figure.
 
@@ -41,18 +43,20 @@ Everything is in millimetres of life, 0, 0 between the eyes, the chin at 118. Th
 | **Gauze** of a hat's wings: two layers, and rings swim between them. | Rings 2 to 2.5 mm apart, 1 mm wide. | `rings` in `-hats.js`. A shawl is one veil with folds of its own. |
 | **Hair** last, one by one: a grey wash, then lines. In a grey beard white lead first, then ink. | One hair .2 mm wide; one light and one dark to the mm. | `strands` over the whole mass of the hair, `hairline` where it starts, `Q.beard`. |
 | **Mounting**: a hanging scroll of about 1 to 1.7, figured silk on all sides, twice as much above as below, a thin border. | Five whole scrolls: 1 to 1.54 up to 1.92; the figure and its chair fill most of the width. Pattern within 2 L\* of its ground. | Whole figures only: a painting of 1 to 1.42 up to 1.9 on its mounting before a dark ground; edges a little bowed and turned, streaks of weft and rubbed places in the mounting, no shadow behind it. The figure takes 78 to 86 in a hundred of the width. |
-| **Light and photograph**: flat. | Bare ground even within 5 L\* over the whole sheet. | No light, no gloss, no varnish, no vignette. |
+| **Light and photograph**: flat. | Bare ground even within 5 L\* over the whole sheet. | No light, no gloss, no varnish, no vignette. What stands behind somebody is flat too: a wall and its bands, or hills of blue and green stone (`E.sheet`, `E.hills`). |
 
-**Marks on the skin.** Moles, freckles, birthmarks and scars are drawn by `Face.carried`. Paint, tattoos and scars of a people (`SI.skinArt.lay`) go the measured way: they are laid on the flesh and under every wash and line, with the soft point of the brush that painted lips.
+**The colours.** Lead white, soot, cinnabar, lac, the earths, azurite, malachite, indigo and gamboge, each school with its own additions: sappanwood and safflower in Korea and Japan, shell white in Japan after 1550, smalt from about 1600, cochineal from the 18th century, Prussian blue in the 19th. `SI.pots.of.silk_portrait` holds them by school and year; the table with its sources is in `docs/craft/east-pots.md`. All cloths of a sitter are dealt out together (`E.deal`), every colour of the pattern book goes through `Q.dye`, and the finished sheet is held to the chest (`E.held`). A wool or a fur has no weave here: the cloth is its few colours, flat, with its figures. What hangs in strands, grass, fringe and fur, is painted strand by strand.
 
-**The withheld face** (`light: 'shroud'`). All round it is drawn, hat, ears and collar. The face has the washes of any face, brow, sockets, nose, cheek and jaw, in one general shape that is the same for everybody, and not one line: no eye, no mouth, no years. It is the same for every skin (`Q.withheld`), hands and neck with it.
+**Marks on the skin.** Paint, tattoos, scars, freckles and birthmarks go with the measured sitter: they are laid on the flesh and under every wash and line. In the book only a mole or two.
+
+**The withheld face** (`light: 'shroud'`). All round it is drawn, hat, ears and collar. The face has the washes of any face, brow, sockets, nose, cheek and jaw, in one general shape that is the same for everybody, and not one line: no eye, no mouth, no years. It is the same for every skin (`Q.withheld`), hands and neck with it. Its colour is the silk in shade, neither a pale nor a deep skin. In a near picture it is one even field; a beard shows only where it hangs below the chin.
 
 ## Heads
 
-Portraits of ancestors are likenesses, and a hall of them shows how different they are. Two things made ours one mask: every head was the same oval with other numbers, and both halves were mirrored.
+Portraits of ancestors are likenesses, and a hall of them shows how different they are. Three things made ours one mask: every head was the same oval with other numbers, both halves were mirrored, and chance and the taste of the workshop had more to say than the sitter.
 
-- **Ten kinds of head** (long, square, broad at the cheekbone, heavy below, pointed, round and so on), taken from the outlines of the works. A sitter mixes two of them, and the numbers of the request go on top.
-- **Two different halves.** Fourteen values are drawn for left and right by themselves: height and breadth of an eye, fold and slope of the lid, brow, wing of the nose, corner of the mouth, cheek, jaw, ear, fold beside the mouth. The differences are 1 to 3 mm of life, more with age.
+- **Whose head it is.** Breadth at ten heights, the way from eye to chin, eyes, nose, mouth and lips are measured on the sitter; lids, brows and ears follow the words of the request. Ten outlines taken from the works give only the mean a painter starts from. A woman's nose is no finer than hers is, and a lady of the Tang no rounder.
+- **Two different halves.** In the book fourteen values are drawn for left and right by themselves: height and breadth of an eye, fold and slope of the lid, brow, wing of the nose, corner of the mouth, cheek, jaw, ear, fold beside the mouth. The differences are 1 to 3 mm of life, more with age.
 - **Years** are open strokes: folds under the eye start at the inner corner and do not close, crow's feet fork, the fold beside the mouth is broken and dies away.
 - **Hair** starts with single hairs in a soft wash, never at an edge. A grey beard has black hairs in it; it grows from the lip, the corners and the chin in locks that end at different lengths. A black hat has no outline: soot against silk is edge enough; seams and the light on gauze are drawn in the soot.
 
@@ -61,7 +65,7 @@ Portraits of ancestors are likenesses, and a hall of them shows how different th
 - **Bodies.** Sleeves of seven kinds: the great sleeve of the court robe, wide, narrow, laid on the thigh with the cuff over the hand (Qing), under a surcoat, with the hand seen, raised to hold something. Laps of a Korean, a Ming, a Qing robe, standing, or on a mat. A figure of the Qing is 1.2 times as broad for its head as nature has it, Ming 1.1, Vietnam and Song about 1 (`Q.grow`).
 - **Seats**: a yoke-back chair, a round-back chair and a folding chair, seen from a little to one side, with cover, leopard or tiger over it: the rosettes of a leopard are open rings with a tawny middle, small and dense along the spine and larger and paler to the rim, and the pelt hangs over the rail with a fringe of hair. A footstool with a frame, carved panels and a top of matting or veined stone; a mat (nearly always in Japan, often in Tang and Song); a table with books and a branch; standing. Nobody of the Tang sits in a chair with a back.
 - **Floors**: a stitched rush mat in Korea and Vietnam, a carpet under the Qing and often the Ming (a field with motifs of three or four sizes, a border of lotus and one of fret, five or six dull colours), else the bare silk.
-- **Hands** are hidden in about seven of ten, as in the works: in the sleeves, or under the cuff with only the fingers out. Else on the knees, or with a fan, a folded fan, a book or beads (`spec.hands`). The great sleeves of Joseon and Ming court robes hide them, with the white lining in two crescents.
+- **Hands** lie in the sleeves, or under the cuff with only the fingers out, unless `spec.hands` says more: on the knees, or with a fan, a book or beads. Nothing is put into them by chance. The great sleeves of Joseon and Ming court robes hide them, with the white lining in two crescents.
 - A child's body is small beside its head, never a small grown-up; nobody under 18 is bare at the throat (`test/silk.test.cjs`).
 
 A square picture of a whole figure (an avatar) is a bust, not the head cut out of the sheet (`closer`). A wide picture shows the near view; a chosen `spec.background` is thin colour from behind.
@@ -74,13 +78,13 @@ Crowns, court caps, helmets, court necklaces, dragons sewn on robes, stoles, tab
 - `F.stamp(draw, {box})` is an area of its own: a cap, a crown, a winged collar, a stole. What comes after it covers it.
 - All stamps lie under the threads, on the face of the cloth, like the mineral colours.
 - A hat the book draws itself stays the one of the book; the shared one is taken for what the book does not have, and for the court hat of an empress with its phoenixes and pearls.
-- A throne is made as large as whoever sits there: chin and soles are laid on the places its own sitter had. Asked for near, the window still shows its back.
+- A throne is made as large as whoever sits there: chin and soles are laid on the places its own sitter had. Behind a ruler who is painted near it is as large as his head makes it (`Q.behind`).
 
 ## The schools
 
 `tang`, `song`, `ming`, `qing`, `joseon`, `vietnam`, `japan` (`medium.style`; else by hat, hair and year). Song and Japan draw with one even ink line and hardly model; Ming shades more; Qing models softly with little ink and the most rose; Joseon adds the ring round the eye, the folds below it, the white collar up to the ear and the winged hat, and turns the head; Vietnam wears the coiled turban of Hue.
 
-**Tang** rests on one dated work: the player of weiqi from tomb 187 at Astana, about 744. From her come the white powder, the rouge from under the eye down over the whole cheek with nose, brow and chin left white, the broad dark brows, the small mouth, hair as one black shape almost without lines, and the painted petal between the brows. Children wear none of it. Nobody under 18 wears the powder, the rouge, the painted brows or lips.
+**Tang** rests on one dated work: the player of weiqi from tomb 187 at Astana, about 744. From her comes hair as one black shape almost without lines. Her white powder, the rouge over the whole cheek and the petal between the brows are painted on a sitter only when the plan has them (`spec.makeup`, `spec.body_art`). Children wear none of it. Nobody under 18 wears the powder, the rouge, the painted brows or lips.
 
 **Under 18** the neck ends at 134 mm, 16 below the chin, whatever is worn (`Q.neck`), and a skirt tied over the breast reaches up to 150. `test/silk` measures it in seven places at four ages.
 
@@ -102,7 +106,8 @@ Strokes that a later layer covers wholly are not built at all (`lay` in `-0.js`)
 
 ## What did not work
 
-- **Painting over a lit figure.** Paler washes, washes after depth, lines found in the relief: each made a better airbrush, none made a drawing.
+- **Painting over a lit figure.** Paler washes over a photograph of a doll: each made a better airbrush, none made a drawing. What helped was to throw the light away: only the shape, the colours and the lines of the study are used.
+- **The book for everybody.** Shawls, veils, curls and dark skins were turned into the nearest page: 798 of 800 people went that way, and most of them were no longer themselves.
 - **Half measured, half pattern**: a measured head and collar on a drawn body. The two never met at the sleeve, and the square sat like a sticker.
 - **A dark shroud**: a brown cut-out under a hat. It read as a hole.
 - **Contours of everything, kept**: lines of a lower layer showed through the upper one. They belong to an area now, and go with it.
@@ -126,7 +131,8 @@ Strokes that a later layer covers wholly are not built at all (`lay` in `-0.js`)
 - Shoes: the thick white soles rise to the toe, but the turned-up toes of Korea are missing.
 - The clouds and treasures of a cloth do not turn with a sleeve beyond one angle for all of it.
 - Tang rests on one work, Vietnam on few, and the scale of neither could be measured.
-- Dress from other places on silk, and Japanese armour asked for near, go the measured way and are only shown near.
+- Dress from other places and Japanese armour are shown near only: there is no whole figure of them on silk.
+- In the book the lips, the shape of the ear and the fold of the lid follow words, not a measure, and no more than two angles of a head exist: a likeness is better near.
 - The whole man in armour is the drawing of `media-atelier-armour.js` with the face, beard and hair of the book; his half mask is not drawn.
 - The skirt of a Qing court robe falls straight; in the portraits it spreads over the knees.
 - The colour of new silk and the share of nicks and specks are estimates.
