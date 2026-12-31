@@ -141,7 +141,8 @@ const sleeve=(T,ctx,side,hole,{ease=.10,head=.05,mat,wide=0,slack=.05,steps=26,b
   m=SI.drape(ctx,m,{pins,steps,bend,gravity:.006,gap:.05,solid,shrink:()=>1+slack*.5,iterations:5})}
  if(head<=.04&&!lay)flatHead(T,m,solid,H,hole);
  if(fine)m=weldRefine(m);
- if(thick)m=offSkin(T,solid,m)
+ /* where the seam turns in under the arm the cloth has no room and crumples: there it is pressed flat, before and after it is moved off what lies below. The seam itself stays where it was sewn. */let pit=null;if(fine){const R=SI.rim(m),turns=[[hole(hole.va+hole.round*.8),hole.va+hole.round*.8,1],[hole(hole.vb-hole.round*.8),0,-1]];turns[1][1]=T.at(side*turns[1][0],hole.vb-hole.round*.8).p[1];pit=Float32Array.from({length:m.p.length/3},(_,i)=>{if(R[i])return 0;const l=M.loc([m.p[i*3],m.p[i*3+1],m.p[i*3+2]]);let t=0;for(const[x,y,e]of turns)if(l[2]*e>-.2*k)t=Math.max(t,1-smooth(.25*k,.75*k,Math.hypot(Math.abs(l[0])-x,l[1]-y)));return t});flatPit(m,pit,16)}
+ if(thick){m=offSkin(T,solid,m);if(pit)flatPit(m,pit,8)}
  return thick?lined(m,thick):m}
 /* In the armpit a sleeve has no room: quilting or folds would run through themselves there. Where tight[i] > 0 the cloth is pressed flat. A tube is closed by a second row of the same points: they stay together. */
 const flatPit=(m,tight,times=14)=>{const p=m.p,at=new Map(),pair=new Map(),ids=[];for(let i=0;i<tight.length;i++){if(!(tight[i]>.3))continue;ids.push(i);const o=i*3,q=Math.round(p[o]*4e3)*7+Math.round(p[o+1]*4e3)*7e5+Math.round(p[o+2]*4e3)*7e10;if(at.has(q)){pair.set(i,at.get(q));pair.set(at.get(q),i)}else at.set(q,i)}if(!ids.length)return m

@@ -1,0 +1,17 @@
+/* The measuring half of tools/from-photo.cjs. On a Mac a small Swift program (photo-measure.swift) asks Apple's Vision for landmarks and reads what a photo carries; it is compiled once and kept in the cache of this library.
+     await run([{do:'face', from:'a.png'}, ...]) -> answers in the same order
+     png(file) -> {w, h, n: channels, d: Uint8Array}      a small reader for the maps (8 bits, no interlacing)
+   Where there is no Mac: LIMNER_LANDMARKS="program {}" names another detector. It gets the path of a picture in place of {} and prints {points: {name: [[x, y], ...]}} in pixels, y down. The names are free: only points that have the same name on
+   the photo and on the drawing are compared. */
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawn,execFileSync}=require('node:child_process'),{createHash}=require('node:crypto'),zlib=require('node:zlib')
+const SOURCE=path.join(__dirname,'photo-measure.swift')
+const helper=()=>{const dir=path.join(os.homedir(),'Library/Caches/limner'),bin=path.join(dir,'photo-measure-'+createHash('sha1').update(fs.readFileSync(SOURCE)).digest('hex').slice(0,10));if(!fs.existsSync(bin)){fs.mkdirSync(dir,{recursive:true});for(const f of fs.readdirSync(dir))if(f.startsWith('photo-measure-'))fs.rmSync(path.join(dir,f));console.error('compiling the measuring helper (once)');execFileSync('xcrun',['swiftc','-O',SOURCE,'-o',bin],{stdio:'inherit'})}return bin}
+const ask=(cmd,args,input)=>new Promise((yes,no)=>{const p=spawn(cmd,args,{stdio:['pipe','pipe','inherit']}),out=[];p.stdout.on('data',b=>out.push(b));p.on('error',no);p.on('close',c=>c?no(Error(cmd+' ended with '+c)):yes(Buffer.concat(out).toString('utf8')));p.stdin.end(input||'')})
+const mac=process.platform==='darwin'
+exports.run=async jobs=>{if(!jobs.length)return[];const other=process.env.LIMNER_LANDMARKS,mine=jobs.filter(j=>!(other&&j.do==='face')),answers=mine.length?(()=>{if(!mac)throw Error('Only a Mac can read and cut photos here. Elsewhere hand over upright pictures and maps (--maps DIR) and name a detector in LIMNER_LANDMARKS.');return ask(helper(),[],JSON.stringify(mine)).then(JSON.parse)})():[],got=await answers,out=[]
+ for(const j of jobs){if(!(other&&j.do==='face')){out.push(got.shift());continue}const[cmd,...a]=other.split(' ');out.push(JSON.parse(await ask(cmd,a.map(s=>s==='{}'?j.from:s))))}
+ return out}
+exports.png=file=>{const b=Buffer.isBuffer(file)?file:fs.readFileSync(file);if(b.readUInt32BE(0)!==0x89504e47)throw Error('not a PNG: '+file);let w,h,type,o=8,z=[];while(o<b.length){const l=b.readUInt32BE(o),t=b.toString('latin1',o+4,o+8),d=b.subarray(o+8,o+8+l);if(t==='IHDR'){w=d.readUInt32BE(0);h=d.readUInt32BE(4);type=d[9];if(d[8]!==8||d[12])throw Error('only plain PNG with 8 bits: '+file)}else if(t==='IDAT')z.push(d);o+=12+l}
+ const n={0:1,2:3,4:2,6:4}[type],s=zlib.inflateSync(Buffer.concat(z)),r=w*n,D=new Uint8Array(r*h);if(!n)throw Error('no palettes: '+file);for(let y=0,i=0;y<h;y++){const f=s[i++],q=y*r;for(let x=0;x<r;x++){const a=x<n?0:D[q+x-n],u=y?D[q+x-r]:0,c=x<n||!y?0:D[q+x-r-n];let p=0;if(f===1)p=a;else if(f===2)p=u;else if(f===3)p=(a+u)>>1;else if(f===4){const v=a+u-c,A=Math.abs(v-a),B=Math.abs(v-u),C=Math.abs(v-c);p=A<=B&&A<=C?a:B<=C?u:c}D[q+x]=s[i++]+p}}return{w,h,n,d:D}}
+/* One channel at any place between the pixels, with nothing outside. */
+exports.at=(m,x,y,k=0)=>{x-=.5;y-=.5;const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,g=(i,j)=>i<0||j<0||i>=m.w||j>=m.h?0:m.d[(j*m.w+i)*m.n+k];return(g(i,j)*(1-a)+g(i+1,j)*a)*(1-b)+(g(i,j+1)*(1-a)+g(i+1,j+1)*a)*b}

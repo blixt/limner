@@ -218,6 +218,8 @@ const study=B=>{let S=kept.get(B);if(!S)kept.set(B,S=make(B));return S}
 study.part=(name,f)=>{PARTS[name]=f}
 /* fresh(B): the study made anew, for whoever measures. */
 study.fresh=make
+/* Lips that are painted (spec.lips): how thick the paint lies 0..1 and how dark it is. Every hand that draws in lines fills them by this. */
+study.rouge=ctx=>{const t=ctx.hidden?null:ctx.spec?.lips;if(!t?.col)return{amount:0,dark:0};const[r,g,b]=SI.linear(t.col);return{amount:clamp(t.amount??.8)*(1-.6*(t.small||0)),dark:clamp(1.06-1.05*Math.sqrt(.2126*r+.7152*g+.0722*b),0,.95)}}
 study.tools={solve,fit,path,slice,reverse,ease,pulls,ribbon,trace,tidy,calm,gridOf,lazy,clamp,mix,smooth,hyp}
 SI.study=study
 }

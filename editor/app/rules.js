@@ -11,6 +11,8 @@ const fit=(w,age)=>{const p=parts?.get(w.id);if(!p||age>=18)return w;let n=w;for
 let coverAll=false;exports.coverAll=v=>v===undefined?coverAll:(coverAll=!!v)
 const facts=s=>{const b=s.body||{};return{ages:[s.age,b.age??s.age],sex:[s.female,b.female??s.female]}},grownMan=s=>{const{ages,sex}=facts(s);return ages.every(a=>a>=18)&&sex.every(f=>f<=.5)}
 const attested=s=>typeof s.attested==='string'&&s.attested.includes(': ')&&s.attested.slice(s.attested.indexOf(': ')+2)===(s.wear||[]).map(w=>w.id).join(' ')
+/* Trousers, a skirt or swimwear can be seen under this: a chest that is bare, or one top of today that ends at the hips (SI.rolled in engine/compose.js). */
+exports.showsWaist=s=>{const W=s?.wear||[],on=W.filter(w=>/^chest_/.test(w.id));return s?.bare==='chest'||(s?.age??30)>=18&&!W.some(w=>/^outer_/.test(w.id))&&(on.some(w=>w.id==='chest_top')||on.length===1&&(/^chest_(knit|sweatshirt)$/.test(on[0].id)||/^chest_(tshirt|polo)$/.test(on[0].id)&&on[0].sleeve==='short'))}
 exports.mayBare=s=>!!s&&!coverAll&&grownMan(s)
 exports.bareOk=s=>{if(s.bare!=='chest'||coverAll)return false;const{ages,sex}=facts(s);return grownMan(s)||sex.every(f=>f>.5)&&ages.every(a=>a>=21)&&attested(s)}
 /* A woman whose chest is bare, in the very dress that is known to have been worn so. All of her figure can be set as with everybody; only for the breast there is no control (model.js, BREAST). */

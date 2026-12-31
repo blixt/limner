@@ -49,7 +49,7 @@ const bundleOf=(w,id)=>!id||id===w.id?w.bundle:(w.more[id]??=new Bundle())
 /* Sizes are for a grown head, S scales them for a child. w.at(x,y,z): a place in the head's own axes from a centre just above the ears (x to the sitter's left, y up, z to the face), in dm of a grown head:
    crown y 1.06, hairline at the brow y .5 z 1.0, top of the ear y -.09, chin y -1.2, back of the skull z -.9, sides x .78. */
 function start(ctx,h,o={}){const M=SI.women,HD=M.headOf(ctx),S=HD.S,old=smooth(50,85,ctx.age),kid=smooth(12,3,ctx.age),man=ctx.female?0:1,luck=ctx.rnd('hairline')();ctx.womanTris=null
- const line={high:(h.high??o.high??0)+.10*old-.16*kid,temples:(h.temples??o.temples??0)+.25*old+man*(kid?0:.10+.5*luck*smooth(25,70,ctx.age)),nape:o.nape||0,wobble:o.wobble??1};ctx.womanLine=M.hairline(ctx,line);const D=ctx.womanLine,R=ctx.fig.rest
+ const line={high:(h.high??o.high??0)+.10*old-.16*kid,temples:(h.temples??o.temples??0)+.25*old+man*(kid?0:.10+.5*luck*smooth(25,70,ctx.age)),nape:o.nape||0,wobble:o.wobble??1,own:h};ctx.womanLine=M.hairline(ctx,line);const D=ctx.womanLine,R=ctx.fig.rest
  // o.bare(x,y,z): signed distance (standard head, + where hair grows) of a razor's work, on top of the natural hairline.
  if(o.bare)for(let i=0;i<D.length;i++)if(D[i]>-8)D[i]=Math.min(D[i],o.bare(R[i*3],R[i*3+1],R[i*3+2]))
  const coil=clamp(h.coil||0),r=ctx.rnd('dressed'),shine=h.shine??mix(o.shine??.30,.10,coil),w={ctx,h,HD,S,r,old,kid,line,coil,wave:h.wave??clamp((coil-.08)*1.7),thick:mix(.55,1.45,h.thick??mix(.50,.34,old)),mess:h.mess??o.mess??.12,shine,tint:toneOf(h,r,shine),id:3,more:{},bundle:new Bundle(),meshes:[],strands:[],hat:ctx.covers.length>0}

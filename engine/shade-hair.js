@@ -112,7 +112,7 @@ const fill=(set,h,o)=>{const q=inkOf(h,o),{b,g,gr,roots,tips,st,sun,pale,deep:[d
   if(I[k+10]>0){/* one colour for a piece of a plait or a coil */const a=I[k+10]-1,s=roots?1-smooth(t1/127*.45,t1/127*1.35+.002,a):long>.02?.6*(1-a):0,e=tips?smooth(t2/127,mix(t2/127,1,.7),a):long>.02?.6*a:0;for(let z=0;z<3;z++)R[z]=C[z]=E[z]=mix(mix(C[z],R[z],s),E[z],e);t1=0;t2=127}
   const p=I[k+7];if(p>0&&skin){const lit=clamp(.40+.60*(C[0]+C[1]+C[2])/(skin[0]+skin[1]+skin[2]),.45,.95);for(let z=0;z<3;z++){const s=skin[z]*lit;R[z]=mix(R[z],s,p);C[z]=mix(C[z],s,p);E[z]=mix(E[z],s,p)}}
   for(let z=0;z<3;z++)col[c+z]=three(code(R[z]),code(C[z]),code(E[z]))
-  const more=I[k+6],at=q.at,gp=gr<=0?0:clamp((gr*1.12-.04)*(1-.85*at*(1-clamp(more)))+(more>0?at*more*.36*smooth(0,.24,gr):0)+(more>0?more*.22*smooth(.05,.35,gr)*(gr<.95?1:0):more*gr*(1-gr))),sh=q.shine*(1+I[k+8])*(.55+.7*frac(nn*7.713+I[k+1]*3.17))*(p>0&&skin?1-.85*Math.min(1,p):1);col[c+3]=Math.round(clamp(sh)*63)*262144+Math.round(gp*15)*16384+t1*128+t2}
+  const more=I[k+6],at=q.at,gp=gr<=0?0:clamp((gr*1.12-.04)*(1-.85*at*(1-clamp(more)))+(more>0?at*more*.30*smooth(0,.8,gr):0)+(more>0?more*.22*smooth(.05,.35,gr)*(gr<.95?1:0):more*gr*(1-gr))),sh=q.shine*(1+I[k+8])*(.55+.7*frac(nn*7.713+I[k+1]*3.17))*(p>0&&skin?1-.85*Math.min(1,p):1);col[c+3]=Math.round(clamp(sh)*63)*262144+Math.round(gp*15)*16384+t1*128+t2}
  set.col=col;const H=set.mat.hair||={};H.grey=[...g,3/Math.max(.004,b[0]+b[1]+b[2])];return set}
 SI.ink={book:n=>new Float32Array(n*INK),size:INK,of:inkOf,fill,
  note:(I,m,n,w,lock,u,L,x,grey=0,pale=0)=>{const k=m*INK;I[k]=n;I[k+1]=w;I[k+2]=lock;I[k+3]=u;I[k+4]=L;I[k+5]=x;I[k+6]=grey;I[k+7]=pale},

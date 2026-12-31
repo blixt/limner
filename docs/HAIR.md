@@ -38,6 +38,18 @@ Added to older styles: `h_two_plaits` `cuff_cm`, `thongs_cm`, `wrap: fur`; `h_co
 
 `extra_hair_lock` is worn like a piece of dress and lies on whatever hair there is: `kind` lock, plait, twist, wound, ringlet, curl, strings, raised or knot; `place` temples, ears, behind_ears, forelock, brow, crown, crown_side, nape or back; `side`, `n`, `length_cm`, `thick_cm`, `wrap`, `end`.
 
+## Hair by measure
+
+These hold on every hairdo above and in `world/pieces.cjs`, and are what a photo gives (`docs/FROM-A-PHOTO.md`). Left out, the hair is as its style makes it; under a hat they do nothing, except the hairline.
+
+| settings | what they say |
+|---|---|
+| `line_mm`, `corner_l_mm`, `corner_r_mm`, `peak_mm` | where hair begins to grow: the whole edge higher, each corner over the temple further back, a point in the middle |
+| `above_mm`, `beside_mm`, `behind_mm` | how far its outline stands off the skull. The whole mass is drawn in or let out in proportion, so locks stay locks |
+| `fringe_mm`, `fringe_wide`, `fringe_points`, `fringe_slant_mm` | a fringe whose edge lies so far above the middle of the eyes, instead of the one of the style |
+
+A beard by regions is `now-short-regions`: `lip`, `chin`, `jaw`, `cheek` and `throat` say how dense it grows, the same words with `_mm` how long and with `_grey` how much of it is white, `patchy` leaves bare places.
+
 ## Beards
 
 | style | settings | who |

@@ -62,7 +62,7 @@ const welded=(list,mat)=>{let P=0,I=0,own=false;for(const m of list){P+=m.p.leng
 /* METALS, WOODS, HARD: what the words of the pieces mean */
 const WOODS={wood:'#7a5638',dark:'#40291c',black:'#1e1a18',red:'#7e2f22',pale:'#b08d5e',ebony:'#241c19',palm:'#5a3a26',bamboo:'#b99a5a',lacquer:'#6e1f1a',cane:'#a5824e'}
 const HARD={ivory:['#e6dabd',.55,.35],bone:['#ded1b0',.35,.5],horn:['#3b2f26',.5,.4],jade:['#8fa88b',.75,.22],white_jade:['#d5d8c9',.75,.2],stone:['#77756c',.3,.6],obsidian:['#17171a',1,.08],flint:['#6d675c',.5,.4],crystal:['#cfdad9',1,.06],lapis:['#29447e',.6,.3],faience:['#4d97a0',.7,.25],ebony:['#241c19',.5,.4],greenstone:['#3f5f49',.8,.18],coral:['#b4473a',.6,.3],walrus:['#d9cba6',.45,.4],clay:['#a86a45',.12,.8],glaze:['#dfe3d6',.8,.2],lacquer:['#7c211c',.85,.18]}
-const PART={metal:14,metal2:15,wood:16,horn:18,cloth:19,trim:25,leather:27,field:29,cord:10,fur:8,feather:60,feather2:61,feather3:62,feather4:63,stone:7,paper:6}
+const PART={metal:14,metal2:15,wood:16,horn:18,cloth:19,trim:25,leather:27,field:29,paint:21,paint2:22,cord:10,fur:8,feather:60,feather2:61,feather3:62,feather4:63,stone:7,paper:6}
 const kit=(ctx,o)=>{const bags=new Map(),strands=[],flat=[],J=SI.jewels,H=SI.hatTools,K={ctx,o,flat,PART,num,one,
   /* Stuffs by the name the piece knows them by; the wearer's own colour or metal goes before the usual one. */
   colour:(key,d)=>H.colOf(o,key,d),dark:(c,k)=>H.dark(c,k),

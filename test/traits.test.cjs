@@ -1,0 +1,7 @@
+/* Every technique tells who somebody is: hair of two colours, grey temples, places without pigment, painted lips, pale eyes. Asked in the studio and in every technique, and the two compared (tools/traits.cjs, which knows more of them: TRAITS=all asks everything, some ten minutes). */
+const test=require('node:test'),assert=require('node:assert/strict'),{TRAITS,STYLES,FAINT,measure,faults}=require('../tools/traits.cjs')
+const asked=process.env.TRAITS==='all'?TRAITS.map(t=>t.id):(process.env.TRAITS||'ends,temples,patches,lips,irises').split(',')
+test('what a technique says less of than the others is written down with its reason',()=>{for(const[id,q]of Object.entries(FAINT)){assert.ok(STYLES.includes(id),id);for(const[t,[least,why]]of Object.entries(q)){assert.ok(TRAITS.some(q=>q.id===t),t);assert.ok(least>=-1/* -1: whatever it says */&&least<.45,id+' '+t);assert.ok(why?.length>12,id+' '+t+' needs a reason')}}})
+test('every technique tells what somebody chose: '+asked.join(', '),{timeout:30*6e4},async t=>{const B=await require('../lib/browser.cjs').open(),jobs=Math.max(1,+process.env.JOBS||2),rows=[]
+ try{const left=[...STYLES];await Promise.all(Array.from({length:jobs},async()=>{const p=await B.page();for(let id;id=left.shift();)rows.push(...await measure(p,{media:[id],traits:asked}))}))}finally{await B.close()}
+ assert.equal(rows.length,STYLES.length*asked.length);assert.deepEqual(faults(rows).map(f=>f.id+': '+f.what),[])})

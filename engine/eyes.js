@@ -23,11 +23,13 @@ const dome=(a,i)=>{if(a>i*1.12)return 1;const R=Math.sin(i),c=1.5*R,z=Math.cos(i
    APART: nobody looks through the middle of the pupil. An eye that looks at a point has its pupil some four or five degrees further out (children a little more); eyes aimed exactly at the painter look like a squint. */
 const EASY=.16,FAR=.15,APART=.078,soft=(v,k,m)=>Math.abs(v)<k?v:Math.sign(v)*(k+m*Math.tanh((Math.abs(v)-k)/m))
 /* Where an eye of ctx.fig.eyes looks, for media that draw it themselves. */
-const aim=(ctx,e)=>{const g=ctx.face?.eyes?.[ctx.fig.eyes.indexOf(e)]?.gaze;if(g)return g;const cam=ctx.camera,l=ctx.spec.gaze||[0,0],d=unit(sub([cam.at[0],cam.at[1]+ctx.fig.height*.05,cam.dist||24],e.c));return unit(add(add(d,unit(cross([0,1,0],d)),Math.tan(l[0])),[0,1,0],Math.tan(l[1])))}
+const aim=(ctx,e)=>{const g=ctx.face?.eyes?.[ctx.fig.eyes.indexOf(e)]?.gaze;if(g)return g;const cam=ctx.camera,l=ctx.spec.gaze||[0,0],d=unit(sub(add(SI.lensEye(cam),[0,ctx.fig.height*.05,0]),e.c));return unit(add(add(d,unit(cross([0,1,0],d)),Math.tan(l[0])),[0,1,0],Math.tan(l[1])))}
 const words=(spec,k)=>{const own=spec.eyes?.[k?'r':'l']||{};return(n,v)=>own[n]??spec.eyes?.[n]??v}
+/* Where the lens itself is: opposite the place it looks at, or higher (tilt, degrees: compose.js). */
+SI.lensEye=c=>{const d=c.dist||24,t=(c.tilt||0)*Math.PI/180;return[c.at[0],c.at[1]+d*Math.sin(t),d*Math.cos(t)]}
 /* The same eyes for the next part of the face: `of` asks this spec, and what is added stays off the ones before. */
 const again=(spec,E,look)=>E.map(o=>({...o,of:words(spec,o.k),...(look?{look:SI.eyeLook(spec,o.k?'r':'l')}:{})}))
-function looks(ctx){const{fig,spec}=ctx,H=fig.head,cam=ctx.camera,g=spec.gaze||[0,0],[a,b]=fig.eyes,mid=mul(add(a.c,b.c),.5),to=sub([cam.at[0],cam.at[1]+fig.height*.05,cam.dist],mid),far=len(to),d=unit(to),side=unit(cross([0,1,0],d)),w=unit(add(add(d,side,Math.tan(g[0])),[0,1,0],Math.tan(g[1])))
+function looks(ctx){const{fig,spec}=ctx,H=fig.head,cam=ctx.camera,g=spec.gaze||[0,0],[a,b]=fig.eyes,mid=mul(add(a.c,b.c),.5),to=sub(add(SI.lensEye(cam),[0,fig.height*.05,0]),mid),far=len(to),d=unit(to),side=unit(cross([0,1,0],d)),w=unit(add(add(d,side,Math.tan(g[0])),[0,1,0],Math.tan(g[1])))
  const turn=(x,y)=>{const c=Math.cos(y);return unit(add(add(mul(H.right,Math.sin(x)*c),H.front,Math.cos(x)*c),H.up,Math.sin(y)))},ax=Math.atan2(dot(w,H.right),dot(w,H.front)),x0=soft(ax,EASY,FAR)*smooth(1.46,1.16,Math.abs(ax))/* who is seen from the side looks before him, not out of the corner of his eye */,y0=soft(Math.asin(clamp(dot(w,H.up),-1,1)),.10,.10),point=add(mid,turn(x0,y0),far)
  return fig.eyes.map((e,k)=>{const out=k?-1:1,L=ctx.traits.look[k],v=unit(sub(point,e.c));let x=Math.atan2(dot(v,H.right),dot(v,H.front)),y=Math.asin(clamp(dot(v,H.up),-1,1));if(L.made){x*=.35;y*=.5}x=clamp(x-out*(L.cast[0]||0),-.62,.62);y=clamp(y+(L.cast[1]||0),-.40,.40);x+=out*(APART+.017*smooth(12,3,ctx.age))
   return{look:L,e,k,out,gaze:turn(x,y),x,y,iris:IRIS*L.size,of:words(spec,k),rx:mul(H.right,out)}})}

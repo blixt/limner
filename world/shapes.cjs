@@ -279,6 +279,11 @@ group('ears','Ears',[
 group('expression','Expression',[
  c('smile','Smile',['None','Broad'],{'x-mouth-corner-puller':1},{lo:0,hi:.85,also:{'cheek-smile':[0,.9],'x-eye-left-slit':[0,.12],'x-eye-right-slit':[0,.12]}}),
  c('corners','Corners of the mouth',['Firm','Light'],'warm',{at:.2}),
+ c('corner','One corner higher',['Lower','Higher'],{'mouth-lift':1},{pair:true,lo:-.6}),
+ one('lip-up','Upper lip lifted',['Easy','Teeth showing'],{'x-lip-lift':1}),
+ one('wide','Mouth drawn wide',['Easy','Wide'],{'x-mouth-retraction':1},{hi:.9}),
+ one('lip-down','Lower lip drawn down',['Easy','Lower teeth showing'],{'x-mouth-depression-retraction':1},{hi:.8}),
+ one('cheeks','Cheeks raised',['Easy','Raised'],{'cheek-raise':1},{pair:true}),
  one('pressed','Lips pressed together',['Easy','Pressed'],{'x-mouth-compression':1},{hi:.9}),
  one('pursed','Lips pursed',['Easy','Pursed'],{'x-mouth-pursing':1},{hi:.6}),
  one('forward','Lips pushed out',['Easy','Pouting'],{'x-mouth-protusion':1},{hi:.6}),
@@ -293,12 +298,13 @@ group('expression','Expression',[
  one('wrinkle','Nose wrinkled',['Easy','Wrinkled'],{'x-nose-compression':1},{hi:.8}),
  one('flare','Nostrils spread',['Easy','Spread'],{'x-nose-*-dilatation':1},{pair:true}),
  one('sneer','Upper lip raised',['Easy','Raised'],{'x-nose-*-elevation':1},{pair:true,hi:.6})],
-[['calm','Calm',{}],['faint-smile','Faint smile',{smile:.28,corners:.5}],['smile','Smile',{smile:.6,corners:.7}],['broad-smile','Broad smile',{smile:.85,corners:.8}],['laughing','Smile with teeth',{smile:.8,corners:.8,open:.35}],['stern','Stern',{pressed:.55,frown:.45,corners:-.5}],['severe','Severe',{pressed:.8,frown:.85,sad:.2,corners:-.8}],
+[['calm','Calm',{}],['faint-smile','Faint smile',{smile:.28,corners:.3,cheeks:.12}],['smile','Smile',{smile:.55,corners:.3,cheeks:.35}],['broad-smile','Broad smile',{smile:.85,corners:.3,cheeks:.6}],['laughing','Smile with teeth',{smile:.8,corners:.4,open:.20,'lip-up':.10,'lip-down':.30,cheeks:.7}],['closed-teeth','Smile with closed teeth',{smile:.75,corners:.3,'lip-up':.10,'lip-down':.38,open:.05,cheeks:.55}],['half-smile','Half a smile',{smile:.25,corners:.5,'corner@l':.8,'cheeks@l':.4}],['stern','Stern',{pressed:.55,frown:.45,corners:-.5}],['severe','Severe',{pressed:.8,frown:.85,sad:.2,corners:-.8}],
  ['raised-brow','One brow raised',{'raise@l':.9,'raise-outer@l':.4}],['surprised','Surprised',{raise:.9,open:.4}],['worried','Worried',{worry:.8,sad:.25}],['sad','Sad',{worry:.55,sad:.45,corners:-.5}],['doubting','Doubting',{'raise@r':.6,'frown@l':.4,pressed:.35}],
  ['pouting','Pouting',{forward:.45,sad:.2}],['tired','Tired',{close:.28,sad:.12}],['squinting','Eyes narrowed',{squint:.55,frown:.25}],['speaking','About to speak',{open:.22}]])
 
 group('teeth','Teeth',[
  c('size','Size',['Small','Large'],'teeth.size',{lo:.75,hi:1.25,at:1}),
+ c('show','Upper teeth below the lip',['Hidden','Long'],'teeth.show_mm',{lo:-3,hi:8,at:2.5}),c('tall','Height of the front teeth',['Short','Tall'],'teeth.tall_mm',{lo:7,hi:13,at:10}),c('wide','Width of the front teeth',['Narrow','Broad'],'teeth.wide_mm',{lo:6.5,hi:11,at:8.6}),
  one('gap','Gap between the front teeth',['Closed','Wide'],'teeth.gap'),
  one('spaced','Spaces between all teeth',['Closed','Wide'],'teeth.spaced'),
  one('crooked','Crooked',['Even','Crooked'],'teeth.crooked'),
@@ -357,6 +363,7 @@ group('skin','Skin',[
  one('body-hair','Hair on arms, hands and legs',['None','Thick'],'skin.bodyHair',{at:.55,her:.16,from:13}),
  c('areola-tone','Colour of the areolas',['Light','Dark'],'skin.areolaTone',{from:18,bare:true}),
  c('areola-size','Size of the areolas',['Small','Large'],'skin.areolaSize',{from:18,bare:true}),
+ c('areola-form','Form of the areolas',['Flat','Raised'],'skin.areolaForm',{from:18,bare:true}),
  one('stubble','Shadow of a shaved beard',['None','Strong'],'skin.stubble',{at:.4,her:0,from:17}),
  one('patches','Patches without colour',['None','Large'],'skin.patches'),
  one('patches-even','The patches on both sides',['Uneven','Mirrored'],'skin.patchesEven',{at:.7})],

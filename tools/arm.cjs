@@ -1,0 +1,42 @@
+/* The arm beside what is measured in life, in node, no picture: the one skin of a sitter (engine/bare.js) is cut across the line of his bones, ring by ring, however elbow and hand are turned.
+
+     node tools/arm.cjs                             men and women, thin to heavy, with the arm straight
+     node tools/arm.cjs 90 1.2 M,.5,.5,30:F,1,.4,60    the elbow bent by 90 degrees, the palm turned by 1.2 radians, these people (sex, weight, muscle, age)
+
+     arm(SI, {sex, weight, muscle, age, bend, turn}) -> {bow, kink, rings, wrist, hand, largest, real}
+       bow     how far the middle line of the forearm leaves its best straight line, as a share of its length: 1.7 % in life, because the muscles lie on the front of the elbow and the bones do not bend
+       rings   [share of the way from elbow to wrist, {girth, area, c, broad, thin, turn}]
+     ring(meshes, O, n, x, y) -> one such ring; bow(T, C) for any row of middles
+   Real sizes: ANSUR II (4,082 men and 1,986 women, public domain), fitted to body mass index and age; the form of the forearm: Perry and others 2021 (docs/compared/arms.md). Lengths in dm, girths in cm. */
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b,t=1)=>[a[0]+b[0]*t,a[1]+b[1]*t,a[2]+b[2]*t],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(...a),unit=a=>{const l=len(a);return a.map(q=>q/l)}
+/* every cut of the plane with the meshes, as loose pieces of line in the plane: enough for girth (hull), breadths and the middle even where a mesh is open or welded */
+function ring(meshes,O,n,x,y,R=1){const P=[];for(const m of meshes){const p=m.p,I=m.idx;for(let i=0;i<I.length;i+=3){const v=[0,1,2].map(k=>{const j=I[i+k]*3;return[p[j]-O[0],p[j+1]-O[1],p[j+2]-O[2]]}),d=v.map(q=>dot(q,n));if((d[0]<0)===(d[1]<0)&&(d[1]<0)===(d[2]<0))continue;const c=[];for(let k=0;k<3;k++){const l=(k+1)%3;if((d[k]<0)!==(d[l]<0)){const t=d[k]/(d[k]-d[l]);c.push(add(v[k],sub(v[l],v[k]),t))}}if(c.length===2){const q=c.map(w=>[dot(w,x),dot(w,y)]);if(Math.hypot(...q[0])<R)P.push(q)}}}
+ // pieces that hang together with the one nearest the middle
+ const key=q=>Math.round(q[0]*2e4)+','+Math.round(q[1]*2e4),at=new Map;P.forEach((s,i)=>s.forEach(q=>{const k=key(q);(at.get(k)||at.set(k,[]).get(k)).push(i)}));if(!P.length)return null
+ const seen=new Uint8Array(P.length),parts=[];for(let i=0;i<P.length;i++){if(seen[i])continue;const st=[i],part=[];seen[i]=1;while(st.length){const j=st.pop();part.push(P[j]);for(const q of P[j])for(const k of at.get(key(q)))if(!seen[k]){seen[k]=1;st.push(k)}}parts.push(part)}
+ const wind=S=>{let a=0;for(const[u,v]of S){a+=Math.abs(Math.atan2(u[0]*v[1]-u[1]*v[0],u[0]*v[0]+u[1]*v[1]))}return a};const S=parts.filter(s=>wind(s)>5.5).sort((a,b)=>b.length-a.length)[0];if(!S)return null
+ const pts=S.flat(),h=hull(pts);let L=0,cx=0,cy=0;for(const[u,v]of S){const l=Math.hypot(u[0]-v[0],u[1]-v[1]);L+=l;cx+=l*(u[0]+v[0])/2;cy+=l*(u[1]+v[1])/2}
+ let A=0,gx=0,gy=0;h.forEach((u,i)=>{const v=h[(i+1)%h.length],c=u[0]*v[1]-v[0]*u[1];A+=c/2;gx+=(u[0]+v[0])*c;gy+=(u[1]+v[1])*c})
+ const wide=a=>{let lo=1e9,hi=-1e9;for(const q of h){const d=q[0]*Math.cos(a)+q[1]*Math.sin(a);lo=Math.min(lo,d);hi=Math.max(hi,d)}return hi-lo};let b=[0,0];for(let i=0;i<90;i++){const a=i*Math.PI/90,w=wide(a);if(w>b[0])b=[w,a]}
+ return{girth:h.reduce((s,u,i)=>s+Math.hypot(u[0]-h[(i+1)%h.length][0],u[1]-h[(i+1)%h.length][1]),0),area:A,c:[gx/(6*A),gy/(6*A)],broad:b[0],thin:wide(b[1]+Math.PI/2),turn:b[1]*180/Math.PI,hull:h}}
+function hull(P){P=[...P].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const f=P=>{const h=[];for(const q of P){while(h.length>1&&(h.at(-1)[0]-h.at(-2)[0])*(q[1]-h.at(-2)[1])-(h.at(-1)[1]-h.at(-2)[1])*(q[0]-h.at(-2)[0])<=0)h.pop();h.push(q)}h.pop();return h};return[...f(P),...f([...P].reverse())]}
+/* how far a row of middles bends away from its best straight line, and how often it changes the side it bends to */
+function bow(T,C){const n=T.length,mt=T.reduce((a,b)=>a+b)/n,fit=k=>{const mc=C.reduce((a,c)=>a+c[k],0)/n,s=T.reduce((a,t,i)=>a+(t-mt)*(C[i][k]-mc),0)/T.reduce((a,t)=>a+(t-mt)**2,0);return t=>mc+s*(t-mt)},fx=fit(0),fy=fit(1),e=C.map((c,i)=>[c[0]-fx(T[i]),c[1]-fy(T[i])]);const bend=C.slice(1,-1).map((c,i)=>[C[i][0]-2*c[0]+C[i+2][0],C[i][1]-2*c[1]+C[i+2][1]]);return{max:Math.max(...e.map(q=>Math.hypot(...q))),kink:Math.max(...bend.map(q=>Math.hypot(...q)))}}
+/* mean at a body mass index of 25 and an age of 35, then for each step of the index, its square, and ten years */const SIZE={M: {forearmcircumferenceflexed: [29.96, 0.448, -0.00581, 0.031], wristcircumference: [17.28, 0.115, 0.00099, 0.046], handcircumference: [21.0, 0.112, -0.00127, 0.09], handbreadth: [8.74, 0.04, -0.0004, 0.028]}, F: {forearmcircumferenceflexed: [26.2, 0.412, -0.00424, -0.087], wristcircumference: [15.39, 0.12, -0.00133, -0.069], handcircumference: [18.66, 0.097, -0.00328, 0.017], handbreadth: [7.82, 0.034, -0.00132, 0.013]}}
+const MUSCLE=exports.TAPER=[.985,1,.95,.88,.81,.73,.66,.61,.59,.605],WIDE=exports.WIDE=[1.3,1.24,1.17,1.13,1.12,1.14,1.18,1.26,1.35,1.42]/* girth beside the largest, and broad beside thin, at .1, .2 .. 1 of the way */
+const mat=(a,b)=>{const o=new Array(9);for(let r=0;r<3;r++)for(let c=0;c<3;c++)o[r*3+c]=a[r*3]*b[c]+a[r*3+1]*b[3+c]+a[r*3+2]*b[6+c];return o}
+/* the sitter's own body with its left arm set by its bones and nothing else */
+const posed=exports.posed=(SI,{sex='M',weight=.5,muscle=.5,age=30,bend=0,turn=0,wrist=0,raise=[.62,-.78,.05],roll=0,seed=5}={})=>{const{base}=require('./specs-basic.cjs'),s=SI.faceless(base({name:'arm',year:1900,seed,age,female:sex==='F'?1:0,skin:{col:'#8a5a3e'},hair:null,body:{weight,muscle,shapes:{}},wear:[],medium:{id:'oil'},pose:{turn:0,yaw:0},frame:{cut:'half',head:.2,top:.09}})),b=SI.build(s),fig=SI.figure.make({...(b.ctx.fig._||b.ctx.fig).spec,limbs:true}),{L,man,high}=SI.bare.person(fig,s),A=man.l
+ const u=unit(raise),ax=SI.bones.hinge('l',u,roll),rot=(v,k,a)=>{const c=Math.cos(a),n=Math.sin(a),d=dot(k,v)*(1-c),x=cross(k,v);return v.map((e,i)=>e*c+x[i]*n+k[i]*d)},S=SI.bones.shoulder(man,'l',u),E=add(S,u,len(sub(A.E,A.S))),d=rot(u,ax,bend/57.2958),W=add(E,d,len(sub(A.W,A.E))),want={S,E,W,hinge:ax}
+ const c=Math.cos(turn),n=Math.sin(turn),q=Math.cos(wrist),r=Math.sin(wrist),H=mat(mat(mat(SI.bones.arm(man,'l',want).FH,[1,0,0,0,c,-n,0,n,c]),A.H0),[1,0,0,0,q,-r,0,r,q]),col=i=>[H[i],H[i+3],H[i+6]];want.hand={x:col(0),y:col(1),z:col(2)}
+ const{p}=SI.bare.fine(L,SI.bones.skin(man,{l:SI.bones.arm(man,'l',want)}),high)
+ return{man,p,idx:L.whole,rest:L.rest,S,E,W,d,hand:want.hand,palm:len(sub(A.M,A.W))}}
+exports.arm=(SI,o={})=>{const b=posed(SI,o),{E,W,d,hand}=b,sex=o.sex||'M',mine=[b],l=len(sub(W,E)),x=unit(sub(hand.z,d.map(q=>q*dot(hand.z,d)))),y=cross(d,x),bmi=SI.arms.bmiOf(o.weight??.5),age=Math.min(o.age??30,58),real=k=>{const[m,a,c,t]=SIZE[sex][k];return m+a*(bmi-25)+c*(bmi-25)**2+t*(age-35)/10}
+ const rings=[];for(let t=.1;t<=1.001;t+=.05)rings.push([+t.toFixed(2),ring(mine,add(E,d,l*t),d,x,y,.9)]);const ok=rings.filter(([t,q])=>q&&t>.19&&t<.98),most=Math.max(...ok.map(q=>q[1].girth)),w=bow(ok.map(q=>q[0]),ok.map(q=>q[1].c))
+ const across=t=>ring(mine,add(W,hand.y,b.palm*t),hand.y,hand.x,hand.z,.8)
+ return{body:b,rings,largest:most*10,bow:w.max/l,kink:w.kink,wrist:ring(mine,W,d,x,y,.8),hand:[1.05,1.1,1.15,1.2].map(across).filter(Boolean).sort((a,b)=>a.girth-b.girth)[0]||null,real:{largest:real('forearmcircumferenceflexed')*.955,wrist:real('wristcircumference'),hand:real('handcircumference')}}}
+Object.assign(exports,{ring,bow})
+if(require.main===module){const SI=require('./still.cjs').engine(),[,,bend=0,turn=0,who='M,.15,.5,30:M,.5,.5,30:M,.5,1,30:M,1,.4,45:F,.15,.4,30:F,.5,.4,30:F,1,.4,45:F,.4,.3,76']=process.argv,f=(v,n=1)=>v==null?'-':v.toFixed(n)
+ for(const w of who.split(':')){const[sex,weight,muscle,age]=w.split(',').map((v,i)=>i?+v:v),a=exports.arm(SI,{sex,weight,muscle,age,bend:+bend,turn:+turn}),R=a.rings.filter((q,i)=>i%2===0),G=a.largest/10
+  console.log(`${w}: bow ${f(a.bow*100)} % (1.7)  kink ${f(a.kink*100)} mm  largest ${f(a.largest)} (${f(a.real.largest)})  wrist ${f(a.wrist?.girth*10)} (${f(a.real.wrist)})  hand ${f(a.hand?.girth*10)} (${f(a.real.hand)}) cm`)
+  console.log('  girth       '+R.map(([,q],i)=>q?`${f(q.girth/G,2)}(${f(MUSCLE[i],2)})`:'open').join(' '));console.log('  broad:thin  '+R.map(([,q],i)=>q?`${f(q.broad/q.thin,2)}(${f(WIDE[i],2)})`:'open').join(' '))}}

@@ -6,7 +6,9 @@
    The chosen background is tried in the same way for every technique that does not say in the editor that it leaves it out. */
 const L=require('../lib/index.cjs'),{media}=require('../editor/app/media.js')
 const HOME={oil:['Paris',1885],panel:['Bruges',1500],miniature:['London',1790],pastel:['Paris',1885],pencil:['London',1840],redchalk:['Florence',1610],charcoal:['London',1905],chalks:['Paris',1720],crayon:['Chicago',1890],wash:['London',1830],silhouette:['London',1800],woodcut:['Nuremberg',1525],engraving:['Paris',1700],etching:['Paris',1880],lithograph:['London',1850],linocut:['Berlin',1925],screenprint:['New York',1965],gouache:['London',1937],illumination:['Paris',1420],codex:['Mexico',1450],hide_painting:['Lakota',1870],court_miniature:['Agra',1640],cloth_painting:['Ajanta',1500],ukiyoe:['Edo',1795],silk_portrait:['Suzhou',1600],ink_wash:['Kyoto',1650],yamatoe:['Kyoto',1300],wall_egypt:['Thebes, Egypt',-1400],earth_wall:['Lesotho',1500],relief:['Rome',150],mosaic:['Rome',150],fresco:['Rome',150],encaustic:['Egypt',150],vase:['Athens',-440],mural:['Teotihuacan',500]}
+Object.assign(HOME,{camera:['Oslo',2019],phone:['Lisbon',2023]})
 exports.HOME=HOME
+Object.assign(HOME,{daguerreotype:['Boston',1848],tintype:['Chicago',1868],albumen:['London',1872],autochrome:['Lyon',1912],bw_studio:['Los Angeles',1941],bw_35mm:['Paris',1961],slide:['Denver',1958],snapshot:['Gothenburg',1974],polaroid:['New York',1978],disposable:['Barcelona',1997],photobooth:['Berlin',1964],passport:['Mumbai',2008]})
 /* what is only there for a few is tried on one of them */
 const WHO={'court_miniature pose':{place:'Kangra',year:1790,sex:'M',seed:1}/* in robe, sash and turban */,'ink_wash pose':{place:'Nanjing',year:1500,sex:'M',seed:1}/* the pattern book is of men in plain robes */,'fresco border':{place:'Vijayanagara',year:1500,style:'plain'},'relief depth':{place:'Nineveh',year:-700}}
 /* [{medium, key, a, b}] : what to compare. */

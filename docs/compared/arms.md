@@ -2,6 +2,20 @@
 
 What made the arms of our people unlike arms, what was measured on real ones, and what still gives them away. Engine: `figure-arms.js` (the arm), `hand.js` (the hand and what it does), `pose.js` (the bend, the stance), `seat.js` (the lap). `test/arms.test.cjs` holds the numbers.
 
+## One skin (0.8)
+
+Until 0.7 the forearm looked as if its bones were bent: arm, hand and shoulder were nets of their own, welded together, and each weld pulled the skin its way. Now the body is one net over one skeleton (`docs/ENGINE.md`, "One skin over one skeleton"), and a bone cannot bend. `node tools/arm.cjs` prints rings round the forearm beside measured ones; `test/one-skin.test.cjs` holds them, with elbow and palm turned as far as people turn them, and the arm held straight up, across the breast and behind the back.
+
+| Forearm, elbow to wrist | Real | 0.7 | Now |
+|---|---|---|---|
+| How far the middle line leaves the straight one, share of the length | 1.7 % (the muscles lie on the front of the elbow) | 3.0 to 4.3 % | 0.6 to 1.7 % |
+| Girth half way, beside the largest | .81 | .88 to .91 | .79 to .86 |
+| Hand of a heavy man (index 35) beside that of a thin one (18.5), girth | 1.09 | .97 | 1.06 |
+| Broad beside thin at the wrist | 1.42 | not measured | 1.32 to 1.46 |
+| Girth of the wrist when the palm turns over by 70 degrees either way | the same within 1 % | not measured | the same within 1 % |
+
+Form of the forearm: Perry and others 2021. Sizes: ANSUR II, 4,082 men and 1,986 women.
+
 ## What was measured
 
 Girths in cm, a man of 32 and a woman of 30, middling strength, by body mass index. Real: middle of the upper arm NHANES 2017-18 (8704 people, tape at the middle of the arm), forearm and wrist ANSUR II 2012 (forearm there is flexed; ours hangs, .955 of it). Ours: the finished skin, cut across.

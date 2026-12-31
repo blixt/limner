@@ -2,9 +2,9 @@
 
 # Limner
 
-Limner draws portraits of **invented people of any time and place**, dressed as people there and then were dressed, in a kind of picture that could have been made of them: an oil painting, a woodblock print, a marble relief, a vase, a pencil sheet.
+Limner draws portraits of **invented people of any time and place**, dressed as people there and then were dressed, in a kind of picture that could have been made of them: an oil painting, a woodblock print, a marble relief, a vase, a pencil sheet, and since 1840 a photograph.
 
-All of it is code: anatomy, cloth, hair, light, paint and paper. There is no image model and no photograph, and nothing leaves your computer. The same request always gives the same picture.
+All of it is code: anatomy, cloth, hair, light, paint, paper and film. There is no image model and no camera, and nothing leaves your computer. The same request always gives the same picture.
 
 **[Try the editor in your browser](https://blixt.github.io/limner/)**
 
@@ -33,7 +33,8 @@ Everything in a request is optional. What you leave out is chosen by what was us
 |---|---|
 | `place`, `people`, `year` | `'Paris'`, `'Vikings'`, `'Zulu king'`, `-430` |
 | `sex`, `age`, `rank` | `'F'` or `'M'`; years; `'common'`, `'middling'`, `'elite'` |
-| `medium` | `'oil'`, `'ukiyoe'`, `'engraving'`, `'relief'`, `'pencil'` ... |
+| `weight`, `muscle`, `height`, `build` | `'thin'`, `'stout'` or `'84 kg'`; `'strong'`; `178`; `'broad shoulders'` ... |
+| `medium` | `'oil'`, `'ukiyoe'`, `'engraving'`, `'relief'`, `'pencil'`, `'tintype'`, `'polaroid'` ... |
 | `light`, `background`, `cut` | `'window'`, `'candle'`, `'shroud'` (the face stays in the dark) ...; `'plain'`, `'#6b2f2a'` ...; `'head'`, `'bust'`, `'half'` |
 | `seed` | any text: another person for the same words |
 
@@ -56,11 +57,13 @@ npx limner help
 
 ## Good to know
 
-- **It is not a likeness and not proof.** Every picture is plainly made by hand or by press. `about` names the evidence and says how sure it is (`good`, `fair`, `thin`): show it beside the picture.
+- **Who somebody is does not depend on the technique.** Dyed ends, grey temples, freckles, a red beard, glasses or the colour of a coat are told in all 49 of them, as far as their inks and paints go. A test measures it.
+- From cave to street: tunics and togas, and also T-shirts, knitted jumpers, puffer jackets, jeans, saris, and swimwear for the beach (`occasion: 'beach'`).
+- **It is not a likeness and not proof.** Nobody here ever lived. What looks like a photograph says in its file that a program drew it. `about` names the evidence and says how sure it is (`good`, `fair`, `thin`): show it beside the picture.
 - Crowns, war bonnets and other dress that was earned comes only when asked for. What a people does not want shown is left out.
-- Some peoples are drawn bare-chested, where the records show that grown people dressed so. `chest: 'covered'` turns that off. Children are always covered.
+- Some peoples are drawn bare-chested, where the records show that grown people dressed so. `chest: 'covered'` turns that off. Children are always covered, and so are women in every technique of the camera.
 
-More: [the full guide](docs/GUIDE.md) · [adding a culture](docs/WORLD.md) · [how the engine works](docs/ENGINE.md) · [skin](docs/SKIN.md) · [body marks](docs/BODY.md)
+More: [the full guide](docs/GUIDE.md) · [adding a culture](docs/WORLD.md) · [how the engine works](docs/ENGINE.md) · [skin](docs/SKIN.md) · [body marks](docs/BODY.md) · [from a photo to a sitter](docs/FROM-A-PHOTO.md)
 
 ## Licence
 

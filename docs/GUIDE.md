@@ -1,7 +1,7 @@
 # The full guide
 The short version is in the [README](../README.md).
 
-A limner was a painter of likenesses. This one has no likeness to go by: it draws **invented people of any time and place**, dressed as people there and then were dressed, in a kind of picture that could have been made of them. All of it is code: anatomy, cloth, hair, light, paint, paper and the wear of the years. There is no image model, no photograph and no network. The same request always gives the same picture.
+A limner was a painter of likenesses. This one has no likeness to go by: it draws **invented people of any time and place**, dressed as people there and then were dressed, in a kind of picture that could have been made of them. All of it is code: anatomy, cloth, hair, light, paint, paper, film and the wear of the years. There is no image model, no camera and no network. The same request always gives the same picture.
 
 ```js
 const limner = require('limner')
@@ -22,7 +22,7 @@ node tools/bundle.cjs             # writes dist/limner-editor.html: the whole ed
 Somebody can make exactly the person they want: body, head, every feature with both sides apart, skin, hair, beard, clothes in layers, headwear, jewellery, paint, tattoos and scars, what goes through lips, noses and ears, light, background, technique and frame. Every colour that can be seen has its own control, and a cloth of five colours has five. A person travels as a file or a line of text; the picture leaves as PNG or WebP. One search box finds every control, garment and cloth. In a light that hides the face the editor hides it too, also while it is painting. While a slider is held a model of the sitter follows the hand, and the painting comes when it rests. It works on a phone, in Chrome and in Safari's engine (WebKit), where a new person takes a few seconds the first time.
 
 ## What it is not
-- **Not a likeness.** A picture is always plainly made by hand or by press. Limner never imitates a photograph.
+- **Not a likeness.** Nobody pictured here ever lived. Techniques of the camera (`docs/craft/photograph.md`, `docs/craft/camera.md`) come only when asked for by name, and the file they are saved in says for programs and for people that an algorithm drew it.
 - **Not proof.** `about` says what the dress and the picture rest on, how sure that is (`good`, `fair`, `thin`), and what was borrowed from a neighbour or another date. Show it beside the picture.
 - **Not a costume box.** Outfits come from dated evidence, everyday dress as well as the best. Crowns, war bonnets and other dress that was earned or went with an office comes only when asked for ("Dress of honour", below), and what a people does not want shown is left out on purpose; `docs/WORLD.md` has the rules.
 
@@ -46,6 +46,7 @@ Only the year is needed, and not even that for a people of the past (Vikings, Az
 | `things` | what stands round the sitter: `chair`, `armchair`, `table`, `sill`, `none`, or a list; the picture is then taken so that it can be seen, unless `cut` or `hands` say otherwise: a table or a sill at `half`, a chair at `half` or `lap` with the hands in the picture (behind a table it may be out of sight). A table wants a hand on it: in dress that hides the hands it is left out, and of a chair only what stands out behind the shoulders is seen. Only in the techniques of the European studio |
 | `medium` | an id, or `{id, style, ...}` with the options of that technique (`docs/media`); without a `style` it comes in the style of the place (a vase from Corinth is black-figure, one from Athens red-figure); left out, what was made there and then |
 | `seed` | another person for the same words |
+| `weight`, `bmi`, `muscle`, `height`, `build` | how somebody is built: `weight` in a word (`'thin'`, `'slim'`, `'stout'`, `'very heavy'` ...) or in kilos (`'84 kg'`), or the body mass index as `bmi`; `muscle` in a word (`'weak'`, `'strong'`) or 0 to 1; `height` in centimetres or `'short'`, `'tall'`; `build` a body from the list of the editor (`'stocky'`, `'broad shoulders'`), or several. Left out, chance decides within what people are |
 | `genes`, `look`, `pose` | for programs that know more about the sitter, see `engine/likeness.js` and `lib/person.cjs` |
 
 `limner options` lists every light, background and medium. `limner places` lists the cultures and their years, `limner who Vikings` says what the name of a people means here.

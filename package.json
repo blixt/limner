@@ -1,6 +1,6 @@
 {
  "name": "limner",
- "version": "0.7.0",
+ "version": "0.8.0",
  "description": "Drawn and painted portraits of invented people of any time and place, made by code",
  "keywords": [
   "portrait",
@@ -33,7 +33,8 @@
   "tools/bundle.cjs",
   "tools/bare.cjs",
   "docs/*.md",
-  "LICENSE"
+  "LICENSE",
+  "licences"
  ],
  "engines": {
   "node": ">=20"

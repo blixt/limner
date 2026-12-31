@@ -1,8 +1,8 @@
 """Adds the body below the waist to engine/figure.bin: python3 tools/build-figure-low.py MAKEHUMAN_DATA
 MAKEHUMAN_DATA holds 3dobjs/base.obj and targets/**/*.target(.gz) (MakeHuman base mesh and targets, CC0; the data folder of the Blender extension MPFB is one).
-figure.bin ends at the hips and just below the elbows. For a sitter with a bare chest engine/figure.js goes on from there: hips, thighs and shins to above the ankle, and the forearms to the wrist. They are kept in the header as "low":
-the points and faces that join on to those of the bust (numbers from `vertices` on), the same shapes for them, and the joints of leg and wrist. What the bust has stays as it is, to the last byte. Nobody is ever drawn without cloth
-round the hips: the mesh is the dressmaker's form that a loin cloth, a kilt or a wrapper lies on. The helper meshes of MakeHuman (genitals among them) are never read."""
+The first part of figure.bin ends at the hips and just below the elbows. For a sitter whose skin is seen further down engine/figure.js goes on from there with the rest of the one closed net: hips, legs and feet, forearms and hands. They are kept
+in the header as "low": the points and faces that join on to those of the bust (numbers from `vertices` on), the same shapes for them, and the joints of leg and wrist. What the bust has stays as it is, to the last byte. Run it first; then
+tools/build-skeleton.py (bones and how skin follows them) and tools/build-hand-net.cjs (the hands of the scans on this same net) add their parts behind it. Nobody is ever drawn without cloth round the hips: the mesh is the dressmaker's form that a loin cloth, a kilt or a wrapper lies on. The helper meshes of MakeHuman (genitals among them) are never read."""
 import json,struct,sys,os,gzip
 here=os.path.dirname(os.path.abspath(__file__));path=os.path.join(here,'../engine/figure.bin');b=open(path,'rb').read();n=struct.unpack('<I',b[:4])[0];H=json.loads(b[4:4+n]);D=bytearray(b[4+n:]);N=H['vertices']
 if 'low' in H:D=D[:H['low']['from']];del H['low']
@@ -38,10 +38,7 @@ keep=[]
 for f in faces:
     o=[old[j] for j in f]
     if None not in o and frozenset(o) in have:continue
-    P=[V[j] for j in f];x=sum(abs(p[0]) for p in P)/len(P);y=sum(p[1] for p in P)/len(P)
-    if y>1.2 and x>2.6:
-        if max(far(p) for p in P)<=1.02:keep.append(f)
-    elif y<=1.3 and x<3 and min(p[1] for p in P)>-6.7:keep.append(f)
+    keep.append(f)
 new=[];to={}
 for f in keep:
     for j in f:

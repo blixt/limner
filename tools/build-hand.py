@@ -1,10 +1,10 @@
-"""The left hand of a woman and of a man, from scans, as engine/hand-shape.js:
-     Blender -b --factory-startup human_base_meshes_bundle.blend -P tools/build-hand.py
+"""The left hand of a woman and of a man, from scans, as SCAN.json for tools/build-hand-net.py:
+     SCAN=out/SCAN.json Blender -b --factory-startup human_base_meshes_bundle.blend -P tools/build-hand.py
 The file is the bundle of human base meshes of the Blender Studio (download.blender.org/demo/asset-bundles/human-base-meshes, 1.4.1), its realistic bodies are by Dan Ulrich, CC0.
 Kept: the hand and a short piece of the forearm at the second level of detail, for both bodies point for point alike, how much every point follows which bone, which face is a nail, and the joints.
 The joints: between the parts of a finger where the maker of the mesh divided it; the knuckle as far behind the middle joint as the bones of a hand have it (Buryanov and Kotiuk 2010: 44.6 : 26.3 : 17.4 mm in the middle finger), a centimetre below the skin."""
 import bpy,os,struct,base64,json,numpy as np
-here=os.path.dirname(os.path.abspath(__file__));LEVEL=2
+here=os.path.dirname(os.path.abspath(__file__));LEVEL=2;OUT=os.environ.get('SCAN','SCAN.json')
 FING={1:(80,81,82,83),2:(76,77,78,79),3:(72,73,74,75),4:(68,69,70,71),5:(64,65,66,67)};SETS=[9]+[x for q in FING.values() for x in q];FORE=12
 U=lambda v:v/np.linalg.norm(v)
 def read(name,level):
@@ -103,5 +103,5 @@ part_of={9:0,FORE:9};nail=np.zeros(len(used),'u1')
 for k,q in FING.items():nail[np.unique(Q[S==q[3]])]=k
 data+=nail.tobytes()
 J={t:[[round(float(x),4) for x in (a-out[t]['W'])*10]+[round(float(x),4) for x in (b-out[t]['W'])*10] for a,b in segs(out[t])] for t in'fm'}
-open(os.path.join(here,'../engine/hand-shape.js'),'w').write("/* The left hand of a woman and of a man: made by tools/build-hand.py from the realistic bodies of the Human Base Meshes of the Blender Studio (Dan Ulrich, CC0). points of both as 1/8000 dm from the wrist, bones and shares, faces, nails (1 .. 5: of which finger), then the joints. x to the side of the thumb, y to the middle knuckle, z out of the back. */\nSI.handShape={points:%d,faces:%d,bones:%s,joints:%s,data:'%s'}\n"%(len(used),len(Q),json.dumps(names,separators=(',',':')),json.dumps(J,separators=(',',':')),base64.b64encode(data).decode()))
+json.dump({'points':len(used),'faces':len(Q),'bones':names,'joints':J,'data':base64.b64encode(data).decode()},open(OUT,'w'))
 print('DONE',len(used),'points',len(Q),'faces',len(data),'bytes')

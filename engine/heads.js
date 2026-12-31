@@ -91,7 +91,7 @@ const ENDS=[['decr','incr'],['down','up'],['in','out'],['backward','forward'],['
 /* What every grown head has in this library is no feature of the sitter, and no tradition takes it away. */
 const SAME={'jaw-taper':.70,'jaw-width':-.35,'ear-close':.65}
 function put(spec,range,key){if(!range||spec.medium?.canon===0||spec.headed===key)return spec;const hide=SI.lightOf(spec).hide,b=spec.body||{},kid=spec.age<14,k=kid?.42:1,c=chosen(spec,range,key),own={},keep=range.keep??1,girl=spec.female>.5
- for(const[n,v]of Object.entries(b.shapes||{}))own[n]=range.mouth===0&&/^x-mouth-(open|elevation)/.test(n)?0:/^(asym|x-)/.test(n)?v*(range.even??(keep<.7?.45:1)):FACE.test(n)&&!hide?(m=>m+(v-m)*keep)(kid?0:SAME[n]||0):v
+ for(const[n,v]of Object.entries(b.shapes||{}))own[n]=range.mouth===0&&/^x-(mouth-(open|elevation)|lip-lift)/.test(n)?0:/^(asym|x-)/.test(n)?v*(range.even??(keep<.7?.45:1)):FACE.test(n)&&!hide?(m=>m+(v-m)*keep)(kid?0:SAME[n]||0):v
  const add=(n,v)=>{if(!v||hide&&!/^(shoulder|neck)/.test(n))return;const[base,sg,p1]=split(n);let sum=v*k*sg,ends=p1;for(const o of Object.keys(own)){const[b2,s2,p]=split(o);if(b2!==base)continue;sum+=own[o]*s2;ends||=p;delete own[o]}own[ends?base+'-'+ends[sum<0?0:1]:base]=Math.round((ends?Math.abs(sum):sum)*1e4)/1e4}
  for(const[n,v]of Object.entries(range.s||{}))add(n,v);for(const[n,v]of Object.entries((girl?range.her:range.him)||{}))add(n,v);if(kid)for(const[n,v]of Object.entries(range.kid||{}))add(n,v/k);
  for(const[n,v]of Object.entries(KINDS[c.head]))add(n,v*c.force*(range.reach??1));for(const[n,v]of Object.entries(NOSES[c.nose]))add(n,v*c.turnNose*(range.reach??1));STRAY.forEach((n,i)=>add(n,.13*c.stray[i]))

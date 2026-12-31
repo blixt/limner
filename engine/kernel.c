@@ -215,7 +215,7 @@ EXPORT("tint") void tint(int N,const float*restrict M0,const double*restrict W,c
   if(girl)BY(1.02,1.03,1.04,neck*.5);else BY(.97,.93,.90,neck*.4);
   if(bs>0&&beard>0){const double w=beard*bs;BY(.52,.585,.64,w*(1.05+.30*n2)*dark);}
   if(lip>0){const double k=blood*(.62+.55*n1+.25*n2);BY(lerp(.80,.92,low),lerp(.55,.63,low),lerp(.55,.62,low),lip*k*.9);if(paint){const double a=lip*pa;for(int i=0;i<3;i++)C[i]=lerp(C[i],q[14+i],a);}}
-  if(seam||in){const double end=ramp(.235,.165,ax);BY(.42,.26,.24,seam*lerp(.16,.80,end)*(1-.9*ajar));if(ajar)BY(.80,.46,.42,in*ajar);BY(lerp(.62,.30,end),lerp(.44,.12,end),lerp(.42,.10,end),in*(1-ajar));}if(hole)BY(.42,.24,.20,hole*formed);if(fo<0)BY(.90,.82,.80,lim(-fo/.016,0,1)*.6);
+  if(seam||in){const double end=ramp(.235,.165,ax);BY(.42,.26,.24,seam*lerp(.16,.80,end)*(1-.9*ajar));if(ajar)BY(.80,.46,.42,in*ajar);BY(lerp(.62,.30,end),lerp(.44,.12,end),lerp(.42,.10,end),in*(1-ajar));}if(hole)BY(.20,.085,.07,hole*formed);if(fo<0)BY(.90,.82,.80,lim(-fo/.016,0,1)*.6);
   float*o=c+at[e]*3;o[0]=(float)C[0];o[1]=(float)C[1];o[2]=(float)C[2];}});}
 
 /* ---- the head as something to comb ---- */

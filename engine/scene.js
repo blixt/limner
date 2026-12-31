@@ -6,7 +6,7 @@
    strands {P: Float32Array(N*K*4) xyz+half width, K, col: Float32Array(N*4) linear rgb + shine 0..1, mat:{kind:'hair'}}   ribbons that always face the viewer
    mat     {kind, col:[r,g,b] linear, map?: canvas (sRGB picture, multiplied by col), tile:[u,v] in dm, bump?: canvas (grey height), depth: bump height in dm, shine 0..1, rough 0..1, sheer 0..1, id?: part number 1..63}
    kind    skin eye hair wool linen silk velvet leather metal lace glass fur horn
-   camera  {at:[x,y] world point in the middle, tall: height of the frame in dm, dist}
+   camera  {at:[x,y] world point in the middle, tall: height of the frame in dm, dist, tilt: degrees it looks down}
    light   {key:[x,y,z] towards the lamp, size: radians, keyCol, fill, fillCol, rim}  colours linear
 
    WHAT COMES BACK. B.w, B.h, B.n, B.unit and, per pixel with the top row first, these arrays. Each is fetched from the graphics processor when it is first asked for, and is then an ordinary typed array:
@@ -128,7 +128,7 @@ vec3 thrown(ivec2 q,vec3 N,float z){vec2 p=(vec2(q)-float(step_/2))/float(step_)
    fully, folds of the same thing a little. */
 float corner(ivec2 q,vec4 P,vec3 N,float id){float s=0.,a0=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.28318;ivec2 top=textureSize(tPos,0)-1;for(int i=0;i<24;i++){float a=float(i)*2.39996+a0,r=sqrt((float(i)+.6)/24.);ivec2 t=q+ivec2(vec2(cos(a),sin(a))*r*wide_);if(t.x<0||t.y<0||t.x>top.x||t.y>top.y)continue;vec4 Q=texelFetch(tPos,t,0);if(Q.w<.5||Q.w==11.)continue;vec3 v=Q.xyz-P.xyz;float l=length(v)+1e-4,o=floor(Q.w+.5)*64.+texelFetch(tRest,t,0).w;s+=max(0.,dot(N,v)/l-.12)*max(0.,1.-l/.22)*(abs(o-id)<.5?.3:1.);}return clamp(1.-s/24.*2.6*touch_,.35,1.);}
 /* what light goes in between the lips is thrown about there and comes back red: an open mouth is dark, and no hole. What stands in it has no place on the standard head (0), its walls one behind the lips. */
-vec3 gullet(vec3 e,vec3 r,vec3 n){bool b=r.y<1.&&r.z<.5||r.y>6.30&&r.y<6.90&&abs(r.x)<.40&&r.z<min(1.30,1.55-.9*abs(r.x))&&r.z>.5;return b?max(e,vec3(.13,.080,.070)*(.45+.55*max(0.,.75*n.y+.65*n.z))):e;}
+vec3 gullet(vec3 e,vec3 r,vec3 n){bool b=r.y<1.&&r.z<.5||r.y>6.30&&r.y<6.90&&abs(r.x)<.40&&r.z<min(1.30,1.55-.9*abs(r.x))&&r.z>.5&&(r.y>6.58||n.y>.3||n.z<-.1)/* not the skin below the jaw, which looks down */;return b?max(e,vec3(.13,.080,.070)*(.45+.55*max(0.,.75*n.y+.65*n.z))):e;}
 void main(){ivec2 b=ivec2(gl_FragCoord.xy)*ss;vec4 lit=vec4(0),E=vec4(0),A=vec4(0);vec3 n=vec3(0);float m=0.;ivec2 bq=spot(b,ss*(ss/2)+ss/2);
  for(int i=0;i<ss*ss;i++){ivec2 q=spot(b,i);vec4 P=texelFetch(tPos,q,0);if(P.w>.5){vec4 e=texelFetch(tE,q,0),a=texelFetch(tAlb,q,0);e.rgb=under(q,P,e.rgb);if(P.w==1.)e.rgb=gullet(e.rgb,texelFetch(tRest,q,0).xyz,texelFetch(tNor,q,0).xyz);m+=1.;lit.rgb+=e.rgb*a.rgb+texelFetch(tS,q,0).rgb;E+=e;A+=a;n+=texelFetch(tNor,q,0).xyz;}}
  float k=max(m,1.);${more?MOST+`if(m>0.){vec3 N=normalize(n),x=vec3(0);float id=floor(P.w+.5)*64.+texelFetch(tRest,bq,0).w;if(bounce>0.&&P.w!=2.)x=thrown(bq,N,P.z)*bounce;if(touch_>0.&&P.w!=2.&&P.w!=11.){float c=corner(bq,P,N,id);lit.rgb*=c;E*=vec4(vec3(c),1.);}lit.rgb+=x*A.rgb;E.rgb+=x*k;}`:''}o0=vec4(sound(lit.rgb/k),m/float(ss*ss));E/=k;o1=vec4(dot(E.rgb,vec3(.3,.59,.11)),E.a,0,0);}`
@@ -219,7 +219,7 @@ const studio=(gpu,slim)=>{const gl=gpu.gl(),own={},empty=gl.createVertexArray()
    frame(to);gl.viewport(0,0,W,H);gl.disable(gl.DEPTH_TEST);if(add){gl.enable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);gl.blendFunc(gl.ONE,gl.ONE)}const q=shader('light');gl.bindVertexArray(empty);own.raw??=(()=>{const m=gl.createSampler();for(const[k,v]of[['TEXTURE_COMPARE_MODE','NONE'],['TEXTURE_MIN_FILTER','NEAREST'],['TEXTURE_MAG_FILTER','NEAREST'],['TEXTURE_WRAP_S','CLAMP_TO_EDGE'],['TEXTURE_WRAP_T','CLAMP_TO_EDGE']])gl.samplerParameteri(m,gl[k],gl[v]);return m})();gl.bindSampler(0,own.raw);gpu.use(q,{in:{deep:A,...G,sh:A},set:{...more,glow,L,D,C,lamps:some.length,eye,plan:[cols,rws,.5/SH],toss}});gl.drawArrays(gl.TRIANGLES,0,3);gl.bindSampler(0,null)}gl.disable(gl.BLEND)}
  // ---- textures used again and again
  const pool=[];const take=(w,h,fmt,o)=>{const lin=!!o?.linear,i=pool.findIndex(t=>t.w===w&&t.h===h&&t.fmt===fmt&&t.lin===lin);if(i>=0)return pool.splice(i,1)[0];const t=gpu.tex(w,h,fmt,null,o);t.lin=lin;return t},give=(...list)=>pool.push(...list.flat().filter(Boolean))
- const camera=(c,w,h)=>{const dist=c.dist||24,eye=[c.at[0],c.at[1],dist],near=dist-9,far=dist+9,t=c.tall/2/dist*near;/* minus: the first row is the top one */return{eye,M:matmul(new Float32Array([near/(t*w/h),0,0,0,0,-near/t,0,0,0,0,-(far+near)/(far-near),-1,0,0,-2*far*near/(far-near),0]),look(eye,[0,0,-1],[0,1,0]))}}
+ const camera=(c,w,h)=>{const dist=c.dist||24,a=(c.tilt||0)*Math.PI/180,C=Math.cos(a),Z=Math.sin(a),eye=[c.at[0],c.at[1]+dist*Z,dist*C],near=dist>9.8?dist-9:Math.max(.25,(dist-2.6)*.4)/* a lens at arm's length: nothing of the sitter is nearer than his nose and his hands */,far=dist+9,t=c.tall/2/dist*near;/* minus: the first row is the top one */return{eye,M:matmul(new Float32Array([near/(t*w/h),0,0,0,0,-near/t,0,0,0,0,-(far+near)/(far-near),-1,0,0,-2*far*near/(far-near),0]),look(eye,[0,-Z,-C],[0,C,-Z]))}}
  /* The large sheets one picture leaves for the next. They are given back when nobody draws for a while (SI.gpu.rest), and with SI.thrift as soon as this picture does not need them any more. */
  const fold=()=>{gpu.free(own.fine,own.depth,own.sum,own.atlas);own.fine=own.depth=own.sum=own.atlas=null}
  const rest=()=>{fold();own.size='';gpu.free(own.pack,own.ahead,pool.splice(0));own.pack=own.ahead=null;if(own.back){gl.deleteBuffer(own.back);own.back=null;own.backs=0}}
@@ -229,7 +229,7 @@ const studio=(gpu,slim)=>{const gl=gpu.gl(),own={},empty=gl.createVertexArray()
  /* What cloth needs comes first: it is used first. The programs of the way back before the lamps (ahead) are of no use to the first sitter and wait until he is there. */
  const order=()=>{if(own.ordered)return;own.ordered=true;gpu.warm([FS_TURN,FS_LEAST,FS_HOLES,FS_COVER]);for(const k in code)if(!/downs|patch|gather/.test(k)/* only for who asks for thrown light */)gpu.order(...code[k]);for(const f of[FS_PACK,FS_BLOCKS])gpu.order(gpu.WHOLE,f)}
  const later=()=>{if(own.later||slim||SI.thrift)return;own.later=true;gpu.warm([FS_ROW,FS_UPTO,FS_NTH])}
- return{gl,gpu,own,shader,close,order,later,clear,rest,fold,frame,bind,bring,set,shine,drawMeshes,drawHair,camera,take,give,pool,empty,stage:()=>stage}}
+ return{gl,gpu,own,shader,close,order,later,clear,rest,fold,frame,bind,bring,set,shine,drawMeshes,drawHair,drawShadow,camera,take,give,pool,empty,stage:()=>stage}}
 // ================================================================ what the painters get
 const ARRAYS={lit:['lit',0,3],mask:['lit',3,1],light:['light',0,1],key:['light',1,1],alb:['alb',0,3],kind:['alb',3,1,true],nor:['nor',0,3],part:['nor',3,1,true],rest:['rest',0,3],depth:['rest',3,1],uv:['uv',0,2],tan:['uv',2,2],veil:['veil',0,1],form:['veil',1,1],edge:['veil',2,1]}
 const USUAL=['lit','mask','light','alb','kind','nor','part','rest','depth'],habits=new Map(),idle=[];let S
@@ -303,7 +303,7 @@ function render({meshes=[],strands=[],camera,light={},w=1024,h=1280,ss=2,habit='
  S.frame(out.slice(0,2));gl.viewport(0,0,w,h);gl.bindVertexArray(S.empty);gpu.use(S.shader(more?'downs':'down'),{in:{tE:own.sum[0],tS:own.sum[1],...from,tRest:G[4],tUv:G[5],/* every sampler gets something, also what is not read: one that still points at a texture of the last picture, now drawn into, makes the card refuse the pass, and the last sitter stays */tB:thrown[0]||own.sum[0],tBn:thrown[1]||own.sum[0]},set:{ss,step_:step,blur:.065/tall*H,seep:light.derm?.seep||NONE.slice(1),bounce:thrown.length?F.bounce:0,touch_:F.contact||0,wide_:.16/tall*H}});gl.drawArrays(gl.TRIANGLES,0,3);S.give(thrown);if(R){S.give(R.N);G[1]=was}for(const t of out)t.whole=false;if(SI.thrift)S.fold();S.later();gl.flush()/* the card begins now, not when somebody waits for it */;
  return SI.quick.now=last=new Sitter({w,h,n:w*h,camera,unit:h/tall,KIND,habit,ahead:own_||null},{...Object.fromEntries(GROUPS.map((g,i)=>[g,out[i]])),cover,...seen&&{seen}},R?.H,early)}
 // A world point -> pixels of the finished picture (x right, y down).
-const project=(B,p)=>{const d=(B.camera.dist||24),k=d/(d-p[2])*B.unit;return[B.w/2+(p[0]-B.camera.at[0])*k,B.h/2-(p[1]-B.camera.at[1])*k]}
+const project=(B,p)=>{const d=(B.camera.dist||24),t=(B.camera.tilt||0)*Math.PI/180,Y=p[1]-B.camera.at[1],y=t?Y*Math.cos(t)-p[2]*Math.sin(t):Y,z=t?Y*Math.sin(t)+p[2]*Math.cos(t):p[2],k=d/(d-z)*B.unit;return[B.w/2+(p[0]-B.camera.at[0])*k,B.h/2-y*k]}
 /* For whoever builds a view of his own out of the same parts (live.js): the reading half of the live shaders. */
 /* What the time saved is spent on; each can be left out (0) for all or for one drawing: render({.., finish:{bounce:0}}).
    soft     every pixel looks up its shadows a little beside itself, so that single lamps leave no steps            glow     thin flesh lets light through
@@ -311,5 +311,5 @@ const project=(B,p)=>{const d=(B.camera.dist||24),k=d/(d-p[2])*B.unit;return[B.w
 const finish={soft:0,glow:0,bounce:0,contact:0}
 /* The programs of the studio, ordered without waiting. */
 const studioOwn=()=>{if(!S){S=studio(SI.gpu);SI.gpu.resting(()=>{leave();S.clear()})}return S},warm=()=>studioOwn().order()
-SI.scene={render,/* nobody has changed what lies where since it was drawn */untouched:B=>['alb','nor','rest','uv'].every(g=>B.tex?._t?.[g]?.whole===false)&&![...B.tex._late].some(k=>EARLY.has(ARRAYS[k][0])),bring:meshes=>{const{gpu}=studioOwn();gpu.really(()=>S.bring(meshes))},project,KIND,finish,studio,rig,warm,shelf:()=>S,parts:{HEAD,SLIM,UNDER,matmul}}
+SI.scene={render,/* nobody has changed what lies where since it was drawn */untouched:B=>['alb','nor','rest','uv'].every(g=>B.tex?._t?.[g]?.whole===false)&&![...B.tex._late].some(k=>EARLY.has(ARRAYS[k][0])),bring:meshes=>{const{gpu}=studioOwn();gpu.really(()=>S.bring(meshes))},project,KIND,finish,studio,rig,warm,shelf:()=>S,own:()=>studioOwn(),leave:()=>leave(),parts:{HEAD,SLIM,UNDER,FULL,LOT,matmul,look,/* the surfaces themselves, for the camera: photo.js draws them again and again through a lens */VS_MESH,FS_MESH,VS_HAIR,FS_HAIR}}
 }

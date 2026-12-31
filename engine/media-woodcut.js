@@ -91,7 +91,7 @@ const begin=(B,spec)=>{const beads=SI.support.beads?.(B),S=SI.study.fresh(B),{w,
  /* one row of a solid black: thin to its very edge, and deep inside, so that the wandering knife finds no hole there */
  Z.slab=(a,b,y)=>{black.seg(a,y,b,y,1.25,1.25);if(b-a>8&&(y/2&1))black.seg(a+3,y,b-3,y,3.2,3.2)}
  Z.solid=(b,on)=>{for(let y=Math.ceil(b[1]);y<Math.min(h,b[3]+1.5);y+=2){let x0=-1;for(let x=Math.floor(b[0]);x<=b[2]+1;x++){const v=x<=b[2]&&x>=0&&x<w&&y>=0&&on(x,y);if(v&&x0<0)x0=x;if(!v&&x0>=0){if(x-1-x0>.5)Z.slab(x0+.4,Math.max(x0+.5,x-1),y);x0=-1}}}}
- Z.flood=id=>Z.solid(Z.boxOf(Z.things[id]),(x,y)=>Z.T[y*w+x]===id&&Z.inPic(x,y))
+ Z.flood=(id,own=(x,y)=>Z.T[y*w+x]===id&&Z.inPic(x,y))=>Z.solid(Z.boxOf(Z.things[id]),own)
  Z.stemsFor=id=>{const L=[];for(const{p}of Z.lines){if(p.of===id)L.push({P:p.P,n:p.n,s:1});if(p.back&&p.back.includes(id))L.push({P:p.P,n:p.n,s:-1})}return L}
  return Z}
 

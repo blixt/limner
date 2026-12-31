@@ -14,7 +14,7 @@
 const{clamp,mix,smooth,linear,normal}=SI
 SI.shade??={}
 /* Who paints with averages gains from it; everybody else keeps the plain skin. */
-const NEAR=new Set(['','oil','panel','miniature','encaustic','fresco','pastel','chalks','charcoal','crayon','pencil','redchalk','gouache','wash'])
+const NEAR=new Set(['','oil','panel','miniature','encaustic','fresco','pastel','chalks','charcoal','crayon','pencil','redchalk','gouache','wash','camera','phone'])
 const fine=id=>+NEAR.has(id||'')
 /* OPTICS: how the logarithm of red, green and blue falls when a skin gets one step more of pigment or of blood, on the fairest and on the darkest skin: tools/skin-optics.cjs, held against the measured Lab of Xiao et al. 2017. */
 const OPTICS={mel:[[.62,1.12,1.70],[.85,1.07,1.20]],blood:[[.22,1.32,1.15],[.60,1.40,1.30]]}
