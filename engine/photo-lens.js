@@ -91,8 +91,8 @@ PH.card=(R,E,n)=>{const o=[0,0,0],N=600;for(let i=0;i<N;i++){const d=ball(i,N),c
 PH.lamps=(R,E,i,n,most=8)=>{const out=[],E2=R.em.filter(e=>e.amount>0),W=E2.map(e=>e.amount*Math.sqrt(clamp(e.full/(e.d*e.d)*6,.25,1))),room=lum(R.dome)>1e-6?Math.max(1,Math.round(most*clamp(.42-.05*E2.length,.25,1))):0,own=Math.max(E2.length,most-room);let sum=W.reduce((a,b)=>a+b,0)
  const share=W.map(w=>Math.max(1,Math.floor(own*w/sum)));/* what is left over goes to the first, the key */if(share.length)share[0]+=Math.max(0,own-share.reduce((a,b)=>a+b,0))
  E2.forEach((e,j)=>{const m=e.d>500||e.lens&&e.full<.02?1:share[j];for(let k=0;k<m;k++){let[u,v]=r2(i*m+k,j*5+1),x=u*2-1,y=v*2-1;if(e.kind==='round'||e.kind==='ring'){const h=e.kind==='ring'?e.hole??.8:0,r=Math.sqrt(mix(h*h,1,u)),a=v*2*Math.PI;x=r*Math.cos(a);y=r*Math.sin(a)}
-  const p=add(add(e.p,e.u,x*e.a),e.w,y*e.b),q=sub(p,E),d=len(q);out.push({d:unit(q),far:d,near:d<400,p,c:e.glow.map(g=>g*e.card/m),em:R.em.indexOf(e)})}})
- for(let k=0;k<room;k++){const[u,v]=r2(i*room+k,2),y=1-2*u,q=Math.sqrt(1-y*y),a=v*2*Math.PI,d=[q*Math.cos(a),y,q*Math.sin(a)];out.push({d,far:12,near:false,c:domeAt(R.dome,d).map(g=>g*4/room),em:-1})}
+  const p=add(add(e.p,e.u,x*e.a),e.w,y*e.b),q=sub(p,E),d=len(q);out.push({d:unit(q),far:d,near:d<400,p,c:e.glow.map(g=>g*e.card/m),em:R.em.indexOf(e),wide:e.lens&&e.full<.02?0:Math.sqrt(e.full/Math.PI/m)/d/* half as wide as the piece of the light it stands for, seen from him */})}})
+ for(let k=0;k<room;k++){const[u,v]=r2(i*room+k,2),y=1-2*u,q=Math.sqrt(1-y*y),a=v*2*Math.PI,d=[q*Math.cos(a),y,q*Math.sin(a)];out.push({d,far:12,near:false,c:domeAt(R.dome,d).map(g=>g*4/room),em:-1,wide:Math.min(.6,1.6/Math.sqrt(room))})}
  return out}
 const lum=D=>D.up[1]+D.side[1]+D.down[1]
 }

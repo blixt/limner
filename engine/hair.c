@@ -202,7 +202,7 @@ EXPORT("h_laid") void h_laid(const Comb*s,const Wisp*G,const float*Q,int K,int z
 // ---------------------------------------------------------------- women's hair (hair-women.js)
 /* The head as a map (headOf): the middle and the three ways of its axes, how large, and three tables: how far the skin lies, the same with the ears smoothed in, the wobble of the comb. */
 enum{AZ=96,EL=56,NW=192,NH=96};
-typedef struct{double c[3],R[3],U[3],F[3],S,skin,over,wob;}Skull;
+typedef struct{double c[3],R[3],U[3],F[3],S,skin,over,wob,brow;}Skull;
 typedef struct{double a,e;}Way2;
 /* atan2(x, z) and asin(y), both at once: the second is the angle whose sine is y, so an arc tangent too. */
 static inline Way2 wayOf(double x,double y,double z){y=clamp(y,-1,1);if(x==0||z==0)return(Way2){m_atan2(x,z),m_asin(y)};
@@ -250,7 +250,8 @@ static double march(const Comb2*o,Hair*q,float*out){const Skull*H=(const Skull*)
   if(done){PUT continue;}
   if(!free){V[0]=V[1]=V[2]=0;((void(*)(D,double,double,double,Hair*,double*,double))small[(int)field[0]])(field,x,y,z,q,V,s);double vx=V[0],vy=V[1],vz=V[2];const double d=vx*x+vy*y+vz*z;vx-=x*d;vy-=y*d;vz-=z*d;double l=some(hypot3(vx,vy,vz));vx/=l;vy/=l;vz/=l;
    if(truth(amp)){const double a=wobbleAt(H,way)*amp,ca=m_cos(a),sa=m_sin(a),ux=y*vz-z*vy,uy=z*vx-x*vz,uz=x*vy-y*vx;vx=vx*ca+ux*sa;vy=vy*ca+uy*sa;vz=vz*ca+uz*sa;}
-   if(!face&&z>.79&&y<.30&&mag(x)<.55)q->bad=1;
+   if(!face&&vy<0&&z>.70&&x*vx>-.25&&mag(vx)>.30&&mag(x)<.60){const double t=smooth(H->brow+.18,H->brow+.04,y);if(t>0){vy*=1-t;const double e=vx*x+vy*y+vz*z;vx-=x*e;vy-=y*e;vz-=z*e;l=some(hypot3(vx,vy,vz));vx/=l;vy/=l;vz/=l;}}
+   if(!face&&z>.79&&y<H->brow&&mag(x)<.55)q->bad=1;
    const double k1=st/r,nx=x+vx*k1,ny=y+vy*k1,nz=z+vz*k1;l=hypot3(nx,ny,nz);x=nx/l;y=ny/l;z=nz/l;way=wayOf(x,y,z);
    double h=askh(height,x,y,z,q,s)*S*(.12+.88*q->u)*(1-m_exp(-s/rise))+.006,sx=0;
    if(o->shift!=0){D f=FN(o->shift);V[0]=V[1]=0;((void(*)(D,double,double,double,Hair*,double,double*))small[(int)f[0]])(f,x,y,z,q,s,V);h+=V[1]*S;sx=V[0]*S;}
@@ -288,7 +289,7 @@ static int nearest(Boxes*b,const Lead*L,int nl,const Hair*q){const double E=.12;
 #undef OWN
 #undef MAY
 /* Half of the roots near a parting move up to it. */
-static void atParting(const Comb2*o,const Skull*h,Hair*q,Rnd*r){const double e=asktwo(FN(o->side),q->x,q->z);if(mag(e)>.20||rnd(r)>.62)return;const double want=(e<0?-1:1)*(.002+.075*b_pow(rnd(r),1.5)),dx=want-e,x=q->x+dx,y2=1-x*x-q->z*q->z;if(y2<.05)return;const double y=root(y2)*(q->y<0?-1:1),r0=skinAt(h,h->skin,wayOf(x,y,q->z));q->x=x;q->y=y;q->r0=r0;q->at=placeOf(h,x,y,q->z,r0);q->rest.a[0]+=dx;q->line=1;}
+static void atParting(const Comb2*o,const Skull*h,Hair*q,Rnd*r){const double e=asktwo(FN(o->side),q->x,q->z);if(mag(e)>.20||rnd(r)>.62*smooth(.05,.40,q->edge)/* not at the hairline */)return;const double want=(e<0?-1:1)*(.002+.075*b_pow(rnd(r),1.5)),dx=want-e,x=q->x+dx,y2=1-x*x-q->z*q->z;if(y2<.05)return;const double y=root(y2)*(q->y<0?-1:1),r0=skinAt(h,h->skin,wayOf(x,y,q->z));q->x=x;q->y=y;q->r0=r0;q->at=placeOf(h,x,y,q->z,r0);q->rest.a[0]+=dx;q->line=1;}
 /* locks: hair-women.js, combed: the walked hairs (K points of xyz each) cut to length, drawn to their leaders, laid in locks, waves and curls. who: the leader or -1. s: 13 numbers a hair, o: what they have in common. */
 static void locks(const Comb2*way,CF T,CF Ls,const int*restrict who,const double*restrict S,Hair*Q,int n,int K,const double*restrict o,float*restrict P){D set=way->set!=0?FN(way->set):0,waveAt=way->waveAt!=0?FN(way->waveAt):0;const Skull*H=(const Skull*)(int)way->skull;share(n,96,^(int from,int to){
  const double cl=o[0],pinch=o[1],wv=o[3],ws=o[4],cu=o[5],cs=o[6],cm=o[7],taper=o[9],c0=o[10],c1=o[11],c2=o[12];const int knot=o[2]!=0,frizz=o[8]!=0;

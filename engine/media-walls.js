@@ -146,6 +146,6 @@ for(const id of['wall_egypt','earth_wall'])if(SI.media?.[id])SI.media[id].before
 const here=spec=>/^(wall_egypt|earth_wall)$/.test(spec?.medium?.id||'');
 /* With the chest turned the side of a tunic without sleeves is now and then taken for a sleeve: it would go along with the arm as a stiff board, and hands that hold something would be left out, since no sleeve ends there for them to come out of. */
 const armless=(b,spec)=>{const fig=b?.ctx?.fig?._||b?.ctx?.fig;if(!fig||!SI.armShares)return b;for(const w of spec.wear||[])if(/^chest_/.test(w.id)&&w.sleeve==='none')for(const m of b.meshes){if(m.of!==w.id||!m.p||m.p.length<3000||/skin/.test(m.mat?.kind))continue;const G=SI.armShares(fig,m);if(!G.sleeve||!(G.reach>1.6))continue;for(let i=0;i<G.w.length;i++)G.w[i]*=smooth(1.25,.8,G.t[i]);G.sleeve=G.both=false;G.d=null;G.reach=Math.min(G.reach,.9);for(const k in G.ends||{})G.ends[k]=Math.min(G.ends[k],.9)}return b};
-{const build=SI.build;SI.build=(spec,o={},...more)=>here(spec)?armless(build(stand(spec,o),o,...more),spec):build(spec,o,...more)}
+{const build=SI.build;SI.build=(spec,o={},...more)=>here(spec)&&!spec.stance?armless(build(stand(spec,o),o,...more),spec):build(spec,o,...more)}
 
 }

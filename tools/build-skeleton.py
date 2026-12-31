@@ -75,6 +75,28 @@ for key,L in(('arm',arm),('leg',leg)):
             keep.append(t);I.append(L['feel'].index(o)*6+i%6)
         A=P[c+'.weights'][:,keep];out['mend'].append(dict(of=c[2:],n=len(at),k=len(F),at=put(at.astype('<u2').tobytes()),f=put(F.tobytes()),s=[mm(x) for x in P[c+'.scale']],i=I,m=put(P[c+'.mix'].astype('<f4').tobytes()),a=put(A.astype('<f4').tobytes())))
     R[key]=out;print(key,len(ix),'points',len(mend),'corrections')
-for name,j in(('clavicle','l_clavicle'),('shoulder','l_uparm'),('elbow','l_lowarm'),('wrist','l_wrist'),('index','l_index1'),('middle','l_middle1'),('ring','l_ring1'),('pinky','l_pinky1'),('hip','l_upleg'),('knee','l_lowleg'),('ankle','l_foot'),('toes','l_ball')):
+# The trunk, from the pelvis to the head: the whole body follows it, each limb by the bone it hangs on. own: that bone for every point; ix, b, w: the points that follow several.
+trunk=['pelvis','spine0','spine1','spine2','spine3','neck0','neck1','head'];hang={'root':0,'body_world':0,'c_spine0':1,'c_spine1':2,'c_spine2':3,'c_spine3':4,'c_neck_twist0_proc':5,'c_neck':5,'c_neck_twist1_proc':6}
+def of_trunk(j):
+    while j not in hang:
+        if j=='c_head':return 7
+        j=J[P['joint_parents'][J.index(j)]]
+    return hang[j]
+v=np.zeros((13380,8))
+for k in range(4):
+    for j in np.unique(SB[:,k]):
+        m=SB[:,k]==j;v[m,of_trunk(J[j])]+=SW[m,k]/255
+v/=v.sum(1,keepdims=True);full=np.zeros(len(rest),'u1');near=cKDTree(V[:13380]).query(rest)[1];full[:]=np.argmax(v,1)[near];mixed=np.nonzero(v.max(1)<.996)[0];top=np.argsort(-v[mixed],1)[:,:4];w=np.take_along_axis(v[mixed],top,1);w/=w.sum(1,keepdims=True);q=np.round(w*255).astype(int);q[:,0]+=255-q.sum(1)
+T=dict(bones=trunk,own=put(full.tobytes()),n=len(mixed),ix=put(to[mixed].astype('<u2').tobytes()),b=put(top.astype('u1').tobytes()),w=put(q.astype('u1').tobytes()),feel=['spine0','spine1','spine2','spine3','neck','neck1','neck0','head','clavicle-r','clavicle-l'],mend=[])
+feels={'c_spine0':0,'c_spine1':1,'c_spine2':2,'c_spine3':3,'c_neck':4,'c_neck_twist1_proc':5,'c_neck_twist0_proc':6,'c_head':7,'r_clavicle':8,'l_clavicle':9}
+for c in('c_spine0','c_spine1','c_spine2','c_spine3','c_neck'):
+    F=P[c+'.fields'];I=[];keep=[]
+    for t,i in enumerate(P[c+'.inputs'].tolist()):
+        j=J[i//6+2]
+        if j in feels:keep.append(t);I.append(feels[j]*6+i%6)
+        else:print('not felt',c,j)
+    T['mend'].append(dict(of=c[2:],n=F.shape[1],k=len(F),at=put(to[P[c+'.points']].astype('<u2').tobytes()),f=put(F.tobytes()),s=[mm(x) for x in P[c+'.scale']],i=I,m=put(P[c+'.mix'].astype('<f4').tobytes()),a=put(P[c+'.weights'][:,keep].astype('<f4').tobytes())))
+R['trunk']=T;R['bind']['trunk']={n[2:]:[mm(x) for x in world(J.index(n)).ravel()] for n in('c_spine0','c_spine1','c_spine2','c_spine3','c_neck','c_head')};print('trunk',len(mixed),'points between bones')
+for name,j in(('clavicle','l_clavicle'),('shoulder','l_uparm'),('elbow','l_lowarm'),('wrist','l_wrist'),('index','l_index1'),('middle','l_middle1'),('ring','l_ring1'),('pinky','l_pinky1'),('hip','l_upleg'),('knee','l_lowleg'),('ankle','l_foot'),('toes','l_ball'),('pelvis','root'),('spine0','c_spine0'),('spine1','c_spine1'),('spine2','c_spine2'),('spine3','c_spine3'),('neck','c_neck'),('head','c_head')):
     k=zn.index(j);p,s=Z['points'][k],Z['shares'][k];R['joints'][name]=dict(l=to[p].tolist(),r=to[mirror[p]].tolist(),s=[mm(x) for x in s])
 H['rig']=R;h=json.dumps(H,separators=(',',':')).encode();h+=b' '*(-len(h)%4);open(path,'wb').write(struct.pack('<I',len(h))+h+D);print('rig',len(D)-R['from'],'bytes; file',os.path.getsize(path))

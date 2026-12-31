@@ -9,7 +9,7 @@
    'solid': a Solid (body.js), for its at(x, y, z) and out(x, y, z), what is read is noted as there; 'noise': what SI.noise2 or SI.noise3 gave.
    A list of another kind than it says is no mistake, but then the JavaScript runs. It pays from some hundred points on: a call costs about as much as copying what it reads and writes. The lists are the caller's own again when it is over. */
 {
-const ARRAY={f32:Float32Array,f64:Float64Array,i32:Int32Array,u32:Uint32Array,u8:Uint8Array},NONE={}
+const ARRAY={f32:Float32Array,f64:Float64Array,i32:Int32Array,u32:Uint32Array,u8:Uint8Array,i8:Int8Array},NONE={}
 for(const k in ARRAY)NONE[k]=new ARRAY[k](0)
 SI.loop=(name,spec,fn)=>{const names=Object.keys(spec),K=Object.values(spec).map(k=>{const[what,way='in']=k.split(' ');return{what,way,T:ARRAY[what]}}),n=K.length;let last=null
  /* the corners of the box round the points (p or P), with room for the length of a normal */const spots=names.findIndex(k=>k==='p'||k==='P'),round=(a,i)=>{const p=a[spots];if(!p?.length||a[i].late===null)return[];const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let e=0;e+2<p.length;e+=3)for(let c=0;c<3;c++){const v=p[e+c];if(v<lo[c])lo[c]=v;if(v>hi[c])hi[c]=v}return[lo.map(v=>v-.2),hi.map(v=>v+.2)]}

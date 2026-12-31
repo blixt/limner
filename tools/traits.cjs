@@ -36,14 +36,14 @@ const SILENT={silhouette:{'*':'black paper'},relief:{'*':'stone, whose paint has
 /* Where a technique can say less than that: how much it has to say, why, and how much may go to places beside it (.45 otherwise). */
 const PALE_FILM='the dyes of this film are weak and dark hair stays dark in them',SIDE='from the side a mouth is two short strokes',FEW='three or four earths and no dye like it',ONE_INK='one ink or chalk for hair and dye alike: only how dark they are'
 const FAINT={
- autochrome:{ends:[.2,PALE_FILM],lips:[.2,PALE_FILM]},polaroid:{ends:[.15,PALE_FILM],lips:[.18,PALE_FILM]},snapshot:{ends:[.15,PALE_FILM],lips:[.2,PALE_FILM]},
+ autochrome:{ends:[.2,PALE_FILM],lips:[.2,PALE_FILM]},polaroid:{ends:[.15,PALE_FILM],lips:[.18,PALE_FILM]},snapshot:{ends:[.15,PALE_FILM],lips:[.2,PALE_FILM],temples:[.18,'the whole of him is on it, and his head is as big as a stamp']},
  codex:{ends:[.18,FEW],lips:[.08,SIDE],freckles:[0,'flat paints with an outline: the painters gave nobody freckles']},hide_painting:{ends:[.18,FEW],lips:[.08,SIDE],freckles:[0,'a stick or a pencil on hide: a freckle would be a blot']},
  screenprint:{irises:[-1,'an iris is smaller than the finest stencil, but for pale ones, which get an ink of their own'],freckles:[0,'five flat inks: freckles would need a stencil of dust']},
  mosaic:{temples:[.2,'a stone is as broad as a lock']},wall_egypt:{lips:[.08,SIDE]},
  engraving:{ends:[.12,ONE_INK],irises:[0,'an iris is six furrows wide'],freckles:[0,'the burin draws no dots on a face']},etching:{freckles:[0,'a needle would make warts of them']},
  redchalk:{ends:[.12,ONE_INK],roots:[.12,ONE_INK],patches:[.12,ONE_INK],cloth:[.15,ONE_INK]},chalks:{cloth:[.12,'the coat is only begun: a few lines on the bare sheet']},
- charcoal:{ends:[.3,'a stump rubs one lock into the next',.75]},linocut:{ends:[.3,'the gouge clears a whole lock or none',.6]},
- photobooth:{brows:[0,'the flash bleaches a fair brow and the skin round it alike'],earrings:[0,'the strip ends above them or they are lost in the flash']}}
+ charcoal:{ends:[.3,'a stump rubs one lock into the next',.9],temples:[.12,'grey is less black in one chalk, and the stump rubs over it']},earth_wall:{ends:[.18,FEW]},linocut:{ends:[.3,'the gouge clears a whole lock or none',.6]},
+ photobooth:{temples:[.14,'the flash makes the black hair beside it grey too'],brows:[0,'the flash bleaches a fair brow and the skin round it alike'],earrings:[0,'the strip ends above them or they are lost in the flash']}}
 const over=(a,b)=>{const o={...a};for(const k in b||{})o[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?over(a[k]||{},b[k]):b[k];return o},home={}
 const mediumOf=id=>home[id]||=(()=>{const[place,year]=HOME[id]||['Oslo',2019];let m={id};try{const s=L.plan({place,year,sex:'F',age:29,medium:id,seed:'traits'}).spec;if(s.medium?.id===id)m=s.medium}catch{}return{medium:/^(oil|panel)$/.test(id)?{...m,inscription:false}:m,year}})()
 const pair=(t,id)=>{const b={...base({}),...(t.near?{frame:{cut:'head',head:.60}}:{}),pose:{turn:.25,yaw:.32,pitch:0,roll:0},gaze:[-.3,0],light:{side:-1},...mediumOf(id)},was=over(over(b,t.of),t.was);return[was,over(was,t.is)]}

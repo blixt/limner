@@ -14,7 +14,7 @@ const BACKS=PH.backs={
  paper:{wall:{col:'#8b8d90',kind:'paper',dist:20}},paperwhite:{wall:{col:'#f1f1ef',kind:'paper',dist:12}},black:{wall:{col:'#141416',kind:'paper',dist:16}},plaster:{wall:{col:'#e2dccf',kind:'plaster',dist:5}},brick:{wall:{col:'#8d5a45',kind:'brick',dist:7}},
  room:{place:0,far:32,near:16,bright:.42},cafe:{place:1,far:42,near:20,bright:.34},office:{place:2,far:55,near:26,bright:.40},
  garden:{place:3,far:150,near:52,bright:.85,out:1},street:{place:4,far:220,near:70,bright:.80,out:1},sky:{place:5,far:900,near:260,bright:1.25,out:1},night:{place:6,far:240,near:80,bright:.30,own:0}}
-PH.backOf=(b,shot={})=>{const o=typeof b==='string'?BACKS[b]||(/^#/.test(b)?{wall:{col:b,kind:'paint',dist:9}}:BACKS.wall):b||BACKS.wall;return o.wall||o.place!=null?{...o,seed:o.seed??shot.backSeed??3}:{wall:o}}
+PH.backOf=(b,shot={})=>{const o=typeof b==='string'?BACKS[b]||(/^#/.test(b)?{wall:{col:b,kind:'paint',dist:9}}:BACKS.wall):b||BACKS.wall;return o.wall||o.place!=null||o.clear/* nothing: whoever asks puts something there himself */?{...o,seed:o.seed??shot.backSeed??3}:{wall:o}}
 const PLACES=`uniform int place,sheet;uniform float seed,z,bright,wide;uniform vec3 key;uniform vec2 mid,span,px,size;out vec4 o;
 float h1(float a){return fract(sin(a*127.1+seed*11.7)*43758.5453);}
 float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031+seed*.0137);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}

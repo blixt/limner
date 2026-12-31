@@ -93,7 +93,9 @@ const headOf=ctx=>SI.shared(ctx,'womanHead',()=>{const f=ctx.fig,H=f.head,S=f.he
  // Uneven combing: a slow and a quick wobble of the comb, kept as a map because every hair asks for it at every step.
  const NW=192,NH=96,wt=new Float32Array((NW+1)*(NH+1)),n3=ctx.noise3;if(K&&n3.table){const[t,ri,up1,o]=K.put([Float32Array,n3.table],[Float64Array,round(NW+1,i=>(i/NW*2-1)*PI)],[Float64Array,up(NH+1,j=>(j/NH-.5)*PI)],[Float32Array,wt.length]);K.wobble(t.byteOffset,255,NW,NH,ri.byteOffset,up1.byteOffset,o.byteOffset);wt.set(o)}else for(let j=0;j<=NH;j++){const el=(j/NH-.5)*PI,ce=Math.cos(el),y=Math.sin(el);for(let i=0;i<=NW;i++){const az=(i/NW*2-1)*PI,x=Math.sin(az)*ce,z=Math.cos(az)*ce;wt[j*(NW+1)+i]=(n3(x*4.5+11,y*4.5+5,z*4.5+7)-.5)+(n3(x*13+3,y*13+9,z*13+1)-.5)*.35}}
  HD.wobble=(x,y,z)=>{const u=(Math.atan2(x,z)/PI+1)*.5*(NW-.001),v=(Math.asin(y<-1?-1:y>1?1:y)/PI+.5)*(NH-.001),i=u|0,j=v|0,a=u-i,b=v-j,q=j*(NW+1)+i;return(wt[q]*(1-a)+wt[q+1]*a)*(1-b)+(wt[q+NW+1]*(1-a)+wt[q+NW+2]*a)*b}
- HD.maps=[skin,over,wt];return HD})
+ HD.maps=[skin,over,wt];
+ /* So low over the forehead a hair may lie that is combed aside: lower it would hang in the face. In the middle that is some 25 mm below the hairline of this head, as a height in these axes. */
+ const low=HD.local(f.near([0,7.64,1.5]).at);HD.brow=Math.min(.30,low[1]/len(low));return HD})
 
 /* ---------- Where a woman's hair grows ----------
    The edge of the hair on the standard head, as height by angle around a post through the ears (0 the face, 180 the nape).
@@ -127,7 +129,8 @@ function march(ctx,HD,o,q,out,at){const K=o.K,S=HD.S,L=o.len(q),st=L/(K-1),R=o.e
   if(done){out[w]=px;out[w+1]=py;out[w+2]=pz;continue}
   if(!free){V[0]=V[1]=V[2]=0;o.field(x,y,z,q,V,s);let vx=V[0],vy=V[1],vz=V[2],d=vx*x+vy*y+vz*z;vx-=x*d;vy-=y*d;vz-=z*d;let l=Math.hypot(vx,vy,vz)||1;vx/=l;vy/=l;vz/=l
    if(amp){const a=HD.wobble(x,y,z)*amp,ca=Math.cos(a),sa=Math.sin(a),ux=y*vz-z*vy,uy=z*vx-x*vz,uz=x*vy-y*vx;vx=vx*ca+ux*sa;vy=vy*ca+uy*sa;vz=vz*ca+uz*sa}
-   if(!o.face&&z>.79&&y<.30&&Math.abs(x)<.55)q.bad=true;
+   /* what is combed aside runs along above the forehead and not down over it */if(!o.face&&vy<0&&z>.70&&x*vx>-.25&&Math.abs(vx)>.30&&Math.abs(x)<.60){const t=smooth(HD.brow+.18,HD.brow+.04,y);if(t>0){vy*=1-t;const e=vx*x+vy*y+vz*z;vx-=x*e;vy-=y*e;vz-=z*e;l=Math.hypot(vx,vy,vz)||1;vx/=l;vy/=l;vz/=l}}
+   if(!o.face&&z>.79&&y<HD.brow&&Math.abs(x)<.55)q.bad=true;
    const k1=st/r;let nx=x+vx*k1,ny=y+vy*k1,nz=z+vz*k1;l=Math.hypot(nx,ny,nz);x=nx/l;y=ny/l;z=nz/l
    let h=o.height(x,y,z,q,s)*S*(.12+.88*q.u)*(1-Math.exp(-s/rise))+.006,sx=0
    if(o.shift){V[0]=V[1]=0;o.shift(x,y,z,q,s,V);h+=V[1]*S;sx=V[0]*S}
@@ -145,7 +148,7 @@ function march(ctx,HD,o,q,out,at){const K=o.K,S=HD.S,L=o.len(q),st=L/(K-1),R=o.e
 /* How strands lie in the mass, for SI.ink (shade-hair.js), which lays the colour on. */
 const INK=SI.ink
 /* Hair stands no thinner beside a parting than elsewhere, but there every root is seen: half of the roots near by move up to the line. */
-function atParting(HD,part,q,r){const e=part.side(q.x,q.z),a=Math.abs(e);if(a>.20||r()>.62)return;const want=(e<0?-1:1)*(.002+.075*r()**1.5),dx=want-e,x=q.x+dx,y2=1-x*x-q.z*q.z;if(y2<.05)return;const y=Math.sqrt(y2)*(q.y<0?-1:1),r0=HD.skin(x,y,q.z);q.x=x;q.y=y;q.r0=r0;q.at=HD.world(x,y,q.z,r0);q.rest=[q.rest[0]+dx,q.rest[1],q.rest[2]];q.line=1}
+function atParting(HD,part,q,r){const e=part.side(q.x,q.z),a=Math.abs(e);if(a>.20||r()>.62*smooth(.05,.40,q.edge)/* not at the hairline: there nothing falls over the place they leave */)return;const want=(e<0?-1:1)*(.002+.075*r()**1.5),dx=want-e,x=q.x+dx,y2=1-x*x-q.z*q.z;if(y2<.05)return;const y=Math.sqrt(y2)*(q.y<0?-1:1),r0=HD.skin(x,y,q.z);q.x=x;q.y=y;q.r0=r0;q.at=HD.world(x,y,q.z,r0);q.rest=[q.rest[0]+dx,q.rest[1],q.rest[2]];q.line=1}
 const comb=(ctx,h,o)=>INK.done(SI.again(()=>combed(ctx,o)),h,{shine:.14,skin:o.skin?(ctx.skinLin||(ctx.skinLin=linear(ctx.spec.skin?.col||'#d8a98e'))):null})
 /* How many hairs a place bears where the style says nothing of it: more close to the edge and beside the parting. */
 const scalpful=o=>$('weight.scalpful',{o},(p,e)=>smooth(-.045,.085,e)*(1+2.1*smooth(.26,.04,e))*(p[2]>.55?mix(.35,1,smooth(7.22,7.40,p[1])):1)*(o.part?1+2.6*Math.exp(-((o.part.side(p[0]*1.05,(p[2]-.43)/.95)/.07)**2))*smooth(7.5,7.9,p[1]):1)*(o.dense?o.dense(p):1))
@@ -188,13 +191,13 @@ function combed(ctx,o){const HD=headOf(ctx),r=ctx.rnd('women:'+o.name),weight=o.
 function under(ctx,h,o){const HD=headOf(ctx),f=ctx.fig,D=ctx.womanLine,tris=trisOf(ctx),laid=SI.hairLoops?.under(ctx,HD,o,tris),map=new Map((laid?.[3]||[]).map((v,i)=>[v,i])),inside=(laid?.[3]||[]).map(v=>D[v])/* how far within the hairline each point lies: for a lens (photo.js), which sees the edge */,p=laid?.[0]||[],uv=laid?.[1]||[],idx=laid?.[2]||[],b=linear(h.col||'#5b4632'),g=linear(h.greyCol||'#bdb8ae'),k=clamp((h.grey||0))*(1-.9*clamp(h.greyAt||0))/* white at the temples only: the crown is dark below too */,col=b.map((v,i)=>Math.max(.002,mix(v,g[i],k)*.72))
  if(!laid)for(const i of tris){const T=[f.idx[i],f.idx[i+1],f.idx[i+2]];if(T.some(v=>D[v]<.0))continue;for(const v of T){let m=map.get(v);if(m===undefined){m=p.length/3;map.set(v,m);inside.push(D[v]);const at=[f.p[v*3],f.p[v*3+1],f.p[v*3+2]],l=HD.local(at),L=len(l),x=l[0]/L,y=l[1]/L,z=l[2]/L,q={x,y,z,u:1,edge:D[v]};let H=o.height(x,y,z,q,9)*HD.S;let off=mix(-.03,(H<.12?H*.5:Math.max(H*.72-.026,H-.10))*(o.cap??1),smooth(.045,.15,D[v])*(1-Math.exp(-D[v]/((o.rise??.12)*HD.S*1.25))));if(o.partAt){const e=o.partAt(x,y,z);off=o.part?mix(mix(-.03,.011,smooth(.012,.05,D[v])),off,smooth(-.01,.06,e)):mix(-.03,off,smooth(.002,.030,e))}if(ctx.covers.length&&ctx.covered(at)>-.1)off=Math.min(off,.012);p.push(...add(at,mul(sub(at,HD.c),1/L),off));uv.push(l[1],l[0]+l[2])}idx.push(m)}}
  const n0=p.length/3,line=o.part&&partLine(ctx,HD,o.part,p,uv,idx,map);if(!line)return{p:new Float32Array(p),uv:new Float32Array(uv),idx:new Uint32Array(idx),mat:{kind:'hair',col,shine:0,rough:1,id:3,inside}}
- const c=new Float32Array(p.length).fill(1),skin=ctx.skinLin||(ctx.skinLin=linear(ctx.spec.skin?.col||'#d8a98e'));for(let i=n0;i<p.length/3;i++)for(let d=0;d<3;d++)c[i*3+d]=mix(Math.min(.9,skin[d]*[.66,.58,.55][d]),col[d],mix(.30,.75,smooth(n0,n0+94,i)))/col[d]
+ const c=new Float32Array(p.length).fill(1),skin=ctx.skinLin||(ctx.skinLin=linear(ctx.spec.skin?.col||'#d8a98e'));for(let i=n0;i<p.length/3;i++)if((i-n0)%4===1||(i-n0)%4===2)for(let d=0;d<3;d++)c[i*3+d]=mix(Math.min(.9,skin[d]*[.66,.58,.55][d]),col[d],mix(.30,.75,smooth(n0,n0+188,i)))/col[d]
  return{p:new Float32Array(p),uv:new Float32Array(uv),idx:new Uint32Array(idx),c,mat:{kind:'hair',col,shine:0,rough:1,id:3,inside}}}
 /* The skin that shows in a parting: a narrow band laid along it from the hairline to the crown, now a little wider and now almost closed. (It used to be a gap in the cap, as jagged as the triangles of the head.) */
 function partLine(ctx,HD,part,p,uv,idx,map){const D=ctx.womanLine,f=ctx.fig,n=ctx.noise;let z0=-1;for(const v of map.keys()){if(D[v]<0)continue;const l=HD.local([f.p[v*3],f.p[v*3+1],f.p[v*3+2]]),L=len(l),z=l[2]/L;if(l[1]>0&&z>z0&&Math.abs(l[0]/L-part.line(z))<.07)z0=z}if(z0<-.2)return false
  const N=46,at=[],a0=p.length/3;let z1=z0;while(z1>-.9&&part.zone(Math.sqrt(Math.max(0,1-z1*z1)),z1)>.5)z1-=.02;if(z0-z1<.1)return false
  for(let i=0;i<=N;i++){const t=i/N,z=mix(z0+.035,z1,t),x=part.line(z),y=Math.sqrt(Math.max(.02,1-x*x-z*z));at.push([x,y,z])}
- at.forEach(([x,y,z],i)=>{const t=i/N,w=(.0050+.0062*(n(z*9+7,1.7)-.40))*smooth(1.0,.55,t)*mix(1.5,1,smooth(0,.12,t)),h=mix(-.006,.0085,smooth(0,.07,t))-.022*smooth(.80,1,t);for(const s of[-1,1]){const X=x+s*w,l=Math.hypot(X,y,z),u=[X/l,y/l,z/l];p.push(...HD.world(...u,HD.skin(...u)+h));uv.push(X,z)}if(i){const k=a0+i*2;idx.push(k-2,k-1,k,k-1,k+1,k)}});return true}
+ at.forEach(([x,y,z],i)=>{const t=i/N,w=(.0050+.0062*(n(z*9+7,1.7)-.40))*smooth(1.0,.55,t)*mix(1.5,1,smooth(0,.12,t)),h=mix(-.006,.0085,smooth(0,.07,t))-.022*smooth(.80,1,t);for(const s of[-2.6,-.55,.55,2.6]/* pale in the middle, and lost among the roots on both sides */){const X=x+s*w,l=Math.hypot(X,y,z),u=[X/l,y/l,z/l];p.push(...HD.world(...u,HD.skin(...u)+h-(Math.abs(s)>1?.003:0)));uv.push(X,z)}if(i)for(let j=0;j<3;j++){const k=a0+i*4+j;idx.push(k-4,k-3,k,k-3,k+1,k)}});return true}
 
 /* ---------- Partings and comb fields ---------- */
 // The parting: px sideways place at the front (-1..1), it wanders a little and drifts towards the middle at the crown. Returns signed side distance.
@@ -431,7 +434,7 @@ STYLES['w-short-grey']=SHORT({length:.72,nape:.30,volume:.6,wave:.6,grey:.9,mess
 // Girls 1885-1920: long loose hair brushed back, the top tied with a wide ribbon. length dm below the lobe.
 STYLES['w-girl-loose']=(ctx,h)=>{h={ribbon:'#e9e4d8',bowAt:'top',bowSize:1.45,bowLift:.10,wave:.5,...h};const w=start(ctx,h),part=partOf(ctx,h,false),b=hanging(ctx,h,w,part,{name:'gloose',count:32000,K:23,ears:true,floor:-.60-(h.length??1.35),front:h.front??.22,comb:{back:1.2,W:[0,.12,.99],down:.55,guard:.9},vol:h.low?{flat:.035,crown:.015,back:.03}:{flat:.07,crown:.05,back:.04},releaseY:-.35,wander:.3,clump:.28,wave:h.wave*.055,waveSize:.62,waveMix:.5,frizz:.12,even:.10,ragged:.08,pile:.17,taper:.7});if(h.fringe)b.strands.push(...fringe(ctx,h,w,{length:.5}));b.meshes.push(...trim(ctx,h,w));return b}
 // The first fine hair of small children up to about three. length dm.
-STYLES['w-wisps']=(ctx,h)=>{h={mess:.35,shine:.08,...h};const w=start(ctx,h,{high:.35}),S=w.S,L=h.length??.34,fld=falling({W:[.10,.90,-.42],down:.6,back:.1});return body(ctx,h,w,null,{name:'wisps',bare:true,count:6500*(h.density??1),K:11,width:.0020,ears:false,field:fld,len:$('hair.w-wisps len',{L,S},q=>L*mix(.7,1.2,smooth(-.3,.6,q.y))*(.6+.6*q.r)*S),height:volume(w,null,{flat:.045,crown:.02}),clump:.55,clumps:260,wander:.7,frizz:.25,wave:(h.wave??.3)*.03,waveSize:.35,taper:.85})}
+STYLES['w-wisps']=(ctx,h)=>{h={mess:.35,shine:.08,...h};const w=start(ctx,h,{high:.35}),S=w.S,L=h.length??.34,fld=falling({W:[.10,.90,-.42],down:.6,back:.1});return body(ctx,h,w,null,{name:'wisps',bare:true,count:11000*(h.density??1),K:11,width:.0020,ears:false,field:fld,len:$('hair.w-wisps len',{L,S},q=>L*mix(.7,1.2,smooth(-.3,.6,q.y))*(.6+.6*q.r)*S),height:volume(w,null,{flat:.045,crown:.02}),clump:.34,clumps:480,wander:.7,frizz:.25,wave:(h.wave??.3)*.03,waveSize:.35,taper:.85})}
 
 /* ---------- Which hair would she have had? ----------
    SI.women.choose({year, age, married, rank:'country'|'town'|'gentry', place:'sweden'|'norway'|'faroe', seed}) -> {style, ...settings, covered}

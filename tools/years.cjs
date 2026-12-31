@@ -1,0 +1,6 @@
+/* What chance (engine/likeness.js) lets the years add to the words for a head, in the mean of many people: the table WORDS of engine/born.js, printed. A measured head ages by measured numbers (YEARS there), so that much of every word is taken out again before it is heard.
+   node tools/years.cjs [seeds per place, 12] */
+const L=require('../lib/index.cjs'),N=+process.argv[2]||12,AGES=[25,45,65,85],PL=['Bergen','Uppsala','Lyon','Cairo','Accra','Nairobi','Chennai','Chengdu','Kyoto','La Paz']
+const S={};for(const sex of['F','M'])for(const place of PL)for(let i=0;i<N;i++)for(const age of AGES){const o=L.plan({place,year:2019,sex,age,medium:'camera',seed:'y'+i}).spec.body.shapes;for(const k in o)((S[k]??={})[sex+age]??=[0])[0]+=o[k]/N/PL.length}
+const out={};for(const k in S){if(/^(age-|head-age|ear-lobe-long|asym-|flesh-|back-|shoulder|neck-(forward|strong)|x-neck|head-fat)/.test(k))continue;const v=['F','M'].flatMap(s=>AGES.slice(1).map(a=>+(((S[k][s+a]||[0])[0])-((S[k][s+25]||[0])[0])).toFixed(2)));if(Math.max(...v.map(Math.abs))>.045&&/^(eye|nose|mouth|chin|jaw|cheek|forehead|face|skull|head|ear|lip)/.test(k))out[k]=v}
+console.log(JSON.stringify(out).replace(/"([a-z]+)":/g,'$1:').replace(/"/g,"'").replace(/0\./g,'.'))

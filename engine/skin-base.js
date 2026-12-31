@@ -126,7 +126,7 @@ void dermis(vec3 R,vec3 X,vec3 Y,vec3 dx,vec3 dy,inout vec3 a,inout float sh,ino
  if(near){float D=dk[6].w,L=dk[7].w,cloth=(1.-head)*smoothstep(5.55,5.05,y)*(hand?0.:1.);
   /* pigment and blood in clouds, and the places that have more of either */
   float calm=(1.-.3*trunk);/* the skin of the trunk is more even than that of the face */M+=dk[3].w*calm*C.z*(1.-.5*palm);B+=dk[2].w*(1.-.35*trunk)*(C.x*.8+C.y*.6)*(1.+1.1*nose+.9*front*bell((F-vec2(.42,6.92))/vec2(.2,.2))+.8*smoothstep(.70,.80,ax)*head);
-  float limb=arm*smoothstep(2.25,1.45,s),side=clamp(out_,-1.,1.);M+=.055*(side-.55)*limb;B+=.045*(side-.40)*limb;/* and what pores, lines and spots take is given back, so that he stays as light as he was told */M-=.010+.010*dk[7].y;B-=.005+.004*dk[7].y;
+  float limb=arm*smoothstep(2.25,1.45,s),side=clamp(out_,-1.,1.);M+=.055*(side-.55)*limb;B+=.045*(side-.40)*limb;/* and what pores, lines and spots take is given back, so that he stays as light as he was told */M-=.006+.009*dk[7].y;B-=.005+.004*dk[7].y;
   /* what clothes cover has less blood than a face, and as much light (Xiao 2017: a* 11.8 on the cheek, 5.6 inside the arm; here only a quarter of that) */{float k=L*cloth*max(trunk,arm*max(smoothstep(.5,-.4,s),smoothstep(.2,-.6,out_)*smoothstep(1.6,1.,s)));B-=.043*k;M+=.0345*k;}
   float elbow=arm*exp(-dot((vec3(ax,y,R.z)-vec3(3.02,3.34,-.10))/vec3(.26),(vec3(ax,y,R.z)-vec3(3.02,3.34,-.10))/vec3(.26))),pit=exp(-dot((vec3(ax,y,R.z)-vec3(1.45,4.35,0))/vec3(.20,.26,.34),(vec3(ax,y,R.z)-vec3(1.45,4.35,0))/vec3(.20,.26,.34))),knee=trunk*step(y,0.)*bell((F-vec2(1.36,-2.6))/vec2(.3,.3));
   M+=elbow*(.12+.22*D)+pit*(.10+.20*D)+knee*(.10+.20*D);B+=.16*elbow+.12*knee;
@@ -149,7 +149,7 @@ void dermis(vec3 R,vec3 X,vec3 Y,vec3 dx,vec3 dy,inout vec3 a,inout float sh,ino
   vec3 U_=vec3(R.x,Q.y,R.z),UX=vec3(X.x,X.y,X.z),UY=Y;if(arm>.5){float k=smoothstep(-.40,.40,dot(el,vec3(.77,-.64,0)));vec3 b_=vec3(.64,.77,0),a_=mix(vec3(.77,-.64,0),vec3(.572,-.475,.669),k),c_=mix(vec3(0,0,1),vec3(-.515,.428,.744),k),m_=vec3(R.x<0.?-1.:1.,1,1);U_=vec3(dot(el,b_),dot(el,a_)+m_.x*1.7,dot(el,c_));UX=vec3(dot(X*m_,b_),dot(X*m_,a_),dot(X*m_,c_));UY=vec3(dot(Y*m_,b_),dot(Y*m_,a_),dot(Y*m_,c_));}
   loose*=smoothstep(.0,.42,abs(arm-.5));vec3 wu=abs(cross(UX,UY));wu*=wu;wu/=wu.x+wu.y+wu.z+1e-30;
   vec2 p1,p2,p3;vec3 q=Q,G=rise(dkP,q/.32,w,p1)*dk[1].x*P*.66,G2=rise(dkL,q/.16+.3,w,p2)*dk[1].y*N*1.05,G3=rise(dkF,U_/.56,wu,p3)*(loose+.10*A);G+=G2;
-  float cav=min(1.,(p1.x+.45*p1.y)*P*dk[1].x);M+=.055*cav*inversesqrt(max(1.,dk[1].x))+.055*p2.x*N*dk[1].y+.10*p3.x*loose;B+=.07*p3.x*loose;
+  float cav=min(1.,(p1.x+.45*p1.y)*P*dk[1].x);M+=.022*cav*inversesqrt(max(1.,dk[1].x))+.055*p2.x*N*dk[1].y+.10*p3.x*loose;B+=.07*p3.x*loose;
   /* moles, flat and raised; spots of age; red points; freckles where no face is */
   vec3 d,b;float r,k,some=(1.-smoothstep(.2,.6,head))*(1.-A)*(hand?.35*(1.-palm)*(1.-nail):1.);vec3 z=vec3(R.x,y,R.z)+.0035*vec3(C.y,C.x,C.w),zr=vec3(R.x,y,R.z)+.0075*vec3(C.y,C.x*.7-C.y*.5,C.y*.6+C.w*.4);
   k=spot(z,.25,dk[4].x*some,.0065,.026,.45,seed+1u,foot,0.,d,r,b);float k2=0.;if(some<1.&&!hand&&head*(1.-dk[0].w)<.02){vec3 d2,b2;float r2;k2=spot(z+3.,.13,.64*dk[4].x*smoothstep(.2,.6,head)*free_,.0065,.018,.45,seed+9u,foot,0.,d2,r2,b2);if(k2>k){k=k2;d=d2;r=r2;b=b2;}}

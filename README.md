@@ -67,4 +67,4 @@ More: [the full guide](docs/GUIDE.md) · [adding a culture](docs/WORLD.md) · [h
 
 ## Licence
 
-[MIT](LICENSE). The figure comes from MakeHuman (CC0), the place names from Natural Earth (public domain) and GeoNames (CC BY 4.0). [NOTICES.md](NOTICES.md) has the details.
+[MIT](LICENSE). The body comes from MakeHuman (CC0), the heads from the ICT Face Model Light of the University of Southern California (MIT), the place names from Natural Earth (public domain) and GeoNames (CC BY 4.0). [NOTICES.md](NOTICES.md) has the details.

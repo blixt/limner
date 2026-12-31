@@ -7,7 +7,7 @@
    In JavaScript things happen from left to right, in C the parts of a sum or of a call in any order: a small function that changes something stands alone, const a = r(), b = r().
    Anything else stops with the place where it stands. Numbers that never leave the whole ones (counters, places in a list) are found by themselves and are ints in C. */
 const reader=require('./reader.cjs')
-const LISTS={f32:['float','num'],f64:['double','num'],i32:['int','int'],u32:['unsigned','int'],u8:['unsigned char','int']}
+const LISTS={f32:['float','num'],f64:['double','num'],i32:['int','int'],u32:['unsigned','int'],u8:['unsigned char','int'],i8:['signed char','int']}
 const HEAD=`/* Made by tools/loops.cjs from the SI.loop(...) of the engine. Do not edit. */
 #define MATH(n) __attribute__((import_module("m"),import_name(#n)))
 MATH(exp) double m_exp(double);MATH(cos) double m_cos(double);MATH(sin) double m_sin(double);MATH(log) double m_log(double);MATH(pow) double m_pow(double,double);MATH(atan2) double m_atan2(double,double);

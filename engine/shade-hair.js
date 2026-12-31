@@ -56,7 +56,7 @@ void main(){
   int cw=textureSize(cols,0).x;C=texelFetch(cols,ivec2(hair%cw,hair/cw),0);
   if(C.r>=65536.){/* packed by SI.ink: the colours of root, middle and tip, where they pass into each other, how many hairs are white */vec3 r=three(C.r),g=three(C.g),l=three(C.b);float n=C.a,sh=floor(n/262144.);n-=sh*262144.;float gp=floor(n/16384.);n-=gp*16384.;float a1=floor(n/128.);n-=a1*128.;a1/=127.;float a2=n/127.,tl=t*len;
     vec3 k=vec3(r.y,g.y,l.y);if(a1>0.)k=mix(vec3(r.x,g.x,l.x),k,smoothstep(a1*.45,a1*1.35+.002,tl));if(a2<.995)k=mix(k,vec3(r.z,g.z,l.z),smoothstep(a2,mix(a2,1.,.7),tl));C=vec4(k,sh/63.);
-    /* a head that begins to go grey has many hairs a little faded and hardly one that is white */if(gp>0.){float w=gp/15.,e=mix(.50,1.,w);if(dice(id,9u)<w/e)C.rgb=mix(k,grey.rgb*(.74+.26*dice(id,10u))*clamp((k.r+k.g+k.b)/3.*grey.w,.45,1.35),e*(.95-.14*dice(id,17u)));}}
+    /* a head that begins to go grey has many hairs a little faded and hardly one that is white */if(gp>0.){float w=gp/15.,e=mix(.50,1.,w);if(dice(id,9u)<w/e){float f=clamp((k.r+k.g+k.b)/3.*grey.w,.45,1.35);vec3 g=grey.rgb*(.74+.26*dice(id,10u))*f;/* a white hair has no colour of its own to give: the lighter it stands, the less */g=mix(g,vec3(1.035,1.,.935)*dot(g,vec3(.30,.59,.11)),.15+.75*smoothstep(.85,1.25,f));C.rgb=mix(k*mix(1.,.75,e),g,e*(.97-.10*dice(id,17u)));}}}
   if(kids>1)C.rgb*=1.+(own-.5)*vary;
   gl_Position=M*vec4(P,1.);}`
 /* What mat.hair says, for one set of strands. */

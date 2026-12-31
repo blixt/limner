@@ -29,7 +29,7 @@ document.addEventListener('visibilitychange',()=>{if(failed&&!document.hidden)re
 const hides=s=>HIDES.test(s?.light?.id||''),forModel=s=>hides(s)&&view==='model'?{...s,light:{side:s.light?.side??-1}}:s
 let faceSeen=true;const hush=()=>root.classList.toggle('hushed',view==='picture'&&faceSeen&&hides(store.spec()))
 /* How soft the light of the model grows by itself: all the way when it is looked at, a little when the painting comes next. */
-const steps=()=>view==='model'?20:4
+const steps=()=>view==='model'?48:8
 const openModel=()=>{if(!open){open=(async()=>{const w=await host.model.start(),canvas=w.slow?model:model.transferControlToOffscreen();return host.model.ask('open',{do:'open',canvas},[canvas])})();open.catch(()=>{open=null})}return open}
 /* The model is on show in 3D, while something is being drawn, and for a moment where the technique has no colour to show. */
 let modelDoc=null,modelUp=false,drawn=false,flash=0;const wanted=()=>view==='model'||drawn||flash>performance.now()||below&&modelUp/* he stands up late on a busy computer, and is still to be seen until the picture is there */

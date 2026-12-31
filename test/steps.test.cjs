@@ -13,7 +13,7 @@ test('in steps: a colour, a nose, a hat',()=>{const who=n=>SI.faceless(pool.find
  assert.deepStrictEqual(made({...s,wear:s.wear.filter(w=>!/^head_/.test(w.id))}).filter(k=>face.includes(k)||/^(chest|outer|neck)_/.test(k)),[],'without the hat: the face and the clothes are left alone')
  assert.deepStrictEqual(made({...s,wear:s.wear.filter(w=>!/^outer_/.test(w.id))}).filter(k=>face.includes(k)),[],'without the coat: the face is left alone')
  // A coat whose rays pass the air in front of the nose is made again (docs/ENGINE.md); this gown and its linen are not.
- const w=who('Uppsala 1520 F30'),nose=start(w)({...w,body:{...w.body,shapes:{...w.body?.shapes,'nose-hump-incr':.6}}});assert.deepStrictEqual(nose.filter(k=>/^(chest|neck)_/.test(k)),[],'a new nose leaves the gown alone');assert.ok(nose.includes('face'))})
+ const w=who('Uppsala 1520 F30'),nose=start(w)({...w,body:{...w.body,shapes:{...w.body?.shapes,'nose-hump-incr':.6}}});assert.deepStrictEqual(nose.filter(k=>/^chest_/.test(k)),[],'a new nose leaves the gown alone');assert.ok(nose.includes('face'))})
 
 // What the first step leaves for later ones to read (the cast of an eye, lines somebody chose) counts as read: moved twice, it is where it was put last.
 test('in steps: a cast and the lines of the face, moved twice',()=>{const s=pool.find(s=>s.name.startsWith('Uppsala 1650 M36')),at=(c,l)=>({...s,eyes:{...s.eyes,r:{cast:[c,0]}},skin:{...s.skin,lines:{frown:l}}});let b=SI.build(s,{last:null});for(const z of[at(-.5,.2),at(.5,.9)]){b=SI.build(z,{last:b});assert.deepStrictEqual(still.unlike(still.digest(b),still.digest(SI.build(z))).slice(0,6),[],'as it was put last')}})

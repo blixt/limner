@@ -186,5 +186,5 @@ SI.stoneTools={ledge,faces,apart,skinLike,profilePlan,calmFront,openEyes,half,fu
 // ================================================================ the picture
 SI.media.relief=(B,spec)=>SI.stoneSitter.draw(B,spec)
 /* The carver chooses the piece first, and with it how the sitter turns and how much of him is wanted. */
-{const build=SI.build;SI.build=(spec,o={},...more)=>build(spec.medium?.id==='relief'?SI.stoneSitter.posed(spec):spec,o,...more)}
+{const build=SI.build;SI.build=(spec,o={},...more)=>build(spec.medium?.id==='relief'&&!spec.stance?SI.stoneSitter.posed(spec):spec,o,...more)}
 }

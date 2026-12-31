@@ -1,6 +1,6 @@
 # Skin
 
-What the studio's skin is made of, before any technique: the numbers, where they are from, and how each is laid. The code is `engine/skin-base.js` (surface and light) and `engine/skin-down.js` (hair on the body); `engine/face.js`, `chest.js` and `hand.js` give every point its base colour as before. No photograph and no scan was used: everything is arithmetic from the numbers below.
+What the studio's skin is made of, before any technique: the numbers, where they are from, and how each is laid. The code is `engine/skin-base.js` (surface and light) and `engine/skin-down.js` (hair on the body); `engine/face.js`, `chest.js` and `hand.js` give every point its base colour as before. No photograph was used: everything on the skin is arithmetic from the numbers below. (The form of the head under it is measured: `docs/GROWTH.md`.)
 
 Two rules hold it together. **The mean stays**: over cheek, brow, throat and arm the colour is `spec.skin.col` within some 3 in a hundred, as it was; the maps only wander round it (what clothes cover is as light, but a little less red: Colour). **It fades by itself**: relief and spots have their true size in millimetres, and where a pixel is larger than they are nothing is left of them but their mean.
 

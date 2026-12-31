@@ -40,6 +40,7 @@ void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec3 c=dev(q);if(sharp>0.){vec3 m=c;f
  float n=float(mixed(uint(q.x)*7919u+uint(q.y)*104729u+uint(s))>>8)/16777216.;o=vec4(clamp(c+(n-.5)/255.,0.,1.),1);}`
 /* The darkest and the lightest of a picture, as the curve gives them out (0..1, linear). A sensor's computer lays its black and its white there, but not further than a haze would explain: a grey day stays a grey day. */
 const TINY=`uniform sampler2D t;out vec4 o;void main(){vec2 S=vec2(textureSize(t,0));o=vec4(0);for(int y=0;y<4;y++)for(int x=0;x<4;x++)o+=texelFetch(t,ivec2((gl_FragCoord.xy-.5+(vec2(x,y)+.5)/4.)/SIZE*S),0);o/=16.;}`
+PH.sensor={BASE,END,TINY};
 PH.ends=(L,k)=>{const a=Float32Array.from(L).sort(),n=a.length;if(!n||!(a[n-1]>0))return[0,1];const lo=a[Math.floor(n*.012)],hi=a[Math.floor(n*.975)];return[k*clamp(lo*.92,0,.06),1-k*(1-clamp(hi/.84,.70,1))]}
 const endsOf=(g,PX,a,o)=>{const W=60,H=75,t=PX.tmp(W,H,'rgba16f');g.pass(TINY.replace('SIZE',`vec2(${W},${H})`),{to:t,in:{t:a}});const d=g.read(t),L=[];for(let i=0;i<d.length;i+=4)L.push(PH.curve(o.curve,.2126*d[i]+.7152*d[i+1]+.0722*d[i+2]));return PH.ends(L,o.levels)}
 /* How bright he is: what a card gets that looks to the camera, and to both sides of it. A camera of today measures the face, not the room. */

@@ -104,7 +104,8 @@ void plainEye(vec3 P,vec3 eyeC,vec3 gaze,vec3 iris,float pupil,inout vec3 a,inou
 /* d: light taken up here, sp: light thrown back. T.xyz: place on the iris (0 on the white), T.w: how far below the upper lid, AL.w: how much of the window is mirrored; key > 0: this lamp is a piece of the window. */
 SI.shade.eyeLight=`
 void eyeLight(vec4 T,vec4 N,vec4 AL,vec3 dir,float nl,float key,out float d,out float sp){float q=length(T.xyz),s=max(0.,dir.y)/max(.25,nl);d=max(0.,(nl+.30)/1.69);
+ if(q<.001)d=mix(d,max(0.,(nl+.65)/2.15),.75);/* the white is milk glass: what falls on one side of it comes out on the other too */
  if(q>.001){float ql=dot(T.xyz,dir),gl=(nl-ql*.667)/sqrt(1.-min(.8,q*q*.444)),c=-ql;d=mix(d,max(0.,(gl+.30)/1.69)*(.86+2.1*pow(max(0.,c),1.4)-.62*max(0.,-c)),smoothstep(0.,.10,q));}
  // the lid stands before the ball like a roof, and the lashes before that like a hedge
- float lid=smoothstep(-.03,.065,T.w-.13*s),lash=1.-.56*(1.-smoothstep(.0,.08+.44*s,T.w))*step(.001,s);d*=mix(.08,1.,lid)*lash*mix(.34,1.,smoothstep(-.02,.30,T.w));sp=key>0.?AL.w*.82*mix(.12,1.,lid):0.;}`
+ float lid=smoothstep(-.03,.065,T.w-.13*s),lash=1.-.46*(1.-smoothstep(.0,.08+.44*s,T.w))*step(.001,s);float w=1.-smoothstep(0.,.02,q);/* on the white less: the lids throw their own shade (scene.js), and never black, because it throws much of what it gets about in there */d*=mix(mix(.26,.52,w),1.,lid)*mix(lash,1.,.35*w)*mix(mix(.52,.74,w),1.,smoothstep(-.02,.30,T.w));sp=key>0.?AL.w*.82*mix(.12,1.,lid):0.;}`
 }

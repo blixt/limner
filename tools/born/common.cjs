@@ -1,0 +1,11 @@
+/* What is usual among the words for the parts of a face, by age and sex, into engine/figure.bin ("born.common").
+
+   engine/likeness.js says who somebody is in words for the library's older, modelled head, and among those words are some that everybody has: they brought THAT head to the measures of real people (its eyes stood too close, its mouth was too narrow).
+   The measured head has those measures by itself. So it hears of each word only what somebody says more or less of it than people usually do: here is what they usually do. Half of the people asked are European, a third Asian, a fifth African, about as in the hundred scans. */
+const DIR=__dirname+'/../..',fs=require('fs'),SI=require('../still.cjs').engine(),L=require('../../lib/index.cjs'),PLACES=[['Uppsala',30],['Kyoto',18],['Accra',12]],AGES=[1,2,3,4,6,8,10,12,14,16,18,21,25,35,50,65,80]
+const f=DIR+'/engine/figure.bin',b=fs.readFileSync(f),n=b.readUInt32LE(0),H=JSON.parse(b.subarray(4,4+n));delete H.born.common;SI.born.kit().common=null
+const sums={};for(const sex of['M','F'])for(const[i,age]of AGES.entries()){const m={};let all=0;for(const[place,count]of PLACES)for(let seed=0;seed<count;seed++){const s=L.plan({place,year:2010,sex,age,seed:900+seed,medium:'camera'}).spec,o=SI.born.signed(SI.born.unyear(s.body.shapes,age,+(sex==='F')));for(const k in o)if(!SI.born.mood(k))m[k]=(m[k]||0)+o[k];all++}
+ for(const k in m)((sums[k]??={M:AGES.map(()=>0),F:AGES.map(()=>0)})[sex])[i]=+(m[k]/all).toFixed(3)}
+const words={};for(const k of Object.keys(sums).sort())if(!/^([lr]-|chin-cleft|ear-lobe-joined)/.test(k)/* what one side has, and what some have and most have not, is nobody's usual */&&Math.max(...sums[k].M.map(Math.abs),...sums[k].F.map(Math.abs))>=.03)words[k]=[sums[k].M,sums[k].F]
+H.born.common={ages:AGES,words};let h=Buffer.from(JSON.stringify(H));h=Buffer.concat([h,Buffer.alloc((4-(h.length+4)%4)%4,32)]);const l=Buffer.alloc(4);l.writeUInt32LE(h.length);fs.writeFileSync(f,Buffer.concat([l,h,b.subarray(4+n)]));console.log(Object.keys(words).length,'words',JSON.stringify(words).length,'bytes')
+if(process.argv[2])for(const k in words)console.log(k.padEnd(34),'M25',words[k][0][12],'F25',words[k][1][12],'M6',words[k][0][4],'M65',words[k][0][15])

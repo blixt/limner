@@ -290,6 +290,6 @@ SI.courtKit={curve,whisk,blossom,leaf,near,mail,fur,clamp,mix,smooth,random,PI,h
 /* In 'shroud' light nobody is shown in strict profile, whatever the tradition: the line from brow to chin is the most telling line of a face. The head turns to three quarters, as these painters also knew it, or stays as the spec has it. */
 const kept=(s,view)=>{const l=SI.lightOf(s);return l.hide&&!l.veil?.plain?view==='profile'?[.52,.66]:view==='given'?[0,.70]:view:view};SI.courtView=kept
 /* Each of these traditions has its own view of a head and its own room round it; the sitter is turned before the clothes are cut. */
-SI.courtSit||={};SI.courtSpec=spec=>{const f=SI.courtSit[spec.medium?.id];if(!f)return spec;const v=f(spec),t=turned(v.canon&&spec.medium.canon===1/* the head of the school in place of the sitter's own, only when that is asked for */?SI.canon.sit(spec,v.canon):spec,v.view,v.pose);return{...t,frame:{...v.frame,...spec.frame,...(v.band?{band:v.band}:{})}}}
+SI.courtSit||={};SI.courtSpec=spec=>{const f=SI.courtSit[spec.medium?.id];if(!f||spec.stance/* whoever moves freely (stance.js) is seen from where the camera stands */)return spec;const v=f(spec),t=turned(v.canon&&spec.medium.canon===1/* the head of the school in place of the sitter's own, only when that is asked for */?SI.canon.sit(spec,v.canon):spec,v.view,v.pose);return{...t,frame:{...v.frame,...spec.frame,...(v.band?{band:v.band}:{})}}}
 if(!SI.courtBuild){SI.courtBuild=SI.build;SI.build=(spec,o,...more)=>SI.courtBuild(SI.courtSpec(spec),o,...more)}
 }

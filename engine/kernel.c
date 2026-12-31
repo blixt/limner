@@ -214,7 +214,7 @@ EXPORT("tint") void tint(int N,const float*restrict M0,const double*restrict W,c
   if(wind>.02){const double face=ramp(5.7,6.0,y)*(1-.6*ramp(7.60,7.88,y+.02*W[e])*(hat?1.5:.3));BY(.90,.80,.72,wind*lim(face,0,1)*.7);if(neck>0)BY(.94,.76,.68,wind*neck*.45);}if(hat)BY(1.08,1.12,1.16,ramp(7.62,7.90,y+.02*W[e])*wind*.7);
   if(girl)BY(1.02,1.03,1.04,neck*.5);else BY(.97,.93,.90,neck*.4);
   if(bs>0&&beard>0){const double w=beard*bs;BY(.52,.585,.64,w*(1.05+.30*n2)*dark);}
-  if(lip>0){const double k=blood*(.62+.55*n1+.25*n2);BY(lerp(.80,.92,low),lerp(.55,.63,low),lerp(.55,.62,low),lip*k*.9);if(paint){const double a=lip*pa;for(int i=0;i<3;i++)C[i]=lerp(C[i],q[14+i],a);}}
+  if(lip>0){const double t=ax/.265,k=blood*(.62+.55*n1+.25*n2)*lerp(1-.52*(t<1?t:1),t<.5?1:t<1?1-1.2*(t-.5):.4,low)/* the red pales towards the corners: the upper lip from the middle on, the lower one from half way (measured on a hundred people) */;BY(lerp(.79,.92,low),lerp(.55,.60,low),lerp(.63,.70,low),lip*k*.9)/* against the cheek 8 darker and 15 redder below, 11 and 11 above (CIELAB, measured on people) */;if(paint){const double a=lip*pa;for(int i=0;i<3;i++)C[i]=lerp(C[i],q[14+i],a);}}
   if(seam||in){const double end=ramp(.235,.165,ax);BY(.42,.26,.24,seam*lerp(.16,.80,end)*(1-.9*ajar));if(ajar)BY(.80,.46,.42,in*ajar);BY(lerp(.62,.30,end),lerp(.44,.12,end),lerp(.42,.10,end),in*(1-ajar));}if(hole)BY(.20,.085,.07,hole*formed);if(fo<0)BY(.90,.82,.80,lim(-fo/.016,0,1)*.6);
   float*o=c+at[e]*3;o[0]=(float)C[0];o[1]=(float)C[1];o[2]=(float)C[2];}});}
 

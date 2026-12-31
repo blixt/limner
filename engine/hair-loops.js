@@ -27,7 +27,7 @@ L.tuck=(H,P,K,n)=>{return !!small.at(4e6+P.length*4,D=>{const p=D.put(P);D.x.h_t
 L.scalp=(rest,col,n,region,want,k,dark)=>!!small.at(3e6+n*24,D=>{const f=D.lay(region),c=D.put(col);D.x.h_scalp(D.put(rest),c,n,f,D.doubles(want),k,dark);if(col.buffer!==D.Q.buffer)col.set(D.view(Float32Array,c,n*3));return true})
 /* A map of distances (Solid), and what was read of it given back to who watches (steps.js). */
 const ground=(D,B)=>{const seen=B.seen?D.put(B.seen):0;return{at:D.doubles([...B.o,B.s,...B.d,D.put(B.F),seen,B.seen?B.seen.length-1:0]),back:()=>{if(seen)B.seen.set(D.view(Uint8Array,seen,B.seen.length))}}}
-const skull=(D,HD)=>D.doubles([...HD.c,...HD.R,...HD.U,...HD.F,HD.S,...HD.maps.map(m=>D.put(m))]),odd=B=>Object.hasOwn(B,'at')||Object.hasOwn(B,'out')
+const skull=(D,HD)=>D.doubles([...HD.c,...HD.R,...HD.U,...HD.F,HD.S,...HD.maps.map(m=>D.put(m)),HD.brow]),odd=B=>Object.hasOwn(B,'at')||Object.hasOwn(B,'out')
 /* The edge of a woman's hair (rim: what edgeOf knows of it): for every place, and as a tint of the skin. The maps of a head with and without its ears. */
 const rimmed=(D,rim)=>[D.put(rim.a),D.put(rim.y),rim.a.length,D.put(rim.n.table),rim.wob],known=rim=>rim.n.table?.length===65536
 L.line=(R,out,rim)=>known(rim)&&!!small.at(4e5+R.length*6,D=>{const o=D.put(out);D.x.w_line(D.put(R),out.length,o,...rimmed(D,rim));if(out.buffer!==D.Q.buffer)out.set(D.view(Float32Array,o,out.length));return true})

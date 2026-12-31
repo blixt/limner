@@ -300,6 +300,9 @@ A maker has nothing to do for this, as long as what must last from call to call 
 - In the editor `worker.js` decides: `show` with `hand: true` may answer with a carried sight; a short rest puts the exact one in its place; `{do: 'drop'}` leaves the build in work.
 - A maker need not know about it. What it must keep to is the rule above: say honestly what is read.
 
+- **A slider in the hand** (`glide.js`): between two places of one slider he lies on the straight line between two sitters, so he is really made for a few places only, a little ahead of the hand, and what lies between is mixed in 3 ms. `SI.glide(b, spec, ready)`; null where the two differ in more than numbers.
+- **The live view through the camera** (`live-camera.js`): the same lens, lamps, skin and hair as a photograph. One exposure for each picture on the screen, and every place on him remembers what the last ones knew; when he sits still it goes on until it is a photograph.
+
 ## How he sits (`pose.js`)
 Everybody is built, dressed and combed with hanging arms, like a tailor's figure. Only then does the finished sitter take his pose, clothes and all: `SI.posed(b, spec)` moves the points of trunk, arms, cloth and hair, and `SI.sitter`, `SI.draw`, the live view and the editor call it themselves. The posed sitter remembers how he stood (`flat`), and another shape of sheet starts from there: a wide picture (its arms and seat are its own) is the same alone and after a sheet, `SI.sitter(spec, {wide, built})`. So a maker never has to think of a bent arm, and moving an elbow builds nothing again.
 
@@ -316,6 +319,14 @@ Everybody is built, dressed and combed with hanging arms, like a tailor's figure
 - Hands in the pockets are not seen, so they are no measure: the picture goes a little below the elbows, or to where his clothes end. With hands the picture may go past the end of a jacket. What is seen there of the shift gets the cloth of the outer garment (`below`): skirt or trousers.
 - A new thing to hold: a maker in `SI.hand.things`, a way to lie in `GRIP`, a line in `DO` (and in `SEATED`), the word in `HANDS` and in `doing` (lib/stand.cjs) and in the editor's list (editor/app/model.js). No gesture that insults anybody anywhere. That is for the small things of a sitter by chance; staffs, weapons, shields, fans and whatever belongs to a dress are pieces of the wardrobe (`held_*`, `docs/held.md`): there a crozier, an ankh or the cross on an orb may stand where the record shows it, with no holy figure on it and nothing that can be read.
 - `b.ctx.fig.joints` of a posed sitter are where the shoulders and elbows really are; `ends` are the wrists.
+
+## In any pose, from head to foot (`stance.js`, `stance-cloth.js`, `skirts.js`, `wear-shoes.js`)
+`spec.stance` puts him in the picture whole, in a pose that is said in bones: where each upper arm and thigh points, how far elbow and knee bend, how trunk, neck and head lean, whether he sits, lies or stands on the ground. The full list of words is at the top of `stance.js`. Nothing in the engine knows a list of poses, and every technique draws whoever is put before it: a run of stances is a film.
+
+- He is built, dressed and combed standing, as always. `SI.stance(b, pose)` carries him into the pose and leaves `b` as it was, so the next picture of a movement costs no new build. The skin goes by its bones; cloth is no skin: one coarse cloth for each piece falls, folds and keeps its measures (`SI.stanceCloth`), and the fine meshes follow it with all their seams. What is worn hard (a hat, a buckle) goes along in one piece.
+- What a picture to the waist never showed is made for a whole figure: coats and dresses go on to their real length (`SI.skirts.grow`, `length_cm` from the nape), trousers or a skirt of the year, and shoes (`feet_shoes`).
+- `SI.near` finds what lies next to a place in a cloud of points, for whatever goes along with something beside it.
+- A maker of clothes need not know about poses. He says how stiff a piece is and what is worn under it; the rest follows. A technique must not count on arms that hang, on an upright head or on a face that looks to the front.
 
 ## One skin over one skeleton (`skeleton.js`, `bare.js`, `figure-body.js`, `figure-arms.js`, `hand.js`)
 
@@ -548,6 +559,8 @@ Every colour that can be seen has a control of its own. Nothing is built again f
   shown is the colour that is there, each control moves its own colour and nothing else, nothing visible is left without a control, and all names are plain and different.
 
 ## Eyes (`shade-eye.js`, `eyes.js`, brows in `face.js`)
+The lids are the skin of the measured head itself (`born.js`, `docs/GROWTH.md`): the net runs over the line of the lashes, across the edge of the lid and into the sack behind it. `eyes.js` opens them to the height that is asked for and leaves them alone beside the two corners. The white passes light on inside itself, so it is never black in a corner.
+
 Everything in `spec.eyes` and `spec.brows` is optional; what is missing follows from the colour, age, light and seed. Any word of `spec.eyes` may be given for one eye alone in `eyes.r` (the sitter's right) or `eyes.l`: `eyes:{iris:'#65442b', r:{iris:'#6f818e'}}`.
 Colours, for the editor:
 
