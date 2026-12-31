@@ -1,0 +1,9 @@
+/* A vest is made from a jacket whose sleeves are cut off again; what those sleeves had pressed to the arm in 0.8.0 stayed there: a T-shirt lay under the skin, a hooded shirt was in shreds. Beside a vest the sleeves are as they are without one. Without a browser. */
+const test=require('node:test'),assert=require('node:assert/strict'),{base}=require('../tools/specs-basic.cjs'),SI=require('../tools/still.cjs').engine()
+const sit=(wear,female)=>{const of=wear.filter(o=>!VEST[o.id]).at(-1).id,b=SI.build(SI.faceless({...base({}),year:2020,age:35,female,body:{...base({}).body,stout:.6},wear,pose:{turn:0,yaw:0,pitch:0,roll:0},hair:null,frame:{cut:'half',head:.3}})),m=b.meshes.filter(m=>m.of===of&&m.idx&&m.rest).sort((a,c)=>c.p.length-a.p.length)[0]
+ /* how much cloth there is on the arms, and how much of it lies in the flesh */const p=m.p,arm=v=>Math.abs(m.rest[v*3])>1.8&&m.rest[v*3+1]>3.9,S=b.ctx.bare,half=p.length/6|0;let cloth=0,in_=0,n=0;for(let t=0;t<m.idx.length;t+=3){const[a,c,e]=[m.idx[t],m.idx[t+1],m.idx[t+2]];if(arm(a)&&arm(c)&&arm(e))cloth+=SI.len(SI.cross([0,1,2].map(k=>p[c*3+k]-p[a*3+k]),[0,1,2].map(k=>p[e*3+k]-p[a*3+k])))/2}
+ for(let v=0;v<half;v++)if(arm(v)&&m.rest[v*3+1]>4.6){n++;if(S.at(p[v*3],p[v*3+1],p[v*3+2])<-.005)in_++}return{cloth,in_:in_/n}}
+const VEST={outer_puffer:{sleeveless:true},outer_safety_vest:{}}
+for(const id in VEST)for(const female of[0,1])for(const under of[[{id:'chest_tshirt',sleeve:'short'}],[{id:'chest_tshirt'},{id:'outer_hoodie'}],[{id:'chest_sweatshirt'}]])test(`${under.at(-1).id} under ${id}, ${female?'a woman':'a man'}`,()=>{
+ const a=sit(under,female),b=sit([...under,{id,...VEST[id]}],female)
+ assert(a.cloth>1,'it has sleeves');assert(b.cloth>a.cloth*.9,`${(b.cloth/a.cloth*100).toFixed(0)} % of the cloth of its sleeves is left`);assert(b.in_<a.in_+.03,`${(b.in_*100).toFixed(0)} % of its sleeves lie in the arm`)})
