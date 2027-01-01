@@ -20,6 +20,16 @@ for q in Q0:
 r_=[i for i in nb for _ in nb[i]];c_=[j for i in nb for j in nb[i]];w_=[1/len(nb[i]) for i in nb for _ in nb[i]];L=sp.csr_matrix((w_,(r_,c_)),shape=(n,n))
 sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 Hd=json.load(open(D+'helpers.json'))['helpers'];pos={int(v):i for i,v in enumerate(ix)}
+from places import normals as normals_,LM
+KIDS=json.load(open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'places.json')));KP=np.array([int(np.argmin(np.where((ix<BODY),np.linalg.norm(rest-a,axis=1),9))) for a in KIDS['at']]);KM=[LM[q] for q in KIDS['kids']['marks']] if 'kids' in KIDS else []
+def led(P,s,k):
+    """The warp knows fifty-five measures; between them it left cheeks too hollow and a chin too square for a child. So every age is led to the average face of that age (places.json, "kids": by so much along the normal at the places; marks up and forward), smoothly, and the eyes sit as low as a child's do."""
+    K_=KIDS['kids'];t=np.array(K_['MF'[s]][k])/10;m=np.array(K_['marks'+'MF'[s]][k])/10;N=normals_(P);A=[P[KP]];D=[t[:,None]*N[KP]];w=[np.full(len(KP),2.)]
+    d=np.c_[np.zeros(len(KM)),m[:,0],np.clip(m[:,1],-3.5,3.5)];q=K_['marks'];d[q.index('n'),2]=0;d[q.index('gn'),2]=0;A.append(P[KM]);D.append(d);w.append(np.full(len(KM),.5));e=(d[q.index('en')]+d[q.index('ex')])/2;lid=[LM['ps'],LM['pi'],LM['orb']];A.append(P[lid]);D.append(np.array([e,e,e*[1,.8,.5]]));w.append(np.full(3,.5))
+    far=[LM[q] for q in('t','sa','sba','pra','pa','op','v','eu','nv','th','th2')];A.append(P[far]);D.append(np.zeros((len(far),3)));w.append(np.full(len(far),1.))
+    A,D,w=np.vstack(A),np.vstack(D),np.concatenate(w);A=np.vstack([A,A*[-1,1,1]]);D=np.vstack([D,D]);D[len(D)//2:,0]*=-1;w=np.r_[w,w];A=A+np.random.default_rng(1).normal(0,.01,A.shape)
+    R_=-np.linalg.norm(A[:,None]-A[None],axis=2);O_=np.c_[np.ones(len(A)),A];c=np.linalg.solve(np.block([[R_+np.diag(w),O_],[O_.T,np.zeros((4,4))]]),np.vstack([D,np.zeros((4,3))]));X=-np.linalg.norm(P[:,None]-A[None],axis=2)@c[:len(A)]+np.c_[np.ones(len(P)),P]@c[len(A):]
+    return P+X*(sm(P[LM['gn'],1]-22,P[LM['gn'],1]-4,P[:,1])*sm(P[LM['t'],2]-25,P[LM['t'],2]+5,P[:,2])*np.where(ix<BODY,1,0))[:,None]
 rings=[[inv[v] for v in R[k] if v in inv] for k in range(len(R))]
 left=set(i for r in rings[4:] for i in r)
 mirr={}
@@ -40,6 +50,7 @@ for s in(0,1):
             ch,st=P[2677],P[523];q=np.hypot(X/(ch[0]*1.02),(P[:,1]-st[1])/(12*f));m2=np.where(ix<BODY,SOFT[k]*sm(1.0,1.35,q)*sm(ch[0]*.55,ch[0]*.95,X)*sm(P[343,1]+2,P[343,1]-6,P[:,1])*(P[:,2]>P[4291,2]-6)*sm(P[1796,1]-14,P[1796,1]-4,P[:,1]),0)[:,None];m=np.maximum(m,m2)
             for _ in range(22):P=P*(1-m*.6)+(L@P)*(m*.6)
         P=(P+P[mi]*[-1,1,1])/2
+        if KM:P=led(P,s,k);P=(P+P[mi]*[-1,1,1])/2
         # all in one seat: the ear where it was, eye and ear level as they were
         def lev(Q):o=Q[3913]-Q[4291];return np.arctan2(o[1],o[2])
         an=lev(V0)-lev(P);y,z_=P[:,1]-P[4291,1],P[:,2]-P[4291,2];P[:,1]=V0[4291,1]+y*np.cos(an)+z_*np.sin(an);P[:,2]=V0[4291,2]-y*np.sin(an)+z_*np.cos(an)
@@ -56,8 +67,9 @@ for s in(0,1):
             for i in ids+jo:P[i]=c+(V0[i]-c0)*z
             if sg>0 and s==0:print(AG[k],'eye r',round(r0*z,1),'centre',c.round(1),'adult',c0.round(1),'lids moved',np.abs(need).max().round(1),'gap',gap.mean().round(2))
         H[s][k]=canthus(P)
-F_=(H/100-rest).reshape(22,-1);np.savez('grow/final.npz',H=H,F=F_,ages=AG)
-mu=F_[[10,21]].mean(0);X=F_-mu;U,S_,Vt=np.linalg.svd(X,full_matrices=False);print('singular',S_.round(2)[:12])
+if KM:H=np.concatenate([H,np.array([canthus(v) for v in VA])[:,None]],1);AG=[*AG,25] # at eighteen a chin has still a little to grow
+F_=(H/100-rest).reshape(2*len(AG),-1);np.savez('grow/final.npz',H=H,F=F_,ages=AG);last=[len(AG)-1,2*len(AG)-1]
+mu=F_[last].mean(0);X=F_-mu;U,S_,Vt=np.linalg.svd(X,full_matrices=False);print('singular',S_.round(2)[:12])
 K=int(sys.argv[1]) if len(sys.argv)>1 else 8
-for K in(6,8,10,12):
-    B=Vt[:K];sc=np.abs(B).max(1)/127;Bq=np.round(B/sc[:,None]);W=X@np.linalg.pinv(Bq*sc[:,None]);e=np.linalg.norm((X-W@(Bq*sc[:,None])).reshape(22,-1,3),axis=2)*100;print(K,'error mm mean',e.mean().round(3),'99%',np.percentile(e,99).round(2),'max',e.max().round(2))
+for K in(8,12,16):
+    B=Vt[:K];sc=np.abs(B).max(1)/127;Bq=np.round(B/sc[:,None]);W=X@np.linalg.pinv(Bq*sc[:,None]);e=np.linalg.norm((X-W@(Bq*sc[:,None])).reshape(2*len(AG),-1,3),axis=2)*100;print(K,'error mm mean',e.mean().round(3),'99%',np.percentile(e,99).round(2),'max',e.max().round(2))

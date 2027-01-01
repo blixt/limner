@@ -17,7 +17,7 @@ const STYLES=Object.keys(HOME),TONE=new Set(['chalks','charcoal','crayon','penci
 const HER={seed:7,female:1,age:29,skin:{col:'#d4a589'},eyes:{iris:'#4a3020'},hair:{style:'w-1950',length:.35,col:'#1d1613'},wear:[{id:'chest_tunic',cloth:{name:'linen',col:'#8d9aa6'}}]},HIM={seed:9,female:0,age:41,skin:{col:'#cfa083'},eyes:{iris:'#4a3020'},hair:{style:'side1950',col:'#2a1d16'},beard:{style:'full',col:'#2a1d16'},wear:[{id:'chest_tunic',cloth:{name:'linen',col:'#8d9aa6'}}]}
 /* of: who; was, is: what is laid over him before and after. thing: something is added. small: finer than a coarse hand can tell. near: the head fills the sheet, for what is as small as an iris */
 const TRAITS=[
- {id:'ends',name:'Dyed ends',of:HER,is:{hair:{tips:{col:'#c0369b',cm:9}}}},
+ {id:'ends',name:'Dyed ends',of:{...HER,hair:{style:'now-long',length_cm:38,col:'#1d1613'}}/* hanging free: on a bob that is rolled under, the ends lie inside */,is:{hair:{tips:{col:'#c0369b',cm:12}}}},
  {id:'roots',name:'Dark roots under fair hair',of:HER,was:{hair:{col:'#dcb878'}},is:{hair:{roots:{col:'#3a2718',cm:5}}}},
  {id:'streaks',name:'Fair streaks in front',of:HER,was:{hair:{col:'#4a2f1f'}},is:{hair:{streaks:{col:'#e8cb8c',amount:.6,width:.9,where:'front'}}}},
  {id:'temples',name:'Grey at the temples',of:HIM,was:{beard:null},is:{hair:{grey:.75,greyAt:1}}},

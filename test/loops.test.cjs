@@ -6,5 +6,6 @@ test('loops of the makers',async t=>{const calls={},off=[];for(const[name,f]of O
  assert.ok(SI.quick(1),'WebAssembly is there');for(const name of Object.keys(calls))assert.equal(typeof SI.quick(1).x['l_'+name],'function',name+': node tools/build-kernel.cjs')
  for(const n of['Uppsala 1610 F45','Uppsala 1720 M28','Uppsala 1885 M31','Uppsala 1948 F33','Uppsala 1938 M60','London 1590 F44','Hanoi 1900 F11']){const s=pool.find(s=>s.name.startsWith(n));await t.test(s.name,()=>{off.length=0;SI.build(SI.faceless(s));assert.deepEqual(off.slice(0,6),[])})}
  await t.test('a stout man in a coat',()=>{off.length=0;const s=pool.find(s=>s.name.startsWith('Uppsala 1885 M31'));SI.build(SI.faceless({...s,body:{...s.body,weight:.95}}));assert.deepEqual(off.slice(0,6),[])})
+ await t.test('a knitted jacket over a shirt',()=>{off.length=0;const s=pool.find(s=>s.name.startsWith('Uppsala 1948 F33'));SI.build(SI.faceless({...s,wear:[{id:'chest_shirt'},{id:'outer_cardigan',neck:'V'}]}));assert.deepEqual(off.slice(0,6),[])})
  for(const[k,n]of Object.entries(calls))assert.ok(n,k+' was never called')})
 test('a loop without room for it runs in JavaScript',()=>{const Q=SI.quick(1),get=Q.get,a=Float32Array.from([1,2,3]),b=Float32Array.of(1,1,1),f=SI.sew.blend;Q.get=()=>{throw Error('no room')};try{f(a,b,2,1)}finally{Q.get=get}assert.deepEqual([...a],[3,5,7])})

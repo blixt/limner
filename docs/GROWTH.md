@@ -27,6 +27,8 @@ What is chance keeps out of this: of the directions in which the sexes and peopl
 
 A child is made as the grown person it will be, and that head is taken back to its age: the mean head of girls and of boys at 1, 2, 3, 4, 6, 8, 10, 12, 14, 16 and 18 years. Each is a smooth warp of the grown mean head that brings 55 measures (widths, heights, depths, eyes, nose, mouth, ears) to their published values (`tools/born/growth.json`). What is somebody's own shrinks with the face.
 
+Measures between points say nothing about what lies between them: cheeks came out 3 to 6 mm too hollow and the corners of the chin too far forward, which made girls of ten look like women. So every age is then led to the average face of its age and sex (Matthews and others 2021) at 192 places (`kids` in `tools/born/places.json`, made by `tools/born/places.py`). What is left between ours and theirs is half a millimetre on average, at 3, 8, 14, 18 and 25 years. The head of somebody under twenty-five goes the last steps of that way: at eighteen a face is not quite grown.
+
 Sources:
 
 - 3D Facial Norms (Weinberg et al. 2016, FaceBase summary table): https://www.facebase.org/resources/human/facial_norms/summary/ (Weinberg et al. 2016, Cleft Palate Craniofac J 53:e185); US, European descent, 6-30 children per age and sex: single values are noisy

@@ -238,7 +238,7 @@ const FRONT=bump([0,.66,.75],.42),CROWN=bump([0,.93,-.36],.52),BACK=bump([0,.15,
 const SPOT={nape:[0,-.45,-.89],low:[0,-.22,-.97],mid:[0,.08,-1],high:[0,.50,-.86],top:[0,.86,-.50],crown:[0,.98,-.18]}
 /* Everything a style needs: the hairline, the sizes and the common wishes. Older women have a higher, thinner front. */
 function start(ctx,h,o={}){const HD=headOf(ctx),old=smooth(50,85,ctx.age),kid=smooth(12,3,ctx.age);ctx.womanTris=null;const man=!ctx.female&&ctx.age>=15?SI.mane.settled(ctx,h):null/* a man's hairline is squarer, and goes back with the years */,line=man?{high:(man.high||0)+.10*clamp(man.bald-1),temples:.20+(man.temples||0)*.8+.35*clamp(man.bald),nape:o.nape||0,wobble:1}:{high:(h.high??o.high??0)+.10*old-.16*kid,temples:(h.temples??o.temples??0)+.25*old,nape:o.nape||0,wobble:1};line.own=h;ctx.womanLine=hairline(ctx,line);if(o.tint!==false&&h.style!=='w-hidden')tintEdge(ctx,h,line)
- return{HD,S:HD.S,old,thick:mix(.55,1.45,h.thick??mix(.50,.34,old)),mess:h.mess??o.mess??.25}}
+ return{HD,S:HD.S,old,edge:edgeOf(ctx,line),thick:mix(.55,1.45,h.thick??mix(.50,.34,old)),mess:h.mess??o.mess??.25}}
 const partOf=(ctx,h,d=0,o)=>{const p=h.part??d;return p===false||p==='none'?null:parting(ctx,p==='left'?.8:p==='right'?-.8:+p||0,{width:.0065*(1+1.5*smooth(50,85,ctx.age))/* the parting widens with the years */,...o})}
 // Hair that hangs always falls to two sides; without a parting the middle of the brow would stay bare. When none is asked for it gets the usual one of the style.
 const partIn=(ctx,h,d)=>partOf(ctx,h,d)||partOf(ctx,{...h,part:d},d)
@@ -398,6 +398,8 @@ const BOB=(d)=>(ctx,h)=>{h={...d,...h};const w=start(ctx,h),S=w.S,part=partIn(ct
 function trim(ctx,h,w){const HD=w.HD,S=w.S,m=[];if(h.ribbon){const top=h.bowAt==='top',s=(h.part||.7)>0?-1:1,az=top?0:s*.95,el=top?1.25:.98,lift=(h.bowLift??.17)*S;m.push(...bow(ctx,HD.on(az,el,lift,true),top?HD.dir(0,.35,1):HD.dir(s*.55,.55,.75),top?HD.dir(0,1,-.2):HD.dir(-s*.3,1,0),(h.bowSize??.75)*S,h.ribbon,{tails:top?.0:.35,droop:.10,band:.30,fabric:h.ribbonCloth||'silk'}))}
  if(h.slide){const s=(h.part||.7)>0?-1:1,pts=[];for(let i=0;i<=8;i++)pts.push(HD.on(s*mix(.62,.98,i/8),mix(.80,.66,i/8),.125*S,true));const t=SI.tube(pts,.020*S,{sides:8,mat:ctx.fabric('metal',{col:h.slide,id:31})});m.push(t)}if(h.band)m.push(...headband(ctx,w,h.band,{el:.92,back:-.35,wide:.10,lift:.145}));return m}
 STYLES['w-bob']=BOB({})
+STYLES.grown=(ctx,h)=>SI.grown.loose(ctx,h)
+STYLES['grown-short']=(ctx,h)=>SI.grown.short(ctx,h)
 STYLES['w-girl-bob']=BOB({fringe:true,length:.06,part:0,volume:.35,mess:.2})
 STYLES['w-1920']=BOB({wave:.7,shingle:true,length:.02,part:.75,volume:.4})
 /* small sausage curls laid along the lower edge of the hair from ear to ear round the neck */
@@ -474,7 +476,7 @@ function fringeAt(ctx,h){const kept=[ctx.womanLine,ctx.womanTris],w=start(ctx,h,
  const zone=$('weight.fringeAt',{wide},(p,q)=>smooth(-.03,.03,q)*smooth(.47,.40,q)*smooth(wide+.05,wide-.03,Math.abs(p[0]))*(p[2]>.55&&p[1]>7.2?1:0)),set=comb(ctx,h,{name:'fringe-at',count:Math.round(mix(6000,10500,clamp(h.fringe_wide??.7))*mix(1,.8,pts)*mix(.7,1.25,h.thick??.5)),face:true,K:14,kids:3,wander:mix(.05,.20,pts),clump:mix(.05,.52,pts),clumps:Math.round(mix(180,105,pts)),life:mix(.06,.30,pts),gather2:mix(0,.22,pts),pinch:mix(0,.45,pts),rise:.09,taper:mix(.35,.75,pts),ragged:mix(.01,.06,pts),width:.0024,wave:wav*.13,waveSize:mix(.55,.26,wav),curl:smooth(.45,1,wav)*.055,curlSize:.20,frizz:.25*wav,weight:zone,
   setup:$('setup.fringeAt',{n,pts,up,slant,S},q=>{q.side=undefined;q.off=(n(q.x*11+3,1.7)-.5)*mix(.25,1.5,pts);q.fl=(up+slant*clamp(q.x/.5,-1.2,1.2)*.5)/S+mix(.012,.05,pts)*(q.r-.5)+mix(.02,.20,pts)*(n(q.x*15+9,3.1)-.5)}),floor:$('hair.fringeAt floor',{},q=>q.fl),len:$('hair.fringeAt len',{S},q=>(1.25+q.edge)*S),field:$('field.fringeAt',{},(x,y,z,q,V)=>{V[0]=x*.18+q.off*.35;V[1]=-1;V[2]=y>.3?.6*y:0}),height:$('height.fringeAt',{},(x,y,z)=>(.036+.055*smooth(.45,.85,y))*smooth(-.1,.5,y+.25))});
  ctx.womanLine=kept[0];ctx.womanTris=kept[1];return set}
-SI.women={fringeAt,headOf,hairline,comb,under,ropes,plait,parting,toKnot,frames,coil,bun,roll,ringlet,curls,bow,fringe,choose,styles:STYLES}
+SI.women={start,rootsOf,fringeAt,headOf,hairline,comb,under,ropes,plait,parting,toKnot,frames,coil,bun,roll,ringlet,curls,bow,fringe,choose,styles:STYLES}
 /* hair.js empties the list of styles when it loads, and by name it loads after this file: so hand the styles in now and again before every sitter. */
 const register=()=>{SI.hairstyles=Object.assign(SI.hairstyles||{},STYLES)};register()
 if(SI.build){const build=SI.build;SI.build=(...all)=>{register();return build(...all)}}

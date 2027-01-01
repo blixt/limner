@@ -41,11 +41,13 @@ const build=async spec=>{spec=SI.faceless(spec);await fetchFor(spec);if(dropped)
 const carried=(spec,fine)=>SI.carry&&last?.b.first?SI.build(SI.faceless(spec),{last:last.b,carry:true,fine}):null
 /* After a picture, while nobody waits: everything of the new sitter goes to the graphics card and into the net, so that the first sight of the next slider comes at once. */
 /* A slider in the hand: between a few places for which he was really carried along everything is the mean of two (engine/glide.js), in the time of one picture. */
-const place=to=>s=>{const c=carried(s);if(!c)return null;const at=SI.reframe(c,near(s,c,to.wide),{wide:to.wide});return SI.posed?SI.stand(at,s,{wide:to.wide}):at}
+const place=to=>s=>{const c=carried(s);return c?taking(c,s,to.wide):null}
+/* He takes his pose before the camera: that of a portrait, or any other from head to foot (engine/stance.js). */
+const taking=(b,spec,wide)=>{if(spec.stance)return SI.sitting(spec,{built:b,wide});const at=SI.reframe(b,near(spec,b,wide),{wide});return SI.posed?SI.stand(at,spec,{wide}):at}
 const glided=(spec,to)=>{if(!SI.glide||!live||!last?.b.first)return null;const g=SI.glide(last.b,spec,place(to));if(!g)return null;now={...g,spec};shown=to;hold(to,spec);return now}
 const hold=(to,spec)=>live.show(now,{light:lamp(spec),w:to.w,h:to.h,...(to.ground!==undefined?{ground:to.ground}:{})})
 const warm=()=>{clearTimeout(idle);if(!live||!shown||!SI.carry||!last?.b.first||last.warm)return;const l=last;idle=setTimeout(()=>{if(l!==last)return;l.warm=true;SI.carry.ready(l.b);if(!thrift&&SI.glide)SI.glide.ready(l.b,place(shown));put(l.b,l.b.spec,shown)},thrift?1500:120)}
-const put=(b,spec,to)=>{const at=SI.reframe(b,near(spec,b,to.wide),{wide:to.wide});now={...(SI.posed?SI.stand(at,spec,{wide:to.wide}):at),spec};shown=to;if(live)hold(to,spec);return now}
+const put=(b,spec,to)=>{now={...taking(b,spec,to.wide),spec};shown=to;if(live)hold(to,spec);return now}
 /* How near one stands is settled by the technique while the sitter is built (an oval, a stone slab and a page need more room). SI.draw and SI.reframe do not know that of a ready sitter, so it is handed to them; the wide sheet has a distance of its own. */
 const near=(spec,b,wide)=>wide?spec:{...spec,frame:b.ctx.spec.frame}
 /* Where the head is on a sheet of w by h, as SI.draw says it for the finished picture. */

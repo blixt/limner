@@ -36,6 +36,7 @@ Everything in a request is optional. What you leave out is chosen by what was us
 | `weight`, `muscle`, `height`, `build` | `'thin'`, `'stout'` or `'84 kg'`; `'strong'`; `178`; `'broad shoulders'` ... |
 | `medium` | `'oil'`, `'ukiyoe'`, `'engraving'`, `'relief'`, `'pencil'`, `'tintype'`, `'polaroid'` ... |
 | `light`, `background`, `cut` | `'window'`, `'candle'`, `'shroud'` (the face stays in the dark) ...; `'plain'`, `'#6b2f2a'` ...; `'head'`, `'bust'`, `'half'` |
+| `stance` | whole, from head to foot, in any pose: `'stand'`, `'sit'`, `'walk'`, `'run'`, `'wave'`, or where every bone points (`engine/stance.js`). Early work: a shirt with trousers or a skirt holds together, wide and layered dress can still tear, and children have no shoes yet |
 | `seed` | any text: another person for the same words |
 
 Many pictures are quicker with one studio kept open:
@@ -44,6 +45,16 @@ Many pictures are quicker with one studio kept open:
 const studio = await limner.open({pages: 3})
 await Promise.all(requests.map(r => studio.draw(r, {shape: 'square', size: 512, type: 'webp'})))
 await studio.close()
+```
+
+A walk in twelve pictures, in any technique:
+
+```js
+const studio = await limner.open({keep: true})
+for (let i = 0; i < 12; i++) {
+  const {image} = await studio.draw({place: 'Berlin', year: 2024, medium: 'wash', seed: 'a',
+    stance: {move: 'walk', t: i / 12, turn: 40}, frame: {camera: {at: [0, 0.2], tall: 19}}})
+}
 ```
 
 ## Use it from the command line

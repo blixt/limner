@@ -116,6 +116,8 @@ float loosely(int i,vec3 o,vec3 dir){float s=spread_[i];if(s<=0.)return falls(i,
 float ggx(float a,float nh,float nl,float nv){float a2=a*a,d=nh*nh*(a2-1.)+1.;/* pi times D times the visible part, over 4 nl nv (Smith, joined) */float V=.5/max(1e-4,nl*sqrt(nv*nv*(1.-a2)+a2)+nv*sqrt(nl*nl*(1.-a2)+a2));return a2/(d*d)*V;}
 float fres(float f0,float c){float k=1.-c;k*=k*k*k*k;/* fifth power, near enough */return f0+(1.-f0)*k;}
 float bell_(float w,float x){return exp(-.5*x*x/(w*w))/(2.5066*w);}
+// What is left of the light n hairs deep. What was thrown about only a few times dies away soon, what went on for long comes from all round: deep in fair hair it is never dark.
+vec3 deep_(vec3 one,float n){return .68*pow(one,vec3(n))+.32*pow(one,vec3(n*.22));}
 /* the quick look was taken through the middle of the lens: a place is looked up where it was seen then */vec3 thrown(vec3 N,vec3 W){float z=W.z;vec3 w_=W-c0_;float f_=dot(w_,cF_);vec2 at_=vec2(dot(w_,cR_),-dot(w_,cU_))/f_*cK_.x+cK_.yz;vec2 p=(at_-.5-float(step_/2))/float(step_);ivec2 a=ivec2(floor(p)),t1=textureSize(tThrow,0);vec2 u=p-vec2(a);vec3 s=vec3(0);float w=1e-5;for(int i=0;i<4;i++){ivec2 t=a+ivec2(i&1,i>>1);if(t.x<0||t.y<0||t.x>=t1.x||t.y>=t1.y)continue;vec4 B=texelFetch(tThrow,t,0);if(B.w<.5)continue;vec4 n=texelFetch(tThrowN,t,0);float k=((i&1)==1?u.x:1.-u.x)*((i>>1)==1?u.y:1.-u.y)+.02;k*=pow(max(0.,dot(n.xyz,N)),3.)*exp(-abs(n.w-z)*6.)+1e-4;s+=B.rgb*k;w+=k;}return s/w;}
 void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec4 P=place(q);o0=o1=o2=vec4(0);vec3 N,v;vec4 AL,T;int k;float sitter=1.;
  if(P.w<.5){vec3 r=ray0+rayX*gl_FragCoord.x+rayY*gl_FragCoord.y;if(paint.w<.5){o0=vec4(seenBack>0.?texture(behind,behind_.xy+gl_FragCoord.xy/vec2(textureSize(tPos,0))*behind_.zw).rgb:vec3(0),0);o2.a=1e3;return;}
@@ -127,14 +129,14 @@ void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec4 P=place(q);o0=o1=o2=vec4(0);vec3
  float sv=dot(T.xyz,v),cv=sqrt(max(1e-4,1.-sv*sv)),own=T.w-.5;vec3 vp=v-T.xyz*sv,fn=vp/max(1e-4,length(vp));
  float gloss=mix(.30,1.,smoothstep(.02,.30,shine));float light_=dot(c,vec3(.3,.5,.2)),fair=smoothstep(.12,.42,light_);vec3 dull=max(mix(vec3(light_),c,mix(1.10,.88,fair)),vec3(.0010));/* light that has been from hair to hair is stronger in colour, not greyer; in fair hair white light gets through as well */vec3 pass_=min(mix(sc,vec3(dot(sc,vec3(.33))),mix(.12,.34,fair))*1.05+.02,vec3(.965));/* what one hair lets on */
  for(int i=0;i<lamps;i++){vec3 dir;float at=1.;if(D[i].w>.5){vec3 d=D[i].xyz-P.xyz;float d2=dot(d,d);at=1./(d2*C[i].w);dir=d/sqrt(d2);}else dir=D[i].xyz;vec3 lit=C[i].rgb*at;float nl=dot(N,dir);
-  if(k==3&&T.w>=1.){/* the ground under the hair: skin with the roots in it, seen where the hair is parted */vec3 o=P.xyz+N*.045;S+=lit*c*max(0.,mix(nl*.8+.2,nl*.6+.4,shine))*mix(.12+.88*falls(i,o),.60+.40*falls(i,o),shine);continue;}
+  if(k==3&&T.w>=1.){/* the ground under the hair: skin with the roots in it, seen where the hair is parted */vec3 o=P.xyz+N*.045;/* light comes down to it from hair to hair, in a fair head much, in a black one none */vec3 f=max(vec3(falls(i,o)),deep_(pass_,within(i,o)/.030));S+=lit*c*max(0.,mix(nl*.8+.2,nl*.6+.4,shine))*mix(.12+.88*f,.60+.40*f,shine);continue;}
   if(k==3){vec3 o=P.xyz+dir*off;float w=within(i,o),n=w/.030;float sl=dot(T.xyz,dir),cl=sqrt(max(1e-4,1.-sl*sl));vec3 lp=dir-T.xyz*sl;float cp=clamp(dot(lp,vp)/max(1e-4,cl*cv),-1.,1.),ch=sqrt(.5+.5*cp),cd=cos(.5*abs(asin(clamp(sl,-1.,1.))-asin(clamp(sv,-1.,1.)))),x=sl+sv;
     float b=.085+.05*own,vl=dot(v,dir);
     float R=bell_(b,x+.07+own*.10)*.25*ch*fres(.046,sqrt(clamp(.5+.5*vl,0.,1.)));
     float ia=1./(1.19/cd+.36*cd),h=ch*(1.+ia*(.6-.8*cp)),f1=1.-fres(.046,cd*sqrt(clamp(1.-h*h,0.,1.)));vec3 tt=pow(dull,vec3(.5*sqrt(max(0.,1.-h*h*ia*ia))/cd))*bell_(b*.5+.02,x-.035)*f1*f1*exp(-3.65*cp-3.98);
     float f2=1.-fres(.046,cd*.5);vec3 tr=pow(dull,vec3(.8/cd))*bell_(b*1.9,x-.14-own*.22)*f2*f2*(1.-f2)*exp(17.*cp-16.78)*(.5+fract(own*7.3+.5));
     /* what has been from hair to hair many times */float wrap=max(0.,(dot(fn,dir)+1.)*.25);vec3 ms=(dull*.25+.0022)*mix(wrap*2.,cl,.33);/* even black hair throws a little back from its skin */
-    float direct=exp(-n);vec3 on=pow(pass_,vec3(n));/* thin veils of light also come round */
+    float direct=exp(-n);vec3 on=deep_(pass_,n);/* thin veils of light also come round */
     S+=lit*3.14159*cl*((R*.80+tr*1.5)*gloss*direct*vec3(1.)+tt*mix(.25,1.,gloss)*mix(vec3(direct),on,.5))+lit*3.14159*ms*on;continue;}
   vec3 o=P.xyz+N*off*(1.+1.5*(1.-max(0.,nl)));
   if(k==1&&nl<-.10){float w=within(i,P.xyz);vec3 g=exp(-w/vec3(.034,.0135,.0075));E+=lit*g*smoothstep(.10,.5,-nl)*.8;}
@@ -151,7 +153,7 @@ void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec4 P=place(q);o0=o1=o2=vec4(0);vec3
  }
  if(folded>0.&&k>3&&k<9){/* the steep side of a fold sees less of the room */float g=min(1.,texture(foldH,gl_FragCoord.xy/vec2(textureSize(tPos,0))).g);E*=1.-.42*g;}
  if(thrown_>0.&&k!=20){vec3 t=thrown(N,P.xyz)*thrown_;if(k==3)S+=t*sc*.35;else E+=t;}
- if(k==2){/* the wet front: whatever shines, in its own shape */vec3 R=reflect(-v,N);float lid=smoothstep(-.02,.10,T.w-.10*max(0.,R.y)),lash=mix(.45,1.,smoothstep(.02,.16,T.w));S+=mirrored(P.xyz,R,mix(.012,.10,shine))*fres(.025,max(0.,dot(N,v)))*lid*lash*1.15;}
+ if(k==2){/* the wet front: whatever shines, in its own shape */vec3 R=reflect(-v,N);float lid=smoothstep(-.02,.10,T.w-.10*max(0.,R.y)),lash=mix(.45,1.,smoothstep(.02,.16,T.w));S+=mirrored(P.xyz,R,mix(.012,.10,shine))*fres(.025,max(0.,dot(N,v)))*lid*lash*1.7;}
  if(k==9){vec3 R=reflect(-v,N);S+=mirrored(P.xyz,R,a1)*c*.25;}
  if(k==11){vec3 R=reflect(-v,N);o0=vec4(E*alb*.15+S+mirrored(P.xyz,R,.004)*fres(.04,abs(dot(N,v)))*1.6,1.);o2.a=depth;return;}
  if(k==1){o1=vec4(E,1.);o2=vec4(alb,depth);o0=vec4(S,1.);}

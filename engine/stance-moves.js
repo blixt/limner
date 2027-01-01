@@ -2,6 +2,7 @@
 
      SI.moves.walk(t, {stride 1, swing 1, bounce})      two steps; hip, knee and ankle bend as they do in healthy people who walk at their own pace (degrees at every part of a step; rounded from the usual tables of gait laboratories)
      SI.moves.run(t, o), SI.moves.wave(t, {side: 'r'}), SI.moves.breathe(t)
+     SI.moves.stand(), SI.moves.sit(t, {seat})          at rest
      SI.moves.mix(a, b, k)      a pose between two poses, for the way from one to the other
 
    They are only starting points: whatever they give may be changed before it is asked for. */
@@ -19,4 +20,6 @@ SI.moves={line,mix:between,
  walk:(t,o={})=>gait(WALK,t,o,{out:.035,arm:21,at:4,bend:12,more:16,lean:2}),
  run:(t,o={})=>gait(RUN,t,o,{out:.03,arm:34,at:-4,bend:78,more:14,lean:7,flies:false}),
  wave:(t,{side='r'}={})=>{const s=Math.sin(t*Math.PI*4);return{[side]:{u:[.75,-.05,.45],bend:112+8*s,roll:-1.15+.32*s,hand:{curl:[[4,6,3],[5,7,4],[6,9,5],[8,11,6]],spread:[9,2,-5,-12],thumb:[38,20,0,6,4]}},[side==='r'?'l':'r']:{u:[.13,-1,.04],bend:14},legs:{l:{u:[.05,-1,.02],bend:3,foot:'flat'},r:{u:[.07,-1,0],bend:3,foot:'flat'}},high:[-1,side==='r'?3:-3,0],head:[2,side==='r'?-6:6,0],ground:true}},
+ stand:()=>SI.moves.breathe(0),
+ sit:(t,{seat=true}={})=>({low:[8,0,12],high:[10-.8*Math.sin(t*Math.PI*2),0,8],head:[-10,0,-14],legs:{l:{u:[.12,-.10,1],bend:88,foot:'flat'},r:{u:[.16,-.10,1],bend:84,foot:'flat'}},l:{u:[.25,-1,.45],bend:55},r:{u:[.2,-1,.5],bend:62},ground:true,seat}),
  breathe:t=>{const s=.5-.5*Math.cos(t*Math.PI*2);return{l:{u:[.12+.01*s,-1,.03],bend:13},r:{u:[.12+.01*s,-1,.03],bend:13},legs:{l:{u:[.05,-1,0],bend:2,foot:'flat'},r:{u:[.06,-1,0],bend:2,foot:'flat'}},high:[-1.2*s,0,0],head:[.8*s,0,0],ground:true}}}}

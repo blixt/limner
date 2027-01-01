@@ -50,6 +50,16 @@ These hold on every hairdo above and in `world/pieces.cjs`, and are what a photo
 
 A beard by regions is `now-short-regions`: `lip`, `chin`, `jaw`, `cheek` and `throat` say how dense it grows, the same words with `_mm` how long and with `_grey` how much of it is white, `patchy` leaves bare places.
 
+## Hair that grows
+
+Loose hair and the short cuts of today are grown, not laid on: `SI.grown` (`engine/hair-grown.js`) plants strands over the scalp, denser in the middle and thin at the edge, leads each away from its root the way hair lies there (from the crown outward, from the parting to both sides, forward over the brow) and lets it hang by its own weight on the skull, the ears and the shoulders. So the hairline has single hairs in front of it, the parting shows skin of different width, and nothing is a cap. A cut says how long hair is where:
+
+- **Short** (`now-crew`, `now-crop`, `now-side-part`, `now-quiff`, `now-slick`, `now-undercut`): `length_cm` on top, `sides_mm` and `nape_mm`, `fade` (how the sides go over into the top), `part`, `volume`, `tidy`. Length grows little by little from the edge upward, as a barber cuts it; the small side of a side parting is cut like the sides.
+- **Loose** (`now-bob`, `now-lob`, `now-long`, `now-layers`, `now-shag`): `length_cm`, `layers`, `wave`, `part`, `fringe`, `volume`, `tidy`, `behind` the ears.
+- No lock falls across an eye. `clear: 0` lets it.
+
+People of 2008 and later in everyday western dress wear many cuts: `TODAY` in `lib/world.cjs` lists them with the ages that wear them. A cut that was asked for, curls and historic hairdos stay as they are.
+
 ## Beards
 
 | style | settings | who |

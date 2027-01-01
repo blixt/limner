@@ -6,4 +6,4 @@ const sit=(wear,female)=>{const of=wear.filter(o=>!VEST[o.id]).at(-1).id,b=SI.bu
 const VEST={outer_puffer:{sleeveless:true},outer_safety_vest:{}}
 for(const id in VEST)for(const female of[0,1])for(const under of[[{id:'chest_tshirt',sleeve:'short'}],[{id:'chest_tshirt'},{id:'outer_hoodie'}],[{id:'chest_sweatshirt'}]])test(`${under.at(-1).id} under ${id}, ${female?'a woman':'a man'}`,()=>{
  const a=sit(under,female),b=sit([...under,{id,...VEST[id]}],female)
- assert(a.cloth>1,'it has sleeves');assert(b.cloth>a.cloth*.9,`${(b.cloth/a.cloth*100).toFixed(0)} % of the cloth of its sleeves is left`);assert(b.in_<a.in_+.03,`${(b.in_*100).toFixed(0)} % of its sleeves lie in the arm`)})
+ assert(a.cloth>1,'it has sleeves');assert(b.cloth>a.cloth*.85/* a T-shirt with nothing over it hangs free, and its sleeve comes a finger's breadth lower */,`${(b.cloth/a.cloth*100).toFixed(0)} % of the cloth of its sleeves is left`);assert(b.in_<a.in_+.03,`${(b.in_*100).toFixed(0)} % of its sleeves lie in the arm`)})
