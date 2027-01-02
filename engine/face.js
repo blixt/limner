@@ -1897,6 +1897,9 @@ tint(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,N3=ctx.noise3,he
  work?.colour(ctx,s,q,c);if(!E[0].byHand)SI.eyes.dye(ctx,s,q,E,c,base)
  // 5. Hand it to the skin mesh.
  const M=of.length,sc=new Float32Array(M*3).fill(1);for(let i=0;i<M;i++){const k=of[i];if(k>=0)for(let q=0;q<3;q++)sc[i*3+q]=c[k*3+q]}
+ // Whoever is dressed has shoulders and arms on this same skin. Below the face's
+ // own colours they take the tone of the trunk, or the neck's ends in a line there.
+ if(SI.chest){const at=skin.rest,low=[];for(let o=0;o<M*3;o+=3)if(at[o+1]<LOW)low.push(o);const q=new Float32Array(low.length*3);low.forEach((o,i)=>{for(let k=0;k<3;k++)q[i*3+k]=at[o+k]});const t=SI.chest.tone(ctx,q);low.forEach((o,i)=>{for(let k=0;k<3;k++)sc[o+k]=t[i*3+k]})}
  // The thickness of the lids is more of the same skin.
  const rim=SI.eyes.rims(ctx,s,q,E,f=>[0,1,2].map(k=>c[f[0]+k]*f[3]+c[f[1]+k]*f[4]+c[f[2]+k]*f[5]),base),more=(a,b)=>{const o=new a.constructor(a.length+b.length);o.set(a);o.set(b,a.length);return o};skin.idx=more(skin.idx,rim.idx.map(i=>i+M));for(const k of['p','n','rest'])skin[k]=more(skin[k],rim[k]);
  const lit=skin.c=more(sc,rim.c),dim=q.ground;for(let i=0;i<lit.length;i++)lit[i]/=dim;skin.uv=more(skin.uv,rim.uv);Object.assign(skin.mat,{map:SI.sketch?null:paint(ctx,s,q,fine,plan,broad,roots),tile:[1,1],bump:SI.sketch?null:bumpOf(fine,.0075),depth:.015,shine:mix(.42,.30,q.late)+.12*q.wind,rough:.52});work?.finish(ctx,q,skin.mat)},

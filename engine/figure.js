@@ -355,10 +355,13 @@ function make(s){const bare=!s.limbs&&!!SI.bareChest?.(s)/* the trunk keeps its 
   // The trapezius falls into a shallow hollow inside the end of the
   // collarbone. The shoulder cap lifts the seam, then turns down
   // onto the arm. Keep the joint and the breadth of the arm in place.
+  // Seen from the side both must stay small: together they take away
+  // from the fall of the shoulder, and where it lies level from neck to
+  // tip the arm begins behind an edge, as a tube of its own.
   const flesh=smooth(.23,.88,s.weight??.5),power=smooth(.48,.92,s.muscle??.5)
   const square=smooth(.23,-.27,s.shapes?.['shoulder-slope']??0)
-  const hollow=grown*(.079-.034*flesh-.031*power)*(1-.31*square)
-  const cap=grown*(.096-.040*flesh+.019*power)*(1-.42*square)
+  const hollow=grown*(.040-.017*flesh-.016*power)*(1-.31*square)
+  const cap=grown*(.048-.020*flesh+.010*power)*(1-.42*square)
   const nape=grown*mix(.055,.007,fem)+.01*clamp(+s.neck?.nape_mm||0,-8,22)
   // The fat over the buccinator rounds the cheek below the arch.
   // Leave the hollow softer on younger faces and those with more fat.

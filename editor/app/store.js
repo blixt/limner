@@ -6,13 +6,13 @@ const tell=(why)=>{for(const f of listeners)f(doc,why)}
 exports.on=f=>{listeners.add(f);return()=>listeners.delete(f)}
 exports.get=()=>doc;exports.spec=()=>doc?.spec
 /* set(next, label, {key}) : the next document. key: goes on with the same step while the hand is still on the same thing. */
-exports.set=(next,label,{key,settled=!key,colour}={})=>{if(next===doc)return;if(!(key&&open===key)){if(doc)past.push({doc,label});if(past.length>MAX)past.shift();future=[]}else past[past.length-1].label=label;open=settled?null:key;doc=next;tell({label,key,settled,colour})}
+exports.set=(next,label,{key,settled=!key,colour,start}={})=>{if(next===doc)return;if(!(key&&open===key)){if(doc)past.push({doc,label});if(past.length>MAX)past.shift();future=[]}else past[past.length-1].label=label;open=settled?null:key;doc=next;if(!start)tell({label,key,settled,colour})}
 /* The hand lets go. */
 exports.settle=()=>{if(open==null)return;open=null;tell({settled:true})}
 /* What the hand was doing is taken back as if it had never begun (a finger that turned out to scroll). */
 exports.cancel=()=>{if(open==null||!past.length)return false;doc=guard(past.pop().doc);open=null;tell({undo:true});return true}
 exports.spec$=(spec,label,o)=>exports.set({...doc,spec},label,o)
-exports.start=(next,label)=>{const had=!!doc;exports.set(next,label);before=next;if(!had)past=[];tell({start:true})}
+exports.start=(next,label)=>{const had=!!doc;exports.set(next,label,{start:true});before=next;if(!had)past=[];tell({start:true,label})}
 /* What has to hold for every document, also for one that comes back. */
 exports.guard=f=>{guard=f;if(before&&f(before)!==before){before=f(before);tell({mark:true})}}
 exports.undo=()=>{const p=past.pop();if(!p)return null;future.push({doc,label:p.label});doc=guard(p.doc);open=null;tell({undo:true});return p.label}
