@@ -254,7 +254,29 @@ function outline(ctx,h,made){
  const meshes=Array.isArray(made)?made:made.meshes
  if(meshes)for(const m of meshes)if(m?.mat?.kind==='hair'&&m.p)m.p=move(m.p,0)
 }
-SI.hair=(ctx,h)=>{let f=SI.hairstyles[h.style];if(f){const g=f;f=(c,q)=>SI.grown?.as(c,q)||g(c,q)/* most loose hair of today grows (hair-grown.js) */}else{console.log('missing hair',h.style);f=SI.hairstyles.plain}const laid=Number.isFinite(+h.fringe_mm)&&h.fringe_mm!==null&&h.fringe_mm!==''&&!ctx.covers.length&&SI.women.fringeAt/* a fringe by measure instead of the one the style brings */,made=massed(ctx,h,f(ctx,laid?{...h,fringe:'none'}:h));if(made?.combSides){made.combSides(made.strands);delete made.combSides}if(made?.atTemples&&!ctx.covers.length){aboveEar(ctx,made.strands,made.atTemples,h);delete made.atTemples}if(made?.strands&&!ctx.covers.length)SI.grown?.temples?.(ctx,h,made.strands);if(laid&&made?.strands){const s=SI.women.fringeAt(ctx,h);if(s)made.strands.push(s)}const hoods=ctx.covers.filter(c=>c.over);if(hoods.length&&made?.strands)made.strands=made.strands.map(g=>underHood(hoods,g));if(!Array.isArray(made)&&made?.strands?.some(s=>s?.more))made.strands=made.strands.flatMap(s=>s?.more?[s,s.more]:s);outline(ctx,h,made);
+/* The colour of the roots on the scalp is laid by the line of the cut, which runs ahead of the hairs themselves on a receding or a brushed front. There it stood as a brown patch with an edge like a stencil. It may only lie where roots are, and thins out with them. */
+const byRoots=(ctx,h,was,made)=>{
+ const m=ctx.skin,c=m?.c
+ if(!c||!m.rest||h.style==='shaved'||h.fade&&h.fade!=='none'||h.line==='sharp')return
+ const sets=(Array.isArray(made)?[]:made?.strands||[]).filter(s=>s?.P&&s.K&&!s.inBand&&!s.sparseRoots&&s.mat?.kind==='hair'&&!s.mat.hair?.vellus)
+ const at=new Map(),cell=.06*(ctx.scale||1),far=cell*cell,f=Math.floor,key=(a,b,d)=>(a+512)*1048576+(b+512)*1024+d+512
+ for(const s of sets){const w=s.K*4;for(let o=0;o<s.P.length;o+=w){let widest=0;for(let k=3;k<w;k+=4)widest=Math.max(widest,s.P[o+k]);if(!(widest>0))continue;const q=key(f(s.P[o]/cell),f(s.P[o+1]/cell),f(s.P[o+2]/cell)),l=at.get(q);if(l)l.push(s.P[o],s.P[o+1],s.P[o+2]);else at.set(q,[s.P[o],s.P[o+1],s.P[o+2]])}}
+ if(!at.size)return
+ const some=[],p=m.p
+ for(let i=0;i<c.length;i+=3){
+  if(m.rest[i+1]<6.6)continue
+  const d=Math.abs(c[i]-(was?was[i]:1))+Math.abs(c[i+1]-(was?was[i+1]:1))+Math.abs(c[i+2]-(was?was[i+2]:1))
+  if(d<.004)continue
+  const x=p[i],y=p[i+1],z=p[i+2],a=f(x/cell),b=f(y/cell),e=f(z/cell);let n=0
+  for(let u=-1;u<2;u++)for(let v=-1;v<2;v++)for(let w=-1;w<2;w++){const l=at.get(key(a+u,b+v,e+w));if(l)for(let j=0;j<l.length;j+=3){const r=(l[j]-x)**2+(l[j+1]-y)**2+(l[j+2]-z)**2;if(r<far)n+=1-r/far}}
+  some.push(i,n)
+ }
+ if(some.length<20)return
+ const usual=some.filter((_,i)=>i&1).sort((a,b)=>a-b)[some.length>>2]||1
+ for(let j=0;j<some.length;j+=2){const i=some[j],t=smooth(.30,1.05,some[j+1]/usual);if(t<1)for(let k=0;k<3;k++)c[i+k]=mix(was?was[i+k]:1,c[i+k],t)}
+}
+SI.hair=(ctx,h)=>{const was=ctx.skin?.c?.slice();let f=SI.hairstyles[h.style];if(f){const g=f;f=(c,q)=>SI.grown?.as(c,q)||g(c,q)/* most loose hair of today grows (hair-grown.js) */}else{console.log('missing hair',h.style);f=SI.hairstyles.plain}const laid=Number.isFinite(+h.fringe_mm)&&h.fringe_mm!==null&&h.fringe_mm!==''&&!ctx.covers.length&&SI.women.fringeAt/* a fringe by measure instead of the one the style brings */,made=massed(ctx,h,f(ctx,laid?{...h,fringe:'none'}:h));if(made?.combSides){made.combSides(made.strands);delete made.combSides}if(made?.atTemples&&!ctx.covers.length){aboveEar(ctx,made.strands,made.atTemples,h);delete made.atTemples}if(made?.strands&&!ctx.covers.length)SI.grown?.temples?.(ctx,h,made.strands);if(laid&&made?.strands){const s=SI.women.fringeAt(ctx,h);if(s)made.strands.push(s)}const hoods=ctx.covers.filter(c=>c.over);if(hoods.length&&made?.strands)made.strands=made.strands.map(g=>underHood(hoods,g));if(!Array.isArray(made)&&made?.strands?.some(s=>s?.more))made.strands=made.strands.flatMap(s=>s?.more?[s,s.more]:s);outline(ctx,h,made);
+ byRoots(ctx,h,was,made)
  // Fine roots already cast their own shadows. A second wash over
  // the root positions leaves a grey band on the temple.
  if(!ctx.fineRoots)hairline(ctx,made)

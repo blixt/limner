@@ -309,7 +309,7 @@ SI.ears.carve=(ctx,s,P)=>{
    return w>.01&&p.nx*p.nx+p.ny*p.ny+p.nz*p.nz>0?[[p.i/3,w*.73]]:[]
   }))
   const weights=ring.k.map((w,i)=>w*forms[f.rest[3*ring.of[i]]>0?0:1].strength)
-  for(let n=0;n<16;n++)SI.eyes.even(P,ring.of,ring.near,weights)
+  SI.evenSkin(P,ring.of,ring.near,weights,16)
   if(s.head){
    // Let the skin in front of the tragus turn slowly into the
    // cheek. With a narrow jaw the last few rows of the scan would
@@ -322,7 +322,7 @@ SI.ears.carve=(ctx,s,P)=>{
     return w>.01?[[i,.74*w]]:[]
    }))
    const turn=root.k.map((w,i)=>w*forms[f.rest[3*root.of[i]]>0?0:1].strength)
-   for(let n=0;n<36;n++)SI.eyes.even(P,root.of,root.near,turn)
+   SI.evenSkin(P,root.of,root.near,turn,36)
   }
  }
 }
@@ -398,20 +398,26 @@ SI.ears.finish=`
   // Light from the room dies away inside the opening. The skin
   // beyond the tragus turns inward, outside the general rim mask.
   float opening=min(1.,gap*3.)*canal*smoothstep(.64,.68,x);
-  shade_+=rim*shadow+opening*hiddenBy(.045,.072)+min(gap,1.)*bank*hiddenBy(.052,.014);
+  shade_+=rim*shadow*.62+opening*hiddenBy(.045,.072)+min(gap,1.)*bank*hiddenBy(.052,.014);
   // The lip of the bowl screens the upper recess. Let a little
   // indirect light reach the floor beside the opening.
   float recess=max(cup*(1.-flap),well);
-  shade_+=rim*(.29*recess+.19*under+.18*trough);
+  shade_+=rim*(.05*recess+.14*under+.13*trough);
   a*=1.+floorLight*vec3(.065,.057,.044)*(1.-opening);
   a*=1.+rim*lobe*vec3(.09,.07,.058);
   a*=1.-.73*opening*vec3(.91,1.,.98);
   // The free helix and soft lobe are translucent. Avoid a
   // second wash of blood colour over the thicker cartilage.
   float thin=max(roll*smoothstep(1.,16.,v),.84*lobe);
-  a*=exp(rim*thin*(.72+.48*n1)*close_.y*vec3(.08,-.14,-.12));
-  a*=1.+rim*(vec3(.042,.102,.119)+dark*vec3(.032,.19,.268)+thin*vec3(.091,-.118,-.154)*(1.-dark));
+  a*=exp(rim*thin*(.72+.48*n1)*close_.y*vec3(.02,-.05,-.02));
+  a*=1.+rim*(vec3(.042,.102,.119)+dark*vec3(.032,.19,.268)+thin*vec3(.010,-.028,-.008)*(1.-dark));
   a*=1.+bright*rim;
+  // The skin of the hollows is thin and tight over the cartilage. Light
+  // goes from wall to wall there and comes back rosy and nearly as bright
+  // as from the cheek. Seen beside photographs, this is where an ear has
+  // its blood: the free rim and the lobe are hardly redder than the jaw.
+  float within=rim*max(max(cup,.9*floorLight),max(.8*hollow,.75*trough))*(1.-flap)*(1.-opening);
+  a*=exp(within*mix(vec3(.62,.30,.36),vec3(.40,.20,.20),dark));
   float flushEar=R.x>0.?earOpening_.z:earOpening_.w;
   a*=exp(rim*flushEar*vec3(.118,-.138,-.105));
   // The sheltered floor returns diffuse light. Oil gathers in
@@ -436,8 +442,11 @@ SI.ears.finish=`
     shade_+=cut*.78;
    }else earRelief+=cut*size.z*(size.w==3.?1.:-1.);
   }
-  sh=mix(sh*(1.-.58*shelter),(.53+1.57*flecks)*film,oil)*(1.-rim*shadow)*(1.-opening)*(1.-.67*flap);
-  rr=mix(mix(mix(rr,.55,shelter),.42-.17*flecks,oil),.49,opening);}
+  // Wax and oil stay in the bowl and under the fold, and shine in small
+  // broken patches on every turn of the cartilage.
+  float wax=rim*max(cup,.8*hollow)*(1.-flap)*(1.-opening);
+  sh=mix(mix(sh*(1.-.30*shelter),(1.25+2.3*flecks)*film,.8*wax),(1.9+2.4*flecks)*film,oil)*(1.-rim*shadow*.7)*(1.-opening)*(1.-.67*flap);
+  rr=mix(mix(mix(rr,.35,max(shelter,wax)),.31-.10*flecks,oil),.49,opening);}
 `
 SI.ears.on=(x,y,z)=>{x=Math.abs(x);return smooth(.655,.735,x)*smooth(6.76,6.88,y)*(1-smooth(7.38,7.48,y))*smooth(.20,.30,z)*(1-smooth(.58,.70,z))}
 }

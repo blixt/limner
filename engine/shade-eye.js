@@ -84,8 +84,8 @@ vec3 eyeWhite(vec3 p,float s,float fw){vec3 c=eyeK[7].rgb;float sd=eyeK[9].x,h=p
  c*=mix(vec3(1),vec3(.90,.46,.40),clamp(v,0.,1.)*m*min(1.,eyeK[7].w*1.7));c*=mix(vec3(1),vec3(.98,.78,.72),m*eyeK[7].w*.55);
  c*=mix(vec3(1),vec3(1.02,.92,.66),old*.55*eyB((p.y+.02)/.085)*eyB((s-1.38)/.24));
  float b=eyeK[10].w;c*=mix(vec3(1),vec3(.62,.47,.35),b*(.22+.62*eyB((s-1.06)/.20)*(.4+.9*eyN(p.x*9.+30.,p.y*9.+30.,4096.,sd+30.))));
- // towards the ear the ball turns away from who looks at it and lies under the lashes: on photographs the white is half as bright there as beside the nose
- float shade=.40*smoothstep(.10,.42,-h)+.24*smoothstep(.46,.78,-h);
+ // towards the ear the ball turns away from who looks at it and lies under the lashes
+ float shade=.15*smoothstep(.10,.50,-h)+.18*smoothstep(.50,.85,-h);
  c*=1.-shade;
  return c*mix(vec3(.80,.85,.91),vec3(1),smoothstep(1.,1.18,s));}
 /* The window mirrored: 1 where the direction R meets it. A broad lamp is a window with a cross in it, a small one a round flame. */
@@ -132,12 +132,13 @@ void plainEye(vec3 P,vec3 eyeC,vec3 gaze,vec3 iris,float pupil,inout vec3 a,inou
  // ---- the iris
  vec3 ic=s<1.35?eyeIris(q*1.06,fw+.006):vec3(0);/* a little smaller and softer than a drawn one: the clear front scatters */
  // brown irises are dark in a photograph, but brown, and the pupil stands out in all but the darkest
- ic*=mix(.90,mix(.80,1.25,eyH(vec3(floor(eyeK[9].x),5.,3.)))/* some brown eyes are nearly black, others show their brown */,eyeK[9].w)*mix(.26,1.38,1.-smoothstep(-.52,.62,p.y/Ri));
+ ic*=mix(.90,mix(.90,1.60,eyH(vec3(floor(eyeK[9].x),5.,3.)))/* some brown eyes are nearly black, others show their brown */,eyeK[9].w)*mix(.56,1.20,1.-smoothstep(-.60,.70,p.y/Ri));
+ ic=mix(vec3(dot(ic,vec3(.3,.55,.15))),ic,mix(.98,.74,eyeK[9].w));/* the clear front lays the light of the room over its colour */
  // In brown eyes the amber fibres show against a dark bed.
  // Keep the pupil, pale rings and unpigmented eyes clear.
  float brown=eyeK[9].w*(1.-eyeK[8].z);
  float fibres=brown*smoothstep(pupil-.02,pupil+.12,length(q));
- ic*=mix(vec3(1),vec3(.82,.80,.62),fibres);
+ ic*=mix(vec3(1),vec3(.94,.90,.74),fibres);
  float an=atan(p.y,p.x),pale=eyeK[8].x*smoothstep(.70,.86,s)*(1.-smoothstep(.93,1.02,s))*(.62+.38*abs(sin(an)));ic=mix(ic,vec3(.47,.49,.50),pale*.62);
  float cl=eyeK[8].y*(.62+.30*eyN(p.x/Ri*2.6+20.,p.y/Ri*2.6+20.,4096.,eyeK[9].x+40.))*(1.-.35*smoothstep(.55,1.,s));ic=mix(ic,vec3(.36,.40,.42),clamp(cl*1.06,0.,.84));
  // Coarse bundles remain visible when the smaller fibres merge.
@@ -149,8 +150,8 @@ void plainEye(vec3 P,vec3 eyeC,vec3 gaze,vec3 iris,float pupil,inout vec3 a,inou
  ic*=1.+band*eyeK[11].z*(.84*tufts+.66*tufts2)*(1.-smoothstep(.05,.18,fw));
  // its edge is the white growing thin over it: dark and soft, a little uneven
  float rim=s+.035*(eyN(an*1.5915+8.,1.,4096.,eyeK[9].x+14.)-.5)+.02*(eyN(an*4.14+8.,2.,4096.,eyeK[9].x+15.)-.5);
- ic*=1.-eyeK[6].w*.55*smoothstep(.70-.10*so,1.,rim)*(1.-eyeK[8].x*.7);
- ic*=1.-fibres*smoothstep(.60,.94,rim)*(.24+.43*eyeK[6].w)*(1.-eyeK[8].x)*(1.-cl);
+ ic*=1.-eyeK[6].w*.40*smoothstep(.70-.10*so,1.,rim)*(1.-eyeK[8].x*.7);
+ ic*=1.-fibres*smoothstep(.60,.94,rim)*(.14+.34*eyeK[6].w)*(1.-eyeK[8].x)*(1.-cl);
  // ---- the white
  vec3 wc=eyeK[7].rgb;float h=p.x/r*eyeK[2].w,side=abs(p.x/r),sd=eyeK[9].x;
  wc*=mix(vec3(1),vec3(1.02,.94,.72),eyeK[11].y*.45);/* yellower with the years */
@@ -164,7 +165,7 @@ void plainEye(vec3 P,vec3 eyeC,vec3 gaze,vec3 iris,float pupil,inout vec3 a,inou
  // corner spread a little into the white. Follow the lids as
  // the gaze moves. Leave clear cornea out of the tint.
  float inner=1.-smoothstep(.19,.89,C.z);
- wc*=mix(vec3(1),vec3(.97,.67,.63),inner);
+ wc*=mix(vec3(1),vec3(.985,.78,.73),inner);
  wc*=mix(vec3(1),vec3(1.,.94,.72),ear_);
  float sclera=smoothstep(.95-.05*so-fw,1.09+.08*so+fw,rim);
  a=mix(ic,wc,sclera);
@@ -172,8 +173,8 @@ void plainEye(vec3 P,vec3 eyeC,vec3 gaze,vec3 iris,float pupil,inout vec3 a,inou
  float hedge=min(1.5,lashScreen_.x);
  float roof=mix(.30,1.,eyR(up,.085+.035*hedge)),sill=mix(.66,1.,eyR(low,.045));
  float contact=exp(-up/.055),fringe=exp(-up/.19)*(.55+.45*hedge);/* close under the edge the ball lies in the shade of the lid itself, a little lower in that of the lashes */
- float shade=max(roof*sill*(1.-.30*ear_*lashScreen_.y)*(1.-.22*nose_),.24)*(1.-.62*contact)*(1.-.34*fringe)*mix(1.,.36,smoothstep(1.09,1.87,C.z))*mix(.80,1.,smoothstep(.06,.36,C.z));
- shade*=1.-sclera*(.43*exp(-up/.255)+.16*inner+.11*ear_);
+ float shade=max(roof*sill*(1.-.30*ear_*lashScreen_.y)*(1.-.12*nose_),.24)*(1.-.62*contact)*(1.-.34*fringe)*mix(1.,.66,smoothstep(1.25,1.92,C.z))*mix(.80,1.,smoothstep(.06,.36,C.z));
+ shade*=1.-sclera*(.36*exp(-up/.255)+.05*inner+.06*ear_);
  a*=shade;a=mix(a,a*vec3(1.05,.93,.88),(1.-shade)*.8);/* and what light comes there has been through skin */
  a=mix(a,eyeK[7].rgb*vec3(.80,.50,.44)*mix(1.,.45,eyeK[10].w),.12*smoothstep(1.35,1.98,C.z));
  // ---- the red body in the corner by the nose
@@ -183,9 +184,9 @@ void plainEye(vec3 P,vec3 eyeC,vec3 gaze,vec3 iris,float pupil,inout vec3 a,inou
  float lump=eyN(lq.x,lq.y,4096.,sd+71.);
  float bank=clamp((up-low)/max(.135,up+low)-.11,-1.,1.);
  float fold=C.z-.22*bank*bank+.021*bank+.038*(lump-.5);
- float lake=1.-smoothstep(.035,.255,fold);
+ float lake=1.-smoothstep(.02,.205,fold);
  float lip=eyB((fold-.135)/.079);
- a=mix(a,eyeK[7].rgb*vec3(1.,.60,.53)*mix(1.,.50,eyeK[10].w)*(.85+.28*lump+.24*lip)*mix(.76,1.,roof),.89*lake);
+ a=mix(a,eyeK[7].rgb*vec3(1.,.70,.63)*mix(1.,.50,eyeK[10].w)*(.90+.28*lump+.20*lip)*mix(.86,1.,roof),.80*lake);
  // ---- the water on the edge of the lower lid
  float line=.60*(1.-smoothstep(.003,.026,C.y))*smoothstep(.98,1.15,s)/* on the clear front it would stand as a grey patch */*smoothstep(.55,.95,C.z)*(1.-ear_)*smoothstep(.35,.76,eyN(50.+dot(d,A)*79.,1.,4096.,sd+41.));
  n=normalize(A*ne.x+B*ne.y+G*ne.z);if(line>0.)n=normalize(n+B*.35*line);
@@ -203,7 +204,7 @@ void plainEye(vec3 P,vec3 eyeC,vec3 gaze,vec3 iris,float pupil,inout vec3 a,inou
   }
   drops*=smoothstep(.015,.09,up+low);
  }
- float moist=max(line*waterline_*.72,max(drops,.16*lake*smoothstep(.50,.75,lump+.09*lip)));sh=moist>.01?2.+moist:smoothstep(.95,1.18,s)-brown*(1.-smoothstep(.85,.95,s));
+ float moist=max(line*waterline_*.30,max(drops,.16*lake*smoothstep(.50,.75,lump+.09*lip)));sh=moist>.01?2.+moist:smoothstep(.95,1.18,s)-brown*(1.-smoothstep(.85,.95,s));
  rr=C.x;T=(A*q.x+B*q.y)*(1.-smoothstep(.98,1.08,s));
 }`
 /* What one lamp does there. The white is milk: light that falls on one side comes out on the other too. In the iris it gathers on the side away from the lamp. */

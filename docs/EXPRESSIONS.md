@@ -27,7 +27,7 @@ The left and right suffixes refer to the sitter. For an open smile, lift the upp
 
 ## From measurements to sliders
 
-The planner uses `lib/smiles.cjs`. Its `pose` function takes approximate changes from rest in millimetres and returns slider amounts without the `expression/` prefix. The conversion combines width, corner lift and opening into a common strength. Both cheeks rise and the lower lids curve up as the upper lids settle. A closed smile has less sideways pull. Its corners tuck back and the lips thin through the middle. The resulting changes depend on the head and pose.
+The planner uses `lib/smiles.cjs`. Its `pose` function takes approximate changes from rest in millimetres and returns slider amounts without the `expression/` prefix. The conversion combines width, corner lift and opening into a common strength. Both cheeks rise and the lower lids curve up as the upper lids settle. A closed smile has less sideways pull. Its corners tuck back and the lips thin through the middle. A smile with teeth is dealt within narrower limits than the measurements alone would give, and the cheeks and the fold beside the nose go with it. The resulting changes depend on the head and pose.
 
 | Input | Positive direction | Closed median | Parted median |
 | --- | --- | ---: | ---: |

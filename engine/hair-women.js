@@ -87,6 +87,7 @@ const headOf=ctx=>SI.shared(ctx,'womanHead',()=>{const f=ctx.fig,H=f.head,S=f.he
  const HD={c,R,U,F,S,skin:look(skin),over:look(over),down:[-R[1],-U[1],-F[1]]}
  HD.world=(x,y,z,r)=>[c[0]+(R[0]*x+U[0]*y+F[0]*z)*r,c[1]+(R[1]*x+U[1]*y+F[1]*z)*r,c[2]+(R[2]*x+U[2]*y+F[2]*z)*r]
  HD.local=p=>{const v=sub(p,c);return[dot(v,R),dot(v,U),dot(v,F)]}
+ /* the same for the point that begins at i in a list */HD.localAt=(P,i)=>{const x=P[i]-c[0],y=P[i+1]-c[1],z=P[i+2]-c[2];return[x*R[0]+y*R[1]+z*R[2],x*U[0]+y*U[1]+z*U[2],x*F[0]+y*F[1]+z*F[2]]}
  // A point h dm off the scalp in direction (az, el in radians; az 0 the face, + to the sitter's left).
  HD.on=(az,el,h=0,over=false)=>{const x=Math.sin(az)*Math.cos(el),y=Math.sin(el),z=Math.cos(az)*Math.cos(el);return HD.world(x,y,z,(over?HD.over:HD.skin)(x,y,z)+h)}
  HD.dir=(x,y,z)=>unit([R[0]*x+U[0]*y+F[0]*z,R[1]*x+U[1]*y+F[1]*z,R[2]*x+U[2]*y+F[2]*z])
@@ -112,18 +113,16 @@ function hairline(ctx,o={}){const R=ctx.fig.rest,N=R.length/3,D=new Float32Array
 /* The skin takes a little of the hair's colour along its edge, so that hair grows out of a forehead and is not set on it. */
 function tintEdge(ctx,h,o){const m=ctx.skin;if(!m||!m.rest)return;const n=m.p.length/3,c=m.c||(m.c=new Float32Array(n*3).fill(1)),b=linear(h.col||'#5b4632'),g=linear(h.greyCol||'#bdb8ae'),s=m.mat.col||[.7,.45,.35],gr=clamp(h.grey||0),want=[0,1,2].map(i=>clamp(mix(b[i],g[i]*.8,gr)*[1.7,1.55,1.5][i]/s[i],.05,1)),at=edgeOf(ctx,o)
  // The skin mesh includes split faces, so sample its own vertices.
- // Scatter the first roots over bare skin, then deepen the shade
- // only inside the combed mass.
+ // The skin between the first roots lies in the shade of the hair: it
+ // deepens evenly into the combed mass, with no band of its own.
  if(!ctx.covers.length&&h.fine_mm!==0&&/^(w-(ponytail|bun)|now-(messy-bun|bun|ponytail|claw-clip|flow|long|layers|bob|lob|curtain|shag))$/.test(h.style)){
-  const span=.01*clamp(h.fine_mm??9,0,18)
   for(let i=0;i<n;i++){
    const y=m.rest[i*3+1],z=m.rest[i*3+2]
    if(y<6.9||z<.25)continue
    const d=at(m.rest[i*3],y,z)
    if(d<-.085)continue
-   const front=smooth(.48,.72,z)*smooth(7.05,7.38,y)
-   // Sparse temple roots let the skin show right up to the comb.
-   const k=.62*mix(smooth(.006,.098,d),smooth(span*.88,span+.09,d),front)
+   // A soft shade of fine roots begins a little outside the comb.
+   const k=.30*smooth(-.065,.03,d)+.42*smooth(.0,.10,d)
    for(let q=0;q<3;q++)c[i*3+q]*=mix(1,want[q],k)
   }
   return
@@ -772,7 +771,7 @@ function fringeAt(ctx,h){
    let end=i+4*(K-1)
    while(end>i&&P[end+3]<=0)end-=4
    if(end===i)continue
-   const [x,y]=HD.local(P.subarray(end,end+3))
+   const [x,y]=HD.localAt(P,end)
    const across=clamp(x/(S*wide),-1,1)
    const delta=clamp(up+slant*clamp(x/S,-.6,.6)-y,-.16,.16)*mix(.92,.22,pts)-arc*across**2-.01*feather*.5**1.5
    // A cut strand bends back towards the brow below the highest
@@ -817,7 +816,7 @@ function fringeAt(ctx,h){
    let end=i+4*(K-1)
    while(end>i&&P[end+3]===0)end-=4
    if(end===i)continue
-   const x=HD.local(P.subarray(end,end+3))[0]/S
+   const x=HD.localAt(P,end)[0]/S
    const section=x*10+2*n(x*5+5,7.3)
    const part=section-Math.round(section)
    const drift=soft*(r()-.5)*.105

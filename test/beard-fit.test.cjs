@@ -44,7 +44,7 @@ test('the last fifth of stubble thins the hairs and their root tint together',()
   assert.equal(normal.tintSkin,get(.6).tintSkin)
  }finally{S.stubble=saved}
 })
-test('clipped roots stop at both lip margins and follow the optional gap',()=>{
+test('clipped roots stop at both lip margins and show where the hairs are trimmed clear',()=>{
  const make=(lip_gap_mm,chin=0)=>S.beardShadow({
   spec:{beard:{style:'now-short-regions',jaw:0,cheek:0,throat:0,chin,lip:1,lip_gap_mm,neat:0,patchy:0}},
   noise:()=>.5
@@ -53,7 +53,8 @@ test('clipped roots stop at both lip margins and follow the optional gap',()=>{
  for(const x of [0,.03,.065,.095,.15,.20]){
   const top=S.faceparts.lipTop(x),low=S.faceparts.lipBottom(x)
   assert.ok(edge([x,top+.005,1.52])>0)
-  assert.equal(part([x,top+.005,1.52]),0)
+  // Hairs trimmed clear of the red still leave their roots in the skin.
+  assert.ok(part([x,top+.005,1.52])>0)
   assert.ok(part([x,top+.027,1.52])>0)
   for(const y of [low,low+.002,(top+low)/2,top-.002,top])assert.equal(full([x,y,1.52]),0)
  }

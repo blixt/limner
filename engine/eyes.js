@@ -268,7 +268,7 @@ function mould(ctx,s,q,E){const P=ctx.fig.p,H=ctx.fig.head
    /* by the ear the skin is lifted forwards off the ball and not outwards, or the eyes would grow apart */const side=.85*smooth(.33,.43,x),R0=d/r,rise=(R-R0)*side;R-=rise;dz+=1.25*rise*r;
    for(let a=0;a<3;a++)P[i+a]=c[a]+n[a]*R*r+H.up[a]*dy+H.front[a]*dz}
   /* and all of it evened out a little, or the turn of the fold would show the net it is made of */
-  const{of,near,k:w}=L.net??=netOf(s,L);for(let n=0;n<3;n++)even(P,of,near,w)}
+  const{of,near,k:w}=L.net??=netOf(s,L);SI.evenSkin(P,of,near,w,3)}
  // When a smile brings the cheek up to the lower lid, the skin
  // gathers near the opening. Let the raised fold die out before
  // it meets the temple. Keep the lid margins and lashes fixed.
@@ -283,7 +283,7 @@ function mould(ctx,s,q,E){const P=ctx.fig.p,H=ctx.fig.head
      *smooth(6.97,7.14,y)*top
    return w>.006?[[i,.72*w]]:[]
   }))
-  for(let n=0;n<Math.round(112*lift);n++)even(P,turn.of,turn.near,turn.k)
+  SI.evenSkin(P,turn.of,turn.near,turn.k,Math.round(112*lift))
  }
 }
 const even=(P,of,near,w)=>{const n=of.length,Q=even.room?.length>=n*3?even.room:even.room=new Float32Array(n*3);for(let i=0;i<n;i++){let x=0,y=0,z=0,m=0;for(let k=i*8;k<i*8+8&&near[k]>=0;k++){const q=near[k]*3;x+=P[q];y+=P[q+1];z+=P[q+2];m++}Q[i*3]=x/m;Q[i*3+1]=y/m;Q[i*3+2]=z/m}for(let i=0;i<n;i++){const o=of[i]*3,k=w[i];for(let a=0;a<3;a++)P[o+a]+=(Q[i*3+a]-P[o+a])*k}}
@@ -376,7 +376,7 @@ function dye(ctx,s,q,E,c,base){const P=ctx.fig.p,R=ctx.fig.rest,H=ctx.fig.head,l
   const cover=row*mix(.64,.88,smooth(.25,.81,t))
   const line=mixed(skin.map((v,i)=>v*[.60,.56,.58][i]),lash,cover)
   const under=mixed(skin.map((v,i)=>v*[.42,.40,.41][i]),lash,cover*.88)
-  const pale=skin.map((v,i)=>mix(v*mix([1.11,.94,.98][i],[.66,.52,.48][i],down),pink[i],.30*ink*(1-down))),wet=mixed(pale,pink,.39*ink*(1-down)),red=pink.map((v,i)=>v*[1.28,1.32,1.34][i]);
+  const pale=skin.map((v,i)=>mix(v*mix([1.11,.94,.98][i],[.66,.52,.48][i],down),pink[i],.15*ink*(1-down))),wet=mixed(pale,pink,.26*ink*(1-down)),red=pink.map((v,i)=>v*[1.28,1.32,1.34][i]);
   for(let k=LINE-2;k<ROWS;k++){const i=G[k][j]*3,u=(k-LINE)/(WET-LINE);let v,a=1;if(up>0){v=u<.3?mixed(line,line,1):mixed(line,under,smooth(.25,.7,u));a=k<LINE?(.72+.38*row)*(k-LINE+3)/3:1}else{v=u<.25?mixed(skin,pale,smooth(-.1,.25,u)):mixed(pale,wet,smooth(.45,1,u));a=k<LINE?.25:1}
    if(nose>0){const n=.94+.12*r(),rim=mixed(skin,red,smooth(-.1,.35,u)).map(w=>w*n);v=mixed(v,rim,nose*(up>0?smooth(.0,.3,u):1))}if(ear>0){
     // At the last follicles the dark upper shelf and the pink
@@ -446,7 +446,7 @@ function rims(ctx,s,q,E,colour,base){const{fig}=ctx,H=fig.head,at=ctx.face.at,p=
 /* The eyeballs: finer in front, each corner told how it lies under the lids: how far below the upper one, how far above the lower one, as seen from before, in radii; and how far from the red corner. */
 // Position along the opening as a share of the distance between corners.
 function tearLake(o){
- return clamp(.01*clamp(+o.of('inner_pink_mm',4.5),2.5,6.5)/(o.e.r*(o.X(1)-o.X(0))),.065,.27)
+ return clamp(.01*clamp(+o.of('inner_pink_mm',3.7),2.5,6.5)/(o.e.r*(o.X(1)-o.X(0))),.065,.27)
 }
 function balls(ctx,E){const H=ctx.fig.head,both=E.map(o=>unit(cross(H.up,o.gaze))),top=Math.min(...E.map(o=>(o.bU(clamp(o.T(Math.sin(o.x)*o.out),.2,.8))-Math.sin(o.y))/Math.sin(o.iris)));return E.map(o=>{const{e,gaze,iris}=o,A=unit(cross(H.up,gaze)),B=cross(gaze,A),lake=tearLake(o)+o.t0,I=46,J=56,A1=iris*1.2,n=(I+1)*(J+1),p=new Float32Array(n*3),nn=new Float32Array(n*3),c=new Float32Array(n*3),uv=new Float32Array(n*2),idx=new Uint32Array(I*J*6);let q=0,w=0;
   for(let i=0;i<=I;i++){const a=i<=18?i/18*A1:i<=40?mix(A1,1.12,(i-18)/22):mix(1.12,2.1,(i-40)/6),g=dome(a,iris),sa=Math.sin(a),ca=Math.cos(a);for(let j=0;j<=J;j++,q++){const b=j/J*2*PI,x=sa*Math.cos(b),y=sa*Math.sin(b);let X=0,U=0;for(let k=0;k<3;k++){const d=A[k]*x+B[k]*y+gaze[k]*ca;p[q*3+k]=e.c[k]+d*g*e.r;nn[q*3+k]=d;X+=d*o.rx[k];U+=d*H.up[k]}uv[q*2]=.5+x*.5;uv[q*2+1]=.5+y*.5;
@@ -485,7 +485,7 @@ function lashes(ctx,q,E){
    // mascara distinguish a dark bundle from the softer bare hairs.
    const coated=low?clamp(.65*smooth(1.05,1.95,thick)+.5*bunch):0
    // Mascara changes the width of existing shafts more than their count.
-   const n=Math.round(low?37*width:104*(1-.27*age)*Math.min(1.25,width**.68)),at=t=>{let i=1;while(i<edge.length-1&&edge[i].t<t)i++;const a=edge[i-1],b=edge[i],k=clamp((t-a.t)/((b.t-a.t)||1));return{p:SI.lerp(a.p,b.p,k),d:unit(SI.lerp(a.d,b.d,k))}},t0=low?.20:.10,t1=low?.885:.942;
+   const n=Math.round(low?66*width:104*(1-.27*age)*Math.min(1.25,width**.68)),at=t=>{let i=1;while(i<edge.length-1&&edge[i].t<t)i++;const a=edge[i-1],b=edge[i],k=clamp((t-a.t)/((b.t-a.t)||1));return{p:SI.lerp(a.p,b.p,k),d:unit(SI.lerp(a.d,b.d,k))}},t0=low?.20:.10,t1=low?.885:.942;
    const one=(t,L,lean,rise)=>{const f=at(t),sink=low?0:Math.min(0,dot(f.d,H.up)-.24)/* they are fixed to the lid: when it comes down they turn with it, and lie on the cheek of a sleeper */,dir=unit(add(add(add(mul(f.d,.45),H.front,.75),o.rx,lean),H.up,low?(-.49-.37*r())*(1-.30*soft):-.225+sink)),bend=low?-.16+.22*r():rise*(1-.40*soft)*Math.max(.10,1+1.5*sink)*mix(.48,1,smooth(.10,.76,t)),row=r()-.5,
      // The follicles occupy several staggered rows. Most of the
      // spread runs back across the rim, not up onto the plate.
@@ -498,10 +498,10 @@ function lashes(ctx,q,E){
      // The point where the tips meet can fall at either edge.
      const size=low?1.1+2.7*r()**1.6:1.65+(1.75+.75*bunch)*r()
      left=clamp(Math.round(size)-1,0,n-i-1)
-     hold=mix((low?.42:.67)+.28*r(),.96,Math.sqrt(bunch))
+     hold=mix((low?.22:.67)+.28*r(),.96,Math.sqrt(bunch))
      const centre=low?-.19+1.38*r():.22+.56*r()
      const c=clamp(t+(left+.5)*centre*(t1-t0)/n,t0,t1)
-     tip={t:c,L:low?.47+.77*r():.62+.63*r(),lean:normal(r)*(low?.38:.168),rise:(low?.55+.36*r():.26+.34*r())*curl}}
+     tip={t:c,L:low?.47+.77*r():.62+.63*r(),lean:normal(r)*(low?.20:.168),rise:(low?.55+.36*r():.26+.34*r())*curl}}
     // Small groups share a direction at the root. Mascara binds
     // the tips more tightly, leaving gaps between the little fans.
     t=mix(t,tip.t,(low?.28+.41*r():.12+.31*r())-.15*bunch)
@@ -513,10 +513,10 @@ function lashes(ctx,q,E){
     // fans over the outer third. Older lids retain fewer long tips.
     const sweep=smooth(.15,.80,t)
     const grow=low?.39+.69*smooth(.20,.52,t)*smooth(.97,.8,t):mix(.39,1,sweep)*mix(1,.56,smooth(.78,1,t))*(1-.23*age)
-    const L=(low?.041*length**.68:(.142-.037*smooth(.90,1.55,length))*length**.71)*mix(.84,1,smooth(3,14,ctx.age))*grow*tip.L*(low?.62+.48*r():.59+.39*r())
+    const L=(low?.040*length**.68:(.142-.037*smooth(.90,1.55,length))*length**.71)*mix(.84,1,smooth(3,14,ctx.age))*grow*tip.L*(low?.62+.48*r():.59+.39*r())
     const fan=u=>(u-.40)*(low?.95:.62)+(low?.29:.13+.16*coat)*smooth(.62,.92,u)+(low?.20:0)
     const stray=r()<.06*(1-.85*bunch)?normal(r)*.32:0
-    const h=one(t,L,fan(tip.t)+tip.lean+normal(r)*(low?.27:.085)+stray,tip.rise+normal(r)*.05-.053*coat)
+    const h=one(t,L,fan(tip.t)+tip.lean+normal(r)*(low?.15:.085)+stray,tip.rise+normal(r)*.05-.053*coat)
     const g=one(tip.t,L,fan(tip.t)+tip.lean,tip.rise);
     // Neighbouring shafts bend towards a common tip. A few
     // stray hairs cross the gaps between the little fans.
@@ -527,7 +527,9 @@ function lashes(ctx,q,E){
      h.pts[k]=add(SI.lerp(h.pts[k],g.pts[k],draw),o.rx,arc*bow)
     }
     const old=r()<grey,nl=dot(h.d,key),tl=dot(unit(sub(h.pts[3],h.pts[0])),key)
-    const radius=(low?mix(.00035,.00043,coated):.00057*(1+.15*coat))*mix(.82,1.16,smooth(.82,1.88,width))
+    // A bare lash is a tenth of a millimetre thick, and mascara
+    // more than doubles that: seen against the wall it is dark.
+    const radius=(low?mix(.00046,.00068,coated):.00068*(1+.15*coat))*mix(.84,1.60,smooth(.85,2.2,width))
     // In a turned head the first few fans overlap in projection.
     // Fine, short shafts leave the tear duct open.
     const inner=low?1:mix(.26,1,smooth(.10,.31,t))

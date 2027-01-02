@@ -34,8 +34,16 @@ float fold(float x,float d){
 `+(SI.ears?.glsl||'float earOn(vec3 R){return 0.;}')+`uniform vec4 throatLines_,throatFine_,muscles_;uniform vec2 collarLift_;
 uniform vec3 frontal_[3];uniform vec4 frontalFold_[3];uniform float frontalOn_;
 uniform float complexionOil_;uniform vec3 fineSkin_;uniform vec4 socketSkin_,close_,lower_,liner_,conceal_,chin_,oils_,creases_,noseOil_;uniform vec4 earDetails_[16];uniform vec4 earOpening_;uniform vec4 noseShade_;uniform vec2 chest_,endsLid_;uniform vec4 lipstick_;uniform vec3 lipFinish_,lipTint_,upJaw_,frontJaw_,grain_;uniform vec2 lipGloss_;uniform float smudge_,openMouth_,browOil_,cornerTone_,seamTone_,lipContact_,scalpShine_,clipHair_,foldLip_,underFold_,shimmer_,grownMan_;
-float vh(ivec3 c){return float(stir_(uvec3(c+8192)).x>>8u)/16777216.;}
-float vn(vec3 p){ivec3 i=ivec3(floor(p));vec3 f=p-vec3(i);f=f*f*(3.-2.*f);float a=mix(mix(vh(i),vh(i+ivec3(1,0,0)),f.x),mix(vh(i+ivec3(0,1,0)),vh(i+ivec3(1,1,0)),f.x),f.y),b=mix(mix(vh(i+ivec3(0,0,1)),vh(i+ivec3(1,0,1)),f.x),mix(vh(i+ivec3(0,1,1)),vh(i+ivec3(1,1,1)),f.x),f.y);return mix(a,b,f.z);}
+/* Smooth noise between the corners of a lattice. Each corner has the first number of stir_ (skin-base.js); what the eight of them
+   share is worked out once. Skin asks for it some thirty times at every point of every exposure. */
+float corner_(uint x,uint y,uint z,uint yz){x+=yz;y+=z*x;z+=x*y;x^=x>>16u;y^=y>>16u;z^=z>>16u;return float((x+y*z)>>8u);}
+float vn(vec3 p){
+ ivec3 i=ivec3(floor(p));vec3 f=p-vec3(i);f=f*f*(3.-2.*f);
+ uvec3 a=uvec3(i+8192)*1664525u+1013904223u,b=a+1664525u;
+ uint q=a.y*a.z,r=b.y*a.z,s=a.y*b.z,t=b.y*b.z;
+ float n=mix(mix(corner_(a.x,a.y,a.z,q),corner_(b.x,a.y,a.z,q),f.x),mix(corner_(a.x,b.y,a.z,r),corner_(b.x,b.y,a.z,r),f.x),f.y);
+ float m=mix(mix(corner_(a.x,a.y,b.z,s),corner_(b.x,a.y,b.z,s),f.x),mix(corner_(a.x,b.y,b.z,t),corner_(b.x,b.y,b.z,t),f.x),f.y);
+ return mix(n,m,f.z)*(1./16777216.);}
 /* a family of fine valleys: t counts them, w how narrow, ends where they break off */
 float furrow(float t,float w,float ends){float d=abs(fract(t)-.5);return exp(-d*d/(w*w))*smoothstep(.30,.62,ends);}
 /* The jaw screens the throat from the room and from light coming off the shirt. Measure the overhang and the clearance from the moving chin, in units of a head 22 cm high. The jaw rises and recedes to either side. */
@@ -486,7 +494,7 @@ void nearBy(vec3 R,vec3 dx,vec3 dy,inout vec3 a,inout float sh,inout float rr,in
   float width=mix(.083,.136,smoothstep(.03,.23,x));
   float belowLip=(1.-smoothstep(.025,width,lower-y))*smoothstep(-.007,.009,lower-y);
   float lowerStubble=belowLip*smoothstep(-.013,.018,x-parting_.x+.013)*(1.-smoothstep(parting_.y-.03,parting_.y+.03,x))*smoothstep(1.12,1.34,R.z)*(1.-smoothstep(.214,.285,x));
-  float upper=lipTop(x)+parting_.z;
+  float upper=lipTop(x)+min(0.,parting_.z)-.016;
   float mou=smoothstep(1.19,1.41,R.z)*smoothstep(upper-.002,upper+.009,y)
            *(1.-smoothstep(6.780-.68*x*x+parting_.z,6.819-.68*x*x+parting_.z,y))*(1.-smoothstep(.192,.31,x));
   mou*=smoothstep(-.008,.015,x-parting_.w+.008);
@@ -555,13 +563,13 @@ void nearBy(vec3 R,vec3 dx,vec3 dy,inout vec3 a,inout float sh,inout float rr,in
  // Tiny specks also gather in groups, leaving clear intervals.
  float cluster=smoothstep(.32,.68,.67*n1+.33*n2);
  float speck=detail*(1.-.62*quiet)*pigment*cluster*smoothstep(.51,.73,n3)*smoothstep(.59,.93,n4+.18*brow*(n2-.5));
- a*=1.-speck*vec3(.082,.107,.116)*clamp(.65+.9*close_.z,0.,1.24);
+ a*=1.-speck*vec3(.050,.066,.072)*clamp(.65+.9*close_.z,0.,1.24);
  M+=fine*(.092*tiny+.061*(n4-.5));
  // Small pores that hold pigment on the inner and outer cheek.
  // Keep their floors dark even where the moist rim shines.
  float pitSeed=smoothstep(.735,1.04,n4+.53*tiny);
  float pore=detail*min(1.,.46+grain)*(.16+.84*dark)*(.94*insideCheek+.77*cheek)*pitSeed;
- a*=exp(-.052*pore+detail*across*(1.-.74*quiet)*(.125*net-(.071+.108*dark*texture_)*tiny));
+ a*=exp(-.052*pore+detail*across*(1.-.74*quiet)*(.042*net-(.071+.108*dark*texture_)*tiny));
  // The skin that sees the sun holds a little more ochre.
  // Break it into larger patches with a few dark freckles in
  // their midst. Keep the same grain on the tip and inner cheek.
@@ -589,7 +597,7 @@ void nearBy(vec3 R,vec3 dx,vec3 dy,inout vec3 a,inout float sh,inout float rr,in
  // A pore can be hollow without holding pigment. Break up the
  // tiled relief with patches of bare and dark follicles.
  float filled=smoothstep(.22,.74,.36*mark+.38*n2+.26*n3);
- a*=exp(-ink*vec3(.42,.91,1.42)-(.017+.36*filled*filled)*pitsInSun*pit_);
+ a*=exp(-ink*vec3(.42,.91,1.42)-(.014+.17*filled*filled)*pitsInSun*pit_);
  // The finest variation in pigment is seen more in value than
  // in hue. Keep blood and pigment at their usual colour on larger scales.
  float minuteB=close_.y*texture_*(spots+tiny*.5)*(.17+.25*cheek+.05*nose+.12*chin)*(1.-.6*lips);
@@ -607,7 +615,7 @@ void nearBy(vec3 R,vec3 dx,vec3 dy,inout vec3 a,inout float sh,inout float rr,in
   // free rim, where the skin is stretched over cartilage.
   float flush=bell((F-vec2(.16,6.95))/vec2(.056,.067));
   float flushBrow=bell((F-vec2(0,7.76))/vec2(.45,.255));
-  vec3 zone=below*tint.x*vec3(-.003,-.012,-.015)+flush*tint.y*vec3(.049,-.032,-.010)
+  vec3 zone=below*tint.x*vec3(-.003,-.012,-.015)+flush*tint.y*vec3(.010,-.014,-.012)
            +flushBrow*tint.z*(1.+texture_*pigmentScale_*(.35*(n1-.5)+.28*(n2-.5)))*vec3(.030,-.010,.018)
            // The paler skin round the mouth ends at the lips'
            // corners. Let the cheek show through alongside them.
@@ -750,7 +758,7 @@ void nearBy(vec3 R,vec3 dx,vec3 dy,inout vec3 a,inout float sh,inout float rr,in
   // A thin tear film reflects a few broken points along the inner wall.
   float sheen=smoothstep(.54,.85,vn(q*vec3(189.,32.,32.)));
   float thread=shelf*bell(vec2((R.z-edgeZ+.0006)/.0038,0.));
-  float glimmer=(.067*shelf+thread*(.14+1.20*sheen)*(1.-.84*tail))*waterline_;
+  float glimmer=(.045*shelf+thread*(.05+.42*sheen)*(1.-.84*tail))*waterline_;
   wet=-max(.84*bead,min(.92,glimmer));
   sh=mix(sh,.45,w);rr=mix(rr,.42,w);}
  /* The groove ends under the wing. Follow the same curved section
@@ -780,10 +788,10 @@ void nearBy(vec3 R,vec3 dx,vec3 dy,inout vec3 a,inout float sh,inout float rr,in
   float corner=smoothstep(.127,.165,x)*(1.-smoothstep(6.853,6.918,y));
   float core=foldN*exp(-2.85*inset*inset)*(.35+1.12*corner);
   float seal=noseShade_.x;
-  a*=exp(-core*(.265+.26*bias.x)*max(0.,1.+seal));
+  a*=exp(-core*(.13+.13*bias.x)*max(0.,1.+seal));
   foldN*=.77+.40*corner;
-  shade_+=hiddenBy(.021,.028)*foldN*(1.+min(seal,0.));
-  a*=exp(-vec3(.88,1.,1.04)*contact*(.39+.32*seal+.47*max(seal,0.)));
+  shade_+=.5*hiddenBy(.021,.028)*foldN*(1.+min(seal,0.));
+  a*=exp(-vec3(.92,1.,1.)*contact*(.20+.20*seal+.55*max(seal,0.)));
   /* Skin rolls over the rim before the passage falls into shadow.
      The sill and free edge scatter more light than the inner wall. */
   float b=.4439*(x-.094)+.8961*((y-6.864)*.6+(R.z-1.583)*.8);
@@ -841,27 +849,27 @@ void nearBy(vec3 R,vec3 dx,vec3 dy,inout vec3 a,inout float sh,inout float rr,in
  if(x<.145&&y>6.682&&y<6.815&&R.z>1.21){
   float t=smoothstep(6.69,6.81,y),crest=mix(.064,.036,t);
   float mask=smoothstep(1.21,1.35,R.z)*smoothstep(6.682,6.717,y)*(1.-smoothstep(6.774,6.815,y));
-  float rise=mask*bell(vec2((x-crest)/.021,0.));
+  float rise=mask*bell(vec2((x-crest)/.033,0.));
   float groove=mask*bell(vec2(x/.029,0.));
-  vermilionHeight=.0012*rise-.0008*groove;
-  a*=exp(.060*rise-.055*groove);
-  sh+=.055*rise;}
+  vermilionHeight=.0004*rise-.0004*groove;
+  a*=exp(.026*rise-.030*groove);
+  sh+=.010*rise;}
  // At rest on fair skin, let the complexion come through between
  // the fine red streaks in bare lips. A tint has its own finish.
  float bareRest=lipFinish_.z*dk[7].x*(1.-dk[1].w)*smoothstep(.15,.43,scalp_.g)
                 *(1.-smoothstep(.008,.11,openMouth_));
  if(R.z>1.10&&x<.27&&y>6.46&&y<6.73){
-  float d=y-6.608,low=1.-smoothstep(-.009,.009,d),w=smoothstep(1.10,1.25,R.z)*(1.-smoothstep(.212,.252,x));
+  float d=y-6.608,low=1.-smoothstep(-.009,.009,d),w=smoothstep(1.10,1.25,R.z)*(1.-smoothstep(.256,.276,x));
   float top=lipTop(x);
   // Blood fades into skin over longer distances on the sides.
   // Change the width of that transition along a smooth contour.
   vec3 lipUV=vec3(R.x,d,close_.w*.17);
   float sweep=vn(lipUV*vec3(9.,6.,3.));
   float sideLip=smoothstep(.072,.234,x);
-  float bottom=lipBottom(x),edge=min(top-y,y-bottom)+.006*(sweep-.5)+.0018*(n3-.5);
+  float bottom=lipBottom(x)-.010*(1.-sideLip),edge=min(top-y,y-bottom)+.006*(sweep-.5)+.0018*(n3-.5);
   // Where the lips meet, the red narrows before the seam ends.
   float paintedEdge=edge-.025*smoothstep(.14,.237,x);
-  edge-=.015*smoothstep(.158,.244,x);
+  edge+=.007*smoothstep(.195,.262,x);
   float fringe=(.002+.015*low+.007*sideLip)*(.53+.94*sweep);
   float coat=w*smoothstep(-.003-fringe,.010+fringe,edge);
   float bareLip=lipFinish_.z;
@@ -896,7 +904,9 @@ void nearBy(vec3 R,vec3 dx,vec3 dy,inout vec3 a,inout float sh,inout float rr,in
   // the corner, and carry the red up from the wet seam.
   float upper=w*(1.-low)*smoothstep(-.006,.010,edge);
   a*=exp(upper*(vec3(.153,.095,.117)+vec3(.019,-.008,.02)*sideLip));
-  float sideRed=coat*smoothstep(.061,.164,x)*(1.-smoothstep(.145,.213,x));
+  // It rolls inwards there, out of the lamp, and looks cooler.
+  a*=exp(-upper*smoothstep(.070,.245,x)*vec3(.40,.37,.24)-coat*low*smoothstep(.15,.262,x)*vec3(.17,.15,.10));
+  float sideRed=coat*smoothstep(.061,.164,x)*(1.-smoothstep(.190,.255,x));
   a*=exp(sideRed*vec3(.066,-.135,-.058));
   // Bare lips show skin pigment through the dry outer surface.
   // Leave the warmer pink mostly at the inner turn of the lower lip.
@@ -946,6 +956,12 @@ void nearBy(vec3 R,vec3 dx,vec3 dy,inout vec3 a,inout float sh,inout float rr,in
   float worn=w*(1.-smoothstep(.0,.032,-edge))*dryEdge;
   vec3 skinAtLip=scalp_*mix(vec3(.71,.64,.59),vec3(.83,.71,.67),low);
   float veil=(.032+(.028+.15*low)*sideLip+.33*lateLip)*(1.-.76*bowPeak*(1.-lateLip));
+  // Beside photographs living lips are pink, neither salmon nor mauve.
+  // The skin below already brings most of the coolness.
+  a*=exp(coat*(1.-deepLip*.6)*vec3(0.,-.045,.03));
+  // Bare lips are quieter than one remembers them: the upper one is a
+  // brown shade of the skin, the lower one darker than the chin.
+  a*=exp(bareLip*coat*(1.-deepLip*.6)*(mix(vec3(-.10,.035,.02),vec3(-.085,-.07,-.05),low)+grownMan_*vec3(-.035,.015,0.)));
   a=mix(a,skinAtLip,worn*veil*(.68+.21*bareLip)*(1.-.75*whiskerEdge_.w));
   a=mix(a,skinAtLip,.19*lateLip*bareLip*coat);
   // At the peaks the pale roll borders the red directly. Keep
@@ -953,9 +969,9 @@ void nearBy(vec3 R,vec3 dx,vec3 dy,inout vec3 a,inout float sh,inout float rr,in
   float bowEdge=w*(1.-low)*bell(vec2((x-.066)/.112,0.))*(1.-.65*lateLip);
   float lipSide=bell(vec2((edge-.009)/.012,0.));
   float skinSide=bell(vec2((edge+.008)/.009,0.));
-  a*=exp(bowEdge*(skinSide*vec3(.080,.129,.087)*(1.-.52*deepLip)-lipSide*vec3(.082,.211,.157)));
+  a*=exp(bowEdge*(skinSide*vec3(.030,.050,.034)*(1.-.52*deepLip)-lipSide*vec3(.045,.115,.086)));
   float rim=w*bowPeak*bell(vec2((top-y+.006)/.009,0.));
-  a*=1.+rim*vec3(.032,.039,.037);
+  a*=1.+rim*vec3(.014,.018,.017);
   float rimSide=w*bell(vec2((top-y+.012)/.016,x/.213))*(1.-.96*bowPeak);
   a*=exp(-(.064+.066*deepLip)*rimSide);
   vermilionHeight+=.00057*rim;
@@ -982,10 +998,12 @@ void nearBy(vec3 R,vec3 dx,vec3 dy,inout vec3 a,inout float sh,inout float rr,in
   if(lipTint_.z>0.){
    // Where the red narrows, let the transition narrow with it.
    // Preserve the thin strip of vermilion up to the dimple.
-   float fade=min(lipTint_.z*(.40+1.15*low+.36*sideLip)*(.62+.76*sweep),max(.004,.76*spanLip));
+   // The lower lip stays red down to its edge. A wide fade there
+   // leaves a band of bare skin on the roll, like paint worn off.
+   float fade=min(lipTint_.z*(.40+.10*low+.36*sideLip)*(.62+.76*sweep),max(.004,(.76-.46*low)*spanLip));
    float f=(1.-smoothstep(-.002,fade,edge))*smoothstep(-.023,.005,edge)*w;
    float taper=smoothstep(.115,.227,x);
-   f*=(1.-paint)*mix(.55+.14*taper-.35*bowPeak,.77-.06*taper,low)*smoothstep(.001,.019,abs(d));
+   f*=(1.-paint)*mix(.55+.14*taper-.35*bowPeak,.52-.06*taper,low)*smoothstep(.001,.019,abs(d));
    // Do not paint the bare complexion back over clipped whiskers
    // along the lower edge. Keep their cooler tone through the fade.
    float roots=whiskerEdge_.w*low*taper*smoothstep(.04,.31,whiskers_.y+whiskers_.x);
@@ -1017,7 +1035,7 @@ void nearBy(vec3 R,vec3 dx,vec3 dy,inout vec3 a,inout float sh,inout float rr,in
    // Keep the broad grooves visible when their finest edges
    // fall below a pixel. Let the narrower ridges soften first.
    float relief=lipFinish_.y*coat*mature_*(.64+.46*low)*(1.-smoothstep(.008,.015,areaFoot));
-   vermilionHeight+=relief*(dot(folds,vec3(-.00031,.00011,-.00010))+.00049*dry*fleck);
+   vermilionHeight+=relief*(dot(folds,vec3(-.00052,.00019,-.00017))+.00058*dry*fleck);
    a*=exp(relief*(dot(folds,vec3(-.21,.084,-.06))
        +dry*(.14*grain+.17*fleck+.14*tiny+.10*(n4-.5))));
    // A soft reflection spans the centre of the lower lip. The
@@ -1077,24 +1095,24 @@ void nearBy(vec3 R,vec3 dx,vec3 dy,inout vec3 a,inout float sh,inout float rr,in
   float station=clamp(R.x/.031+6.,0.,12.);
   int j=min(11,int(station));
   vec2 heights=mix(lipMeeting_[j],lipMeeting_[j+1],station-float(j));
-  float reach=(y>6.608?heights.x:heights.y)*(1.-smoothstep(.15,.202,x));
+  float reach=(y>6.608?heights.x:heights.y)*(1.-smoothstep(.185,.245,x));
   float bridge=smoothstep(.005,.015,reach);
   float nearEdge=max(0.,abs(y-6.608)-reach)/.008;
   float press=closed*bridge*exp(-nearEdge*nearEdge);
   a*=exp(-press*(.62+.49*meet+.25*pressure)*vec3(.76,1.,.90));
   sh*=1.-press;wet*=1.-press;
   float seat=smoothstep(.015,.09,x)*(1.-smoothstep(.145,.211,x));
-  float crease=closed*exp(-d*d/(1.18+.15*seat+.27*meet))*(.83-.29*end+.071*seat+.31*meet+pressure)*(1.-smoothstep(.154,.217,x));
+  float crease=closed*exp(-d*d/(1.18+.15*seat+.27*meet))*(.83-.29*end+.071*seat+.31*meet+pressure)*(1.-smoothstep(.215,.266,x));
   /* Neither bank lights the very bottom of a closed seam.
      Dampen the diffuse return there as well as the wet glint. */
-  float spot=closed*bell(vec2((x-.211)/.018,(y-6.608)/.012));
+  float spot=closed*bell(vec2((x-.256)/.018,(y-6.608)/.012));
   a*=exp(-(crease*(.52+.12*seat-.03*end)+.15*spot)*vec3(.84,1.,.96));
   // Contact changes the narrow core independently of pigment.
   // Avoid spreading this shade onto the skin outside the corners.
-  float core=closed*exp(-.19*d*d)*(1.-smoothstep(.085,.218,x));
+  float core=closed*exp(-.19*d*d)*(1.-smoothstep(.12,.262,x));
   // The actual contact sits inside the folded skin. The two visible
   // banks share a little of its shade even in a tight overlap.
-  float bank=closed*exp(-.29*d*d)*(1.-smoothstep(.147,.219,x));
+  float bank=closed*exp(-.29*d*d)*(1.-smoothstep(.190,.264,x));
   a*=exp(-bank*(.25+.13*meet+.38*pressure)*vec3(.62,1.,.86));
   a*=exp(-core*max(0.,.34*meet+.46*max(0.,seamTone_))*vec3(.68,1.,.89));
   float contact=bareRest*smoothstep(-1.,-.12,min(meet,seamTone_));
@@ -1103,17 +1121,17 @@ void nearBy(vec3 R,vec3 dx,vec3 dy,inout vec3 a,inout float sh,inout float rr,in
   // Let the two sides differ in angle, depth and reach.
   float turn=vn(vec3(e,close_.w*.32,18.));
   float lengthTail=.020+.014*turn;
-  float u=x-.204,t=clamp(u/lengthTail,0.,1.);
+  float u=x-.258,t=clamp(u/lengthTail,0.,1.);
   float v=y-6.608+t*(.004-.011*turn+.002*t);
   float tail=smoothstep(-.018,.001,u)*(1.-smoothstep(.18,1.,t));
   float line=tail*bell(vec2(v/(.004+.002*turn),0.));
   float bump=tail*bell(vec2((v+.016)/.018,0.));
-  float reachEnd=1.-smoothstep(.173,.252,x);
+  float reachEnd=1.-smoothstep(.215,.275,x);
   float turnIn=tail*bell(vec2((v+.003)/.019,0.));
   float pit=bell(vec2((u-.003)/.019,(v+.002)/.008))*smoothstep(1.11,1.27,R.z);
   a*=exp(-(.28+.14*turn)*line+.063*bump-.014*turnIn-(.061+.05*turn)*pit);
   // The crease falls into bare skin, paler on both sides.
-  float bankLight=bell(vec2((x-.228)/.040,(abs(y-6.608)-.017)/.019))*smoothstep(1.13,1.30,R.z);
+  float bankLight=bell(vec2((x-.285)/.034,(abs(y-6.608)-.020)/.019))*smoothstep(1.13,1.30,R.z);
   a*=exp(bankLight*vec3(.102,.147,.106)*(1.-.61*(1.-smoothstep(.08,.22,scalp_.g))));
   vermilionHeight+=.0017*bump-.00068*line;
   float shade=min(.88,max(crease*reachEnd,.63*press)+.07*line)*smoothstep(1.,1.24,R.z);
@@ -1379,7 +1397,7 @@ void nearBy(vec3 R,vec3 dx,vec3 dy,inout vec3 a,inout float sh,inout float rr,in
  // In close portraits the hairline creases and raised skin
  // between follicles turn the reflected light in short strokes.
  float resolved=1.-smoothstep(.0037,.008,areaFoot);
- h+=detail*across*(1.-.64*quiet)*((.00058+.0028*resolved)*net-.00032*tiny);
+ h+=detail*across*(1.-.64*quiet)*((.00022+.0009*resolved)*net-.00032*tiny);
  // The skin between the follicles tilts the reflection too.
  // Carry the short ridges round the temple, fading them as
  // their spacing falls below the size of a pixel.
@@ -1389,6 +1407,9 @@ void nearBy(vec3 R,vec3 dx,vec3 dy,inout vec3 a,inout float sh,inout float rr,in
  h+=fineSlope*(.00125*across+.00123*cheek+.00082*insideCheek+.0011*flank+.00096*crownSkin)*tiny;
  h+=relief*(.00132*(n4-.5)+.00092*(n3-.5)+.00090*tiny);
  h=mix(h,creaseHeight,.73*browGlaze);
+ // Where the forehead turns up to a high lamp the grain would spark.
+ float crest_=head*smoothstep(7.52,7.74,y+.10*x*x);
+ h=mix(h,creaseHeight,.80*crest_);
  sh*=1.+relief*(1.-.67*browGlaze)*clamp(.65*(n3-.5)+.38*(n4-.5),-.40,.16);
  // A pixel pair that straddles the return at the base of the
  // neck has no reliable slope. Fade the gradient itself before
@@ -1488,7 +1509,14 @@ void nearBy(vec3 R,vec3 dx,vec3 dy,inout vec3 a,inout float sh,inout float rr,in
  /* The slope below the corner by the nose turns to the light and shines a little: one soft patch, no lines in it. */
  if(x>.078&&x<.40&&y>7.065&&y<7.43&&R.z>1.){
   float gleam=(R.x>0.?socketSkin_.y:socketSkin_.w)*bell((F-vec2(.182-.30*(y-7.256),7.240))/vec2(.055,.060))*smoothstep(1.,1.24,R.z)*(1.-smoothstep(7.235,7.28,y));
-  sh+=.22*gleam;rr=mix(rr,.52,.6*gleam);}
+  sh+=.22*gleam;rr=mix(rr,.52,.6*gleam);
+  // The thinnest skin of the body lies round the eye. On fair faces the
+  // veins and the muscle show through it: mauve on both lids and in the
+  // trough by the nose, rosier towards the lashes, never quite even.
+  float thinSkin=(1.-dark)*smoothstep(1.,1.2,R.z);
+  float veilUp=bell((F-vec2(.305,7.352))/vec2(.135,.036)),veilLow=bell((F-vec2(.300,7.196))/vec2(.145,.030)),hollowIn=bell((F-vec2(.205,7.150))/vec2(.095,.046));
+  float some=.72+.9*(n1-.5)+.5*(n2-.5);
+  a*=exp(thinSkin*some*(veilUp*vec3(-.075,-.085,-.040)+veilLow*vec3(-.022,-.085,-.035)+hollowIn*vec3(-.055,-.115,-.010)));}
  // A little oil on the highest parts of the mobile lid and roll.
  sh+=.74*lidFilm;
  rr=mix(rr,.40,clamp(.69*lidFilm,0.,.9));
@@ -1551,6 +1579,7 @@ void nearBy(vec3 R,vec3 dx,vec3 dy,inout vec3 a,inout float sh,inout float rr,in
  float variance=.006*coverPore+.005*browGlaze;
  sh*=1.-.12*browGlaze;
  pit_*=1.-.52*browGlaze;
+ rr=mix(rr,max(rr,.47),.75*crest_);sh*=1.-.30*crest_;
  rr=sqrt(sqrt(rr*rr*rr*rr+variance));
  /* A bare scalp can be smooth and bright even on a dry face. Where the brow meets the crown the sheen changes over about two centimetres. */
  if(scalpShine_>=-1.&&y>7.81){
@@ -1564,17 +1593,22 @@ void nearBy(vec3 R,vec3 dx,vec3 dy,inout vec3 a,inout float sh,inout float rr,in
 const CRUMPLE=`uint stirc(uint x){x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;x^=x>>16;return x;}
 float cn(vec3 p){ivec3 i=ivec3(floor(p));vec3 f=p-vec3(i);f=f*f*f*(f*(f*6.-15.)+10.);uint x0=uint(i.x+4096)*73856093u,x1=x0+73856093u,y0=uint(i.y+4096)*19349663u,y1=y0+19349663u,z0=uint(i.z+4096)*83492791u,z1=z0+83492791u;float a=mix(mix(float(stirc(x0^y0^z0)>>8),float(stirc(x1^y0^z0)>>8),f.x),mix(float(stirc(x0^y1^z0)>>8),float(stirc(x1^y1^z0)>>8),f.x),f.y),b=mix(mix(float(stirc(x0^y0^z1)>>8),float(stirc(x1^y0^z1)>>8),f.x),mix(float(stirc(x0^y1^z1)>>8),float(stirc(x1^y1^z1)>>8),f.x),f.y);return mix(a,b,f.z)*(1./16777216.);}
 /* folds that run along v and lie side by side along u: long ones that begin and end somewhere, with a round back that leans over to one side */
-float pipes(float u,float v,float k){float n=cn(vec3(u,v*.24,k)),m=cn(vec3(u+.35*n,v*.24,k));return smoothstep(.40,.92,m);}
+float pipes(float u,float v,float k){float n=cn(vec3(u,v*.24,k)),m=cn(vec3(u+.35*n,v*.24,k));float q=smoothstep(.36,.86,m);return q*q*(1.6-.6*q)-.15*smoothstep(.20,.34,m)*smoothstep(.48,.36,m);}
 /* below the waist cloth hangs by its own weight: the folds run down it and nothing lies across */
 float falls(vec3 p){return mix(.06,1.,max(smoothstep(.4,2.9,p.y),smoothstep(-.10,.34,.94*(abs(p.x)-1.44)+.34*(p.y-4.59))/* but round a sleeve */));}
 /* e: his left or right half; both are his, so where they meet they pass into each other */
 float drawn(vec3 p,float e,float w){vec2 s=vec2(p.x*e,p.y);float o=e*17.,back=p.z*.5;vec2 d=s-vec2(1.55,4.45);float r=length(d),in_=smoothstep(.12,-.25,d.x),out_=0.;
- if(in_>0.&&r<2.3){float an=atan(d.y,-d.x);out_+=.085*in_*smoothstep(.0,.35,r)*smoothstep(2.3,.5,r)*pipes(an*2.6+w*.9+o,r*1.6,3.1+back);}
- if(in_<1.)out_+=.075*(1.-in_)*falls(p)*pipes(p.y*2.3+s.x*1.5+w*1.2+o,s.x*2.2-p.z*1.2,8.3);
+ if(in_>0.&&r<2.3){float an=atan(d.y,-d.x);out_+=.135*in_*smoothstep(.0,.30,r)*smoothstep(2.3,.35,r)*pipes(an*3.1+w*.9+o,r*1.25,3.1+back);}
+ if(in_<1.){
+  out_+=.080*(1.-in_)*falls(p)*pipes(p.y*2.3+s.x*1.5+w*1.2+o,s.x*2.2-p.z*1.2,8.3);
+  // From the point of the shoulder the sleeve hangs in one or two
+  // long folds, down to where the elbow pushes it out.
+  float hang=smoothstep(5.55,5.0,p.y)*smoothstep(3.0,4.3,p.y);
+  out_+=.070*(1.-in_)*hang*pipes(p.z*2.4+s.x*1.3+w*.8+o,p.y*1.15,11.7);}
  return out_;}
 /* how high the cloth stands off, dm, thick or thin */
-float drape(vec3 p){float fd=smoothstep(5.75,5.0,p.y+.25*max(0.,abs(p.x)-.9));if(fd<=0.)return 0.;float w=cn(vec3(p.x*1.1,(p.y>2.?p.y:2.+(p.y-2.)*.22)*.8,p.z*.8))-.5,mx=smoothstep(-.35,.35,p.x),h=mx<=0.?drawn(p,-1.,w):mx>=1.?drawn(p,1.,w):mix(drawn(p,-1.,w),drawn(p,1.,w),mx);
- if(p.y<5.1)h+=.080*smoothstep(5.1,3.7,p.y)*pipes(p.x*1.5+w*1.3+(4.4-max(p.y,1.))*.16*p.x,(p.y>2.?p.y:2.+(p.y-2.)*.35)*1.1+p.z*.4,1.7);
+float drape(vec3 p){float fd=smoothstep(5.95,5.20,p.y+.25*max(0.,abs(p.x)-.9));if(fd<=0.)return 0.;float w=cn(vec3(p.x*1.1,(p.y>2.?p.y:2.+(p.y-2.)*.22)*.8,p.z*.8))-.5,mx=smoothstep(-.35,.35,p.x),h=mx<=0.?drawn(p,-1.,w):mx>=1.?drawn(p,1.,w):mix(drawn(p,-1.,w),drawn(p,1.,w),mx);
+ if(p.y<5.1)h+=.105*smoothstep(5.1,3.7,p.y)*pipes(p.x*1.5+w*1.3+(4.4-max(p.y,1.))*.16*p.x,(p.y>2.?p.y:2.+(p.y-2.)*.35)*1.1+p.z*.4,1.7);
  h+=.030*falls(p)*pipes(p.y*1.5+p.x*.55*(p.x>0.?1.:-1.)+w*2.4,p.x*1.4,5.9);
  return h*fd;}
 /* and what only thin cloth shows */
@@ -1594,7 +1628,7 @@ const VS_BODY=swap(VS_MESH,['void main(){',CRUMPLE+`uniform float worn,kind,seri
 /* which way is out, for every place round his body: from the spine for the trunk, from the bone for an arm. It is told by the place alone and not by the side a cloth shows, so coat, shirt and button that lie upon each other move together and nothing comes through. */
 vec3 bone_(vec3 p,vec3 a,vec3 b){vec3 d=b-a;return p-a-d*clamp(dot(p-a,d)/max(1e-6,dot(d,d)),0.,1.);}
 vec3 out_(vec3 p,vec3 q){vec3 t=normalize(trunk_[0].xyz*q.x*.45+trunk_[2].xyz*(q.z+.15));int s=q.x>0.?0:3;vec3 u=bone_(p,clothArm_[s],clothArm_[s+1]),l=bone_(p,clothArm_[s+1],clothArm_[s+2]);if(dot(l,l)<dot(u,u))u=l;u=normalize(u+vec3(1e-5));float k=smoothstep(wide_.x*.74,wide_.x*1.0,abs(q.x));/* between the arm and the body the two pull against each other: nothing moves there */return normalize(mix(t,u,k)+1e-4)*mix(1.,smoothstep(-.35,.55,dot(t,u)),smoothstep(wide_.x*.5,wide_.x*.8,abs(q.x)));}
-void main(){vec3 o_=p-trunk_[3].xyz;lay_=vec3(dot(o_,trunk_[0].xyz)*1.72/wide_.x,o_.y*wide_.y,dot(o_,trunk_[2].xyz)-.5);`],/* Light and shade are asked for where the cloth lay before it was moved: the shadow pictures know it there, and what moves in behind them would go black. */['gl_Position=M*vec4(p,1.);','vec3 to_=p;int s_=int(serial+.5)-100;if(one_(tailored_,s_))lay_.y=6.;if(worn>0.&&lay_.y<5.8&&(kind<.5||kind>3.5)&&!one_(inner_,s_))to_+=out_(p,vec3(dot(o_,trunk_[0].xyz),p.y,lay_.z))*drape(lay_)*worn;/* what is sewn on, and a veil that falls over the shoulders, are a little nearer to the lens than they lie, straight towards it: nothing moves in the picture, and what is under them stays under them */if(worn>0.){vec3 v_=normalize(eye-to_);if(one_(veil_,s_))to_+=v_*.16*smoothstep(neck_.x,neck_.y,p.y);else if(one_(laid_,s_)){to_+=v_*.05;P+=v_*.05;}}gl_Position=M*vec4(to_,1.);'])
+void main(){vec3 o_=p-trunk_[3].xyz;lay_=vec3(dot(o_,trunk_[0].xyz)*1.72/wide_.x,o_.y*wide_.y,dot(o_,trunk_[2].xyz)-.5);`],/* Light and shade are asked for where the cloth lay before it was moved: the shadow pictures know it there, and what moves in behind them would go black. */['gl_Position=M*vec4(p,1.);','vec3 to_=p;int s_=int(serial+.5)-100;if(one_(tailored_,s_))lay_.y=6.;if(worn>0.&&lay_.y<5.8&&(kind<.5||kind>3.5)&&!one_(inner_,s_))to_+=out_(p,vec3(dot(o_,trunk_[0].xyz),p.y,lay_.z))*max(0.,drape(lay_))*worn;/* what is sewn on, and a veil that falls over the shoulders, are a little nearer to the lens than they lie, straight towards it: nothing moves in the picture, and what is under them stays under them */if(worn>0.){vec3 v_=normalize(eye-to_);if(one_(veil_,s_))to_+=v_*.16*smoothstep(neck_.x,neck_.y,p.y);else if(one_(laid_,s_)){to_+=v_*.05;P+=v_*.05;}}gl_Position=M*vec4(to_,1.);'])
 /* Where his trunk and his arms are, as he sits. */
 const trunkOf=PH.trunkOf=b=>{const f=b.ctx.fig,J=f.joints||{},C=f.chest||{},R=C.right||[1,0,0],F=C.front||[0,0,1],o=J['spine-1']||[0,4.8,-.2],at=(n,d)=>J[n]||d,S=[1,-1].map(s=>{const k=s>0?'l':'r',a=at(k+'-shoulder',[1.72*s,5.6,-.2]);const e=at(k+'-elbow',add(a,[.25*s,-2.6,0])),w=f.wrists?.[k],wr=Array.isArray(w)?w:add(e,mul(sub(e,a),.9));return[a,e,wr]}),half=Math.abs(dot(sub(S[0][0],S[1][0]),R))/2||1.72;
  // The upper sleeve begins at 5.62 on the standard figure. A
@@ -1854,6 +1888,16 @@ ${SI.shade.photoFibre}
    }
   }
  }
+ // A lamp behind the head stays behind the hair: the forehead
+ // and the first fine hairs under the sweep see none of it.
+ float roof=0.;
+ if((k==1||k==3)&&height>.30){
+  vec2 rise_=vec2(dot(headUp_,cR_),-dot(headUp_,cU_))*cK_.x/depth;
+  ivec2 top_=textureSize(tPos,0)-1;
+  float d_=chance(gl_FragCoord.xy,roll+3.17);
+  bool edge_=k==1||place(clamp(q-ivec2(round(rise_*(.015+.075*d_))),ivec2(0),top_)).w==1.;
+  if(edge_)for(int j=0;j<4;j++)if(place(clamp(q+ivec2(round(rise_*(.04+.085*(float(j)+d_)))),ivec2(0),top_)).w==3.)roof=1.;
+ }
  // The skin over the cheek curves continuously towards the ear.
  // Use the head frame so the turn follows the sitter, even in profile.
  float cheekTurn=0.;
@@ -1864,6 +1908,9 @@ ${SI.shade.photoFibre}
  }
  vec3 incident=vec3(0);vec2 sideLight=vec2(0);float oblique=0.;
  for(int i=0;i<lamps;i++){vec3 dir;float at=1.;if(D[i].w>.5){vec3 d=D[i].xyz-P.xyz;float d2=dot(d,d);at=1./(d2*C[i].w);dir=d/sqrt(d2);}else dir=D[i].xyz;vec3 lit=C[i].rgb*at;float nl=dot(N,dir);
+  if(roof>0.)lit*=1.-.95*(1.-smoothstep(-.55,-.12,dot(dir,headFront_)));
+  // Brow and lids hide a lamp above and behind the head from the eyes.
+  if(k==2)lit*=smoothstep(-.42,.05,dot(dir,headFront_));
 ${SI.shade.photoGleam}
   vec3 o=P.xyz+N*off*(1.+((k==1||k==2)?1.4:1.5)*(1.-max(0.,nl)));
   if(k==1){
@@ -1880,11 +1927,11 @@ ${SI.shade.photoGleam}
    vec3 jitter=.011*(cos(theta)*u+sin(theta)*cross(u,dir)),p=P.xyz-N*.003;
    vec2 w=vec2(within(i,p+jitter),within(i,p-jitter));
    float sheet=max(0.,T.z-1.)*smoothstep(.42,.88,dot(headFront_,v));
-   vec3 path=vec3(.034+.026*sheet,.0135+.002*sheet,.0075);
+   vec3 path=vec3(.030+.016*sheet,.0140+.003*sheet,.0100);
    vec2 weight=smoothstep(vec2(.008),vec2(.022),w);
    vec3 through=exp(-w.x/path)*weight.x+exp(-w.y/path)*weight.y;
    float shield=T.z<0.?smoothstep(.04,.31,-nl):1.;
-   E+=lit*through*(.40*shield*clamp(.30-nl,0.,1.));}
+   E+=lit*through*((T.z<0.?.40:.17)*shield*clamp(.30-nl,0.,1.));}
   else if(k==1&&nl<-.10){float w=within(i,P.xyz);vec3 g=exp(-w/vec3(.034,.0135,.0075));E+=lit*g*smoothstep(.10,.5,-nl)*.8;}
   if(nl<=0.&&k!=2)continue;float vis=loosely(i,o,dir);if(vis<=0.&&k!=2)continue;if(k==20){E+=lit*nl*vis;continue;}vec3 hv=normalize(v+dir);float nh=max(0.,dot(N,hv)),vh=max(0.,dot(v,hv)),l=max(1e-3,nl);
   if(k==1){
@@ -2017,7 +2064,7 @@ ${SI.shade.photoGleam}
        *(1.-smoothstep(.02,.17,down))*(1.-smoothstep(.22,.62,nv));
   }
   vec3 back=wallReturn(P.xyz,N,v,depth,rough,k==3,jaw);
-  if(k==3)S+=back*(.032+.21*pass_)*(finish==0.?.08:1.);
+  if(k==3)S+=back*(.032+11.*husk+.21*pass_)*(finish==0.?.08:1.);
   else{
    /* Broad skin and cloth highlights lose their peak at grazing
       angles because the small slopes hide one another. */
@@ -2222,6 +2269,10 @@ ${SI.shade.photoContact}
 const FOLD_VS=swap(SI.folds.parts.VS,['uniform vec4 cam;uniform vec3 put;uniform vec2 lamp,lean;','uniform mat4 M;uniform vec2 put,lamp;'],[SI.folds.parts.VS.match(/vec2 sheet\(vec3 p\)\{[^}]*\}/)[0],'vec2 sheet(vec3 p){vec4 q=M*vec4(p,1.);return(q.xy/q.w*.5+.5)*put;}'],['vec2 q=sheet(P);gl_Position=vec4(q.x/put.x*2.-1.,q.y/put.y*2.-1.,0,1);','gl_Position=M*vec4(P,1.);gl_Position.z=0.;'])
 const EYE=SI.shade.photoEyeLight
 const LIGHT=FS_LIGHT.replace('void main(){',EYE+'\nvoid main(){')
+/* The same light, once for what is behind him, for skin, for hair, for cloth and for what mirrors (eyes, metal, glass): each pixel is lit by the one that knows its kind beforehand, and a graphics card runs
+   five short programs much quicker than one that could be anything at every pixel. never: the kinds that one of them does not meet. */
+const LIGHTS=[['behind','','discard;',[]],['skin','discard;','if(int(P.w+.5)!=1)discard;k=1;',[]],['hair','discard;','if(int(P.w+.5)!=3)discard;k=3;',[]],['cloth','discard;','k=int(P.w+.5);if(k<4||k==9||k==11)discard;',[1,2,3,9,11,20]],['bright','discard;','k=int(P.w+.5);if(k!=2&&k!=9&&k!=11)discard;',[1,3,4,5,6,7,12,20]]]
+ .map(([id,none,kind,never])=>{const code=swap(LIGHT,['what hangs lower than the floor */){','what hangs lower than the floor */){'+none],['k=int(P.w+.5);v=normalize(eye-P.xyz);','KIND_;v=normalize(eye-P.xyz);']),at=code.indexOf('void main(){');return['light '+id,code.slice(0,at)+code.slice(at).replace(/\bk==(\d+)\b/g,(all,n)=>never.includes(+n)?'false':all).replace('KIND_;',kind)]})
 /* The camera takes many samples across a pixel. An iris can show finer threads, and the eye reflects the actual lamps. */
 const FS_EYES=swap(FS_BODY,[SI.shade.plainEye,'\nuniform float waterline_;uniform vec2 lashScreen_;\n'+SI.shade.photoEye]).replace('float rr=rough,sh=shine;','float rr=rough,sh=shine;if(kind==3.&&hasMap<.5){/* the cap under the hair; the band that is laid along a parting is skin */float even_=step(abs(C.r-C.g)+abs(C.r-C.b),.02),edge_=even_*clamp((1.-C.r)*.5,0.,1.);if(edge_>.002&&chance(gl_FragCoord.xy,3.7)<edge_*1.15-.5*edge_*(1.-edge_)+1.6*(vn(P*vec3(9.,45.,170.))-.5)*edge_*(1.4-edge_))discard;float b_=(1.-even_)*smoothstep(.05,.9,dot(abs(C-1.),vec3(1.)))*(.18+.62*smoothstep(.25,.75,vn(P*vec3(150.,40.,110.)+5.)))/* roots stand in it on both sides and hairs fall over it */;/* what lies under the hair is the skin of his head with the roots in it: dark because little light comes there, and pale where the hair is parted */vec3 g_=mix(scalp_,vec3(dot(scalp_,vec3(.3,.5,.2))),.25)*(.66+.10*vn(P*vec3(30.)+4.)-.20*smoothstep(.55,.80,vn(P*vec3(210.)+9.)));float t_=smoothstep(.34,.66,vn(P*vec3(10.,10.,95.)+2.));/* and the hairs that lie flat on it */a=mix(mix(a*(1.1+.9*t_),g_*.55,.36*(1.-.7*t_)),g_*.64,b_);sh=mix(.22,1.,b_);}').replace('uniform sampler2D map,bump;','uniform vec3 scalp_;uniform sampler2D map,bump;')
 if(FS_EYES===FS_BODY)throw Error('photo.js: the studio has changed: eyes')
@@ -2230,6 +2281,25 @@ const FS_EYES_SOLID=FS_EYES.replace(/if\(alpha<\.995&&chance\(gl_FragCoord\.xy,p
 if(FS_EYES_SOLID.includes('discard'))throw Error('photo.js: solid body shader still has discard')
 const FS_EYES_SKIN=FS_EYES_SOLID.replace('if(worn>0.&&worn_(kind)>0.&&lay_.y<5.8){','if(false){').replace('if(kind==2.&&hasMap<.5)plainEye(','if(false)plainEye(').replace('if(kind==3.&&hasMap<.5){','if(false){')
 const FS_EYES_CLOTH=FS_EYES_SOLID.replace('if(kind==1.){','if(false){').replace('if(kind==2.&&hasMap<.5)plainEye(','if(false)plainEye(').replace('if(kind==3.&&hasMap<.5){','if(false){')
+/* The skin once more, worked out on the sheet. The net of a face is so fine that most of its triangles are smaller than a pixel, and a graphics card works on four pixels at a time for every one of them: the long program
+   above would run several times for each place that is seen. So the net first only says where on the skin each pixel lies (RAW), and then the same program runs once for every pixel. A slope is the difference between two
+   neighbours: where the neighbour is another place (past the edge of the nose, across the mouth) the one on the other side is asked. The live view and a phone go the old way. */
+const FS_SKIN_RAW=HEAD+`layout(location=0)out vec4 oPos;layout(location=1)out vec4 oN;layout(location=2)out vec4 oC;layout(location=3)out vec4 oU;layout(location=4)out vec4 oR;in vec3 P;in vec3 N;in vec2 U;in vec3 R;in vec3 C;uniform float mine_,part;
+void main(){vec2 u=vec2(unpackHalf2x16(packHalf2x16(U)));oPos=vec4(P,1.);oN=vec4(N,mine_);oC=vec4(C,1.);oU=vec4(u,U-u);oR=vec4(R,part);}`
+const FS_SKIN_LATE=swap(FS_EYES_SKIN,
+ ['layout(location=0)out vec4 oPos;layout(location=1)out vec4 oNor;layout(location=2)out vec4 oAlb;layout(location=3)out vec4 oTan;layout(location=4)out vec4 oRest;layout(location=5)out vec4 oUv;in vec3 P;in vec3 N;in vec2 U;in vec3 R;in vec3 C;',
+  'layout(location=0)out vec4 oNor;layout(location=1)out vec4 oAlb;layout(location=2)out vec4 oTan;layout(location=3)out vec4 oUv;vec4 oPos,oRest;vec3 P,N,R,C,lay_=vec3(0),Px_,Py_,Rx_,Ry_;vec2 U,ok_;float far_2;uniform sampler2D qP,qN,qC,qU,qR;uniform float mine_,pixel_;uniform vec3 across_,below_;\n/* a picture on the skin: between two places the sizes of the pixels say nothing */vec4 tex_(sampler2D t,vec2 u,float b){vec2 x=dFdx(u),y=dFdy(u);vec4 a=texture(t,u,b);if(ok_.x*ok_.y<.5)a=textureGrad(t,u,ok_.x*x*exp2(b),ok_.y*y*exp2(b));return a;}'],
+ ['in vec3 lay_;','']).replace(/\btexture\((map|bump|t),([^(),]*(?:,[^(),]*)?)\)/g,(all,t,u)=>t==='t'&&u==='u,b'?all:'tex_('+t+','+u+(u.includes(',')?'':',0.')+')').replace(/dFd([xy])\(([PR])\)/g,(all,x,v)=>v+x+'_').replace(/dFdx\((h_?|hh|throat)\)/g,'(ok_.x*dFdx($1))').replace(/dFdy\((h_?|hh|throat)\)/g,'(ok_.y*dFdy($1))').replace('void main(){',`
+bool skin_(ivec2 q){return all(greaterThanEqual(q,ivec2(0)))&&all(lessThan(q,textureSize(qN,0)))&&texelFetch(qN,q,0).w==mine_;}
+/* One step to the side: what the place and the place on the skin change by, and whether the neighbour is the same piece of skin: about where the plane through this point (D) would have it, and not further on the skin than a skin stretches. */
+bool step_(ivec2 q,ivec2 d,vec3 D,out vec3 p,out vec3 r){p=D;r=D;if(!skin_(q+d))return false;float s=float(d.x+d.y);vec3 a=(texelFetch(qP,q+d,0).xyz-P)*s,b=(texelFetch(qR,q+d,0).xyz-R)*s,c=a-D;float l=dot(a,a);if(dot(c,c)>pixel_*pixel_*far_2*2.+.4*dot(D,D)||dot(b,b)>9.*l)return false;p=a;r=b;return true;}
+void main(){ivec2 q_=ivec2(gl_FragCoord.xy),at_=q_,e_=1-2*(q_&1);ok_=vec2(1);
+ /* beside the skin: the place of a neighbour, so that nothing changes from him to here */bool own_=skin_(q_);if(!own_){if(skin_(q_+ivec2(e_.x,0)))at_.x+=e_.x;else if(skin_(q_+ivec2(0,e_.y)))at_.y+=e_.y;else if(skin_(q_+e_))at_+=e_;else discard;}
+ P=texelFetch(qP,at_,0).xyz;N=texelFetch(qN,at_,0).xyz;C=texelFetch(qC,at_,0).xyz;vec4 u_=texelFetch(qU,at_,0);U=u_.xy+u_.zw;R=texelFetch(qR,at_,0).xyz;
+ vec3 m_=normalize(N),v_=P-eye,f_=cross(across_,below_),Dx_,Dy_;float far_1=abs(dot(v_,f_));far_2=far_1*far_1;/* the ray one pixel on meets the plane there */{float k=dot(m_,v_);k=(k<0.?-1.:1.)*max(abs(k),.1*far_1);Dx_=pixel_*far_1*(across_-v_*dot(m_,across_)/k);Dy_=pixel_*far_1*(below_-v_*dot(m_,below_)/k);}
+ if(!step_(at_,ivec2(e_.x,0),Dx_,Px_,Rx_)){ok_.x=0.;step_(at_,ivec2(-e_.x,0),Dx_,Px_,Rx_);}
+ if(!step_(at_,ivec2(0,e_.y),Dy_,Py_,Ry_)){ok_.y=0.;step_(at_,ivec2(0,-e_.y),Dy_,Py_,Ry_);}
+ `)
 // ---------------------------------------------------------------- all passes together
 /* The light in the skin wanders before it comes out: every place takes from its neighbours on the skin, red from far, blue from near. Rd is the curve of Christensen and Burley; d its length for each colour, dm. */
 const FS_SUM=`uniform sampler2D a0,a1,a2,discs;uniform float n,unit,focusZ,glare;uniform vec3 d;uniform vec4 vig;uniform sampler2D wide;layout(location=0)out vec4 o;layout(location=1)out vec4 oz;layout(location=2)out vec4 os;
@@ -2319,7 +2389,7 @@ const under=(b,m)=>{if(!m.whole||m.whole.length===m.idx.length)return m;const{tr
 /* What is worn under something else lies still while the folds move what is over it: so the lower cloth never comes through the upper one. Which of the first 128 meshes those are, which are small things sewn on, and which are veils: one bit each. */
 const layers=(b,L)=>{const o=L.some(m=>/^outer_/.test(m.of||'')&&m.p.length>2400),c=o||L.some(m=>/^chest_/.test(m.of||'')&&m.p.length>2400),bits=f=>{const B=new Uint32Array(4);L.forEach((m,i)=>{if(i<128&&f(m,i))B[i>>5]|=1<<(i&31)});return B},y=b.ctx.fig.joints.neck[1],S=b.ctx.scale||1,tie=L.some(m=>/^neck_/.test(m.of||''))/* the buttons of a shirt stay under it */
  /* Fitted cloth and sewn chambers already have their folds in the mesh. Keep the extra loose drape off both the body and its trim. */
- return{tailored_:bits(m=>/^(outer_(puffer|raincoat|hoodie|denim_jacket)|chest_top)$/.test(m.of||'')||m.of==='chest_shirt'&&b.ctx.year>=1900||m.of==='chest_tunic'&&b.ctx.spec.wear?.[m.nth]?.collar==='turned'),inner_:bits((m,i)=>o&&/^chest_/.test(m.of||'')||c&&i===1&&!m.of),laid_:bits(m=>!(o&&m.lies==='skin')&&(tie?/^outer_/:/^(outer|chest)_/).test(m.of||'')&&m.p.length<=2400),veil_:bits(veil),neck_:[y+.15*S,y-.45*S]}}
+ return{tailored_:bits(m=>/^(outer_(puffer)|chest_top)$/.test(m.of||'')||m.of==='chest_tunic'&&b.ctx.spec.wear?.[m.nth]?.collar==='turned'),inner_:bits((m,i)=>o&&/^chest_/.test(m.of||'')||c&&i===1&&!m.of),laid_:bits(m=>!(o&&m.lies==='skin')&&(tie?/^outer_/:/^(outer|chest)_/).test(m.of||'')&&m.p.length<=2400),veil_:bits(veil),neck_:[y+.15*S,y-.45*S]}}
 const veil=m=>m.onHead&&/^(wool|linen|silk|velvet)$/.test(m.mat?.kind)&&m.p.length>=900
 /* A veil that falls over the shoulders lies on the clothes, not in them, where no light would reach it: down there it stands off by a centimetre. */
 const lifted=(b,m)=>{if(!veil(m))return m;const O=b.ctx.fig.joints.neck,p=m.p,S=b.ctx.scale||1;let q=null;for(let i=0;i<p.length;i+=3){const k=.125*S*smooth(O[1]+.15*S,O[1]-.6*S,p[i+1]);if(k<=0)continue;q||=p.slice();const x=p[i]-O[0],z=p[i+2]-O[2]+.1*S,l=Math.hypot(x,z)||1;q[i]+=x/l*k;q[i+1]+=k*.6;q[i+2]+=z/l*k}return q?{...m,p:q}:m}
@@ -2413,16 +2483,17 @@ PH.seat=(S,V,opened=()=>{},lenses)=>{const{gpu}=S,{b,spec,ctx,C,shot}=V
  return{b,spec,ctx,meshes,inside,strands,derm,folded,folds,trunk,scalp,close,brow_,away:()=>{if(folds)gpu.free(folds)}}}
 PH.camera=(S,V,he,{ss,lots,sheer=1,sheets,seen:seen_,seenAt,wide=0,thrown:last}={})=>{const{gl,gpu}=S,{b,spec,ctx,shot,w,h,eyes,win,fw,fh,C,focus,L,R0,back,wallOf,mid,seenR,near_,far_,half,box,nw,wd,paint,emT,k0,key,from,ground}=V,{meshes,inside,strands,derm,folded,folds,trunk,scalp,close,brow_}=he,step=8;let thrown=last||null
  const G=sheets?.G||(folds?['rgba32f','rgba16f','rgba16f','rgba16f',null,'rgba16f']:['rgba32f','rgba16f','rgba16f','rgba16f']).map(f=>f?S.take(w,h,f):null),deep=sheets?.deep||S.take(w,h,'d24'),fl=gl.getExtension('EXT_float_blend')?'rgba32f':'rgba16f',sums=()=>[fl,fl,fl,'rg16f'].map(f=>S.take(w,h,f))
+ const raw_=sheets||SI.thrift?null:['rgba16f','rgba16f','rgba16f','rgba32f'].map(f=>S.take(w,h,f))/* where the skin lies: FS_SKIN_RAW */
  const behind=seen_!==undefined?seen_:wallOf?null:PH.behind?.(back,{C,L,w,h,win,fw,fh,rig:R0,shot,eyes:eyes.mid,S,ground})||null
  const own=S.own,shader=(name,v,f)=>own['photo '+name]??=gpu.program(v,f)
  // The same skin sheets as in the live view. Put them on after
  // complexion and relief, before the lamps, lens and film. Maps
  // and bump occupy units 0–1, the designs 2–4 and the skin 5–8.
- const painted=(name,src)=>spec.body_art?.length&&SI.skinArt?.alive(S,b,(n,code)=>
-   own['photo '+name+'Art'+n]??=gpu.program(VS_BODY,swap(src,
+ const painted=(name,src,late)=>spec.body_art?.length&&SI.skinArt?.alive(S,b,(n,code)=>
+   own['photo '+name+'Art'+n]??=gpu.program(late?gpu.WHOLE:VS_BODY,swap(src,
     ['void main(){',code(n)+'void main(){'],
     ['/*skin design*/',`if(dk[0].y>.5){
-     float cover=design(R,dFdx(R),-dFdy(R),dx,dy,a,sh,rr,n);
+     float cover=design(R,${late?'Rx_,-Ry_':'dFdx(R),-dFdy(R)'},dx,dy,a,sh,rr,n);
      // The lip and the waterline stay moist over a coat.
      // The code for light off the clavicle starts at -6.
      if(T.x>-4.)T.x*=1.-cover*(T.x<0.?.56:1.);
@@ -2452,7 +2523,7 @@ PH.camera=(S,V,he,{ss,lots,sheer=1,sheets,seen:seen_,seenAt,wide=0,thrown:last}=
   const ox=j[0]*2/fw,oy=j[1]*2/fh,l=((box[0]+ox)*half[0]*D-a[0]*L.half)/D*near_,r=((box[1]+ox)*half[0]*D-a[0]*L.half)/D*near_,bo=((box[2]+oy)*half[1]*D-a[1]*L.half)/D*near_,t=((box[3]+oy)*half[1]*D-a[1]*L.half)/D*near_
   /* row 0 is the top: the picture is turned over */
   const O=new Float32Array([2*near_/(r-l),0,0,0,0,-2*near_/(t-bo),0,0,(r+l)/(r-l),-(t+bo)/(t-bo),-(far_+near_)/(far_-near_),-1,0,0,-2*far_*near_/(far_-near_),0]),X=C.R,Y=C.U,Z=mul(C.F,-1),V=new Float32Array([X[0],Y[0],Z[0],0,X[1],Y[1],Z[1],0,X[2],Y[2],Z[2],0,-dot(X,eye),-dot(Y,eye),-dot(Z,eye),1]),M=matmul(O,V)
-  gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.disable(gl.SCISSOR_TEST);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LESS);gl.clearColor(0,0,0,0);S.frame(G,deep);gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+  gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.disable(gl.SCISSOR_TEST);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LESS);gl.clearColor(0,0,0,0);gl.viewport(0,0,W,H)
   const isCut=th=>th.rank===1||th.q.sheer||th.maps[0]?.open||th.maps[0]?.long||(th.q.kind==='hair'&&!th.maps[0]),fig=ctx.fig
   const setVert=b=>{gl.useProgram(b.p);gl.uniform1f(b.u.worn,shot.worn??1);for(const k of['inner_','laid_','veil_','tailored_'])gl.uniform4ui(b.u[k],...inside[k]);gl.uniform2f(b.u.neck_,...inside.neck_);gl.uniformMatrix4fv(b.u.trunk_,false,trunk.trunk_);gl.uniform3fv(b.u.clothArm_,trunk.arm);gl.uniform2f(b.u.wide_,...trunk.wide)}
   const tileBias=sheets||pin?0:-Math.min(2,.5*Math.log2(Math.max(1,n)))
@@ -2514,9 +2585,16 @@ PH.camera=(S,V,he,{ss,lots,sheer=1,sheets,seen:seen_,seenAt,wide=0,thrown:last}=
    gl.uniform3f(b.u.lidLines_,...lidLines,clamp(spec.skin?.lidDetail??1,0,2));
    gl.uniform4f(b.u.socketSkin_,...socketSkin);gl.uniform4f(b.u.lipstick_,...(tint?.col?linear(tint.col):[0,0,0]),tint?.col&&!tint.small?clamp(tint.amount??.8):0)
    gl.uniform3f(b.u.lipFinish_,clamp(tint?.roughness??0),1+clamp(spec.skin?.lines?.lips??0,-1,1),tint?.bare&&!tint.col?1:0);gl.uniform4f(b.u.creases_,...creases);gl.uniform2f(b.u.endsLid_,clamp(powder?.start??0),clamp(powder?.extend_mm??0,0,12)/100);gl.uniform1f(b.u.waterline_,clamp(spec.eyes?.waterline??.55));gl.uniform1f(b.u.shimmer_,clamp(lid?.shimmer??0)*clamp(lid?.amount??1));gl.uniform4f(b.u.liner_,...liner);gl.uniform4f(b.u.oils_,...oils);gl.uniform4f(b.u.noseOil_,...noseOil);gl.uniform4f(b.u.noseShade_,clamp(+spec.skin?.wingShade||0,-1,1),clamp(+spec.skin?.nostrilShade||0,-1,1),spec.nose?.r?.aperture_mm??spec.nose?.aperture_mm??0,spec.nose?.l?.aperture_mm??spec.nose?.aperture_mm??0);gl.uniform1f(b.u.grownMan_,ctx.female||ctx.child?0:1);gl.uniform1f(b.u.underFold_,clamp((spec.jaw?.under_fold_mm??0)/6));gl.uniform1f(b.u.foldLip_,clamp((spec.jaw?.fold_mm??0)/6));gl.uniform4f(b.u.conceal_,...conceal);gl.uniform3f(b.u.lipTint_,clamp(tint?.upperTone??0,-1,1),clamp(tint?.lowerTone??0,-1,1),clamp(tint?.fade_mm??1.8,0,5)/100);gl.uniform1f(b.u.clipHair_,ctx.clippedHair?1:0);gl.uniform1f(b.u.scalpShine_,spec.skin?.scalpShine==null?-2:clamp(spec.skin.scalpShine,-1,1));gl.uniform1f(b.u.openMouth_,SI.mouthOpen?.(spec)||0);gl.uniform4f(b.u.lower_,...lower);gl.uniform1f(b.u.smudge_,clamp(powder?.width_mm??2.5,.5,10)/100);const gloss=spec.lips?.gloss??(spec.lips?.upperGloss!=null||spec.lips?.lowerGloss!=null ? .35 : -1);gl.uniform2f(b.u.lipGloss_,clamp(spec.lips?.upperGloss??gloss,-1,1),clamp(spec.lips?.lowerGloss??gloss,-1,1));gl.uniform3f(b.u.scalp_,...scalp)}
-  const things=S.stage().things
+  const things=S.stage().things,late=raw_?things.filter(th=>!isCut(th)&&th.q.kind==='skin'&&!th.noR&&th.count>12e3).slice(0,6):[],soon=th=>!late.includes(th)
+  if(late.length){const b=shader('skinRaw',VS_BODY,FS_SKIN_RAW),c=painted('skinLate',FS_SKIN_LATE,true)||shader('skinLate',gpu.WHOLE,FS_SKIN_LATE),out=[G[1],G[2],G[3],...(G[5]?[G[5]]:[])]
+   S.frame([G[0],...raw_],deep);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);setVert(b);S.drawMeshes(b,M,eye,H,{derm},th=>!soon(th),(th,net)=>{gl.uniform1f(b.u.mine_,1+late.indexOf(th));net()})
+   S.frame(out);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);setSkin(c);[G[0],...raw_].forEach((t,j)=>{S.bind(9+j,t.t);gl.bindSampler(9+j,raw());gl.uniform1i(c.u[['qP','qN','qC','qU','qR'][j]],9+j)})
+   gl.uniform1f(c.u.pixel_,L.tall(1)/fh);gl.uniform3fv(c.u.across_,C.R);gl.uniform3fv(c.u.below_,mul(C.U,-1))
+   S.drawMeshes(c,M,eye,H,{derm},th=>!soon(th),th=>{gl.uniform1f(c.u.mine_,1+late.indexOf(th));gl.drawArrays(gl.TRIANGLES,0,3)})
+   for(let j=0;j<5;j++)gl.bindSampler(9+j,null);gl.enable(gl.DEPTH_TEST);S.frame(G,deep)}
+  else{S.frame(G,deep);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
   if(things.some(th=>!isCut(th)&&th.q.kind!=='skin'&&th.q.kind!=='eye')){const b=shader('bodyCloth',VS_BODY,FS_EYES_CLOTH);setVert(b);S.drawMeshes(b,M,eye,H,{derm},th=>!isCut(th)&&th.q.kind!=='skin'&&th.q.kind!=='eye')}
-  if(things.some(th=>!isCut(th)&&th.q.kind==='skin')){const b=painted('bodySkin',FS_EYES_SKIN)||shader('bodySkin',VS_BODY,FS_EYES_SKIN);setSkin(b);S.drawMeshes(b,M,eye,H,{derm},th=>!isCut(th)&&th.q.kind==='skin')}
+  if(things.some(th=>soon(th)&&!isCut(th)&&th.q.kind==='skin')){const b=painted('bodySkin',FS_EYES_SKIN)||shader('bodySkin',VS_BODY,FS_EYES_SKIN);setSkin(b);S.drawMeshes(b,M,eye,H,{derm},th=>soon(th)&&!isCut(th)&&th.q.kind==='skin')}
   if(things.some(th=>!isCut(th)&&th.q.kind==='eye')){const b=shader('bodySolid',VS_BODY,FS_EYES_SOLID);setSkin(b);S.drawMeshes(b,M,eye,H,{derm},th=>!isCut(th)&&th.q.kind==='eye')}
   if(things.some(isCut)){const cutSkin=spec.body_art?.length&&things.some(th=>isCut(th)&&th.q.kind==='skin')
    const b=cutSkin&&painted('body',FS_EYES)||shader('body',VS_BODY,FS_EYES)
@@ -2538,6 +2616,8 @@ PH.camera=(S,V,he,{ss,lots,sheer=1,sheets,seen:seen_,seenAt,wide=0,thrown:last}=
    }
    const h=s.q.hair||{},id=s.K===6&&(s.q.id===4||s.q.id===5)&&!h.kids?s.q.id:0,k0=Math.max(1,h.kids|0||1)
    if(s.wide_===undefined){const P=s.P;let a=0,n=0;const st=Math.max(4,Math.floor(P.length/4/400)*4);for(let i=3+4;i<P.length;i+=st){a+=P[i];n++}s.wide_=n?a/n:.001}
+   if(s.most_===undefined){const P=s.P;let a=0;for(let i=3;i<P.length;i+=4)if(P[i]>a)a=P[i];s.most_=a}
+   gl.uniform2f(u.most_,s.most_,s.b?Math.hypot(...[0,1,2].map(k=>Math.max(0,s.b[k]-eye[k],eye[k]-s.b[k+3]))):0)
    const w=(h.coil||s.wide_)*(k0>1?h.thin??1:1),lies=!!s.q.lies,clipped=s.K===4&&k0===4,body_=(s.q.kind||'hair')==='hair'&&!lies&&!clipped&&!id&&s.N>120
    /* A combed tuft represents many hairs. Aim for 86 microns
       across at portrait scale and keep the total width when
@@ -2580,8 +2660,8 @@ PH.camera=(S,V,he,{ss,lots,sheer=1,sheets,seen:seen_,seenAt,wide=0,thrown:last}=
   if(n){S.frame([],A);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.enable(gl.DEPTH_TEST);gl.viewport(0,0,A.w,A.h);gl.clear(gl.DEPTH_BUFFER_BIT)
    active.forEach(([l,j0],j)=>{const c=cast(l,m0,seenR);for(let r=0;r<4;r++)for(let k=0;k<4;k++){const v=c.m[k*4+r],w_=c.m[k*4+3];row[j*16+r*4+k]=r===3?w_:.5*v+(.5-(r===2?c.near?.00002:.00035:0))*w_}Dd.set(l.near?[...l.p,1]:[...l.d,0],j*4);Cc.set([...l.c,1/(l.far*l.far)],j*4);Zz.set([c.n,c.e,c.near,l.wide||0],j*4);if(wide)Sp[j]=(l.wide||0)*wide;gl.viewport(j%cols*sz,(j/cols|0)*sz,sz,sz);S.drawShadow(c.m,l.d,seenR/sz*.7,3,i*lamps.length+j0)})}
   const wallFar_=[0,0,0];for(let j=0;j<n;j++){if(Dd[j*4+3]<=.5){const d_=Math.max(0,Dd[j*4]*nw[0]+Dd[j*4+1]*nw[1]+Dd[j*4+2]*nw[2]);wallFar_[0]+=Cc[j*4]*d_;wallFar_[1]+=Cc[j*4+1]*d_;wallFar_[2]+=Cc[j*4+2]*d_;}}
-  S.frame(to);gl.viewport(0,0,W,H);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);gl.blendFunc(gl.ONE,gl.ONE);const q=shader('light',gpu.WHOLE,LIGHT);gl.bindVertexArray(S.empty)
-  gl.bindSampler(0,raw());gpu.use(q,{in:{deep:A,tPos:gG[0],tNor:nor,foldH:foldH||gG[1],tAlb:gG[2],tTan:gG[3],tRest:gG[4]||gG[0],sh:A,tThrow:thrown?.[0]||gG[0],tThrowN:thrown?.[1]||gG[1],behind:behind||gG[1]},set:{L:row,D:Dd,C:Cc,Z:Zz,lamps:n,eye,plan:[cols,rws,.5/sz],roll:i,focus_:focus,gathered_:SI.shade.gathered(spec.hair),sideScatter_:clamp(spec.hair?.side_scatter??0),glints_:clamp(spec.hair?.glints??spec.hair?.shine??.14),lensF:C.F,bareThroat_:bareThroat,shadowBias_:[.01*clamp(+spec.neck?.light_mm||0,-18,18),clamp(+spec.neck?.shade_bias||0,-1,1)],throatShade_:clamp(+spec.neck?.shade||0,-1,1),neckBuild_:ctx.child?.5:ctx.female?0:1,menton_:[...(ctx.fig?.chin||[0,0,0]),ctx.fig?.height?2.2/ctx.fig.height:0],browAt_:eyes.mid,headFront_:ctx.fig?.head?.front||[0,0,1],headUp_:ctx.fig?.head?.up||[0,1,0],wallFar_,flesh:derm.flesh,em:emT,ems:Math.min(MOST,R0.em.filter(e=>!e.unseen).length),up_:R0.dome.up,side_:R0.dome.side,down_:R0.dome.down,from_:[...from,R0.dome.lean],wall:[...nw,wd],paint,...(ground?{ground:[...ground.n,ground.w],floor_:[ground.kind,ground.how,ground.near||1,focus],floorC:linear(ground.col),stand_:C.pos,acrs_:ground.X,away_:ground.Y}:{floor_:[0,0,1,1]}),...((glow=>glow?{lit_:[dot(eyes.mid,unit(SI.cross([0,1,0],nw)))+(glow.at?.[0]||0),eyes.mid[1]+(glow.at?.[1]||0),...(glow.wide||[9,9])],litA:mul(R0.white,glow.amount??.6),litB:mul(R0.white,glow.rest??.6)}:{lit_:[0,0,0,0]})(wallOf?.lit)),...ray,seenBack:+!!behind,step_:thrown?.step_??step,brightCotton_:smooth(1940,1960,ctx.year??spec.year??0),thrown_:thrown?1:0,fuzzy:1,folded:foldH?1:0,behind_:seenAt||[0,0,1,1],spread_:Sp,...(thrown?.from||here)}});gl.drawArrays(gl.TRIANGLES,0,3);gl.bindSampler(0,null);gl.disable(gl.BLEND)}
+  S.frame(to);gl.viewport(0,0,W,H);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);gl.blendFunc(gl.ONE,gl.ONE);gl.bindVertexArray(S.empty)
+  gl.bindSampler(0,raw());const given={in:{deep:A,tPos:gG[0],tNor:nor,foldH:foldH||gG[1],tAlb:gG[2],tTan:gG[3],tRest:gG[4]||gG[0],sh:A,tThrow:thrown?.[0]||gG[0],tThrowN:thrown?.[1]||gG[1],behind:behind||gG[1]},set:{L:row,D:Dd,C:Cc,Z:Zz,lamps:n,eye,plan:[cols,rws,.5/sz],roll:i,focus_:focus,gathered_:SI.shade.gathered(spec.hair),sideScatter_:clamp(spec.hair?.side_scatter??0),glints_:clamp(spec.hair?.glints??spec.hair?.shine??.14),lensF:C.F,bareThroat_:bareThroat,shadowBias_:[.01*clamp(+spec.neck?.light_mm||0,-18,18),clamp(+spec.neck?.shade_bias||0,-1,1)],throatShade_:clamp(+spec.neck?.shade||0,-1,1),neckBuild_:ctx.child?.5:ctx.female?0:1,menton_:[...(ctx.fig?.chin||[0,0,0]),ctx.fig?.height?2.2/ctx.fig.height:0],browAt_:eyes.mid,headFront_:ctx.fig?.head?.front||[0,0,1],headUp_:ctx.fig?.head?.up||[0,1,0],wallFar_,flesh:derm.flesh,em:emT,ems:Math.min(MOST,R0.em.filter(e=>!e.unseen).length),up_:R0.dome.up,side_:R0.dome.side,down_:R0.dome.down,from_:[...from,R0.dome.lean],wall:[...nw,wd],paint,...(ground?{ground:[...ground.n,ground.w],floor_:[ground.kind,ground.how,ground.near||1,focus],floorC:linear(ground.col),stand_:C.pos,acrs_:ground.X,away_:ground.Y}:{floor_:[0,0,1,1]}),...((glow=>glow?{lit_:[dot(eyes.mid,unit(SI.cross([0,1,0],nw)))+(glow.at?.[0]||0),eyes.mid[1]+(glow.at?.[1]||0),...(glow.wide||[9,9])],litA:mul(R0.white,glow.amount??.6),litB:mul(R0.white,glow.rest??.6)}:{lit_:[0,0,0,0]})(wallOf?.lit)),...ray,seenBack:+!!behind,step_:thrown?.step_??step,brightCotton_:smooth(1940,1960,ctx.year??spec.year??0),thrown_:thrown?1:0,fuzzy:1,folded:foldH?1:0,behind_:seenAt||[0,0,1,1],spread_:Sp,...(thrown?.from||here)}};for(const[id,code]of LIGHTS){gpu.use(shader(id,gpu.WHOLE,code),given);gl.drawArrays(gl.TRIANGLES,0,3)}gl.bindSampler(0,null);gl.disable(gl.BLEND)}
  const raw=()=>own.photoRaw??=(()=>{const m=gl.createSampler();for(const[k,v]of[['TEXTURE_COMPARE_MODE','NONE'],['TEXTURE_MIN_FILTER','NEAREST'],['TEXTURE_MAG_FILTER','NEAREST'],['TEXTURE_WRAP_S','CLAMP_TO_EDGE'],['TEXTURE_WRAP_T','CLAMP_TO_EDGE']])gl.samplerParameteri(m,gl[k],gl[v]);return m})()
  const atlas=(W,H,key='atlas')=>{let A=own[key];if(!A||A.w!==W||A.h!==H){gpu.free(A);A=own[key]=gpu.tex(W,H,'d24');S.bind(0,A.t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)}return A}
  // First a quick look: what he throws back upon himself, a white collar on the chin. From then on it is part of the light.
@@ -2614,7 +2694,7 @@ PH.camera=(S,V,he,{ss,lots,sheer=1,sheets,seen:seen_,seenAt,wide=0,thrown:last}=
   melt(out,m,[1,0]);melt(m,out,[0,1]);S.give(m)}
  if(shot.glare>0){const a=S.take(Math.ceil(w/4),Math.ceil(h/4),'rgba16f',{linear:true}),z=S.take(Math.ceil(w/16),Math.ceil(h/16),'rgba16f',{linear:true}),c=S.take(w,h,'rgba16f',{linear:true});for(const[t,f]of[[a,out],[z,a]])gpu.pass(FS_SMALL.replace('OUT',`vec2(${t.w},${t.h})`),{to:t,in:{t:f}});const a1=SI.px.blur(a,.012*h/4/win[3]),z1=SI.px.blur(z,.12*h/16/win[3],{edge:1});gpu.pass(FS_GLARE,{to:c,in:{t:out,w1:a1,w2:z1},set:{k:shot.glare}});SI.px.give(a1,z1);S.give(a,z,out);out=c}
  return{w,h,rgb:out,depth,skin,mm:L.mm,unit:L.unit,shot,white:R0.white,lens:L,stand:C,ground:V.ground,light:R0,spec,ctx,passes:N,seen:p=>{const[x,y,z]=PH.seen(C,L,fw,fh,p);return[x-win[0]*fw,y-win[1]*fh,z]},free:()=>S.give(out,depth,skin)}}
- return{pass,glimpse,glean,develop,clean,sums,lot,G,thrown:()=>thrown,close:()=>{S.give(thrown||[]);if(!sheets)S.give(G,deep);if(behind&&seen_===undefined)S.give(behind);if(own.atlas){gpu.free(own.atlas);own.atlas=null}}}}
+ return{pass,glimpse,glean,develop,clean,sums,lot,G,thrown:()=>thrown,close:()=>{S.give(thrown||[]);if(raw_)S.give(raw_);if(!sheets)S.give(G,deep);if(behind&&seen_===undefined)S.give(behind);if(own.atlas){gpu.free(own.atlas);own.atlas=null}}}}
 PH.expose=(b,spec,given={},{w=820,h=1025,ss}={})=>{const S=SI.scene.own(),{gl}=S;SI.scene.warm();const V=PH.stood(b,spec,given,w,h),he=PH.seat(S,V,()=>SI.scene.leave()),K=PH.camera(S,V,he,{ss}),N=Math.max(1,Math.round(V.shot.passes*(SI.thrift?.4:1)));K.glimpse();const sum=K.sums();K.clean(sum)
  const every=Math.max(1,Math.round(N/16));for(let i=0;i<N;i++){K.pass(i,N,V.lamps(i,N,K.lot),sum);if(i%every===every-1){gl.flush();SI.tell((i+1)/N*.95)}}
  he.away();K.close();const X=K.develop(sum,N);S.give(sum);gl.flush();SI.tell(.97);return X}

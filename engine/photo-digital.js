@@ -14,8 +14,8 @@
 {
 const{clamp,mix,smooth}=SI,PH=SI.photo??={}
 const LOOKS=PH.looks={
- camera:{wb:.93,ev:.55,curve:{contrast:1.30,white:2.9,mid:.18},sat:1.03,warm:.55,local:0,levels:.75,iso:200,calm:.1,sharp:{amount:.55,radius:.9,most:.10},pixels:6000},
- phone:{wb:.90,ev:.55,curve:{contrast:1.40,white:2.3,mid:.185},sat:1.0,warm:.5,local:.42,levels:.9,iso:80,calm:.5,sharp:{amount:1.0,radius:1.3,most:.08},pixels:4032},
+ camera:{wb:.93,ev:.55,curve:{contrast:1.30,white:2.9,mid:.18},sat:1.03,skin:.10,warm:.25,local:0,levels:.75,iso:200,calm:.1,sharp:{amount:.55,radius:.9,most:.10},pixels:6000},
+ phone:{wb:.90,ev:.55,curve:{contrast:1.40,white:2.3,mid:.185},sat:1.0,skin:.06,warm:.25,local:.42,levels:.9,iso:80,calm:.5,sharp:{amount:1.0,radius:1.3,most:.08},pixels:4032},
  none:{wb:1,ev:0,curve:null,sat:1,local:0,iso:0,calm:0,sharp:null,pixels:6000}}
 /* s of the curve x^c / (x^c + s), so that a grey card (.18) comes out at mid and `white` at 1 */
 const bend=PH.bend=({contrast:c,white:w,mid})=>{const g=Math.pow(.18,c),W=Math.pow(w,c);return W*g*(1-mid)/(mid*W-g)>0?W*g*(1-mid)/(mid*W-g):.6}
@@ -38,8 +38,8 @@ const CALM=`uniform sampler2D t;uniform float r,tol,k;out vec4 o;
 vec3 back(vec3 y){float g=y.x-.25*y.y-.15*y.z;return pow(max(vec3(g+y.y,g,g+y.z),0.),vec3(1./.45));}
 void main(){ivec2 q=ivec2(gl_FragCoord.xy),S=textureSize(t,0)-1;vec4 v=texelFetch(t,q,0);vec3 a=v.rgb,s=a;vec2 w=vec2(1);float it=1./tol,ic=1./(tol*2.5);ic*=ic;for(int i=0;i<20;i++){float R=sqrt((float(i)+.5)/20.)*r,g=float(i)*2.39996;vec3 b=texelFetch(t,clamp(q+ivec2(floor(vec2(cos(g),sin(g))*R+.5)),ivec2(0),S),0).rgb;float d=(b.x-a.x)*it,d2=d*d,f=exp(-d2);vec2 db=b.yz-a.yz;float h=exp(-d2*.35-dot(db,db)*ic);s.x+=b.x*f;w.x+=f;s.yz+=b.yz*h;w.y+=h;}
  vec3 z=vec3(s.x/w.x,s.yz/w.y);o=vec4(back(mix(a,z,vec3(k,vec2(min(1.,k*1.8))))),v.a);}`
-const DEV_FN=`uniform sampler2D t,skin;uniform vec4 curve;uniform float sat,held,warm;uniform vec2 ends;
-vec3 dev(ivec2 q){ivec2 p=clamp(q,ivec2(0),textureSize(t,0)-1);vec3 c=texelFetch(t,p,0).rgb;float l=dot(c,vec3(.2126,.7152,.0722));float sk=texelFetch(skin,p,0).r;{/* strong colours are held back a little, as the matrix of every sensor does, and on skin more: no brown skin turns to orange */vec3 k=c/max(l,1e-5);float ch=max(k.r,max(k.g,k.b))-min(k.r,min(k.g,k.b));c=max(mix(vec3(l),c,sat*(1.-mix(.18,held,sk)*smoothstep(.85,2.3,ch))),0.);}if(warm>0.){
+const DEV_FN=`uniform sampler2D t,skin;uniform vec4 curve;uniform float sat,held,warm,plain,cool;uniform vec2 ends;
+vec3 dev(ivec2 q){ivec2 p=clamp(q,ivec2(0),textureSize(t,0)-1);vec3 c=texelFetch(t,p,0).rgb;float sk=texelFetch(skin,p,0).r;float l=dot(c,vec3(.2126,.7152,.0722));/* light skin reads cooler, brown skin keeps its gold */c.b*=1.+cool*sk*mix(-.9,1.,smoothstep(.13,.44,l));{/* strong colours are held back a little, as the matrix of every sensor does, and on skin more: no brown skin turns to orange */vec3 k=c/max(l,1e-5);float ch=max(k.r,max(k.g,k.b))-min(k.r,min(k.g,k.b));c=max(mix(vec3(l),c,sat*(1.-plain*sk)*(1.-mix(.18,held,sk)*smoothstep(.85,2.3,ch))),0.);}if(warm>0.){
  // A portrait camera draws skin hues towards a common orange.
  // Compress yellow-blue differences before increasing saturation.
  // This part keeps luminance and the red-green difference.
@@ -110,7 +110,7 @@ PH.digital=(X,look='camera',seed=1)=>{const o=typeof look==='string'?{...LOOKS[l
   if(o.cut)PX.give(src)
   if(o.iso>0){/* how many counts a white card is worth: a full frame of 24 million places holds some 50 000 at iso 100, a telephone's small ones that are read together some 12 000 */const full=(X.shot.sensor>20?50000:12000)*100/o.iso*per*per*(X.shot.sensor>20?1:1.6),b=T();g.pass(NOISE,{to:b,in:{t:a},set:{k:[1/full,1.2e-6*o.iso/100/(per*per),o.hand?.33:1],s:seed%65521}});PX.give(a);a=b}
   if(o.calm>0&&3.2/per>.7){const r=Math.max(1.05,3.2/per),y=T('rgba32f'),b=T();g.pass(YCC,{to:y,in:{t:a}});PX.give(a);g.pass(CALM,{to:b,in:{t:y},set:{r,tol:.030,k:o.calm}});PX.give(y);a=b}
-  const ends=o.levels&&o.curve?endsOf(g,PX,a,o):[0,1],c=T('rgba8'),q=o.curve,s=q?bend(q):0,Wc=q?Math.pow(q.white,q.contrast):1,S=o.sharp||{amount:0,radius:1,most:.1},rad=S.radius/per,sh=S.amount*Math.min(1,Math.max(.45,rad)/.8),base={ends,curve:q?[q.contrast,s,(Wc+s)/Wc,0]:[0,0,0,0],sat:o.sat,held:.40-.36*dark/* very dark skin loses its warmth in the shine already */,warm:(o.warm??0)*(1-.65*dark)/* brown skin is no redder than it is */};
+  const ends=o.levels&&o.curve?endsOf(g,PX,a,o):[0,1],c=T('rgba8'),q=o.curve,s=q?bend(q):0,Wc=q?Math.pow(q.white,q.contrast):1,S=o.sharp||{amount:0,radius:1,most:.1},rad=S.radius/per,sh=S.amount*Math.min(1,Math.max(.45,rad)/.8),base={ends,curve:q?[q.contrast,s,(Wc+s)/Wc,0]:[0,0,0,0],sat:o.sat,held:.40-.36*dark/* very dark skin loses its warmth in the shine already */,warm:(o.warm??0)*(1-.65*dark)/* brown skin is no redder than it is */,cool:o.cool??0/* the profile of a studio camera gives pale skin less yellow than it has */,plain:o.hand?0:o.skin??0/* skin by daylight is paler than its own pigment */};
   if(sh>0){const d=T('rgba32f');g.pass(DEV,{to:d,in:{t:a,skin:X.skin},set:base});PX.give(a);g.pass(SHARP,{to:c,in:{t:d},set:{chroma_:+!!o.hand,sharp:sh,rad:Math.max(.55,rad),most:S.most,s:seed%65521}});PX.give(d)}
   else{g.pass(END,{to:c,in:{t:a,skin:X.skin},set:{...base,sharp:0,rad:Math.max(.55,rad),most:S.most,s:seed%65521}});PX.give(a)}return g.canvas(c)})}
 }

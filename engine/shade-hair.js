@@ -85,9 +85,26 @@ const VS_STRAND=swap(VS_HAIR,
     distances. Use the actual shaft length even for a cut whose long crown
     and short sides are in the same batch. */
  /* The offset in shaft colour compensates the higher mean after exp. */
+ /* Each exposure shows a hair or leaves it out by chance, as often
+    as the hair fills its pixel (sample_ in FS_STRAND). The dice are
+    those of the whole hair, so one that cannot win anywhere along
+    its length is left out here, before its pixels are painted: in a
+    portrait that is most of them. The picture is the same. */
+ ['float t=float(gl_VertexID>>1)/float(segs-1)', `if(wisp_>0.&&wisp_<=1.&&dye_>=1.){
+   /* most_: the widest half width among these hairs, and how near the nearest of them is */
+   float sample_=fract(dice(id,8u)*91.7+roll*.6180339887),wide=most_.x,near=most_.y;
+   if(coil>0.)wide=1.25*coil;
+   if(kid>0)wide*=ways.x*(ways.y>0.?1.52:1.);
+   if(wisp_<=.5)wide*=1.7;else if(wisp_==1.&&polish_>=0.)wide*=.64+.72*dice(id,42u);
+   if(sample_<.997&&sample_>.003+max(wide*fat*thin_,swell)/(px*max(.5,near-.5))){
+    P=T=S=vec3(0);C=vec4(0);along=side=cover=own=closeCut_=runMM_=0.;
+    gl_Position=vec4(0,0,-9,1);return;
+   }
+  }
+  float t=float(gl_VertexID>>1)/float(segs-1)`],
  ['out float own;', 'out float own;flat out float closeCut_;out float runMM_;'],
  ['along=t;', 'along=t;float shaft_=texelFetch(refs,ci,0).w*len;runMM_=100.*t*shaft_*comb_;closeCut_=shaft_<mix(.35,.68,dice(hid,43u))?1.:0.;'],
- ['half_=max(want,px)','px_=px*max(.5,length(eye-p))*(browHair_?.84:down_?.72:1.+.65*flowing_*smoothstep(1.7,2.4,shaft_)*smoothstep(.42,.85,t)),half_=max(want,px_)'],['cover=want/px;','cover=want/px_;'],['uniform vec4 fan,spring,ways;','uniform vec4 fan,spring,ways;uniform float thin_,dye_,loose_,polish_,comb_,wisp_,flowing_;'],['void main(){','float soft_(vec3 p){ivec3 i=ivec3(floor(p));vec3 f=p-vec3(i);f=f*f*(3.-2.*f);uint x0=uint(i.x+4096)*73856093u,x1=x0+73856093u,y0=uint(i.y+4096)*19349663u,y1=y0+19349663u,z0=uint(i.z+4096)*83492791u,z1=z0+83492791u;float a=mix(mix(float(stir(x0^y0^z0)>>8),float(stir(x1^y0^z0)>>8),f.x),mix(float(stir(x0^y1^z0)>>8),float(stir(x1^y1^z0)>>8),f.x),f.y),b=mix(mix(float(stir(x0^y0^z1)>>8),float(stir(x1^y0^z1)>>8),f.x),mix(float(stir(x0^y1^z1)>>8),float(stir(x1^y1^z1)>>8),f.x),f.y);return mix(a,b,f.z)*(1./16777216.)-.5;}\nvoid main(){'],/* no head of hair is a smooth shell: whole locks lie higher or lower and cross, and every single hair wanders a little */['vec3 v=normalize(mix(ray,eye-p,persp));','if(loose_>0.&&t>0.){float t_=t*len,g_=smoothstep(.0,.35,t_);vec3 q_=p*vec3(7.7,4.6,7.7)+dice(hid,51u)*.18,a_=vec3(soft_(q_),soft_(q_+17.3),soft_(q_+41.9)),b_=vec3(sin(t_*(5.+7.*dice(id,52u))+dice(id,53u)*6.28),sin(t_*(4.+6.*dice(id,54u))+dice(id,55u)*6.28),sin(t_*(5.+5.*dice(id,56u))+dice(id,57u)*6.28));a_-=T*dot(a_,T);b_-=T*dot(b_,T);p+=(a_*1.18+b_*.34)*loose_*g_;}\n  vec3 v=normalize(mix(ray,eye-p,persp));'],
+ ['half_=max(want,px)','px_=px*max(.5,length(eye-p))*(browHair_?.84:down_?.72:1.+.65*flowing_*smoothstep(1.7,2.4,shaft_)*smoothstep(.42,.85,t)),half_=max(want,px_)'],['cover=want/px;','cover=want/px_;'],['uniform vec4 fan,spring,ways;','uniform vec4 fan,spring,ways;uniform vec2 most_;uniform float roll,thin_,dye_,loose_,polish_,comb_,wisp_,flowing_;'],['void main(){','float soft_(vec3 p){ivec3 i=ivec3(floor(p));vec3 f=p-vec3(i);f=f*f*(3.-2.*f);uint x0=uint(i.x+4096)*73856093u,x1=x0+73856093u,y0=uint(i.y+4096)*19349663u,y1=y0+19349663u,z0=uint(i.z+4096)*83492791u,z1=z0+83492791u;float a=mix(mix(float(stir(x0^y0^z0)>>8),float(stir(x1^y0^z0)>>8),f.x),mix(float(stir(x0^y1^z0)>>8),float(stir(x1^y1^z0)>>8),f.x),f.y),b=mix(mix(float(stir(x0^y0^z1)>>8),float(stir(x1^y0^z1)>>8),f.x),mix(float(stir(x0^y1^z1)>>8),float(stir(x1^y1^z1)>>8),f.x),f.y);return mix(a,b,f.z)*(1./16777216.)-.5;}\nvoid main(){'],/* no head of hair is a smooth shell: whole locks lie higher or lower and cross, and every single hair wanders a little */['vec3 v=normalize(mix(ray,eye-p,persp));','if(loose_>0.&&t>0.){float t_=t*len,g_=smoothstep(.0,.35,t_);vec3 q_=p*vec3(7.7,4.6,7.7)+dice(hid,51u)*.18,a_=vec3(soft_(q_),soft_(q_+17.3),soft_(q_+41.9)),b_=vec3(sin(t_*(5.+7.*dice(id,52u))+dice(id,53u)*6.28),sin(t_*(4.+6.*dice(id,54u))+dice(id,55u)*6.28),sin(t_*(5.+5.*dice(id,56u))+dice(id,57u)*6.28));a_-=T*dot(a_,T);b_-=T*dot(b_,T);p+=(a_*1.18+b_*.34)*loose_*g_;}\n  vec3 v=normalize(mix(ray,eye-p,persp));'],
  ['if(dice(id,4u)<ways.y){r=R*(1.+3.*dice(id,5u))*(.3+tl*1.4);w*=.7;}',
 // A few tufts lift together. Start in the tuft, fan across each
 // other and let some shafts settle back on the lock before the tip.
@@ -254,7 +271,7 @@ SI.shade.photoFibre=`
  vec3 flashDir=vec3(0),layNormal=vec3(0),softDir=vec3(0);float softArea=0.;
  vec3 beneath=vec3(0);
  float downLight=0.,sheen=0.,pool=1.,flank=0.,flow=0.,lockTurn=0.,cluster=1.,templeLight=0.;
- bool headHair=false,combed=false,beardCurl=false,stubble=false;
+ vec3 husk=vec3(.00044);bool headHair=false,combed=false,beardCurl=false,stubble=false;
  float sv=0.,cv=1.,own=0.,finish=0.,slick=0.,gel=0.,fleck=0.,glint=0.,gloss=0.,tilt=0.,matte=0.,light_=0.,fair=0.;vec3 vp=vec3(0),fn=vec3(0),dull=vec3(1),pass_=vec3(1),lDull=vec3(0),lPass=vec3(0);
  if(k==3){sv=dot(T.xyz,v);cv=sqrt(max(1e-4,1.-sv*sv));own=T.w-.5;vp=v-T.xyz*sv;fn=vp/max(1e-4,length(vp));
  /* The polished outer layer over the crown sees a lamp directly.
@@ -425,7 +442,7 @@ SI.shade.photoFibre=`
     // A group that catches the lamp has dark gaps within it.
     float flash=mix(wn(column+6.78),wn(row+6.78),axis);
     float split=mix(wn(column*vec2(2.4,1.3)+2.31),wn(row*vec2(1.3,2.4)+2.31),axis);
-    cluster=(.42+1.09*smoothstep(.26,.83,flash))*(.21+1.45*split);
+    cluster=(.62+.66*smoothstep(.20,.86,flash))*(.52+.90*split);
     // When the source spans much of the room, the whole lock
     // sees its centre while individual scales pick out its edges.
     for(int j=0;j<ems;j++){
@@ -467,13 +484,17 @@ SI.shade.photoFibre=`
   }
   glaze=mix(vec3(1.),clamp(sc/max(.03,sqrt(light_)),.45,1.56),.26*smoothstep(.01,.08,light_));
  }
+ // The scales of every shaft throw back a little of all light,
+ // also where the lamp has no image: the sides of a dark head are
+ // dark brown or blue-black with single hairs in them, not a hole.
+ if(headHair&&!stubble)husk=mix(vec3(.00044),vec3(.0042,.0037,.0032)*(1.-.30*matte)*(.12+2.2*glint)*(.80+.55*crest),1.-.85*smoothstep(.012,.075,light_));
  lDull=log2(dull);lPass=log2(pass_);}
 `
 SI.shade.photoGleam=`
   if(k==3&&T.w>=1.){/* the ground under the hair: skin with the roots in it, seen where the hair is parted */vec3 o=P.xyz+N*.045;/* light comes down to it from hair to hair, in a fair head much, in a black one none */float n_=within(i,o)/.030;vec3 f=max(vec3(falls(i,o)),.68*exp2(lPass*n_)+.32*exp2(lPass*(n_*.22)));S+=lit*c*max(0.,mix(nl*.8+.2,nl*.6+.4,shine))*mix(.12+.88*f,.60+.40*f,shine);continue;}
   if(k==3){vec3 o=P.xyz+dir*off;float w=within(i,o),n=w/.030;float sl=dot(T.xyz,dir),cl=sqrt(max(1e-4,1.-sl*sl));vec3 lp=dir-T.xyz*sl;float cp=clamp(dot(lp,vp)/max(1e-4,cl*cv),-1.,1.),ch=sqrt(.5+.5*cp),cd=sqrt(clamp(.5+.5*(cl*cv+sl*sv),1e-4,1.)),x=sl+sv+bend;
     float direct=exp(-n*(1.+slick));vec3 on=.68*exp2(lPass*n)+.32*exp2(lPass*(n*.22));/* thin veils of light also come round */
-    /* what has been from hair to hair many times */float wrap=max(0.,(dot(fn,dir)+1.)*.25);vec3 ms=(dull*.225+.00044)*mix(wrap*2.,cl,.33)*(1.-.38*slick+.14*fair);/* even black hair throws a little back from its skin */
+    /* what has been from hair to hair many times */float wrap=max(0.,(dot(fn,dir)+1.)*.25);vec3 ms=(dull*.225+husk)*mix(wrap*2.,cl,.33)*(1.-.38*slick+.14*fair);/* even black hair throws a little back from its skin */
     /* A sample stands for a patch of the lamp. The patch straddles
        the sharp reflection even if its centre misses the fibre. */
     float cuticle=mix(.057+.024*own,.036,slick)+.041*matte*slick,patch_=min(.15,.55*Z[i].w);
@@ -655,9 +676,9 @@ SI.shade.photoGleam=`
      float crown=(1.-matte)*(1.-softArea)*(1.-gel);
      float black=1.-smoothstep(.017,.062,light_);
      float brown=1.-smoothstep(.08,.27,light_);
-     float hit=smoothstep(.46,1.39,cluster)*(.18+1.12*glint*glint);
+     float hit=mix(.45,1.,smoothstep(.46,1.39,cluster))*(.18+1.12*glint*glint);
      vec3 tone=mix(mix(vec3(1.),tint*tint,.74),vec3(.88,.96,1.06),black);
-     gleam*=mix(vec3(1.),tone*(.31-.235*black+.49*hit),crown*brown);
+     gleam*=mix(vec3(1.),tone*(.36-.06*black+.49*hit),crown*brown);
     }else if(flow>0.){
      vec3 halfway=normalize(v+dir);
      float aim=max(0.,dot(layNormal,halfway));

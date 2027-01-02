@@ -276,27 +276,26 @@ function binding(ctx,E,h,K,mat,V){
 // Stretch the crew band over the whole throat. Following the cut
 // mesh into each hollow can put the lip behind the skin. Smooth
 // along the band and distribute the lift over neighbouring stitches.
+/* how far the skin around stands out before a place at the neck: X has it in threes */
+const proud=SI.loop('crewProud',{X:'f64',x:'num',y:'num',z:'num',K:'num'},(X,x,y,z,K)=>{let d=0;for(let j=0;j<X.length;j+=3){const a=x-X[j],b=y-X[j+1];if(Math.abs(a)<.14&&Math.abs(b)<.10)d=Math.max(d,X[j+2]-z-(a*a+b*b)*12/K)}return d})
 function crew(ctx,E,h,K,th,rib){
  const S=ctx.bare,up=neckwards(ctx),gap=(rib.plain?.027:.040)*K
  const T=table(ctx,E,{h,cols:128,solid:S,want:q=>up(q,.85),gap:()=>gap,evenly:24})
  // The final throat can stand proud of the volume the pattern was
  // fitted on. Bridge the two tendons with the band. The envelope
  // of the skin points falls off quadratically with distance.
- const C=ctx.fig.chest,J=ctx.fig.joints.neck,skin=ctx.skin,X=[]
+ const C=ctx.fig.chest,J=ctx.fig.joints.neck,skin=ctx.skin,near=[]
  if(skin?.rest)for(let i=0;i<skin.p.length;i+=3){
   if(skin.rest[i+1]<4.9||skin.rest[i+1]>6.15||skin.rest[i+2]<.2||Math.abs(skin.rest[i])>1.05)continue
   const v=sub(at3(skin.p,i/3),J)
-  X.push([dot(v,C.right),v[1],dot(v,C.front)])
+  near.push(dot(v,C.right),v[1],dot(v,C.front))
  }
+ const X=Float64Array.from(near)
  for(let i=1;i<=T.n;i++){
   const row=T.rows[i],w=smooth(0,.52,i/T.n)
   const lift=[row.map(p=>{
    const v=sub(p,J),x=dot(v,C.right),z=dot(v,C.front)
-   let d=0
-   if(z>.14*K)for(let j=0;j<X.length;j++){
-    const q=X[j],a=x-q[0],b=v[1]-q[1]
-    if(Math.abs(a)<.14&&Math.abs(b)<.10)d=Math.max(d,q[2]-z-(a*a+b*b)*12/K)
-   }
+   const d=z>.14*K?proud(X,x,v[1],z,K):0
    const out=S.out(...p),l=Math.max(0,gap-S.at(...p))
    return add(mul(out,l),C.front,smooth(.14,.41,z/K)*clamp(d+.014*K-l*dot(out,C.front),0,.115*K))
   })]
@@ -906,7 +905,8 @@ const part=(m,idx)=>{const n=m.n||SI.meshNormals(m),to=new Int32Array(m.p.length
 /* The measure of space is coarse at the edge of a collar: there a bead would sink into the step. Each point is set on the cloth itself: straight down onto the triangles of what is worn, and up again by h. Neighbours rise with it, so that the string stays a string. */
 const onCloth=(ctx,P,h)=>{const C=.14,key=(x,y,z)=>(Math.floor(x/C)+500)*1e6+(Math.floor(y/C)+500)*1e3+Math.floor(z/C)+500,want=new Set,cells=new Map;for(const p of P)for(let a=-2;a<3;a++)for(let b=-2;b<3;b++)for(let c=-2;c<3;c++)want.add(key(p[0]+a*C,p[1]+b*C,p[2]+c*C));
  for(const[k,o]of Object.entries(ctx.parts))if(/^(chest|outer)_/.test(k))for(const m of(Array.isArray(o)?o:o.meshes||[]).flat())if(m?.idx)for(let t=0;t<m.idx.length;t+=3){const a=m.idx[t]*3,b=m.idx[t+1]*3,c=m.idx[t+2]*3,p=m.p,g=key((p[a]+p[b]+p[c])/3,(p[a+1]+p[b+1]+p[c+1])/3,(p[a+2]+p[b+2]+p[c+2])/3);if(want.has(g)){let l=cells.get(g);if(!l)cells.set(g,l=[]);l.push(m.p,a/3,b/3,c/3)}}
- const out=p=>(ctx.bare||ctx.solid).out(...p),R=.45,rise=p=>{const u=out(p),o=add(p,u,R);let best=-9;for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)for(let k=-2;k<3;k++){const l=cells.get(key(p[0]+i*C,p[1]+j*C,p[2]+k*C));if(l)for(let t=0;t<l.length;t+=4){const A=at3(l[t],l[t+1]),g=sub(A,p),v=dot(g,u);if(dot(g,g)-v*v>.03)continue;const e=sub(at3(l[t],l[t+2]),A),f=sub(at3(l[t],l[t+3]),A),q=cross(u,f),d=dot(e,q);if(Math.abs(d)<1e-9)continue;const s=sub(o,A),x=dot(s,q)/d;if(x<0||x>1)continue;const r=cross(s,e),y=dot(u,r)/d;if(y<0||x+y>1)continue;const w=dot(f,r)/d;if(w<=0&&w>-R-h)best=Math.max(best,R+w)}}return best+h},n=P.length,sunk=P.map(p=>rise(p)>h*.5);if(!sunk.some(v=>v))return P;
+ const out=p=>(ctx.bare||ctx.solid).out(...p),R=.45,rise=p=>{const[u0,u1,u2]=out(p),p0=p[0],p1=p[1],p2=p[2],o0=p0+u0*R,o1=p1+u1*R,o2=p2+u2*R;let best=-9;for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)for(let k=-2;k<3;k++){const l=cells.get(key(p0+i*C,p1+j*C,p2+k*C));if(l)for(let t=0;t<l.length;t+=4){/* a triangle A, A+e, A+f met by the line from o along u */const P=l[t],a=l[t+1]*3,A0=P[a],A1=P[a+1],A2=P[a+2],g0=A0-p0,g1=A1-p1,g2=A2-p2,v=g0*u0+g1*u1+g2*u2;if(g0*g0+g1*g1+g2*g2-v*v>.03)continue;
+  const b=l[t+2]*3,c=l[t+3]*3,e0=P[b]-A0,e1=P[b+1]-A1,e2=P[b+2]-A2,f0=P[c]-A0,f1=P[c+1]-A1,f2=P[c+2]-A2,q0=u1*f2-u2*f1,q1=u2*f0-u0*f2,q2=u0*f1-u1*f0,d=e0*q0+e1*q1+e2*q2;if(Math.abs(d)<1e-9)continue;const s0=o0-A0,s1=o1-A1,s2=o2-A2,x=(s0*q0+s1*q1+s2*q2)/d;if(x<0||x>1)continue;const r0=s1*e2-s2*e1,r1=s2*e0-s0*e2,r2=s0*e1-s1*e0,y=(u0*r0+u1*r1+u2*r2)/d;if(y<0||x+y>1)continue;const w=(f0*r0+f1*r1+f2*r2)/d;if(w<=0&&w>-R-h)best=Math.max(best,R+w)}}return best+h},n=P.length,sunk=P.map(p=>rise(p)>h*.5);if(!sunk.some(v=>v))return P;
  let Q=P;for(let t=0;t<3;t++){Q=Q.map(p=>{const l=rise(p);return l>0?add(p,out(p),l):p});if(t<2)Q=Q.map((p,i)=>[-2,-1,0,1,2].some(k=>sunk[(i+k+n)%n])?p.map((v,e)=>v*.5+(Q[(i+1)%n][e]+Q[(i+n-1)%n][e])*.25):p)}return Q}
 function string(ctx0,drop,{sag=2,h=.02,n=120,narrow=1,gap=.012}={}){const ctx=seen(ctx0,5.2-drop/size(ctx0)*1.1);const F=facing(ctx),K=size(ctx),at=onChest(ctx),J=ctx.fig.joints.neck,back=range(41,(i,k)=>{const a=mix(1.25,TAU-1.25,k),y=5.97-.10*Math.abs(Math.cos(a))*(Math.cos(a)>0?1:0)-.02;return ctx.round(a>Math.PI?a-TAU:a,y,h).at}),pit=F(ctx.fig.near([0,5.50,.86]).at)[1],A=F(back[40]),B=F(back[0]),front=range(61,(i,k)=>{const x=mix(A[0],B[0],k),u=(k*2-1),top=mix(A[1],B[1],k),low=pit-drop,y=low+(top-low)*Math.abs(u)**sag,q=at(x/K*narrow+0*(1-narrow),(y-pit)/K,h);return q?q.at:null}).filter(Boolean);
  let P=hangs(ctx,[...back.slice(1,-1),...front.slice(1,-1)],F,pit-drop,h+gap,back[20]);const N=P.length,even=()=>{P=P.map((p,i)=>{const a=P[(i+N-1)%N],b=P[(i+1)%N];return p.map((v,k)=>v*.5+(a[k]+b[k])*.25)})};for(let t=0;t<12;t++){even();even();P=P.map(p=>{const d=ctx.solid.at(...p)-h-gap;return d<0?add(p,ctx.solid.out(...p),-d*.7):p})}const E=onCloth(ctx0,resample([...P,P[0]],n+1).slice(0,-1),h);let low=0,best=1e9;/* what hangs from it hangs in the middle, also from a string that runs level */E.forEach((p,i)=>{const v=p[1]+.3*Math.abs(F(p)[0]);if(v<best&&F(p)[2]>.3){best=v;low=i}});return{P:E,low,closed:[...E,E[0]]}}

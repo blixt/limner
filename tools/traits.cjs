@@ -37,7 +37,7 @@ const SILENT={silhouette:{'*':'black paper'},relief:{'*':'stone, whose paint has
 const PALE_FILM='the dyes of this film are weak and dark hair stays dark in them',SIDE='from the side a mouth is two short strokes',FEW='three or four earths and no dye like it',ONE_INK='one ink or chalk for hair and dye alike: only how dark they are'
 const FAINT={
  slide:{lips:[.2,'this film is warm and deep: bare lips are red on it already, painted ones darker']},
- autochrome:{ends:[.2,PALE_FILM],lips:[.2,PALE_FILM],temples:[.2,PALE_FILM]},polaroid:{ends:[.15,PALE_FILM],lips:[.18,PALE_FILM],temples:[.2,PALE_FILM]},snapshot:{ends:[.15,PALE_FILM],lips:[.2,PALE_FILM],temples:[.23,'the whole of him is on it, and his head is as big as a stamp']},
+ autochrome:{ends:[.2,PALE_FILM],lips:[.17,PALE_FILM],temples:[.2,PALE_FILM]},polaroid:{ends:[.15,PALE_FILM],lips:[.16,PALE_FILM]/* bare lips are redder than they were, so paint adds less */,temples:[.2,PALE_FILM]},snapshot:{ends:[.15,PALE_FILM],lips:[.2,PALE_FILM],temples:[.23,'the whole of him is on it, and his head is as big as a stamp']},
  codex:{ends:[.18,FEW],lips:[.08,SIDE],freckles:[0,'flat paints with an outline: the painters gave nobody freckles']},hide_painting:{ends:[.18,FEW],lips:[.08,SIDE],freckles:[0,'a stick or a pencil on hide: a freckle would be a blot']},
  screenprint:{irises:[-1,'an iris is smaller than the finest stencil, but for pale ones, which get an ink of their own'],freckles:[0,'five flat inks: freckles would need a stencil of dust']},
  wall_egypt:{lips:[.08,SIDE]},

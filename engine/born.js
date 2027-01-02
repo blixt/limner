@@ -91,12 +91,19 @@ function smileStretch(list,D){
   // out and around the dental arch with the lifted cheek.
   const rim=shut*grin*soft(x/.22)*soft(u/.10)
   const shoulder=mouth*soft((x-.133)/.086)*soft((u-.028)/.064)
+  // Parted lips leave each other right at the corner. The lower one
+  // hangs in a bow between the two corners, drawn thin over the teeth,
+  // and the upper one lies almost straight.
+  const along=x/.245,under=smooth(6.622,6.598,y)
+  const bow=mouth*smooth(.30,.72,along)*smooth(.98,.76,along)
+  const hang=under*smooth(6.33,6.56,y),thin=under*mouth*smooth(6.26,6.44,y)*smooth(.34,.20,x)
   const j=i*3
   const turn=edge*smooth(.074,.21,x)
   D[j+2]-=Math.min(0,D[j+2])*(.19+.21*shut)*turn*w
   D[j]+=w*sign*((.012-.016*shut)*wide*lips*t+(.028-.070*shut)*pull*edge*t+.014*grin*pad*clamp(x/.16)+.008*cheek)
   D[j+1]+=w*(.041*cheek+(.046+.059*shut)*grin*edge*t*t-.009*shoulder*top-.39*rim*u+.006*grin*pad
-             -(.009+.006*shut)*pull*lips*(1-t*t)+part*(.019+.004*top)-.014*wing*mouth*(2*top-1))
+             -(.009+.006*shut)*pull*lips*(1-t*t)+part*(.019+.004*top)-.014*wing*mouth*(2*top-1)
+             -.040*bow*hang+.010*bow*top*smooth(6.80,6.66,y)+.34*thin*clamp(6.604-y,0,.13))
   D[j+2]+=w*(.008*cheek+.006*grin*turn-.008*part-.017*rim-(.007+.014*shut)*grin*dimple-.014*grin*pad*soft(x/.15))
  }
 }

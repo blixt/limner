@@ -200,24 +200,6 @@ static inline double ramp(double a,double b,double v){const double t=lim((v-a)/(
 // Math.hypot as V8 does it.
 static inline double hyp(double x,double y,double z){x=mag(x);y=mag(y);z=mag(z);const double m=top(top(x,y),z),w[3]={x,y,z};if(m==0)return 0;double s=0,c=0;for(int i=0;i<3;i++){const double n=w[i]/m,e=n*n-c,p=s+e;c=(p-s)-e;s=p;}return root(s)*m;}
 
-/* The colour of every point of the face as a change of the base colour (face.js, tint: the same lines in the same order). M: what is known of the point on the standard head, KNOWN numbers each (face.js, packed); W: the sine of
-   its place across; at: its number on the figure; q: what this sitter is like. */
-#define KNOWN 20
-EXPORT("tint") void tint(int N,const float*restrict M0,const double*restrict W,const int*restrict at,const float*restrict fold,const float*restrict t,int m,const double*restrict q,float*restrict c){
- const double wind=q[0],late=q[1],ruddy=q[2],old=q[3],lean=q[4],formed=q[5],bs=q[6],dark=q[7],blood=q[8],ajar=q[9],pa=q[17];const int child=q[10]!=0,girl=q[11]!=0,hat=q[12]!=0,paint=q[13]!=0;
- share(N,512,^(int from,int to){const float*M=M0+from*KNOWN;for(int e=from;e<to;e++,M+=KNOWN){const double x=M[0],y=M[1],z=M[2],cheek=M[3],nose=M[4],ear=M[5],chin=M[6],fore=M[7],temple=M[8],socket=M[9],lid=M[10],rim=M[11],tear=M[12],neck=M[13],beard=M[14],lip=M[15],low=M[16],seam=M[17],in=M[18],hole=M[19],ax=mag(x),fo=fold[at[e]];double C[3]={1,1,1};
-#define BY(R,G,B,K) do{const double k_=(K);if(!(k_<=0)){C[0]*=1+((R)-1)*k_;C[1]*=1+((G)-1)*k_;C[2]*=1+((B)-1)*k_;}}while(0)
-  const double n1=cloud3(t,m,x*3.1+9,y*3.1,z*3.1),n2=cloud3(t,m,x*9+3,y*9,z*9),n3=cloud3(t,m,x*26,y*26+5,z*26),patch=.65+.7*n1;
-  BY(1.07,1.05,1.0,(n1-.5)*.8);BY(1.0,.90,.88,(n2-.45)*.55);BY(.95,.93,.93,(n3-.5)*(.25+.5*wind+.4*late));
-  if(cheek)BY(1.03,.76,.73,cheek*(.18+.76*ruddy)*patch);if(nose)BY(1.03,.80,.77,nose*(.18+.55*ruddy+.28*wind)*(child?.45:.8));if(ear)BY(1.02,.70,.66,ear*(.45+.35*ruddy));if(chin)BY(1.02,.82,.80,chin*(.20+.45*ruddy));
-  if(fore)BY(1.03,1.04,1.01,fore*.5);if(temple)BY(.93,.95,1.0,temple*.55);if(socket)BY(.86,.77,.78,socket*(.16+.46*old+.14*lean));if(lid)BY(.95,.82,.80,lid*(.18+.3*old));if(rim)BY(.62,.46,.42,rim*(y>7.275?.72:.36));if(tear)BY(.93,.58,.53,tear*.75);
-  if(wind>.02){const double face=ramp(5.7,6.0,y)*(1-.6*ramp(7.60,7.88,y+.02*W[e])*(hat?1.5:.3));BY(.90,.80,.72,wind*lim(face,0,1)*.7);if(neck>0)BY(.94,.76,.68,wind*neck*.45);}if(hat)BY(1.08,1.12,1.16,ramp(7.62,7.90,y+.02*W[e])*wind*.7);
-  if(girl)BY(1.02,1.03,1.04,neck*.5);else BY(.97,.93,.90,neck*.4);
-  if(bs>0&&beard>0){const double w=beard*bs;BY(.52,.585,.64,w*(1.05+.30*n2)*dark);}
-  if(lip>0){const double t=ax/.265,k=blood*(.62+.55*n1+.25*n2)*lerp(1-.52*(t<1?t:1),t<.5?1:t<1?1-1.2*(t-.5):.4,low)/* the red pales towards the corners: the upper lip from the middle on, the lower one from half way (measured on a hundred people) */;BY(lerp(.79,.92,low),lerp(.55,.60,low),lerp(.63,.70,low),lip*k*.9)/* against the cheek 8 darker and 15 redder below, 11 and 11 above (CIELAB, measured on people) */;if(paint){const double a=lip*pa;for(int i=0;i<3;i++)C[i]=lerp(C[i],q[14+i],a);}}
-  if(seam||in){const double end=ramp(.235,.165,ax);BY(.42,.26,.24,seam*lerp(.16,.80,end)*(1-.9*ajar));if(ajar)BY(.80,.46,.42,in*ajar);BY(lerp(.62,.30,end),lerp(.44,.12,end),lerp(.42,.10,end),in*(1-ajar));}if(hole)BY(.20,.085,.07,hole*formed);if(fo<0)BY(.90,.82,.80,lim(-fo/.016,0,1)*.6);
-  float*o=c+at[e]*3;o[0]=(float)C[0];o[1]=(float)C[1];o[2]=(float)C[2];}});}
-
 /* ---- the head as something to comb ---- */
 /* hair-women.js, headOf: how far the skin is from the middle A (then the axes right, up, front) in every direction. ring: sine and cosine round the head, W of them; rise: cosine and sine upwards, h of them. */
 EXPORT("skull") void skull(const float*f,int X,int Y,int Z,double s,double ox,double oy,double oz,u8*seen,int walls,const double*A,double S,int W,int h,const double*ring,const double*rise,float*restrict o,float*restrict room){const Field G0={f,X,Y,Z,s,{ox,oy,oz},seen,walls};

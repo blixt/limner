@@ -276,7 +276,7 @@ const hairline=(o,noise)=>{
  if(Array.isArray(o.course)&&(o.bald||0)<1)return curvedLine(o,noise,hairline({...o,course:null},noise))
  const high=o.high||0,temples=o.temples||0,bald=o.bald||0,thin=o.thin||0,burns=o.burns??7.06,nape=(o.nape??6.56)-6.56,A=Float64Array.from(LINE,l=>l[0]),Y=Float64Array.from(LINE,l=>l[1]||burns),N=LINE.length
  return $('spot.hairline',{N,A,Y,nape,bald,high,temples,noise,thin,burns},(x,y,z)=>{const ax=Math.abs(x),az=Math.atan2(ax,z-.50);let i=0;while(i<N-2&&A[i+1]<az)i++;const f=clamp((az-A[i])/(A[i+1]-A[i]));let h=mix(Y[i],Y[i+1],f*f*(3-2*f)*.5+f*.5);if(az>1.9)h+=nape*smooth(1.9,2.4,az)
-  const front=smooth(1.02,.80,az),corner=Math.exp(-(((az-.56)/.24)**2)),b=clamp(bald);h+=front*(high*.36+clamp(bald-1.2)*.20*smooth(.9,0,az))+corner*(temples*.34+b*.30+clamp(bald-1)*.16);h+=(noise(x*6+40,az*7+y*3)-.5)*.045+(noise(x*17+9,az*23)-.5)*.014
+  const front=smooth(1.02,.80,az),corner=Math.exp(-(((az-.56)/.24)**2)),b=clamp(bald);h+=front*(high*.36+clamp(bald-1.2)*.20*smooth(.9,0,az))+front*b*.07+corner*(temples*.34+b*.21+clamp(bald-1)*.20);h+=(noise(x*6+40,az*7+y*3)-.5)*.045+(noise(x*17+9,az*23)-.5)*.014
   let d=smooth(-.02,.18+.06*thin+.05*b,y-h);if(d<=0)return 0;if(az>1.38&&az<1.92&&y<7.42&&ax>.66)return 0
   // The hair before the ear is thinner and shorter than that of the head.
  if(az<1.36)d*=mix(.42,1,smooth(burns-.02,burns+.42,y+.25*smooth(.95,.75,az)));
@@ -286,7 +286,7 @@ const settled=(ctx,h)=>{const r=ctx.rnd('hairline'),luck=r(),luck2=r(),a=ctx.age
   const draw=ctx.rnd('scalp contour')
   o.course=variation.map(()=>clamp(normal(draw),-2,2))
  }
- if(h.bald===undefined&&h.temples===undefined&&h.high===undefined){const k=clamp((a-24)/50);o.temples=clamp(k*1.1-.25+luck*.5)*(a<20?0:1);o.high=k*luck*.35;o.bald=a<30?0:clamp((k*4.6*luck**1.5),0,4)}
+ if(h.bald===undefined&&h.temples===undefined&&h.high===undefined){const k=clamp((a-24)/50);o.temples=clamp(k*1.1-.25+luck*.5)*(a<20?0:1);o.high=k*luck*.35;o.bald=a<30?0:clamp((k*4.9*luck**2.3),0,4)}
  if(o.bald===undefined)o.bald=ctx.female||a<30?0:clamp(((o.temples||0)-.42)/.5)*3.3*smooth(32,64,a);o.thin=h.thin??clamp((a-50)/60)*(.3+.7*luck2);o.grey=h.grey??clamp((a-36-luck2*14)/34)**1.2;o.thick=clamp((h.thick??.5)*(1-.25*o.thin)-.09*(o.bald||0));if(h.burns===undefined&&/wreath|chinstrap|whiskers|chops|burnsides|spade|pointed|full|trimmed|patriarch|short|stubble/.test(ctx.spec.beard?.style||''))o.burns=6.95;if(a<13)o.high=(o.high||0)-.26*smooth(13,4,a);const lad=smooth(34,18,a)*smooth(6,14,a);/* a lad's hairline is low and square */o.high=(o.high||0)-.12*lad;o.temples=(o.temples||0)-.34*lad;if(h.burns===undefined&&a<17)o.burns=mix(7.20,7.06,smooth(13,17,a));o.part=h.part??(luck2<.72?1:-1);o.mess=h.mess??.25;return o}
 /* Skin seen through short or thin hair takes some of its colour, as a scalp does. */
 const tintScalp=(ctx,region,o,k,jaw=false)=>{const m=ctx.skin;if(!m||!m.rest||o.tintLin)return;const n=m.p.length/3,c=m.c||(m.c=new Float32Array(n*3).fill(1)),h=linear(SI.ink.grown(o)),g=linear(o.greyCol||'#c4c0b8'),s=m.mat.col||[.7,.45,.35],gr=clamp(o.grey||0)*(1-.9*clamp(o.greyAt||0)),want=[0,1,2].map(i=>clamp(mix(h[i],g[i]*.8,gr)*1.6/s[i],.04,1));// The short comb and the part already supply the local root density.

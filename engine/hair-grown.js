@@ -275,7 +275,7 @@ function firstHairs(ctx,h,o,HD){
    for(let d=0;d<3;d++)P[j+d]=p[d]+L*t*(along[d]+(spread+curl*t)*across[d]+N[d]*(up-.44*L*t/HD.S))
    P[j+3]=width*(1-.989*t*t)*(.21+.79*smooth(0,.51,t))
   }
-  SI.ink.note(I,i,normal(rand),normal(rand),0,.76,L,q.x,.1,.49-.23*bundle-.15*grow)
+  SI.ink.note(I,i,normal(rand),normal(rand),0,.76,L,q.x,.1,.20-.14*bundle-.05*grow)
  }
  // Like the down below, the first fine hairs at the edge take
  // neither the polish of the combed locks nor the flash of cut ends.
@@ -449,6 +449,18 @@ const made=(ctx,h,o)=>{const M=SI.women,HD=M.headOf(ctx),S=HD.S,r=ctx.rnd('grown
  for(let i=0;i<g;i++){const q=list[G[i]],r=lead_.of(G[i]);q.r=r();q.a=r();q.L=Math.max(.02,o.len(q))*S;q.up=typeof o.up==='function'?o.up(q):o.up;q.bend=typeof o.bend==='function'?o.bend(q):o.bend;q.fluff=.8+.4*r();sectionOf(ctx,q,variety*(o.name==='loose'?.53:1));if(o.path)o.path(HD,q,P,H,i*KG,KG);else lead(ctx,HD,o,q,P,H,i*KG,KG);L[i]=q.L/(KG-1);from[i]=q.from;GR.set(q.at,i*3)}
  for(let i=0;i<g;i++)GS[i]=side[G[i]]
  settle(ctx.solid,P,H,L,from,KG,g,o.times??14,o.limp*S)
+ // A straight piece between two points on the skull dips under it
+ // by the square of its length. Lift the points by that much, so
+ // the first hand's breadth beside a part keeps its cover.
+ if(o.name==='loose')for(let i=0;i<g;i++){
+  const dip=1.3*L[i]*L[i]/(8*S)
+  for(let j=1;j<KG;j++){
+   const a=3*(i*KG+j),v=[P[a]-HD.c[0],P[a+1]-HD.c[1],P[a+2]-HD.c[2]],r=Math.hypot(...v)||1
+   const on=smooth(-.05,.40,v[1]/r)*smooth(1.35*S,1.12*S,r)
+   if(!on&&j>3)break
+   for(let d=0;d<3;d++)P[a+d]+=v[d]/r*dip*on
+  }
+ }
  if(o.lay)for(let i=0;i<g;i++)o.lay(list[G[i]],P,i*KG,KG)
  if(o.floor)for(let i=0;i<g;i++)crop(HD,o,list[G[i]],P,i*KG,KG,L[i])
  if(o.fall&&o.name==='loose'){
@@ -752,7 +764,7 @@ const down=(ctx,h,o)=>{const M=SI.women,HD=M.headOf(ctx),S=HD.S,r=ctx.rnd('down:
   for(let k=0;k<K;k++){const e=k/(K-1),l=span*e,j=(i*K+k)*4;for(let d=0;d<3;d++)P[j+d]=q.at[d]+(t[d]*(1-up*.3)+n3[d]*(up*(1-.55*e)))*l+s[d]*b*l*e;P[j+3]=(span?width:0)*(.7+.6*r())*(1-.7*e)}
   // A root on the skin picks up its colour. Through the body of
   // a lock the same amount of skin colour leaves a pale dotted line.
-  SI.ink.note(I,i,normal(r),normal(r),0,.8,span,q.x,.3,(swept?.12:baby?.09:.30)+.35*smooth(0,-.1,q.edge))}
+  SI.ink.note(I,i,normal(r),normal(r),0,.8,span,q.x,.3,(swept?.03:baby?.05:.14)+.12*smooth(0,-.1,q.edge))}
  return{sparseRoots:true,P,K,ink:I,masses:[],mat:{kind:'hair',id:3,hair:{kids:1,fan:[0,0,0,0],thin:1,shadowLimit:1,deep:.5,fly:0,vellus:true}}}}
 SI.grown=(ctx,h,o)=>{if(o.growth?.fine)ctx.fineRoots=true;o={clear:1,wander:.45,bend:.16,body:.060,up:.30,top:.42,limp:.24,leave:.02,ragged:.12,lock:.22,wisp:.45,...o};const sk=ctx.skinLin||(ctx.skinLin=linear(ctx.spec.skin?.col||'#d8a98e')),strands=[SI.ink.done(SI.again(()=>made(ctx,h,o)),h,{shine:o.shine??.24,skin:sk}),fineInk(SI.again(()=>down(ctx,h,o)),h,{shine:.05,skin:sk})];return{strands,meshes:[]}}
 /* Under short hair one sees down between the locks: there lies a ground of hair, not bare skin in the dark. */
@@ -878,7 +890,7 @@ SI.grown.temples=(ctx,h,sets)=>{
   // lie near the skin, even with a long strand over the cheek.
   const extent=short?Math.min(length,(clip+.8)*.01):Math.min(.164,length)+Math.max(0,length-.164)*r()**6
   const reach=(1-.51*bare)*HD.S*extent*(.4+.6*r())*(.38+.62*full)*(short?1-.40*fall:1)
-  const breadth=(h.style==='now-buzz'&&h.line!=='sharp'?1-.84*fall:1)*(1-.55*bare)*(short?.83:tied?1:.68)*(short?.00077+.00043*r():.00065+.00046*r())*(.44+.56*full)*(.70+.30*smooth(0,7,clip))
+  const breadth=(h.style==='now-buzz'&&h.line!=='sharp'?1-.84*fall:1)*(1-.55*bare)*(short?.83:tied?.66:.68)*(short?.00077+.00043*r():.00065+.00046*r())*(.44+.56*full)*(.70+.30*smooth(0,7,clip))
   if(tied||(h.style==='h_long'&&h.tucked)||h.tuck>.4){
    // The roots turn under the main sweep. Change azimuth on the
    // skull instead of driving a straight segment through the head.
@@ -888,7 +900,7 @@ SI.grown.temples=(ctx,h,sets)=>{
    // A low sideburn ends beside the ear, before its hairs reach
    // the rim. Higher roots can run all the way over it.
    const rim=tied?smooth(.92,.77,z)*smooth(7.11,7.27,y+.24*smooth(.51,.28,z)):0
-   const slope=-.25+.61*group+.21*normal(r)+.30*rim*smooth(.59,.79,z)
+   const slope=(tied?-.10+.30*group+.07*normal(r):-.25+.61*group+.21*normal(r))+.30*rim*smooth(.59,.79,z)
    const low=smooth(7.49,7.21,y)*(1-rim)
    // The sideburn ends beside the tragus. Comb the longer wisps
    // over the helix, with only loose ends crossing the cartilage.
@@ -945,60 +957,104 @@ SI.grown.parted=parted
 // The ends separate into flat locks where they pass the ear.
 // Use the order of the hairs around the head at that height so
 // neighbours share the turn, wherever they started on the scalp.
-function looseEnds(ctx,b,HD,amount,wave,covered=false){
- const set=b?.strands?.[0]
- if(!set?.P||!amount||set.K<12||set.mat?.hair?.coil)return
- const {P,K}=set,{R,F,U,S,c}=HD
- const noise=ctx.noise,bend=.34+.66*smooth(.0,.32,wave)
- const local=(j,d)=>((P[j]-c[0])*d[0]+(P[j+1]-c[1])*d[1]+(P[j+2]-c[2])*d[2])/S
+/* Long loose hair beside the face and the neck. One: how far each side is gathered behind the ear (left, right: of x above and below 0). Two: is the hair long enough to cross the chin? */
+const besideNeck=SI.loop('hairBesideNeck',{P:'f32 inout',H:'f64',bare:'solid',K:'int',S:'num',one:'int',left:'num',right:'num',two:'int'},(P,H,bare,K,S,one,left,right,two)=>{
+ // Draw the gathered side behind the ear, then follow the neck
+ // until the ends spread over the shoulder. The free side
+ // bows out farther. Do not push an inside lock through skin.
+ if(one)for(let i=0;i<P.length;i+=4*K){
+  for(let j=i+4;j<i+4*K;j+=4){
+   const dx=P[j]-H[0],dy=P[j+1]-H[1],dz=P[j+2]-H[2]
+   const y=(dx*H[6]+dy*H[7]+dz*H[8])/S
+   if(y>.56||y<-1.65)continue
+   const x=(dx*H[3]+dy*H[4]+dz*H[5])/S
+   if(Math.abs(x)<.51)continue
+   const side=Math.sign(x),hold=side>0?left:right
+   const a=smooth(.56,.07,y)*smooth(-1.65,-.68,y)*smooth(.51,.92,Math.abs(x))*smooth(0,4,(j-i)/4)
+   const push=(.023+.085*hold)*S*a
+   if(!push)continue
+   const gap=bare.at(P[j],P[j+1],P[j+2])
+   const inward=Math.min(Math.max(0,gap-.035)*.72,push)
+   for(let d=0;d<3;d++)P[j+d]-=side*H[3+d]*inward
+  }
+ }
+ // Hair interpolated between locks on opposite shoulders can pass
+ // through the chin. Guide that hair past the temple on its own side.
+ if(two)for(let i=0;i<P.length;i+=4*K){
+  let side=0
+  for(let j=i+4;j<i+4*K;j+=4){
+   const dx=P[j]-H[0],dy=P[j+1]-H[1],dz=P[j+2]-H[2]
+   const y=(dx*H[6]+dy*H[7]+dz*H[8])/S
+   if(y>.40||y<-1.92)continue
+   const z=(dx*H[9]+dy*H[10]+dz*H[11])/S
+   if(z<.18)continue
+   const x=(dx*H[3]+dy*H[4]+dz*H[5])/S
+   if(!side)side=x<0?-1:1
+   if(x*side>.72)continue
+   const a=smooth(.40,-.12,y)*smooth(-1.92,-1.05,y)*smooth(.18,.57,z)
+   const push=(.72-side*x)*a*S*side*smooth(.72,.49,side*x)
+   for(let d=0;d<3;d++)P[j+d]+=H[3+d]*push
+  }
+ }
+})
+const axes=HD=>Float64Array.of(...HD.c,...HD.R,...HD.U,...HD.F)
+/* H: the middle of the head, then its directions to the right, up and forward. */
+const freeEnds=SI.loop('hairFreeEnds',{P:'f32 inout',H:'f64',solid:'solid',noise:'noise',K:'int',S:'num',amount:'num',bend:'num',covered:'int'},(P,H,solid,noise,K,S,amount,bend,covered)=>{
+ const PI=Math.PI,TAU=2*PI
+ const along_=(j,d)=>((P[j]-H[0])*H[d]+(P[j+1]-H[1])*H[d+1]+(P[j+2]-H[2])*H[d+2])/S
  for(let i=0;i<P.length;i+=4*K){
   const end=i+4*(K-1)
   let ear=i
-  while(ear<end&&local(ear,U)>-.26)ear+=4
+  while(ear<end&&along_(ear,6)>-.26)ear+=4
   if(ear>=end)continue
-  const x=local(ear,R),z=local(ear,F),s=x<0?-1:1
+  const x=along_(ear,3),z=along_(ear,9),s=x<0?-1:1
   const side=smooth(.41,.78,Math.abs(x))
   if(!side)continue
   const band=3.4*Math.atan2(z,Math.abs(x))+.75*noise(4*x,3*z)
   const lock=band-Math.round(band)
-  const phase=2*PI*(noise(.65*band+8,7*s+3)+.19*band)
+  const phase=TAU*(noise(.65*band+8,7*s+3)+.19*band)
   const loose=noise(9*x+5,9*z+2)
   const strength=amount*side*(.70+.6*loose)
   const angle=.76*(noise(1.46*band,2*s)-.5)
   // Group by where the lock clears the cheek. The whole lock
   // shares one motion towards its centre while its ends turn.
   let mid=ear
-  while(mid<end&&local(mid,U)>-.83)mid+=4
-  const mx=s*local(mid,R),mz=local(mid,F)
+  while(mid<end&&along_(mid,6)>-.83)mid+=4
+  const mx=s*along_(mid,3),mz=along_(mid,9)
   const offset=.10*noise(4*mz,2*s)
   const position=mx+.20*mz-offset
   const centre=Math.round(position*5)/5
   const drift=centre-position
-  const curl=2*PI*noise(centre*4+s,2*s+4)
+  const curl=TAU*noise(centre*4+s,2*s+4)
   const split=smooth(.08,.38,loose)*side*amount*S
-  const gather=-.060*Math.sin(2*PI*lock)
+  const gather=-.060*Math.sin(TAU*lock)
   for(let j=ear+4;j<=end;j+=4){
-   const y=-local(j,U),fall=smooth(.28,1.12,y)
+   const y=-along_(j,6),fall=smooth(.28,1.12,y)
    if(!fall)continue
    const t=(j-ear)/(end-ear),a=phase+3.4*y+angle*t*t
    const along=fall*strength*S
    const sweep=bend*(.102*Math.sin(2.85*y+curl)+.065*Math.sin(4*curl))
    const ease=smooth(.46,.93,y)*split*(1-.74*(1-bend)*smooth(1.6,2.4,y))
-   const gatherEnd=clamp(centre+offset-s*local(j,R)-.20*local(j,F),-.18,.18)
+   const gatherEnd=clamp(centre+offset-s*along_(j,3)-.20*along_(j,9),-.18,.18)
    const across=covered?
      along*(.14*Math.sin(a)+.11*Math.sin(phase)+2.5*gather+.16*(loose-.5)*t):
      along*(bend*.055*Math.sin(a)+.07*Math.sin(phase)+gather+.085*(loose-.5)*t)+
       ease*(.85*mix(drift,gatherEnd,t)+sweep)
    const turn=bend*(along*(.068*Math.cos(a)-.045*Math.sin(a+.6*t))+.094*ease*Math.cos(2.85*y+curl))
-   for(let d=0;d<3;d++)P[j+d]+=s*R[d]*across+F[d]*turn
-   const gap=ctx.solid.at(P[j],P[j+1],P[j+2])
+   for(let d=0;d<3;d++)P[j+d]+=s*H[3+d]*across+H[9+d]*turn
+   const gap=solid.at(P[j],P[j+1],P[j+2])
    if(gap<.012&&gap>-.23){
-    const out=ctx.solid.out(P[j],P[j+1],P[j+2])
-    for(let d=0;d<3;d++)P[j+d]+=out[d]*(.012-gap)
+    const o=solid.out(P[j],P[j+1],P[j+2])
+    for(let d=0;d<3;d++)P[j+d]+=o[d]*(.012-gap)
    }
    P[j+3]*=1-.68*clamp(strength)*smooth(.66,1,t)
   }
  }
+})
+function looseEnds(ctx,b,HD,amount,wave,covered=false){
+ const set=b?.strands?.[0]
+ if(!set?.P||!amount||set.K<12||set.mat?.hair?.coil)return
+ freeEnds(set.P,axes(HD),ctx.solid,ctx.noise,set.K,HD.S,amount,.34+.66*smooth(.0,.32,wave),+covered)
 }
 /* Long hair lies behind the shoulders or before them, never on top: front 0..1, how much of it comes forward. */
 const shoulders=(ctx,HD,reach=1)=>{
@@ -1048,7 +1104,9 @@ SI.grown.loose=(ctx,h)=>{const M=SI.women,w=M.start(ctx,h),HD=w.HD,S=w.S,n=ctx.n
   return q.z>line+(n(q.x*3+9,q.z*3+q.y*2)-.5)*.5?1:0
  }:null
  const o={name:'loose',softEnds:overCollar,collar,silver:smooth(.07,.46,h.grey||0),part,crossing,apart:clamp(h.lock_mm??8.5,4,14)*.01,edge:w.edge,way:parted({part,apart:!part,back:h.fringe?.22:.42}),kind,mess:w.mess,body:mix(.021,.070,vol),up:mix(.10,.36,vol),bend:mix(.11,.18,vol),fall:toShoulder?shoulders(ctx,HD,toShoulder):null,floor,blunt:!wv&&turn==='straight'&&!lay,uneven:mix(.02,.10,clamp(lay+w.mess*.5)),ragged:.078+.10*lay+.09*w.mess,
-  ends:turn==='in'?{r:.55,turn:.85}:turn==='out'?{r:.24,turn:1.35,out:true}:null,wave:wv>.03||h.wave_diameter_mm?{size:mix(1.25,.55,wv),wide:.006+.105*Math.pow(wv,.85),loose:.3+.5*w.mess}:null,K:wv>.03||h.wave_diameter_mm?32:22,width:.0011*(1-.16*young),
+  ends:turn==='in'?{r:.55,turn:.85}:turn==='out'?{r:.24,turn:1.35,out:true}:null,wave:wv>.03||h.wave_diameter_mm?{size:mix(1.25,.55,wv),wide:.006+.105*Math.pow(wv,.85),loose:.3+.5*w.mess}:null,/* A long shaft still has to follow the skull beside the part: points
+   more than 25 mm apart would cut through the scalp and leave it bare. */
+  K:Math.max(wv>.03||h.wave_diameter_mm?32:22,Math.min(42,Math.ceil((2.9+below)*4))),width:.0011*(1-.16*young),
   len:q=>{
    q.aim=mix(.42,1.14,smooth(mix(.45,-.35,fr)-.1,.75,q.z))
    q.fall=(h.style==='now-long'?.65:.50)+.27*(1-q.aim)+.25*(n(4*q.z+12,3*q.y+q.x)-.5)-.20*smooth(1.8,3,below)
@@ -1081,7 +1139,7 @@ SI.grown.loose=(ctx,h)=>{const M=SI.women,w=M.start(ctx,h),HD=w.HD,S=w.S,n=ctx.n
    // Lead the hanging lengths behind the ear even if the last
    // turn of a curl would otherwise carry them over the rim.
    for(let i=1;i<K;i++){
-    const j=(at+i)*3,p=HD.local(P.subarray(j,j+3)),x=Math.abs(p[0])/S,y=p[1]/S,z=p[2]/S
+    const j=(at+i)*3,p=HD.localAt(P,j),x=Math.abs(p[0])/S,y=p[1]/S,z=p[2]/S
     if(x<.38||z<-.65||y>.38||y< -1.65)continue
     const through=smooth(.38,.73,x)*smooth(.38,.02,y)*smooth(-1.65,-.80,y)*smooth(-.65,-.15,z)
     // The free length still comes forward over the shoulder.
@@ -1157,7 +1215,7 @@ SI.grown.loose=(ctx,h)=>{const M=SI.women,w=M.start(ctx,h),HD=w.HD,S=w.S,n=ctx.n
    const amp=crossing*(.066+.12*wv)*S
    const side=q.x<0?-1:1,lean=2*n(band+5,side*3+9)-1
    for(let i=Math.max(2,q.from);i<K;i++){
-    const j=(at+i)*3,p=HD.local(P.subarray(j,j+3)),r=Math.hypot(p[0],p[2])
+    const j=(at+i)*3,p=HD.localAt(P,j),r=Math.hypot(p[0],p[2])
     if(r<.44*S)continue
     const l=(i-q.from)*q.L/(S*(K-1))
     const release=smooth(0,.64,l)*smooth(.32,.68,r/S)
@@ -1205,49 +1263,7 @@ SI.grown.loose=(ctx,h)=>{const M=SI.women,w=M.start(ctx,h),HD=w.HD,S=w.S,n=ctx.n
   }
  }
  seatPart(b.strands[0])
- if(casual){
-  // Draw the gathered side behind the ear, then follow the neck
-  // until the ends spread over the shoulder. The free side
-  // bows out farther. Do not push an inside lock through skin.
-  const {P,K}=b.strands[0],{c,R,U}=HD
-  for(let i=0;i<P.length;i+=4*K){
-   for(let j=i+4;j<i+4*K;j+=4){
-    const dx=P[j]-c[0],dy=P[j+1]-c[1],dz=P[j+2]-c[2]
-    const y=(dx*U[0]+dy*U[1]+dz*U[2])/S
-    if(y>.56||y< -1.65)continue
-    const x=(dx*R[0]+dy*R[1]+dz*R[2])/S
-    if(Math.abs(x)<.51)continue
-    const side=Math.sign(x),hold=side===sweep?near:far
-    const a=smooth(.56,.07,y)*smooth(-1.65,-.68,y)*smooth(.51,.92,Math.abs(x))*smooth(0,4,(j-i)/4)
-    const push=(.023+.085*hold)*S*a
-    if(!push)continue
-    const gap=ctx.bare.at(P[j],P[j+1],P[j+2])
-    const inward=Math.min(Math.max(0,gap-.035)*.72,push)
-    for(let d=0;d<3;d++)P[j+d]-=side*R[d]*inward
-   }
-  }
- }
- // Hair interpolated between locks on opposite shoulders can pass
- // through the chin. Guide that hair past the temple on its own side.
- if(below>.55&&!tuck){
-  const {P,K}=b.strands[0],{R,U,F,c}=HD
-  for(let i=0;i<P.length;i+=4*K){
-   let side=0
-   for(let j=i+4;j<i+4*K;j+=4){
-    const dx=P[j]-c[0],dy=P[j+1]-c[1],dz=P[j+2]-c[2]
-    const y=(dx*U[0]+dy*U[1]+dz*U[2])/S
-    if(y>.40||y< -1.92)continue
-    const z=(dx*F[0]+dy*F[1]+dz*F[2])/S
-    if(z<.18)continue
-    const x=(dx*R[0]+dy*R[1]+dz*R[2])/S
-    if(!side)side=x<0?-1:1
-    if(x*side>.72)continue
-    const a=smooth(.40,-.12,y)*smooth(-1.92,-1.05,y)*smooth(.18,.57,z)
-    const push=(.72-side*x)*a*S*side*smooth(.72,.49,side*x)
-    for(let d=0;d<3;d++)P[j+d]+=R[d]*push
-   }
-  }
- }
+ if(casual||below>.55&&!tuck)besideNeck(b.strands[0].P,axes(HD),ctx.bare,b.strands[0].K,S,+casual,sweep>0?near:far,sweep>0?far:near,+(below>.55&&!tuck))
  const taper=clamp(h.nape_taper??(h.brushed?.45*smooth(.28,-.20,below):0))
  const width=[h.low_r_mm,h.low_l_mm].map(v=>clamp(+v||0,-25,55)*.01)
  if(taper||width.some(Boolean)){
@@ -1313,7 +1329,7 @@ SI.grown.loose=(ctx,h)=>{const M=SI.women,w=M.start(ctx,h),HD=w.HD,S=w.S,n=ctx.n
   const fill=clamp(h.part_fill??.46)*smooth(4,.3,h.part_width_mm??.72)
   const {P:A,K:L}=b.strands[0],source=[]
   for(let j=0;j<A.length;j+=4*L){
-   const v=HD.local(A.subarray(j,j+3)),r=Math.hypot(...v),[x,y,z]=v.map(t=>t/r)
+   const v=HD.localAt(A,j),r=Math.hypot(...v),[x,y,z]=v.map(t=>t/r)
    if(y<.37||part.zone(y,z)<.32)continue
    const off=part.side(x,z)
    if(Math.abs(off)<.082)source.push({x,y,z,r,off})
@@ -1469,11 +1485,11 @@ function trimBurns(ctx,h,HD,b,radius=.19){
   if(!set?.P)continue
   const {P,K}=set
   for(let i=0;i<P.length;i+=K*4){
-   const p=HD.local(P.subarray(i,i+3)),side=p[0]>0?1:0,ref=level[side],ear=rim[side]
+   const p=HD.localAt(P,i),side=p[0]>0?1:0,ref=level[side],ear=rim[side]
    if(Math.abs(p[0])<.41||p[2]<ear[2]-.54||p[2]>ref[2]+.43||p[1]>ear[1]+.57)continue
    let last=0
    for(let j=i;j<i+K*4;j+=4){
-    const q=HD.local(P.subarray(j,j+3)),z=q[2]-ref[2]
+    const q=HD.localAt(P,j),z=q[2]-ref[2]
     // Round the cut over the helix and narrow the hair in front of it.
     const u=q[2]-ear[2],v=q[1]-ear[1]+radius*HD.S
     const arc=Math.hypot(u,Math.max(0,v))-radius*HD.S-clear
@@ -1528,7 +1544,7 @@ function sideLine(h,edge,short,course=false){
 // arch, others fall free at the temple or turn down at the nape.
 function flyaways(ctx,h,HD,roots,cropped=false,loose=false){
  const r=ctx.rnd('loose ends'),wind=ctx.rnd('free tips'),{P:A,K:L}=roots,N=A.length/(L*4)
- const n=Math.ceil((cropped?850:1250)*clamp(h.flyaways)),K=30,P=new Float32Array(n*K*4),ink=SI.ink.book(n)
+ const n=Math.ceil((cropped?1300:1250)*clamp(h.flyaways)),K=30,P=new Float32Array(n*K*4),ink=SI.ink.book(n)
  const reach=clamp(h.flyaway_mm??22,1,55)*.01,nape=clamp(h.nape_wisps_mm??28,0,100)*.01
  // Select strays by where their lock passes the ear. Following
  // only the first few points of a long guide hides them in the crown.
@@ -1536,7 +1552,7 @@ function flyaways(ctx,h,HD,roots,cropped=false,loose=false){
  if(loose)for(let j=0;j<A.length;j+=4*L*5){
   if(A[j+3]<=0)continue
   for(let k=1;k<L-3;k++){
-   const a=j+4*k,[x,y,z]=HD.local(A.subarray(a,a+3))
+   const a=j+4*k,[x,y,z]=HD.localAt(A,a)
    if(y>S*.21)continue
    if(Math.abs(x)>.59*S&&y>-.34*S&&z>-.12*S)edge.push({j,k,x,z})
    break
@@ -1570,7 +1586,7 @@ function flyaways(ctx,h,HD,roots,cropped=false,loose=false){
      if(t>0&&inward){
       // A few shorter hairs fall in front of the ear before the
       // rest of the lock turns back. Keep the bend above the skin.
-      const [,,rz]=HD.local(P.subarray(o,o+3))
+      const [,,rz]=HD.localAt(P,o)
       const pull=smooth(0,.55,t)*(1-.86*smooth(.73,1,t))
       const dz=(front*S-rz)*pull
       for(let d=0;d<3;d++)P[o+d]+=dz*HD.F[d]
@@ -1627,7 +1643,7 @@ function flyaways(ctx,h,HD,roots,cropped=false,loose=false){
   const free=!hanging&&wind()<.89&&dot(tangent,tangent)>.5
   const parted=cropped&&h.comb==='side'
   const turn=(wind()-.5)*(parted?1.69:1.12),size=cropped?.076+(parted?.22:.17)*wind():.13+.39*wind()
-  const slope=cropped?.13+.32*wind():.21+.53*wind()
+  const slope=cropped?.16+1.05*wind()**1.7:.21+.53*wind()
   for(;i<stop;i++){
    const end=length*(.81+.36*r()),width=(cropped?smooth(.14,.66,y):1)*(.00020+.00032*r()**1.4)
    const drop=fall*(.8+.4*r()),drift=.066*(r()-.5),lift=height*(.84+.32*r())
@@ -1640,7 +1656,7 @@ function flyaways(ctx,h,HD,roots,cropped=false,loose=false){
     const curve=run*(wind()-.5)*.36
     const start=unit(guide),hook=run*(wind()-.5)*.09
     // Keep the root and follow the guide until the hair breaks free.
-    const join=Math.min(split,12),thick=width*(.61+.62*wind())
+    const join=Math.min(split,12),thick=width*(.82+.78*wind())
     for(let k=0;k<join;k++){
      const f=k*split/join,b=j+4*Math.floor(f),o=(i*K+k)*4
      for(let c=0;c<3;c++)P[o+c]=mix(A[b+c],A[b+4+c],f%1)
@@ -1677,13 +1693,67 @@ function flyaways(ctx,h,HD,roots,cropped=false,loose=false){
  }
  return fineInk({P,K,ink,loose:true,followCut:cropped,inBand:true,masses:[],mat:{kind:'hair',id:3,hair:{kids:1,fan:[0,0,0,0],thin:1,deep:.4,fly:0}}},h,{shine:.09})
 }
+// Shorter locks slip out of the tie: before the ear, behind it and at
+// the nape. Each leaves with the comb, falls, and waves as it hangs. Its
+// hairs keep together at first and fray towards the tip.
+function slipped(ctx,h,HD,roots,amount){
+ const r=ctx.rnd('slipped locks'),{P:A,K:L}=roots,S=HD.S,temple=[],nape=[]
+ for(let j=0;j<A.length;j+=4*L){
+  if(!(A[j+3]>0))continue
+  const [x,y,z]=HD.local(A.subarray(j,j+3)).map(v=>v/S),side=x<0?0:1
+  if(Math.abs(x)<.45)continue
+  if(z>.16&&y<.30&&y>-.42)temple.push({j,side,e:z+.35*Math.abs(x)-.25*y})
+  else if(z<-.02&&y<-.18&&Math.abs(x)>.56)nape.push({j,side,e:-y+.25*Math.abs(x)})
+ }
+ // Only roots at the very edge of the hair can fall free of it.
+ const edge=list=>list.sort((a,b)=>b.e-a.e||a.j-b.j).slice(0,Math.max(40,list.length>>4))
+ const front=[0,1].map(v=>edge(temple.filter(q=>q.side===v))),back=[0,1].map(v=>edge(nape.filter(q=>q.side===v)))
+ const wave=clamp(Math.max(h.wave||0,h.curl||0,.6*(h.coil||0))),lean=.28+.44*r()
+ const count=Math.round(2+20*amount),K=34,locks=[],down=[0,-1,0]
+ for(let i=0;i<count;i++){
+  const side=r()<lean?0:1,low=r()<.42,pool=(low?back:front)[side]
+  if(!pool.length)continue
+  const {j}=pool[Math.floor(pool.length*r())]
+  const long=(low?.40+1.10*r():.34+1.45*r()**1.4)*mix(.72,1.12,amount)*S,step=long/(K-1)
+  const size=Math.round(mix(3,14+95*r()**2.2,r()**.6)),sag=.06+.13*r(),out=(.05+.20*r())*(1-.4*r())
+  const ahead=low?-.10+.16*r():.10*(r()-.35),turn=6.2832*r(),period=(.30+.42*r())*mix(1.25,.72,wave),wide=(.004+.012*r()+.050*wave*(.5+r()))
+  let at=[A[j],A[j+1],A[j+2]],to=unit(sub([A[j+8],A[j+9],A[j+10]],at));const path=[at]
+  const aside=mul(HD.R,side?1:-1)
+  for(let k=1;k<K;k++){
+   const t=k/(K-1),hang=sag*smooth(0,.16,t)+.012
+   to=unit(add(add(add(mul(to,1-hang),down,hang),aside,out*hang*(1-.9*smooth(.10,.55,t))),HD.F,ahead*hang))
+   at=add(at,to,step)
+   const gap=ctx.solid.at(...at),clear=.010+.022*smooth(0,.25,t)
+   if(gap<clear)at=add(at,ctx.solid.out(...at),clear-gap)
+   path.push(at)
+  }
+  for(let pass=0;pass<3;pass++)for(let k=1;k<K-1;k++)path[k]=path[k].map((v,d)=>.5*v+.25*(path[k-1][d]+path[k+1][d]))
+  locks.push({path,long,size,turn,period,wide,aside})
+ }
+ const n=locks.reduce((a,l)=>a+l.size,0)
+ if(!n)return null
+ const P=new Float32Array(n*K*4),ink=SI.ink.book(n)
+ let i=0
+ for(const l of locks)for(let m=0;m<l.size;m++,i++){
+  const part=m?.55+.45*r():1,w=.00042+.00040*r(),thick=mix(.6,1.5,clamp(l.size/70)),a=.014*thick*normal(r),b=.014*thick*normal(r),fray=.034*thick*normal(r),off=.55*normal(r),x=dot(l.aside,HD.R)
+  for(let k=0;k<K;k++){
+   const f=part*k,q=Math.min(K-2,Math.floor(f)),u=f-q,t=f/(K-1),e=k/(K-1),o=4*(i*K+k)
+   const ph=l.turn+off*t+6.2832*l.long*t/l.period,grow=l.wide*smooth(.02,.45,t)
+   const keep=mix(1,.35,smooth(0,.35,t)),su=Math.cos(ph)*grow+a*keep+fray*t*t,sv=Math.sin(ph)*grow*.7+b*keep+.4*fray*t*t
+   for(let d=0;d<3;d++)P[o+d]=mix(l.path[q][d],l.path[q+1][d],u)+l.aside[d]*su+HD.F[d]*sv
+   P[o+3]=w*(1-.9*smooth(.72,1,e))
+  }
+  SI.ink.note(ink,i,normal(r),normal(r),.10,.55,l.long*part,x,.3,.02)
+ }
+ return fineInk({P,K,ink,loose:true,inBand:true,masses:[],mat:{kind:'hair',id:3,hair:{kids:1,fan:[0,0,0,0],thin:1,deep:.4,fly:0}}},h,{shine:.12})
+}
 // A single braid takes in hair along the leading edge, from the part
 // to the far temple. Several follow the locks already swept to the tie.
 function tiedPlaits(ctx,h,HD,part,{P,K}){
  const count=clamp(Math.round(h.plaits),1,36),width=clamp(h.plait_mm??(count===1?12:3),2,18)*.01
  const reach=clamp(h.plait_length_mm??95,30,200)*.01,roots=[],list=[],r=ctx.rnd('front plaits')
  for(let j=0;j<P.length;j+=K*4){
-  const [x,y,z]=HD.local(P.subarray(j,j+3)),az=Math.atan2(x,z)
+  const [x,y,z]=HD.localAt(P,j),az=Math.atan2(x,z)
   if(y>HD.S*.16&&Math.abs(az)<1.76)roots.push({az,el:Math.atan2(y,Math.hypot(x,z)),j})
  }
  if(!roots.length)return
@@ -1798,11 +1868,11 @@ SI.grown.tied=(ctx,h,{w,K,part,gather=.16,loose:slack=.3,skip,name='tied',cut}={
    l=Math.hypot(a,b,e)||1
    a=mix(a/l,s*.84,low);b=mix(b/l,height,low);e=mix(e/l,-.45-.14*tight,low)
   }
-  a+=(n(q.x*2.2+4,q.z*2.2+q.y+7)-.5)*.16*slack;b+=(n(q.x*2.2+14,q.z*2.2+q.y+3)-.5)*.16*slack;l=Math.hypot(a,b,e)||1;C[0]=a/l;C[1]=b/l;C[2]=e/l;return C}
+  a+=(n(q.x*2.2+4,q.z*2.2+q.y+7)-.5)*.09*slack;b+=(n(q.x*2.2+14,q.z*2.2+q.y+3)-.5)*.09*slack;l=Math.hypot(a,b,e)||1;C[0]=a/l;C[1]=b/l;C[2]=e/l;return C}
  // Some sections stay together and others spread out after the
  // first bend. A tight pull leaves less room between the locks.
- const crossing=clamp(h.lock_variety??(.86-.33*(h.tidy??.5)))*(.46+.42*w.mess)
- const o={name,part,tied:true,crossing,swept:true,edge:sideLine(h,w.edge,false),mess:w.mess*.7,face:true,count:21000,shine:.32,K:wv>.05?30:24,KG:24,apart:.059,per:6,lock:.52,wisp:.52,ragged:.02,wander:.3,width:.0010,up:.30,bend:.12,deep:.72,downs:900,baby:1.0,fan:[.009,.010,.011,.16],
+ const crossing=clamp(h.lock_variety??(.86-.33*(h.tidy??.5)))*(.24+.44*w.mess)
+ const o={name,part,tied:true,crossing,swept:true,edge:sideLine(h,w.edge,false),mess:w.mess*.38,face:true,count:21000,shine:.32,K:wv>.05?30:24,KG:24,apart:.059,per:6,lock:.52,wisp:.52,ragged:.02,wander:.16,width:.0010,up:.30,bend:.12,deep:.72,downs:900,baby:1.0,fan:[.009,.010,.011,.16],
   way:(x,y,z,q,V)=>{const k=over(q),d=k[0]*x+k[1]*y+k[2]*z;V[0]=k[0]-x*d;V[1]=k[1]-y*d;V[2]=k[2]-z*d},
   len:()=>1,
   path:(HD,q,P,H,at,KG)=>{
@@ -1938,7 +2008,9 @@ SI.grown.tied=(ctx,h,{w,K,part,gather=.16,loose:slack=.3,skip,name='tied',cut}={
   const plaits=tiedPlaits(ctx,h,HD,part,b.strands[0])
   if(plaits)b.strands.push(plaits)
  }
- if(h.flyaways>0)b.strands.push(flyaways(ctx,h,HD,b.strands[0]));if(h.fringe)b.strands.push(...fringe(ctx,h,w,part));return b}
+ if(h.flyaways>0)b.strands.push(flyaways(ctx,h,HD,b.strands[0]))
+ if(h.strands>.02){const fallen=slipped(ctx,h,HD,b.strands[0],clamp(h.strands));if(fallen)b.strands.push(fallen)}
+ if(h.fringe)b.strands.push(...fringe(ctx,h,w,part));return b}
 /* Hair cut to fall over the brow. kinds: blunt (one line above the eyes), wispy, curtain (parted, to the cheekbones), side, micro */
 const FRINGE={blunt:{at:7.40,count:1500,up:.42,sweep:.05,body:.028,mess:.35,uneven:.06,arc:.42,lock:.55}/* cut in one line it still falls apart into strands, lets the brow be seen between them and comes lower at the temples */,wispy:{at:7.34,arc:.4,count:800,up:.45,sweep:.12,body:.03,ragged:.35,mess:.5},curtain:{at:7.15,count:2300,up:.29,sweep:1.31,body:.032,ragged:.26,open:true,slope:1.5},side:{at:7.28,count:2800,up:.6,sweep:1.1,body:.05,ragged:.15,slope:.5},micro:{at:7.55,count:2600,up:.5,sweep:.03,body:.04}}
 /* the section a fringe is combed forward from: a triangle, its point behind the middle of the brow, running out at the temples. What is not in it stays with the long hair and frames the face */
@@ -1971,7 +2043,7 @@ function clipLine(ctx,HD,o){
  const r=clamp(o.width_mm??3,1,14)*.005,h=Math.max(0,clamp(o.length_mm??12,2,90)*.005-r)
  const gap=(u,v)=>Math.hypot(u*s-v*c,Math.max(0,Math.abs(u*c+v*s)-h))-r
  const distance=(P,i)=>{
-  const q=HD.local(P.subarray(i,i+3))
+  const q=HD.localAt(P,i)
   return side*q[0]<.28?1:gap(q[1]-y,q[2]-z)
  }
  const trim=b=>{
@@ -1981,7 +2053,7 @@ function clipLine(ctx,HD,o){
    for(let i=0;i<P.length;i+=4*K){
     let u,v
     for(let j=i;j<i+4*K;j+=4){
-     const q=HD.local(P.subarray(j,j+3)),a=q[1]-y,d=q[2]-z
+     const q=HD.localAt(P,j),a=q[1]-y,d=q[2]-z
      if(side*q[0]>.28){
       // A single step of a long lock may span the whole line.
       const step=j===i?0:Math.hypot(a-u,d-v),m=Math.max(1,Math.ceil(step/r))
@@ -2243,7 +2315,7 @@ SI.grown.short=(ctx,h)=>{const M=SI.women,w=M.start(ctx,h,{tint:false}),HD=w.HD,
    const tail=(.105+.14*q.a)*level*smooth(.56,.19,cut)
    q.clipped=clipSide(q)*smooth(.60,.23,cut)
    return (cut*(1+layer*(q.r-.67)*.52)+tail)*(1-.28*q.clipped*smooth(7.84,7.36,q.rest[1]))
-  },tuft:q=>mix(.22,1,high(q.rest)),up:q=>{if(q.shortSide===1){q.high=0;return .10}const t=q.high=high(q.rest)*(1-(q.shortSide||0))*(1-.85*small(q.rest)),l=lenOf(q.rest);return mix(mix(.50,.16,smooth(.04,.20,l)),comb==='up'?mix(.8,1.35,vol)*mix(.42,1,smooth(.0,.9,q.rest[2])):comb==='back'?mix(.35,1.0,vol)*mix(.6,1,smooth(.2,1.1,q.rest[2])):comb==='side'?mix(.3,.85,vol):mix(.45,1.05,vol),t*mix(comb==='back'?.8:.22,1,smooth(-.45,.45,q.rest[2])))*(.93+.14*q.r)},bend:q=>mix(.12,comb==='up'||comb==='back'?mix(.35,.8,vol):mix(.22,.5,vol),q.high),
+  },tuft:q=>mix(.22,1,high(q.rest)),up:q=>{if(q.shortSide===1){q.high=0;return .10}const t=q.high=high(q.rest)*(1-(q.shortSide||0))*(1-.85*small(q.rest)),l=lenOf(q.rest);return mix(mix(.72,.40,smooth(.05,.30,l)),comb==='up'?mix(.8,1.35,vol)*mix(.42,1,smooth(.0,.9,q.rest[2])):comb==='back'?mix(.35,1.0,vol)*mix(.6,1,smooth(.2,1.1,q.rest[2])):comb==='side'?mix(.3,.85,vol):mix(.45,1.05,vol),t*mix(comb==='back'?.8:.22,1,smooth(-.45,.45,q.rest[2])))*(.93+.14*q.r)},bend:q=>mix(.12,comb==='up'||comb==='back'?mix(.35,.8,vol):mix(.22,.5,vol),q.high),
   wave:wv>.12||h.wave_diameter_mm?{size:mix(1.1,.30,wv),wide:mix(.02,.058,wv),loose:.4+.6*tou}:null,width:.00115,...h.cut}
  // A clipper cut has many short, fine groups. Keep each fan
  // narrow and comb it against the scalp right up to the crown.
@@ -2273,17 +2345,17 @@ SI.grown.short=(ctx,h)=>{const M=SI.women,w=M.start(ctx,h,{tint:false}),HD=w.HD,
  o.up=q=>{
   const rise=lift(q)*(h.style==='now-side-part'?1-.35*smooth(.28,.83,q.y):1)
   const front=across?smooth(.27,.64,q.z)*smooth(.96,.57,q.y):0
-  return rise*(h.style==='now-crew'?.42:1)*(1-.78*close*flank(q.x,q.y,q.z))*(1-.64*front)
+  return rise*(h.style==='now-crew'?.42:1)*(1-.34*close*flank(q.x,q.y,q.z))*(1-.64*front)
  }
  if(part&&!split)o.lay=(q,P,at,K)=>{
   // Just beyond the parting, the short ends lie close against the temple.
   for(let i=1;i<K;i++){
-   const j=(at+i)*3,p=HD.local(P.subarray(j,j+3)),r=Math.hypot(...p)||1
+   const j=(at+i)*3,p=HD.localAt(P,j),r=Math.hypot(...p)||1
    const x=p[0]/r,y=p[1]/r,z=p[2]/r
    const first=blendCut?.075:.22
    if(x*to<first||z<-.45||y<0)continue
    const a=smooth(first,blendCut?.38:.55,x*to)*smooth(-.45,-.08,z)*smooth(0,.28,y)
-   const gap=r-HD.skin(x,y,z),limit=.038+.21*side
+   const gap=r-HD.skin(x,y,z),limit=.045+.52*side
    const k=Math.max(0,gap-limit)*a/r
    for(let d=0;d<3;d++)P[j+d]-=(P[j+d]-HD.c[d])*k
   }
@@ -2319,7 +2391,7 @@ SI.grown.short=(ctx,h)=>{const M=SI.women,w=M.start(ctx,h,{tint:false}),HD=w.HD,
   o.leading=q=>{
    const [x,y,z]=q.rest
    const outer=smooth(.68,.92,z)*smooth(7.43,7.63,y)*smooth(.18,.36,Math.abs(x))
-   return 1-outer*smooth(.192,.056,q.edge)
+   return 1-.80*outer*smooth(.085,.022,q.edge)
   }
  }
  if(h.style==='now-slick'&&h.line!=='sharp'&&o.growth.fine){
@@ -2347,7 +2419,7 @@ SI.grown.short=(ctx,h)=>{const M=SI.women,w=M.start(ctx,h,{tint:false}),HD=w.HD,
   const d=L0.edge(...p)
   const base=fade?crownDensity(p,d):cover(p[1])*(sparse&&L0.line?Math.min(L0.line(...p),smooth(-.045,.055,d)):smooth(-.04,.12,d))
   const light=o.feather?templeFade(...p):0
-  const hairOnly=o.growth.fine?smooth(.61,.86,p[2])*smooth(7.23,7.53,p[1])*smooth(.21,.08,d):0
+  const hairOnly=o.growth.fine?smooth(.61,.86,p[2])*smooth(7.23,7.53,p[1])*smooth(.095,.030,d):0
   const e=(1-.90*hairOnly)*(1-.64*o.thinning)*base*(1-brow(...p)*o.growth.scale*smooth(.036+.75*o.growth.fine,.015,d))*(1-.83*light*smooth(.09,0,d))
   if(!F)return e
   const [a,b]=edge(p)
@@ -2463,8 +2535,8 @@ SI.grown.short=(ctx,h)=>{const M=SI.women,w=M.start(ctx,h,{tint:false}),HD=w.HD,
      const a=P[i]-ear[0],b=P[i+1]-ear[1],c=P[i+2]-ear[2]
      const level=a*HD.U[0]+b*HD.U[1]+c*HD.U[2]
      const back=a*HD.F[0]+b*HD.F[1]+c*HD.F[2]
-     const tuck=smooth(.55,.07,level)*smooth(.54,.18,Math.abs(back))*smooth(-.28,-.06,level)
-     height=mix(height,Math.min(.043,height*.46),tuck)
+     const tuck=smooth(.30,.0,level)*smooth(.54,.18,Math.abs(back))*smooth(-.28,-.06,level)
+     height=mix(height,Math.min(.085,height*.66),tuck)
      height=mix(height,.026+.24*side,narrow)
      if(overhang){
       // A section crossing a receding temple ends on the
@@ -2527,8 +2599,8 @@ SI.grown.short=(ctx,h)=>{const M=SI.women,w=M.start(ctx,h,{tint:false}),HD=w.HD,
  }
  const frontRoots=firstHairs(ctx,h,o,HD)
  if(frontRoots)b.strands.push(frontRoots)
- if(!sparse&&(h.flyaways??.38)>0&&(comb==='side'||/^now-(quiff|crop|side-part)$/.test(h.style))){
-  b.strands.push(flyaways(ctx,{...h,flyaways:h.flyaways??.38,nape_wisps_mm:0},HD,b.strands[0],true))
+ if(!sparse&&(h.flyaways??.62)>0&&(comb==='side'||/^now-(quiff|crop|side-part|crew|undercut|slick)$|^(short2010|textured|undercut)$/.test(h.style))){
+  b.strands.push(flyaways(ctx,{...h,flyaways:h.flyaways??.62,nape_wisps_mm:0},HD,b.strands[0],true))
  }
  crownStreaks(ctx,h,HD,b)
  b.atTemples='short'

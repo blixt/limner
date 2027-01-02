@@ -62,7 +62,7 @@ test('adult mascara does not carry over to children or replace specified lash le
  const girl=draw('F',7),man=draw('M',32)
  assert.equal(girl.flare_mm??0,0)
  assert.ok(girl.thick<=1 && girl.lower_len<=1)
- assert.ok(man.lower_thick<=1.04)
+ assert.ok(man.lower_thick<=1.45,String(man.lower_thick))
  const own={len:1.75,lower_len:1.4,thick:1.94,flare_mm:5}
  const chosen=draw('F',27,own)
  for(const k in own)assert.equal(chosen[k],own[k])

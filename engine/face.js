@@ -31,11 +31,46 @@ const neckShare=y=>smooth(6.51,6.17,y),uOf=(s,y=TOP)=>{
  return y>=6.51?face:mix(face,.5+.5*clamp(s/PI,-1,1),neckShare(y))
 },vOf=y=>(y-LOW)/(TOP-LOW)
 /* ---- Things that are the same for everybody: worked out once on the standard head. ---- */
+/* SI.eyes.even (eyes.js) so many times over: every point of a piece of skin goes a part w of the way to the middle of its neighbours, all at once. */
+const evening=SI.loop('faceEven',{P:'f32 inout',of:'i32',near:'i32',w:'f32',times:'int',Q:'f32 raw'},(P,of,near,w,times,Q)=>{
+ const n=of.length
+ for(let t=0;t<times;t++){
+  for(let i=0;i<n;i++){
+   let x=0,y=0,z=0,m=0
+   for(let k=i*8;k<i*8+8&&near[k]>=0;k++){const q=near[k]*3;x+=P[q];y+=P[q+1];z+=P[q+2];m++}
+   Q[i*3]=x/m;Q[i*3+1]=y/m;Q[i*3+2]=z/m
+  }
+  for(let i=0;i<n;i++){const o=of[i]*3,k=w[i];for(let a=0;a<3;a++)P[o+a]+=(Q[i*3+a]-P[o+a])*k}
+ }
+ return 0
+})
+SI.evenSkin=(P,of,near,w,times)=>{if(times>0)evening(P,of,near,w,times,of.length*3)}
+/* The colour of every point of the head as a change of the base colour (tint, below). M: what is known of the point on the standard head, 20 numbers each; W: the sine of four times its place across; at: its number on the figure; q: what this sitter is like. */
+const complexion=SI.loop('faceTint',{M:'f32',W:'f64',at:'i32',fold:'f32',N3:'noise',q:'f64',c:'f32 inout'},(M,W,at,fold,N3,q,c)=>{
+ const wind=q[0],late=q[1],ruddy=q[2],old=q[3],lean=q[4],formed=q[5],bs=q[6],dark=q[7],lipBlood=q[8],ajar=q[9],child=q[10],girl=q[11],hat=q[12],paint=q[13],pa=q[17]
+ const C=[1,1,1],by=(R,G,B,k)=>{if(k>0){C[0]*=1+(R-1)*k;C[1]*=1+(G-1)*k;C[2]*=1+(B-1)*k}}
+ for(let e=0;e<at.length;e++){const m=e*20,o=at[e]*3,x=M[m],y=M[m+1],z=M[m+2],cheek=M[m+3],nose=M[m+4],ear=M[m+5],chin=M[m+6],fore=M[m+7],temple=M[m+8],socket=M[m+9],lid=M[m+10],rim=M[m+11],tear=M[m+12],neck=M[m+13],beard=M[m+14],lip=M[m+15],lowr=M[m+16],seam=M[m+17],inside=M[m+18],hole=M[m+19],ax=Math.abs(x),f=fold[at[e]];C[0]=1;C[1]=1;C[2]=1
+  const n1=N3(x*3.1+9,y*3.1,z*3.1),n2=N3(x*9+3,y*9,z*9),n3=N3(x*26,y*26+5,z*26),patch=.65+.7*n1
+  by(1.07,1.05,1.0,(n1-.5)*.8);by(1.0,.90,.88,(n2-.45)*.55);by(.95,.93,.93,(n3-.5)*(.25+.5*wind+.4*late))
+  by(1.03,.76,.73,cheek*(.18+.76*ruddy)*patch);by(1.03,.80,.77,nose*(.18+.55*ruddy+.28*wind)*(child>0?.45:.8));by(1.02,.70,.66,ear*(.07+.33*ruddy));by(1.02,.82,.80,chin*(.20+.45*ruddy))
+  by(1.03,1.04,1.01,fore*.5);by(.93,.95,1.0,temple*.55);by(.86,.77,.78,socket*(.16+.46*old+.14*lean));by(.95,.82,.80,lid*(.18+.3*old));by(.62,.46,.42,rim*(y>7.275?.72:.36));by(.93,.58,.53,tear*.75)
+  if(wind>.02){const face=smooth(5.7,6.0,y)*(1-.6*smooth(7.60,7.88,y+.02*W[e])*(hat>0?1.5:.3));by(.90,.80,.72,wind*clamp(face,0,1)*.7);by(.94,.76,.68,wind*neck*.45)}
+  if(hat>0)by(1.08,1.12,1.16,smooth(7.62,7.90,y+.02*W[e])*wind*.7)
+  /* The neck lies in the shade of the jaw and sees less sun than the face: it is paler, as every photograph with a light shirt shows. */
+  by(1.13,1.12,1.10,neck*(girl>0?.9:1))
+  if(bs>0&&beard>0){const w=beard*bs;by(.52,.585,.64,w*(1.05+.30*n2)*dark)}
+  if(lip>0){/* The red pales towards the corners: the upper lip from the middle on, the lower one from half way. */const t=Math.min(1,ax/.265),k=lipBlood*(.62+.55*n1+.25*n2)*mix(1-.24*t,1-.56*Math.max(0,t-.5),lowr);by(mix(.77,.87,lowr),mix(.58,.58,lowr),mix(.66,.68,lowr),lip*k*.9);if(paint>0){const a=lip*pa;for(let i=0;i<3;i++)C[i]=mix(C[i],q[14+i],a)}}
+  if(seam>0||inside>0){const end=smooth(.235,.165,ax);by(.42,.26,.24,seam*mix(.16,.80,end)*(1-.9*ajar));if(ajar>0)by(.80,.46,.42,inside*ajar);by(mix(.62,.30,end),mix(.44,.12,end),mix(.42,.10,end),inside*(1-ajar))}
+  by(.20,.085,.07,hole*formed);if(f<0)by(.90,.82,.80,clamp(-f/.016,0,1)*.6)
+  c[o]=C[0];c[o+1]=C[1];c[o+2]=C[2]}
+ return 0})
 const S=new Map()/* by the points of the standard head: children's arms are longer (compose.js) */
 const span=(K,x)=>{let i=1;while(i<K.length-1&&K[i][0]<x)i++;const[a,b]=[K[i-1],K[i]];return mix(a[1],b[1],clamp((x-a[0])/(b[0]-a[0])))}
 const LIP_TOP=[[0,6.684],[.03,6.688],[.065,6.700],[.095,6.702],[.15,6.686],[.20,6.655],[.235,6.625],[.262,6.609]],LIP_LOW=[[0,6.498],[.06,6.500],[.11,6.509],[.15,6.521],[.19,6.543],[.22,6.566],[.243,6.588],[.264,6.607]],SHAVED=[[0,6.499],[.06,6.499],[.11,6.506],[.15,6.519],[.20,6.546],[.235,6.578],[.262,6.606]]
 const LID_UP=[[.165,7.262],[.18,7.281],[.20,7.297],[.22,7.308],[.25,7.320],[.30,7.329],[.33,7.331],[.37,7.328],[.40,7.322],[.42,7.312],[.435,7.301],[.443,7.290]],LID_LOW=[[.165,7.262],[.18,7.257],[.20,7.253],[.25,7.244],[.30,7.241],[.33,7.241],[.37,7.246],[.40,7.255],[.42,7.267],[.435,7.281],[.443,7.290]]
 const BROW=[[.085,7.466],[.15,7.480],[.25,7.494],[.36,7.500],[.46,7.488],[.55,7.458],[.60,7.432]],EYE=[.3078,7.2841,1.2454],EYE_R=.1496
+/* The points of the head inside a box of the standard head (|x| up to x, y from y0 to y1, z from z on), in their own order: each maker of a form asks once for its part and then walks only over that. Rather a hair too large: the maker still says itself where it ends. */
+const within=(s,x,y0,y1,z)=>{const L=s.within??={},R=s.of;return L[x+' '+y0+' '+y1+' '+z]??=s.head.filter(i=>Math.abs(R[i*3])<=x+1e-3&&R[i*3+1]>=y0-1e-3&&R[i*3+1]<=y1+1e-3&&R[i*3+2]>=z-1e-3)}
 function standard(fig){const had=S.get(fig.rest);if(had)return had;const R=fig.rest,idx=fig.idx,N=R.length/3,s={of:fig.rest,idx,N}
  // How far forward the front of the standard head lies, by x and y.
  const step=.0125,GX=161,GY=281,zf=new Float32Array(GX*GY).fill(-9);for(let t=0;t<idx.length;t+=3){const a=idx[t]*3,b=idx[t+1]*3,c=idx[t+2]*3,ax=(R[a]+1)/step,ay=(R[a+1]-LOW)/step,bx=(R[b]+1)/step,by=(R[b+1]-LOW)/step,cx=(R[c]+1)/step,cy=(R[c+1]-LOW)/step,d=(bx-ax)*(cy-ay)-(cx-ax)*(by-ay);if(d<=1e-9||ay<-1||R[a+2]<0||Math.abs(R[a])>1)continue;const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx))),x1=Math.min(GX-1,Math.floor(Math.max(ax,bx,cx))),y0=Math.max(0,Math.ceil(Math.min(ay,by,cy))),y1=Math.min(GY-1,Math.floor(Math.max(ay,by,cy)));for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const v=((i-ax)*(cy-ay)-(cx-ax)*(j-ay))/d,w=((bx-ax)*(j-ay)-(i-ax)*(by-ay))/d;if(v<-.01||w<-.01||v+w>1.01)continue;const z=R[a+2]*(1-v-w)+R[b+2]*v+R[c+2]*w,g=j*GX+i;if(z>zf[g])zf[g]=z}}
@@ -71,13 +106,12 @@ function standard(fig){const had=S.get(fig.rest);if(had)return had;const R=fig.r
    const a=mix(.011,.026,far),b=mix(.018,.034,far)
    // Keep the full surface for modelling and beard exclusion.
    s.lip[i]=smooth(-a,a,up-y)*smooth(-b,b*.8,y-lo)*smooth(.274,.254,ax)
-   // Taper the coloured skin before the lips meet the cheek.
-   // The line of contact continues alone into the dimple.
-   const taper=smooth(.158,.244,ax),soft=.006*far
-   s.vermilion[i]=smooth(-.004-soft,.011+soft,up-y-.014*taper)
-      *smooth(-.016,.025,y-lo-.017*taper)*smooth(.254,.209,ax)
+   // The red of both lips narrows to a point and reaches the corner.
+   const taper=smooth(.200,.262,ax),soft=.005+.006*far*(1-taper)/* living lips have no drawn edge, but their two reds meet in a point */
+   s.vermilion[i]=smooth(-.004-soft,.011+soft,up-y+.005*taper)
+      *smooth(-.026+.016*taper,.012,y-lo+.004*taper)*smooth(.268,.246,ax)
   }
-  s.low[i]=ax<.27?smooth(6.614,6.604,y):0;s.seam[i]=ax<.275&&z>1.2?gauss((y-6.608)/.009)*smooth(.221,.167,ax)*mix(.70,.39,smooth(.13,.221,ax))/* a line that ends where the lips end: the small hollow behind it has its shade from the lamp */:0
+  s.low[i]=ax<.27?smooth(6.614,6.604,y):0;s.seam[i]=ax<.275&&z>1.2?gauss((y-6.608)/.009)*smooth(.274,.236,ax)*mix(.70,.55,smooth(.13,.221,ax))/* a line that ends where the lips end: the small hollow behind it has its shade from the lamp */:0
   if(ax<.40&&y>6.35&&y<6.90&&z>.9)s.mouth[i]=1;if(deep>.05&&ax<.30&&y>6.45&&y<6.78&&z>.8)s.inside[i]=smooth(.05,.10,deep);{const e=NOSTRIL(ax,y,z)[0];if(e<1.22)s.hole[i]=smooth(1.22,.70,e)}
   // Where a beard would grow: upper lip, chin, jaw, down to the throat.
   {const jaw=mix(6.80,7.05,smooth(.45,.66,ax)),t=smooth(jaw+.14,jaw-.10,y)*Math.max(smooth(6.12,6.42,y),SI.beardParts?.throatHair(x,y,z,{})??0)*(SI.beardParts?.shaved(x,y,z)??1),lipz=smooth(6.84,6.78,y)*smooth(.34,.24,ax)*smooth(6.60,6.66,y),cheekfree=smooth(.24,.36,ax)*smooth(6.60+.5*(ax-.24),6.76+.5*(ax-.24),y);const red=ax<.27&&y>6.45&&y<6.75&&z>1.25?smooth(-.011,.011,span(LIP_TOP,ax)-y)*smooth(-.011,.011,y-span(SHAVED,ax))*smooth(.262,.235,ax):0/* told by a line of its own, so that every root and mole keeps its place when the lips are drawn anew */;s.beard[i]=clamp(Math.max(t*(1-cheekfree*.85),lipz))*(1-red)*smooth(.24,.66,z)*(1-s.ear[i])}
@@ -337,7 +371,7 @@ function openings(fig,s,nose){
    return k>.005?[[i,k]]:[]
   }))
   const rounds=clamp(Math.round(Math.abs(raise)*750+Math.abs(height)*4+Math.abs(width)*2),0,17)+Math.round(28*round)
-  for(let t=0;t<rounds;t++)SI.eyes.even(P,n.of,n.near,n.k)
+  SI.evenSkin(P,n.of,n.near,n.k,rounds)
  }
 }
 // Keep the scanned wing and sill intact. Collect individual offsets
@@ -399,7 +433,7 @@ const FEATURES={
  line:(x,y)=>{const w=smooth(6.50,6.57,y)*smooth(6.72,6.65,y)*smooth(.285,.235,x);return[0,w*(-.0072*gauss(x/.052)+.0040*gauss((x-.105)/.055)-.0010*gauss((x-.19)/.05)),.006*gauss(x/.05)*gauss((y-6.645)/.028)]},
  /* no more than a shade: a deep pit with a thin rim makes a mouth pout. Beside it lies the knot where the small muscles of the mouth meet */
  corner:(x,y)=>{const p=gauss(Math.hypot((x-.272)/.034,(y-6.600)/.030));return[0,.002*p,-.0062*p+.0085*gauss(Math.hypot((x-.336)/.052,(y-6.585)/.075))]},
- philtrum:(x,y)=>{/* its two crests stand 10 mm apart on the lip and 7 under the nose */const u=smooth(6.70,6.82,y),w=smooth(6.695,6.715,y)*smooth(6.845,6.80,y);return[0,0,w*(-.0050*gauss(x/mix(.026,.019,u))+.0052*gauss((x-mix(.050,.036,u))/mix(.021,.016,u)))+.0030*gauss(x/.05)*gauss((y-6.69)/.024)]},
+ philtrum:(x,y)=>{/* its two crests stand 10 mm apart on the lip and 7 under the nose */const u=smooth(6.70,6.82,y),w=smooth(6.695,6.715,y)*smooth(6.845,6.80,y);return[0,0,w*(-.0050*gauss(x/mix(.026,.019,u))+.0040*gauss((x-mix(.050,.036,u))/mix(.029,.023,u)))+.0030*gauss(x/.05)*gauss((y-6.69)/.024)]},
  pillow:(x,y)=>[0,0,.0085*gauss((x-.088)/.062)*gauss((y-6.553)/.034)-.0050*gauss(x/.024)*gauss((y-6.55)/.034)-.0045*gauss((x-.10)/.05)*gauss((y-6.655)/.022)],
  step:(x,y)=>[0,0,-.0135*gauss((y-6.448)/.040)*gauss(x/.160)+.0060*gauss((y-6.33)/.07)*gauss(x/.13)],
  socket:(x,y)=>[0,0,-.0150*gauss(Math.hypot((x-.160)/.042,(y-7.345)/.048))-.0110*gauss(Math.hypot((x-.36)/.16,(y-7.405)/.030))],
@@ -418,6 +452,14 @@ const FEATURES={
  },
  /* wing and tip are two bodies: the wing a small round cushion, the tip two domes side by side, and a shallow valley between tip and wing that runs down to the rim of the nostril */
  wing:(x,y,z)=>{const a=gauss(Math.hypot((x-.134)/.032,(y-6.905)/.042))*smooth(1.36,1.46,z),v=gauss((x-(.078+.10*(y-6.90)))/.017)*gauss((y-6.925)/.055)*smooth(1.46,1.54,z),t=smooth(1.56,1.62,z);return[.0060*a-.0020*v,0,.0055*a-.0072*v+t*(.0050*gauss(Math.hypot((x-.034)/.026,(y-6.962)/.040))-.0022*gauss(x/.014)*gauss((y-6.955)/.045))]},
+ // The wing is a small round cushion of its own: a groove runs over
+ // it from the cheek to the tip, and the flesh below swells out.
+ alar:(x,y,z)=>{
+  const u=x-.146,v=y-6.920,r=Math.hypot(u/1.02,v),front=smooth(1.22,1.36,z)
+  const arc=gauss((r-.060)/mix(.027,.017,smooth(-.040,.020,u)))*smooth(.000,.030,v+.25*Math.abs(u))*smooth(.072,.140,x)
+  const swell=gauss(Math.hypot(u/.034,(v+.002)/.036))
+  return[front*(.0075*swell-.0065*arc),0,front*(.0060*swell-.0100*arc)]
+ },
  // Lift the cheekbone on a broad sloping pad. The narrow, level
  // ridge caught the whole window in a line beneath the outer lid.
  bone:(x,y,z)=>{
@@ -455,10 +497,13 @@ function lowerProfile(ctx,s){
  const male=[-.52,-.72,-.83,-.80,-.92,-.16,.22,.02,-.40,-.66,-1.02,-1.19,-.80,-.38,-.20,-.33,-.57]
  const female=[-.41,-.49,-.29,-.16,-.37,-.13,.19,.09,-.18,-.44,-.85,-1.34,-1.31,-.71,-.34,-.29,-.51]
  const v=male.map((m,i)=>age*mix(m,female[i],spec.female??.5)+clamp(+extra?.[i]||0,-5,5))
+ // Skin that comes forward much more than the lip above it folds
+ // over the edge of the lip and leaves a hard little line there.
+ for(let k=7;k>1;k--)v[k-1]=Math.max(v[k-1],v[k]-.9*mix(1,3,1-ease))
  // When the chin is drawn back, spread the turn over a longer arc
  // so two neighbouring strips cannot bunch up at the point.
  const blend=smooth(2,5,-Math.min(v[9],v[10],v[11],v[12],v[13]))
- for(const i of s.head){
+ for(const i of within(s,.49,5.94,6.85,.77)){
   const j=i*3,x=Math.abs(R[j]),y=R[j+1],z=R[j+2]
   if(x>.49||y<5.94||y>6.85||z<.77||s.inside[i])continue
   const d=z+1.23*x*x
@@ -489,7 +534,7 @@ function lowerProfile(ctx,s){
  const net=s.underJaw
  if(blend&&net&&(spec.age??25)>14&&SI.born?.grows(spec)){
   const weights=s.chinTurn??=net.k.map((v,k)=>v*smooth(.42,.14,Math.abs(R[3*net.of[k]])))
-  for(let k=0;k<Math.round(11*blend*blend*ease);k++)SI.eyes.even(P,net.of,net.near,weights)
+  SI.evenSkin(P,net.of,net.near,weights,Math.round(11*blend*blend*ease))
  }
 }
 // Move the skin either side of the border with it, leaving the chin
@@ -502,7 +547,7 @@ function lipMargins(ctx,s){
  const top=lipCurve(l.upper_curve_mm),base=lipCurve(l.lower_curve_mm),line=lipCurve(l.seam_curve_mm,true)
  const grown=(1-q.hand)*smooth(4,17,ctx.age)
  if(!(top||base||line||grown))return
- for(const i of s.head){
+ for(const i of within(s,.34,6.358,6.818,1.17)){
   const j=i*3,x=R[j],a=Math.abs(x),d=R[j+1]-6.608,z=R[j+2]
   if(a>=.34||d<-.25||d>.21||z<1.17)continue
   const upper=d>0,rim=upper?span(LIP_TOP,a)-6.608:6.608-span(LIP_LOW,a)
@@ -535,7 +580,7 @@ function restingLips(ctx,s){
  const lowerRoll=clamp(+l.lower_roll_mm||0,-2,2)
  const taper=clamp(+l.taper_mm||0,-1.8,2.4)+grown*.98
  if(!ease||!(grown||bead||pads||hollow||columns||roll||lowerRoll||taper))return
- for(const i of s.head){
+ for(const i of within(s,.46,6.32,6.835,1.005)){
   const j=3*i,x=Math.abs(R[j]),y=R[j+1],z=R[j+2]
   if(x>.46||z<1.005||y<6.32||y>6.835)continue
   const w=.01*ease*smooth(1.005,1.21,z)*smooth(.46,.395,x)
@@ -596,7 +641,7 @@ function stretchLips(ctx,s){
  // the upper lip. A tall upper lip rolls in at the sides.
  const thin=easy*clamp(.24-.24*(spec.lips?.lower_mm||0))
  const full=smooth(.14,.46,shape['mouth-upperlip-height']||0)*smooth(.1,1.9,spec.lips?.upper_mm||0)
- for(const i of s.head){
+ for(const i of within(s,.4,6.358,6.798,1.1)){
   const j=i*3,x=R[j],a=Math.abs(x),d=R[j+1]-6.608,z=R[j+2]
   if(a>.40||d<-.25||d>.19||z<1.10)continue
   const w=grown*smooth(1.10,1.30,z)*smooth(.40,.26,a)*smooth(.19,.11,d)*smooth(-.25,-.13,d)
@@ -660,7 +705,7 @@ function clearLipEdges(ctx,s){
  }
  const mid=deficit(0),left=deficit(.094),right=deficit(-.094)
  if(!mid[0]&&!mid[1]&&!left[0]&&!left[1]&&!right[0]&&!right[1])return
- for(const i of s.head){
+ for(const i of within(s,.246,6.352,6.824,1.17)){
   const j=i*3,x=R[j],a=Math.abs(x),d=R[j+1]-6.608,z=R[j+2]
   if(a>.246||d<-.256||d>.216||z<1.17)continue
   const side=x>0?left:right,t=smooth(0,.094,a)
@@ -672,7 +717,7 @@ function clearLipEdges(ctx,s){
   for(let k=0;k<3;k++)P[j+k]+=shift*H.up[k]
  }
 }
-const BORN={line:.25,corner:.10,philtrum:.32,pillow:.20,step:.15,socket:.12,nose:.05,bone:.4,wing:.08,nostril:.35,temple:0}
+const BORN={alar:1,line:.25,corner:.10,philtrum:.32,pillow:.20,step:.15,socket:.12,nose:.05,bone:.4,wing:.08,nostril:.35,temple:0}
 const features=s=>s.features??=Object.entries(FEATURES).map(([id,f])=>{const L=[];for(const i of s.head){const x=s.of[i*3],v=f(Math.abs(x),s.of[i*3+1],s.of[i*3+2]);if(s.of[i*3+2]<.4||s.of[i*3+1]<6.1||Math.abs(v[0])+Math.abs(v[1])+Math.abs(v[2])<1.5e-4)continue;const e=id==='nostril'?1:1-Math.max(s.hole[i],s.lid[i],s.rim[i]);if(e>.02)L.push(i,(x<0?-1:1)*v[0]*e,v[1]*e,v[2]*(id==='line'||id==='corner'?e:e*(1-s.inside[i])))}return[id,Float32Array.from(L)]})
 function sculpt(ctx,s,q){const P=ctx.fig.p,H=ctx.fig.head;for(const[id,L]of features(s)){const k=q.form[id];if(!k)continue;for(let j=0;j<L.length;j+=4){const o=L[j]*3,a=L[j+1]*k,b=L[j+2]*k,c=L[j+3]*k;for(let n=0;n<3;n++)P[o+n]+=H.right[n]*a+H.up[n]*b+H.front[n]*c}}}
 /* ---- Paint for what is finer than the mesh: freckles, spots, veins, shaved beard, moles, the lines of the lips. The empty sheet is a light grey (PLAIN, linear):
@@ -789,7 +834,7 @@ function traits(ctx){const{spec}=ctx,a=ctx.age,r=ctx.rnd('traits'),k=spec.skin||
   stubble:!man||a<18||!SI.mayShave(spec)||k.stubble===0?0:(.12+.16*smooth(.22,.5,w)*(ctx.year<1910?1:0)/* a farmer shaved for Sunday, not every day */+.80*(k.stubble??.30+.35*r()))*smooth(16,23,a),beardCol:linear(spec.beard?.col||hc),hatline:k.hatline??(man&&w>.45),
   warm:spec.warm??(ctx.year>=1930?.35:.12)+(mood()-.45)*(ctx.child?.5:.7),lid:spec.eyes?.lid??.5,
   // How strongly each of the small forms of a face shows. A child's are soft; the years take the bow out of the lips and carve the bones out.
-  form:(()=>{const f=ctx.rnd('form'),g=smooth(3,16,a),o=smooth(45,80,a),v=(m,d)=>m+d*(f()*2-1);return{line:v(1.05,.55)*mix(.75,1,g)*(1-.45*o),corner:v(1,.35)*mix(.45,1,g),philtrum:v(.8,.42)*mix(.45,1,g)*(1-.5*o),pillow:v(1,.45)*(1-.4*o),step:v(1,.40)*mix(.6,1,g),socket:v(.9,.45)*mix(.25,1,g)*(1+.35*o),nose:v(.9,.5)*mix(.2,1,g),bone:v(.35,.35)*g,wing:v(1,.45)*mix(.35,1,g),nostril:mix(.7,1,g),temple:.15*g/* leanness shapes both in figure-head.js */}})(),
+  form:(()=>{const f=ctx.rnd('form'),g=smooth(3,16,a),o=smooth(45,80,a),v=(m,d)=>m+d*(f()*2-1);return{alar:v(1,.5)*mix(.35,1,g),line:v(1.05,.55)*mix(.75,1,g)*(1-.45*o),corner:v(1,.35)*mix(.45,1,g),philtrum:v(.8,.42)*mix(.45,1,g)*(1-.5*o),pillow:v(1,.45)*(1-.4*o),step:v(1,.40)*mix(.6,1,g),socket:v(.9,.45)*mix(.25,1,g)*(1+.35*o),nose:v(.9,.5)*mix(.2,1,g),bone:v(.35,.35)*g,wing:v(1,.45)*mix(.35,1,g),nostril:mix(.7,1,g),temple:.15*g/* leanness shapes both in figure-head.js */}})(),
   /* A measured head (born.js) has all these forms already, and each person its own: what is drawn here on top is only a breath of difference. */hand:ctx.fig?.modelled??1,
   // A fold over the inner corner of the eye. world/looks.json says how common it and a smooth upper lid are.
   inner:clamp(spec.eyes?.inner??0)}
@@ -884,7 +929,7 @@ function paintBrows(ctx,q,plan,{stroke,mist}){
   const r=ctx.rnd('browShade'+p.e),cover=browCover(b.density)*p.density*(ctx.child?.68:1)
   for(let i=0;i<n;i++){
    const t=(i+.5)/n,c=at(t),x=c.x*p.e,h=c.half
-   const d=clamp(browDown(t,c,natural)*cover)*(1-.31*thin)*(natural?1.65:1)
+   const d=clamp(browDown(t,c,natural)*cover)*(1-.31*thin)*(natural?1.30:1)
    if(d>0){
     // Leave the rising tips free, with the darkest band at the
     // foot of the arch. Space the shadows by the width of the brow.
@@ -966,17 +1011,17 @@ function browHairs(ctx,q,plan){
   const at=browGrowth(ctx,p),thin=smooth(.028,.014,p.half)
   const r=ctx.rnd('brows'+p.e),c1=r()*6.28,c2=r()*6.28
   const sparse=1-smooth(.22,.62,b.density)
-  const count=Math.round(n*(natural?1.82:1)*Math.pow(p.many,mix(.92,.69,m))*p.density*(1-.38*p.fill)*(1+.52*sparse)/(1+.28*smooth(.56,1.2,b.density)))
+  const count=Math.round(n*(natural?1.12:1)*Math.pow(p.many,mix(.92,.69,m))*p.density*(1-.38*p.fill)*(1+.52*sparse)/(1+.28*smooth(.56,1.2,b.density)))
   for(let i=0;i<count;i++){
    const t=(i+r())/count,c=at(t)
    // Roots start in short runs along the lower edge. Upper hairs
    // turn down across the rising row and thin out towards the tips.
    const run=Math.sin(t*112+c1)*Math.cos(t*46+c2)
-   const w=clamp(normal(r)*(.57+.075*thin)+(natural?.043:.085)*run,-1.23,1.38)
+   const w=clamp(normal(r)*(.57+.075*thin)+(natural?.018:.085)*run,-1.23,1.38)
    // Fine upright hairs grow close together. The tail loses
    // the upper row first.
    const upright=1-smooth(.09,.30,t),outer=smooth(.56,.94,t)
-   const row=1+upright*(natural?.40+.14*run:-.31+.64*run)-outer*(.07+.26*smooth(-.32,.66,w))
+   const row=1+upright*(natural?.22+.10*run:-.31+.64*run)-outer*(.07+.26*smooth(-.32,.66,w))
    if(r()>=c.k*row*mix(.79,1,smooth(.01,.23,t))*mix(1,.24,smooth(.74,1.25,Math.abs(w))))continue
    const wild=b.wild*(w>0?1:.4)*(1-p.fill)*(natural?.55-.42*outer:1)
    // Near the bridge leave separate, rising hairs curving out
@@ -990,7 +1035,7 @@ function browHairs(ctx,q,plan){
    // The short upright hairs overlap in staggered rows. The
    // long hairs through the arch lie flat and shorten again at the tail.
    const border=smooth(.41,1.22,Math.abs(w))
-   const reach=natural?(.81-.15*upright-.23*end)*(1-.43*border):1+.48*upright-.09*end
+   const reach=natural?(1.02-.20*upright-.27*end)*(1-.36*border):1+.48*upright-.09*end
    const Lh=len*reach*mix(.52,1,smooth(0,.62,r()))*(1-.31*sparse)
    const x=c.x-Math.cos(a)*Lh*.46
    // Only a plucked brow has a firm lower boundary. Let roots
@@ -1041,10 +1086,10 @@ const cuts=[],alike=(a,b)=>{if(a===b)return true;const n=a.length;if(b.length!==
    Painters set these tones down first. The strength of each belongs to the sitter (q.form, q.lean, q.old); the places are worked out once for the standard head. */
 const DUSK=[[.176,7.372,.060,.060],[.33,7.388,.145,.042],[.27,7.188,.120,.036],[.188,6.930,.036,.055],[0,6.448,.150,.034],[.615,7.42,.10,.17],[.50,6.74,.10,.14]],
 /* The cool half tones that stand beside the red: temple, round the mouth, under the eye. Blood is thin there, and the skin goes grey-green in the light and grey in the shade. */
-COOL=[[.63,7.50,.16,.22,1],[.18,6.76,.07,.07,.4],[.30,7.17,.13,.045,.5],[0,7.74,.34,.13,.35]],dusky=(s,q,c)=>{const R=s.of,L=s.dusk??=(()=>{const o=[];for(const i of s.head){const x=Math.abs(R[i*3]),y=R[i*3+1],z=R[i*3+2];{/* the ear lies back, in the half shade behind the cheek */const v=.24*s.ear[i]/* its own folds make the rest of its shade (ears.js) */;if(v>.03)o.push(i,8,v)}if(z<.55||y<6.2||y>7.9)continue;DUSK.forEach(([a,b,w,h],k)=>{const v=gauss(Math.hypot((x-a)/w,(y-b)/h))*(1-s.lip[i])*(1-s.ear[i]);if(v>.03)o.push(i,k,v)});let v=0;for(const[a,b,w,h,k]of COOL)v+=k*gauss(Math.hypot((x-a)/w,(y-b)/h));v*=(1-s.lip[i])*(1-s.ear[i])*smooth(.55,.75,z);if(v>.03)o.push(i,7,Math.min(1,v))}return Float32Array.from(o)})(),g=q.formed,k=q.form,W=[.62*k.socket*mix(.55,1,g),.36*k.socket*mix(.6,1,g),.22*mix(.5,1,g)+.16*q.old,.30*mix(.5,1,g)*mix(.35,1,q.hand)+.14*q.old,.56*mix(.6,1,g)*mix(.5,1,q.hand),.20*mix(.4,1,g)+.14*q.lean,.05+.30*q.old*q.lean+.10*clamp(q.lean)*g]
- const cool=mix(.6,1,g);for(let j=0;j<L.length;j+=3){const o=L[j]*3;if(L[j+1]===7){const v=L[j+2]*cool;c[o]*=1-.115*v;c[o+1]*=1-.030*v;c[o+2]*=1-.015*v;continue}if(L[j+1]===8){const v=L[j+2];c[o]*=1-.34*v;c[o+1]*=1-.27*v;c[o+2]*=1-.24*v;continue}const v=clamp(L[j+2]*W[L[j+1]],0,.8);c[o]*=1-.24*v;c[o+1]*=1-.40*v;c[o+2]*=1-.44*v}}
+COOL=[[.63,7.50,.16,.22,1],[.18,6.76,.07,.07,.4],[.30,7.17,.13,.045,.5],[0,7.74,.34,.13,.35]],dusky=(s,q,c)=>{const R=s.of,L=s.dusk??=(()=>{const o=[];for(const i of s.head){const x=Math.abs(R[i*3]),y=R[i*3+1],z=R[i*3+2];{/* the ear lies back, in the half shade behind the cheek */const v=.24*s.ear[i]/* its own folds make the rest of its shade (ears.js) */;if(v>.03)o.push(i,8,v)}if(z<.55||y<6.2||y>7.9)continue;DUSK.forEach(([a,b,w,h],k)=>{const v=gauss(Math.hypot((x-a)/w,(y-b)/h))*(1-s.lip[i])*(1-s.ear[i]);if(v>.03)o.push(i,k,v)});let v=0;for(const[a,b,w,h,k]of COOL)v+=k*gauss(Math.hypot((x-a)/w,(y-b)/h));v*=(1-s.lip[i])*(1-s.ear[i])*smooth(.55,.75,z);if(v>.03)o.push(i,7,Math.min(1,v))}return Float32Array.from(o)})(),g=q.formed,k=q.form,W=[.38*k.socket*mix(.55,1,g),.26*k.socket*mix(.6,1,g),.22*mix(.5,1,g)+.16*q.old,.30*mix(.5,1,g)*mix(.35,1,q.hand)+.14*q.old,.56*mix(.6,1,g)*mix(.5,1,q.hand),.20*mix(.4,1,g)+.14*q.lean,.05+.30*q.old*q.lean+.10*clamp(q.lean)*g]
+ const cool=mix(.6,1,g);for(let j=0;j<L.length;j+=3){const o=L[j]*3;if(L[j+1]===7){const v=L[j+2]*cool;c[o]*=1-.115*v;c[o+1]*=1-.030*v;c[o+2]*=1-.015*v;continue}if(L[j+1]===8){const v=L[j+2];c[o]*=1-.34*v;c[o+1]*=1-.27*v;c[o+2]*=1-.24*v;continue}const v=clamp(L[j+2]*W[L[j+1]],0,.8);c[o]*=1-.25*v;c[o+1]*=1-.37*v;c[o+2]*=1-.39*v}}
 /* The skin just outside the red is a shade paler than the rest, and inside it the colour comes up slowly: pale at its edge, full where the lips meet, and it goes out towards the corners. painted: how much of a lipstick lies there. */
-const roll=(s,q,c,painted)=>{const k=1-.8*painted,R=s.of,L=s.lipRoll??=(()=>{const o=[];for(const i of s.head){const x=Math.abs(R[i*3]),y=R[i*3+1];if(x>.29||y<6.44||y>6.75||R[i*3+2]<1.2)continue;const t=span(LIP_TOP,Math.min(x,.262)),b=span(LIP_LOW,Math.min(x,.264)),up=y>6.609,h=up?t-y:y-b/* how far inside the red */,out=gauss((h+.013)/.011)*smooth(.28,.20,x)*(up?.33:.7),deep=s.vermilion[i]*smooth(.6,.05,Math.abs(y-6.609)/Math.max(.012,up?t-6.609:6.609-b)),pit=.12*gauss(Math.hypot((x-.254)/.021,(y-6.604)/.011));if(out>.03||deep>.03||pit>.03)o.push(i,out,deep,pit)}return Float32Array.from(o)})();for(let j=0;j<L.length;j+=4){const o=L[j]*3,a=L[j+1]*k*mix(1,.4,q.late),b=L[j+2]*k,p=L[j+3];c[o]*=(1+.045*a)*(1-.07*b)*(1-.26*p);c[o+1]*=(1+.070*a)*(1-.17*b)*(1-.36*p);c[o+2]*=(1+.075*a)*(1-.15*b)*(1-.36*p)}}
+const roll=(s,q,c,painted)=>{const k=1-.8*painted,R=s.of,L=s.lipRoll??=(()=>{const o=[];for(const i of s.head){const x=Math.abs(R[i*3]),y=R[i*3+1];if(x>.29||y<6.44||y>6.75||R[i*3+2]<1.2)continue;const t=span(LIP_TOP,Math.min(x,.262)),b=span(LIP_LOW,Math.min(x,.264)),up=y>6.609,h=up?t-y:y-b/* how far inside the red */,out=gauss((h+.013)/.011)*smooth(.28,.20,x)*(up?.33:.7),deep=s.vermilion[i]*smooth(.6,.05,Math.abs(y-6.609)/Math.max(.012,up?t-6.609:6.609-b)),pit=.12*gauss(Math.hypot((x-.254)/.021,(y-6.604)/.011));if(out>.03||deep>.03||pit>.03)o.push(i,out,deep,pit)}return Float32Array.from(o)})();for(let j=0;j<L.length;j+=4){const o=L[j]*3,a=L[j+1]*k*mix(1,.4,q.late),b=L[j+2]*k,p=L[j+3];c[o]*=(1+.022*a)*(1-.07*b)*(1-.26*p);c[o+1]*=(1+.034*a)*(1-.17*b)*(1-.36*p);c[o+2]*=(1+.036*a)*(1-.15*b)*(1-.36*p)}}
 // The cheek draws up over the outside of the nasolabial fold. Work
 // in the unposed head's coordinates so the same fold follows a turn.
 function gatherCheek(ctx,s){
@@ -1054,6 +1099,8 @@ function gatherCheek(ctx,s){
  const wide=clamp(a['x-mouth-retraction']||0)
  const shut=(1-smooth(.015,.12,SI.mouthOpen?.(spec)||0))*smooth(.135,.34,pull)
  const young=smooth(16,5,ctx.age),older=smooth(22,67,ctx.age)
+ // Showing the teeth draws the cheek well over the fold, in the young too.
+ const teeth=smooth(.18,.44,pull)*smooth(.3,1,(a['x-lip-lift']||0)+(a['x-mouth-depression-retraction']||0))*(1-.55*young)
  const etched=clamp(a['mouth-laugh-lines-in']||0)
  const force=smooth(.12,.54,pull)*(.96+.12*wide)*(1-.94*young)
  // A small pull can lift a full cheek. Follow each side through the
@@ -1064,7 +1111,7 @@ function gatherCheek(ctx,s){
   return force*(.46+.45*lift)+smooth(.12,.35,pull)*(.60*lift+.22*corner)*(1-.94*young)
  })
  const closed=side.map(v=>shut*Math.sqrt(Math.max(0,v)))
- for(const i of s.head){
+ for(const i of within(s,9,5.96,7.23,.36)){
   const j=3*i,x=Math.abs(R[j]),y=R[j+1],z=R[j+2]
   if(z<.36||y<5.96||y>7.23||s.inside[i]||s.ear[i])continue
   const e=R[j]<0?-1:1,effort=side[e>0?1:0],front=smooth(.76,1.22,z)
@@ -1100,13 +1147,21 @@ function gatherCheek(ctx,s){
   const gather=closed[e>0?1:0]
   const wing=gauss((x-.143)/.067)*gauss((y-6.93)/.092)*front*smooth(.018,.09,x)*smooth(6.77,6.875,y)
   const chin=smooth(6.445,6.28,y)*smooth(5.96,6.17,y)*smooth(.38,.12,x)*smooth(.62,1.18,z)
+  // The line from the wing of the nose to just outside the corner: the
+  // cheek stands over it in a soft bank and the lip is drawn flat below.
+  let line=0
+  if(teeth){
+   const v=clamp((6.95-y)/.38,0,1.25),off=x-(.172+.165*v**.85)
+   line=teeth*front*smooth(6.43,6.60,y)*smooth(6.985,6.90,y)
+     *(.024*gauss((off-.085)/.088)-.016*gauss(off/.034)-.008*gauss((off+.05)/.06))
+  }
   const flank=gauss((y-6.597)/.210)*smooth(.25,.67,x)*smooth(.36,.69,z)
   // Carry the cheek up as one rounded pad. Pull the lower jaw
   // inward in a broad smile without pinching the middle of the cheek.
   const dx=effort*(.010*wing-(.012+.022*force)*flank+.003*roll+.005*pad)+force*.014*chin*clamp(x/.16)
   const dy=effort*(.035*pad+.018*roll+.006*wing+.007*bunch)+force*.022*chin+gather*(.027*mound+.016*curl)
   const dz=effort*(.025*pad+.011*roll-(.008+.004*older)*crease
-     +(.012+.009*older)*bank+(.008+.003*older)*bunch)-force*.007*chin+gather*(.038*mound-.004*rim+.012*curl)
+     +(.012+.009*older)*bank+(.008+.003*older)*bunch)-force*.007*chin+gather*(.038*mound-.004*rim+.012*curl)+line
   for(let c=0;c<3;c++)P[j+c]+=e*dx*H.right[c]+dy*H.up[c]+dz*H.front[c]
  }
 }
@@ -1135,7 +1190,7 @@ function lowerPlanes(ctx,s){
  // behind it can settle past the jaw, leaving a hollow above the pad.
  const slack=smooth(39,77,ctx.age)*(1-.42*smooth(.38,.24,weight))*clamp(.72+1.15*(spec.body?.shapes?.['chin-jaw-drop']??0),0,1.35)
  const muscle=adult*(1-.35*full)*(1-.32*pull)*(1-ctx.traits.hand)
- for(const i of s.head){
+ for(const i of within(s,9,5.94,7.23,.34)){
   const j=3*i,x=Math.abs(R[j]),y=R[j+1],z=R[j+2]
   if(y<5.94||y>7.23||z<.34||s.inside[i]||s.ear[i])continue
   const side=smooth(.34,.62,z)*smooth(.28,.52,x)
@@ -1236,7 +1291,7 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
    // Turn the underside through a short or a broad arc. Blend the
    // final fractional pass so small changes of the slider are visible.
    const passes=34*bend,fraction=passes%1
-   for(let t=0;t<Math.floor(passes);t++)SI.eyes.even(P,roll.of,roll.near,roll.k)
+   SI.evenSkin(P,roll.of,roll.near,roll.k,Math.floor(passes))
    if(fraction)SI.eyes.even(P,roll.of,roll.near,roll.k.map(w=>w*fraction))
   }
   // Roll the outer sill over the lower edge before the individual
@@ -1254,7 +1309,7 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
     const w=Math.max(bank,.50*medial*(1-.64*s.hole[i]))
     return w>.008?[[i,.64*w]]:[]
    }))
-   for(let k=0;k<Math.round(19*small);k++)SI.eyes.even(P,net.of,net.near,net.k)
+   SI.evenSkin(P,net.of,net.near,net.k,Math.round(19*small))
   }
   let offset=0
   for(const i of s.alar)for(let c=0;c<3;c++)P[3*i+c]+=s.noseOffsets[offset++]
@@ -1265,7 +1320,7 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
   // The mood of the corners.
   if(w0)for(const i of head){if(!s.mouth[i])continue;const x=R[i*3],y=R[i*3+1],e=gauss(Math.hypot((Math.abs(x)-.25)/.085,(y-6.612)/.075));if(e<.02)continue;for(let c=0;c<3;c++)P[i*3+c]+=(H.up[c]*.014+H.right[c]*Math.sign(x)*.006)*w0*e}
   /* The kit's head has an edge from each corner of the mouth down beside the chin, as if every sitter were cross. The flesh there is round: it is evened out, and only the years cut a line into it again (lines). */
-  const n=s.beside??=SI.eyes.net(s,[...head].flatMap(i=>{const x=Math.abs(R[i*3]),y=R[i*3+1],w=smooth(1.35,.75,Math.hypot((x-.275)/.105,(y-6.425)/.125))*(1-smooth(.02,.12,s.lip[i]))*smooth(1.0,1.12,R[i*3+2])*(1-s.inside[i])*smooth(6.575,6.545,y);return w>.02?[[i,.75*w]]:[]})),soft=mix(1,.45,q.late),k=n.soft?.at===soft?n.soft.k:(n.soft={at:soft,k:n.k.map(v=>v*soft)}).k;for(let t=0;t<14;t++)SI.eyes.even(P,n.of,n.near,k)}
+  const n=s.beside??=SI.eyes.net(s,[...head].flatMap(i=>{const x=Math.abs(R[i*3]),y=R[i*3+1],w=smooth(1.35,.75,Math.hypot((x-.275)/.105,(y-6.425)/.125))*(1-smooth(.02,.12,s.lip[i]))*smooth(1.0,1.12,R[i*3+2])*(1-s.inside[i])*smooth(6.575,6.545,y);return w>.02?[[i,.75*w]]:[]})),soft=mix(1,.45,q.late),k=n.soft?.at===soft?n.soft.k:(n.soft={at:soft,k:n.k.map(v=>v*soft)}).k;SI.evenSkin(P,n.of,n.near,k,14)}
  // Both lips follow the same contact line. Measure the current seam
  // after posing, then straighten it between its ends or add an arch.
  const pull=spec.body?.shapes?.['x-mouth-corner-puller']||0
@@ -1288,7 +1343,7 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
  const bow=clamp(+spec.lips?.bow_mm||0,-2,3)*.01
  if(upper||lower||bow){
   const R=s.of
-  for(const i of head){
+  for(const i of within(s,.26,6.32,6.818,1.17)){
    const j=i*3,x=Math.abs(R[j]),y=R[j+1],z=R[j+2]
    if(y<6.32||y>6.818||x>.26||z<1.17)continue
    const d=y-6.608,top=d>0,rim=top?span(LIP_TOP,x)-6.608:6.608-span(LIP_LOW,x)
@@ -1312,7 +1367,7 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
   const w=Math.max(.81*lower,corner)*smooth(1.10,1.22,z)
   return w>.002?[[i,.69*w]]:[]
  }))
- for(let t=0;t<22;t++)SI.eyes.even(P,join.of,join.near,join.k)
+ SI.evenSkin(P,join.of,join.near,join.k,22)
  // The groove below the cheekbone slopes from the ear to the mouth.
  // The lower eyelid can have a pad even when the skin is smooth.
  for(const side of [-1,1]){
@@ -1322,7 +1377,7 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
   if(!depth&&!pad)continue
   const drop=clamp(+(e?.[own]?.pad_down_mm??e?.pad_down_mm)||0,-4,12)*.01
   const R=s.of
-  for(const i of head){
+  for(const i of within(s,.74,6.31,7.23,.38)){
    const j=i*3,x=side*R[j],y=R[j+1],z=R[j+2]
    if(y<6.31||y>7.23||x<.10||x>.74||z<.38||s.ear[i])continue
    const lateral=smooth(.29,.70,x)
@@ -1344,7 +1399,7 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
   // Let the floor of the mouth descend behind the chin, with the
   // tissue beside it. Fade to zero before the point of the chin.
   const R=s.of
-  for(const i of head){
+  for(const i of within(s,.7,5.82,6.62,.45)){
    const j=i*3,x=Math.abs(R[j]),y=R[j+1],z=R[j+2]
    if(y<5.82||y>6.62||z<.45||z>1.46||x>.70)continue
    const d=z+1.18*x*x,low=6.17+.85*x*x
@@ -1359,7 +1414,7 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
   // The throat turns down behind the point of the chin. Move the
   // bend without carrying the tip of the chin or the collar with it.
   const R=s.of
-  for(const i of head){
+  for(const i of within(s,.56,5.43,6.48,.38)){
    const j=i*3,x=Math.abs(R[j]),y=R[j+1],z=R[j+2]
    if(y<5.43||y>6.48||z<.38||z>1.45||x>.56)continue
    const d=z+1.12*x*x,low=y-.68*x*x
@@ -1378,14 +1433,14 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
    const w=band*smooth(1.54,1.30,z+.09*smooth(.33,.10,x))*(1-s.ear[i])
    return w>.02?[[i,.72*w]]:[]
   }))
-  for(let t=0;t<Math.round(roundJaw*92+fill*170);t++)SI.eyes.even(P,n.of,n.near,n.k)
+  SI.evenSkin(P,n.of,n.near,n.k,Math.round(roundJaw*92+fill*170))
  }
  // A roll on the throat behind the jaw. Its leading edge fades
  // before the chin and its back runs into a slight crease.
  const pad=clamp(+spec.jaw?.pad_mm||0,0,20)*.01*(1-.54*stretch+.25*bowed)
  if(pad){
   const R=s.of
-  for(const i of head){
+  for(const i of within(s,.58,5.7,6.56,.4)){
    const j=i*3,x=Math.abs(R[j]),y=R[j+1],z=R[j+2]
    if(y<5.70||y>6.56||z<.4||z>1.3||x>.58)continue
    const d=z+1.25*x*x,low=y-.78*x*x
@@ -1400,7 +1455,7 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
  const beneath=clamp(+spec.jaw?.under_fold_mm||0,0,6)*.01*(1-.62*stretch-.22*bowed)
  if(beneath){
   const R=s.of
-  for(const i of head){
+  for(const i of within(s,.46,5.96,6.48,.78)){
    const j=i*3,x=Math.abs(R[j]),y=R[j+1],z=R[j+2]
    if(y<5.96||y>6.48||z<.78||z>1.53||x>.46)continue
    const v=z+1.23*x*x-1.247
@@ -1415,7 +1470,7 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
  const blend=clamp(+spec.jaw?.blend||0)
  if(tuck||blend){
   const R=s.of
-  if(tuck)for(const i of head){
+  if(tuck)for(const i of within(s,.56,5.97,6.56,.74)){
    const j=i*3,x=Math.abs(R[j]),y=R[j+1],z=R[j+2]
    if(y<5.97||y>6.56||z<.74||x>.56)continue
    const d=z+1.23*x*x,low=y-.93*x*x
@@ -1430,7 +1485,7 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
     const w=smooth(.52,.20,x)*smooth(.53,.86,z)*smooth(5.73,6.03,low)*smooth(6.46,6.245,low)
     return w>.01?[[i,.68*w]]:[]
    }))
-   for(let k=0;k<Math.round(155*blend);k++)SI.eyes.even(P,n.of,n.near,n.k)
+   SI.evenSkin(P,n.of,n.near,n.k,Math.round(155*blend))
   }
  }
  // The span is measured on the finished chin. Estimate the curve
@@ -1441,7 +1496,7 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
  if(flat||cleft){
   const R=s.of,strip=[],low=new Float64Array(14).fill(Infinity)
   let centre=0,weight=0
-  for(const i of head){
+  for(const i of within(s,.55,5.96,6.58,.91)){
    const j=i*3,x=R[j],y=R[j+1],z=R[j+2]
    if(y<5.96||y>6.58||z<.91||Math.abs(x)>.55||s.inside[i])continue
    const h=P[j]*H.up[0]+P[j+1]*H.up[1]+P[j+2]*H.up[2]
@@ -1474,7 +1529,7 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
  const notch=clamp(+spec.jaw?.fold_mm||0,-2,6)*.01
  if(notch){
   const R=s.of
-  for(const i of head){
+  for(const i of within(s,.32,6.28,6.58,1.17)){
    const j=i*3,x=Math.abs(R[j]),y=R[j+1],z=R[j+2]
    if(y<6.28||y>6.58||z<1.17||x>.32||s.inside[i])continue
    const v=y-6.448-.026*(x/.20)**2
@@ -1487,7 +1542,7 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
  const recede=clamp(+spec.jaw?.recede_mm||0,-6,16)*.01
  if(recede){
   const R=s.of
-  for(const i of head){
+  for(const i of within(s,.54,5.9,6.49,.6)){
    const j=i*3,x=Math.abs(R[j]),y=R[j+1],z=R[j+2]
    if(y<5.90||y>6.49||x>.54||z<.60||s.inside[i]||s.lip[i])continue
    const w=smooth(.54,.18,x)*smooth(.61,1.34,z)*smooth(5.90,6.12,y)
@@ -1515,7 +1570,7 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
        *smooth(-.22,-.065,h)*smooth(.243,.042,h)*smooth(1.59,1.405,d)
    return w>.01?[[i,.62*w]]:[]
   }))
-  for(let k=0;k<Math.round(bend*(28-12*blend));k++)SI.eyes.even(P,rollNet.of,rollNet.near,rollNet.k)
+  SI.evenSkin(P,rollNet.of,rollNet.near,rollNet.k,Math.round(bend*(28-12*blend)))
   // A pair of low points under the chin can leave a short flat
   // between them. Measure the underside in head axes. Ease its even
   // part into a bow while keeping the tilt and left-right differences.
@@ -1567,7 +1622,7 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
   // floor as it rises on either side, leaving the angle alone.
   if(pad&&beneath){
    const load=mature*Math.min(.060,pad)*smooth(.003,.028,beneath)
-   for(const i of head){
+   for(const i of within(s,.48,5.7,6.68,.54)){
     const j=i*3,x=R[j],y=R[j+1],z=R[j+2]
     if(Math.abs(x)>.48||y<5.7||y>6.68||z<.54||s.inside[i])continue
     const h=y-6.175-.89*x*x,d=z+1.23*x*x
@@ -1595,7 +1650,7 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
            *smooth(.155,.225,x)*smooth(.18,.046,Math.abs(side-.014))
     return w>.01?[[i,.68*w]]:[]
    }))
-   for(let k=0;k<Math.round(30*mature*soften);k++)SI.eyes.even(P,foldNet.of,foldNet.near,foldNet.k)
+   SI.evenSkin(P,foldNet.of,foldNet.near,foldNet.k,Math.round(30*mature*soften))
    for(const i of foldNet.of){
     const j=i*3,x=R[j],y=R[j+1],t=clamp((6.975-y)/.38)
     const side=Math.abs(x)-(.185+t*(.255-.084*t))
@@ -1607,7 +1662,7 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
   // Let the surface turn smoothly from the front into the throat,
   // especially beyond the middle third of the jaw.
   const sideWeights=s.jawSides??=rollNet.k.map((v,k)=>v*smooth(.135,.41,Math.abs(R[3*rollNet.of[k]])))
-  for(let k=0;k<Math.round(36*mature);k++)SI.eyes.even(P,rollNet.of,rollNet.near,sideWeights)
+  SI.evenSkin(P,rollNet.of,rollNet.near,sideWeights,Math.round(36*mature))
   const rim=mature*clamp((.58+.67*lean)*(1-.63*roundJaw)+(+spec.jaw?.edge_mm||0),0,3.2)*.01
   // At the breastbone each muscle has a narrow head. It spreads
   // as it climbs towards the ear. The two sides can stand out by
@@ -1615,7 +1670,8 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
   const neck=spec.neck||{}
   // Fat conceals the hollow either side of the windpipe. The
   // sternal heads stay round and separate lower down.
-  const cord=(1.38+2.56*lean+(+neck.tendon_mm||0))*(1+.28*stretch)
+  // At rest the cords hardly show. They stand out in the lean.
+  const cord=(.20+1.5*lean+(+neck.tendon_mm||0))*(1+.28*stretch)
   const cords=neck.cords_mm||[],left=clamp(cord+clamp(+cords[0]||0,-3,3),0,5),right=clamp(cord+clamp(+cords[1]||0,-3,3),0,5)
   const axis=clamp(+neck.skew_mm||0,-6,6)*.01
   const ridge=mature*clamp(.61+1.29*lean+.26*cord+clamp(+neck.pipe_mm||0,-3,3),0,4)*.01
@@ -1634,10 +1690,10 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
            *smooth(5.24,5.57,y)*smooth(6.36,6.06,y)
     return w>.01?[[i,.70*w]]:[]
    }))
-   for(let k=0;k<Math.round(105*rounding);k++)SI.eyes.even(P,slot.of,slot.near,slot.k)
+   SI.evenSkin(P,slot.of,slot.near,slot.k,Math.round(105*rounding))
   }
   const depth=mature*clamp(+spec.neck?.setback_mm||0,-12,12)*.01
-  for(const i of head){
+  for(const i of within(s,.68,5.24,6.7,-9)){
    const j=i*3,x=R[j],u=Math.abs(x),y=R[j+1],z=R[j+2]
    if(y<5.24||y>6.70||u>.68||s.inside[i]||s.ear[i])continue
    if(sides.length&&y<6.25&&u>.26&&z>-.21&&z<.61){
@@ -1686,7 +1742,7 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
  if(lowerArc&&(lowerArc.jaw_l_mm||lowerArc.jaw_r_mm)){
   const curve=v=>Array.isArray(v)?[0,1,2].map(k=>clamp(+v[k]||0,-6,6)):null
   const l=curve(lowerArc.jaw_l_mm),r=curve(lowerArc.jaw_r_mm),R=s.of
-  for(const i of head){
+  for(const i of within(s,.71,5.91,6.96,.41)){
    const j=i*3,x=R[j],u=Math.abs(x),y=R[j+1],z=R[j+2],p=x<0?r:l
    if(!p||y<5.91||y>6.96||u>.71||z<.41||s.ear[i]||s.lip[i]||s.inside[i])continue
    const h=y-6.186-.97*x*x,d=z+1.67*x*x
@@ -1720,7 +1776,7 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
   const height=down||out?mix(level,bed,stretch+bowed):
    Math.min(chin-.135,fig.near([0,5.80,.70]).at[1]+clamp(raised,-15,42)*.01)
   const size=spec.neck?.larynx_out_mm!=null||out?clamp(out,0,14)*.01:.101*apple
-  for(const i of head){
+  for(const i of within(s,.36,5.24,6.2,.45)){
    const j=i*3,x=R[j],y=R[j+1],z=R[j+2]
    if(y<5.24||y>6.20||z<.45||z>1.08||Math.abs(x)>.36)continue
    const dy=P[j+1]-height,w=smooth(.45,.66,z)*smooth(1.08,.88,z)*smooth(6.20,6.14,y)*smooth(5.24,5.46,y)
@@ -1761,7 +1817,7 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
    const pad=depth[R[j]>0?1:0]*w*smooth(.01,.064,x)*smooth(.154+.097*low,.104+.061*low,x)*smooth(7.06,7.17,y)*smooth(7.48,7.39,y)*smooth(1.13,1.3,R[j+2])
    for(let c=0;c<3;c++)P[j+c]+=pad*H.front[c]
   }
-  for(let t=0;t<52;t++)SI.eyes.even(P,net.of,net.near,net.k)
+  SI.evenSkin(P,net.of,net.near,net.k,52)
  }
  gatherCheek(ctx,s)
  lowerPlanes(ctx,s)
@@ -1793,7 +1849,7 @@ form(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,P=fig.p,Nn=fig.n
    return w>.002?[[i,.67*w]]:[]
   }))
   const child=smooth(13,5,ctx.age)
-  for(let t=0;t<Math.round(115*child);t++)SI.eyes.even(P,round.of,round.near,round.k)
+  SI.evenSkin(P,round.of,round.near,round.k,Math.round(115*child))
   // Fill the shallow hollow as the cheek joins the lower lid.
   for(const i of round.of){
    const j=3*i,x=Math.abs(R[j]),y=R[j+1]
@@ -1815,26 +1871,16 @@ seat:fig=>{const s=standard(fig);return(x,y)=>{const f=s.find(x,y);if(!f)return 
 tint(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,N3=ctx.noise3,head=s.head,work=SI.skinwork,{broad,fine,fold,of}=ctx.relief,plan=ctx.face.brows,E=ctx.lids=SI.eyes.again(spec,ctx.face.eyes)
  // 4. Colour of every point, as a change of the base colour.
  const ajar=smooth(0,.12,SI.mouthOpen?.(spec)||0)/* an open mouth is wet red inside, not a dark line */,c=new Float32Array(s.N*3).fill(1),R=fig.rest,base=linear(spec.skin?.col||'#d8a98e'),man=!ctx.female&&ctx.age>16,girl=ctx.female||ctx.child,lipBlood=clamp((ctx.child?.94:ctx.female?1.02:.94)*mix(1,.84,q.late)*(1-.20*q.wind)*(1+.35*(spec.lipTone||0))*(spec.lips?.gloss!=null?1:1-.7*SI.rubbed(spec)/* fat and ochre lie on the lips too unless they have their own finish */),.2,1.4),allLip=spec.lips?.col?linear(spec.lips.col).map((v,i)=>v/base[i]):null,small=allLip?clamp(spec.lips.small||0):0,paintLip=small?null:allLip,pa=spec.lips?.amount??.8,b=q.brow,ne=q.browCol.map((v,i)=>clamp(v/base[i],.12,1)),shade=q.stubble&&SI.beardShadow?.(ctx),bs=shade?0:q.stubble*(1-.80*clamp(spec.beard?.grey??spec.hair?.grey??0))*.82
- // The kernel does the same as the lines below it. What it must know of every point of the standard head never changes, and stays there.
- const K=N3.table&&SI.kernel?.();if(K){const L=head.length,known=[s.cheek,s.nose,s.ear,s.chin,s.fore,s.temple,s.socket,s.lid,s.rim,s.tear,s.neck,s.beard,s.vermilion,s.low,s.seam,s.inside,s.hole];if(!s.known){const m=new Float32Array(L*20),w=new Float64Array(L);head.forEach((i,k)=>{for(let c=0;c<3;c++)m[k*20+c]=R[i*3+c];known.forEach((a,c)=>{m[k*20+3+c]=a[i]});w[k]=Math.sin(R[i*3]*4)});s.known=K.pin([Float64Array,w],[Float32Array,m],[Int32Array,head])}
-  const like=[q.wind,q.late,q.ruddy,q.old,q.lean,q.formed,bs,mix(.60,1,smooth(.35,.03,q.beardCol[1])),lipBlood,ajar,ctx.child?1:0,girl?1:0,q.hatline?1:0,paintLip?1:0,...(paintLip||[1,1,1]),pa],[lq,lf,lt,lc]=K.put([Float64Array,like],[Float32Array,fold],[Float32Array,N3.table],[Float32Array,c]);K.tint(L,s.known[1],s.known[0],s.known[2],lf.byteOffset,lt.byteOffset,255,lq.byteOffset,lc.byteOffset);c.set(lc)}else{
- const C=new Float64Array(3),by=(R,G,B,k)=>{if(k<=0)return;C[0]*=1+(R-1)*k;C[1]*=1+(G-1)*k;C[2]*=1+(B-1)*k}/* made once: a new one for every point costs more than what it does */
- for(const i of head){const o=i*3,x=R[o],y=R[o+1],z=R[o+2],ax=Math.abs(x);C[0]=C[1]=C[2]=1
-  const n1=N3(x*3.1+9,y*3.1,z*3.1),n2=N3(x*9+3,y*9,z*9),n3=N3(x*26,y*26+5,z*26),patch=.65+.7*n1
-  by(1.07,1.05,1.0,(n1-.5)*.8);by(1.0,.90,.88,(n2-.45)*.55);by(.95,.93,.93,(n3-.5)*(.25+.5*q.wind+.4*q.late))
-  if(s.cheek[i])by(1.03,.76,.73,s.cheek[i]*(.18+.76*q.ruddy)*patch);if(s.nose[i])by(1.03,.80,.77,s.nose[i]*(.18+.55*q.ruddy+.28*q.wind)*(ctx.child?.45:.8));if(s.ear[i])by(1.02,.70,.66,s.ear[i]*(.45+.35*q.ruddy));if(s.chin[i])by(1.02,.82,.80,s.chin[i]*(.20+.45*q.ruddy))
-  if(s.fore[i])by(1.03,1.04,1.01,s.fore[i]*.5);if(s.temple[i])by(.93,.95,1.0,s.temple[i]*.55);if(s.socket[i])by(.86,.77,.78,s.socket[i]*(.16+.46*q.old+.14*q.lean));if(s.lid[i])by(.95,.82,.80,s.lid[i]*(.18+.3*q.old));if(s.rim[i])by(.62,.46,.42,s.rim[i]*(y>7.275?.72:.36));if(s.tear[i])by(.93,.58,.53,s.tear[i]*.75)
-  if(q.wind>.02){const face=smooth(5.7,6.0,y)*(1-.6*smooth(7.60,7.88,y+.02*Math.sin(x*4))*(q.hatline?1.5:.3));by(.90,.80,.72,q.wind*clamp(face)*.7);if(s.neck[i]>0)by(.94,.76,.68,q.wind*s.neck[i]*.45)}if(q.hatline)by(1.08,1.12,1.16,smooth(7.62,7.90,y+.02*Math.sin(x*4))*q.wind*.7)
-  if(girl)by(1.02,1.03,1.04,s.neck[i]*.5);else by(.97,.93,.90,s.neck[i]*.4)
-  if(bs>0&&s.beard[i]>0){const m=s.beard[i]*bs;by(.52,.585,.64,m*(1.05+.30*n2)*mix(.60,1,smooth(.35,.03,q.beardCol[1])))}
-  if(s.vermilion[i]>0){const l=s.vermilion[i],lowr=s.low[i],t=Math.min(1,ax/.265),k=lipBlood*(.62+.55*n1+.25*n2)*mix(1-.52*t,1-1.2*Math.max(0,t-.5),lowr);by(mix(.79,.92,lowr),mix(.55,.60,lowr),mix(.63,.70,lowr),l*k*.9);if(paintLip){const a=l*pa;for(let q=0;q<3;q++)C[q]=mix(C[q],paintLip[q],a)}}
-  if(s.seam[i]||s.inside[i]){const end=smooth(.235,.165,ax);by(.42,.26,.24,s.seam[i]*mix(.16,.80,end)*(1-.9*ajar));if(ajar)by(.80,.46,.42,s.inside[i]*ajar);by(mix(.62,.30,end),mix(.44,.12,end),mix(.42,.10,end),s.inside[i]*(1-ajar))}if(s.hole[i])by(.20,.085,.07,s.hole[i]*q.formed);if(fold[i]<0)by(.90,.82,.80,clamp(-fold[i]/.016)*.6)
-  c[o]=C[0];c[o+1]=C[1];c[o+2]=C[2]}}
+ // What the loop must know of every point of the standard head never changes: it is packed once.
+ if(!s.known){const L=head.length,known=[s.cheek,s.nose,s.ear,s.chin,s.fore,s.temple,s.socket,s.lid,s.rim,s.tear,s.neck,s.beard,s.vermilion,s.low,s.seam,s.inside,s.hole],m=new Float32Array(L*20),w=new Float64Array(L);head.forEach((i,k)=>{for(let c=0;c<3;c++)m[k*20+c]=R[i*3+c];known.forEach((a,c)=>{m[k*20+3+c]=a[i]});w[k]=Math.sin(R[i*3]*4)});s.known=[m,w,Int32Array.from(head)]}
+ complexion(...s.known,fold,N3,Float64Array.of(q.wind,q.late,q.ruddy,q.old,q.lean,q.formed,bs,mix(.60,1,smooth(.35,.03,q.beardCol[1])),lipBlood,ajar,ctx.child?1:0,girl?1:0,q.hatline?1:0,paintLip?1:0,...(paintLip||[1,1,1]),pa),c)
  /* Only the standard beard is baked into the shared head. A regional
     shadow belongs to this sitter and follows the density of each part. */
  const roots=shade?new Float32Array(s.N):null
  if(roots){
-  const k=clamp(q.stubble)*mix(.60,1,smooth(.35,.03,q.beardCol[1]))*mix(.85,1,smooth(.6,3,spec.beard.mm??2.5))
+  // A day's growth is short, but its roots show through at once: the
+  // shade rises fast with the first stubble and then levels off.
+  const k=(1-(1-clamp(q.stubble))**2.6)*mix(.60,1,smooth(.35,.03,q.beardCol[1]))*mix(.85,1,smooth(.6,3,spec.beard.mm??2.5))
   for(const i of head){
    const o=i*3,x=R[o],y=R[o+1],z=R[o+2]
    if(y<5.7||y>7.3||z<.35||s.inside[i]||s.lip[i]>.4)continue
@@ -1843,7 +1889,7 @@ tint(ctx,skin){const{fig,spec}=ctx,s=standard(fig),q=ctx.traits,N3=ctx.noise3,he
    // on the chin where the hair grows close and the skin is stretched.
    const chin=smooth(6.52,6.36,y)*smooth(1.10,1.39,z)*smooth(.46,.22,Math.abs(x))
    const t=d*k*mix(.84,1.17,chin)
-   c[o]*=1-.58*t;c[o+1]*=1-.40*t;c[o+2]*=1-.24*t
+   c[o]*=1-.58*t;c[o+1]*=1-.385*t;c[o+2]*=1-.34*t
   }
  }
  dusky(s,q,c);SI.eyes.quiet(s,q,E,c,base);roll(s,q,c,allLip?pa:0);/* On dark skin the lips are not redder than the face but darker, the upper one most; the lower is warmer where it turns in, and a paler line runs along their border. */{const dk=smooth(.24,.07,.2126*base[0]+.7152*base[1]+.0722*base[2])*(allLip?1-pa:1);if(dk>.02)for(const i of s.lipSkin??=[...head].filter(i=>s.vermilion[i]>.04)){const v=s.vermilion[i],l=dk*smooth(.35,.85,v),e=1+.13*dk*smooth(.04,.22,v)*smooth(.60,.30,v),w=s.low[i],o=i*3;c[o]*=e*mix(1,mix(.90,1.10,w),l);c[o+1]*=e*mix(1,mix(.96,1.22,w),l);c[o+2]*=e*mix(1,mix(1.04,1.34,w),l)}}
