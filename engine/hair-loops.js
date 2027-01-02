@@ -24,7 +24,7 @@ L.fits=(f,c)=>small.at(4096+f.rest.length*8+f.idx.length*6,D=>[...[0,1].map(jaw=
 L.near=(f,line)=>small.at(4096+(f.rest.length+line.length)*4+f.idx.length*6,D=>corners(D,f,line))
 L.shell=(list,c,near,far)=>{const Q=SI.quick?.(1);if(!Q)return false;Q.open();const o=Q.in(near),u=Q.in(far),m=Q.doubles(c),room=Q.get(8*(64*66*3+4));for(const q of list)Q.x.h_shell(Q.in(q.p),Q.in(ints(q.idx)),q.idx.length/3|0,m,o,u,room);Q.out(o,near.length,near);Q.out(u,far.length,far);return true}
 L.tuck=(H,P,K,n)=>{return !!small.at(4e6+P.length*4,D=>{const p=D.put(P);D.x.h_tuck(head(D,H),p,n*K);if(P.buffer!==D.Q.buffer)P.set(D.view(Float32Array,p,P.length));return true})}
-L.scalp=(rest,col,n,region,want,k,dark)=>!!small.at(3e6+n*24,D=>{const f=D.lay(region),c=D.put(col);D.x.h_scalp(D.put(rest),c,n,f,D.doubles(want),k,dark);if(col.buffer!==D.Q.buffer)col.set(D.view(Float32Array,c,n*3));return true})
+L.scalp=(rest,col,n,region,want,k,dark,jaw)=>!!small.at(3e6+n*24,D=>{const f=D.lay(region),c=D.put(col);D.x.h_scalp(D.put(rest),c,n,f,D.doubles(want),k,dark,jaw?1:0);if(col.buffer!==D.Q.buffer)col.set(D.view(Float32Array,c,n*3));return true})
 /* A map of distances (Solid), and what was read of it given back to who watches (steps.js). */
 const ground=(D,B)=>{const seen=B.seen?D.put(B.seen):0;return{at:D.doubles([...B.o,B.s,...B.d,D.put(B.F),seen,B.seen?B.seen.length-1:0]),back:()=>{if(seen)B.seen.set(D.view(Uint8Array,seen,B.seen.length))}}}
 const skull=(D,HD)=>D.doubles([...HD.c,...HD.R,...HD.U,...HD.F,HD.S,...HD.maps.map(m=>D.put(m)),HD.brow]),odd=B=>Object.hasOwn(B,'at')||Object.hasOwn(B,'out')

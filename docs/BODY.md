@@ -321,7 +321,9 @@ SI.skinArt.each({spec, skin: '#b98a68', least: .004, up: true,
 - `SI.skinArt.chisel(...)` and `.relief(M, H)` cut it into heights: points and welts stand up, all else is a groove.
 - For the painters of `media-atelier-*.js`, `A.spots` and `A.hand` do it; a bare arm asks `SI.skinArt.pageArm`.
 
-Who uses it today: vases, tomb walls, codices, the Delhi court, Edo prints, silk and hide paintings, cloth paintings, Kolkata scrolls, reliefs, bronzes, heads of clay and stone, mosaics (rows of small stones), painted rock, and the live view of the editor. A silhouette and a face in shadow show nothing, and should not.
+Who uses it today: vases, tomb walls, codices, the Delhi court, Edo prints, silk and hide paintings, cloth paintings, Kolkata scrolls, reliefs, bronzes, heads of clay and stone, mosaics (rows of small stones), painted rock, photographs, and the live view of the editor. A silhouette and a face in shadow show nothing, and should not.
+
+The camera lays the design on the moving skin before lighting it. A stain or tattoo keeps the grain of the skin. Powder fills in the pores and clay has relief of its own. Film and plates record the light reflected from each material.
 
 The head of `engine/skin-art-page.js` says all of this again, exactly.
 
@@ -354,7 +356,7 @@ Who wraps a function of the atelier (`A.take`, `A.spots`) hands on all its argum
 | `lib/body-art.cjs`, `lib/body-things.cjs`, `lib/world.cjs` | choosing designs, things, dress; the lists for the editor; what is wrong in the data |
 | `lib/stand.cjs` | how much of him is seen and what his hands do |
 | `engine/skin-art.js` | paths, patterns, hands: designs become shapes on the sheets |
-| `engine/skin-art-lay.js` | how each material lies on skin, in the measured techniques and in the live view |
+| `engine/skin-art-lay.js` | how each material lies on skin, in the measured techniques, in the camera and in the live view |
 | `engine/skin-art-page.js` | the same for whoever draws flat, or carves |
 | `engine/designs-*.js` | written by `tools/body-data.cjs`: never by hand |
 | `engine/wear-world-piercings.js`, `engine/media-atelier-things.js` | things and the flesh round them; the same as outlines |

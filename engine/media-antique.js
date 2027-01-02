@@ -403,7 +403,7 @@ SI.media.encaustic=(B,spec)=>{SI.hang?.(B,spec,1);const chest=SI.pots.for(spec),
  // The neck lies in the shade of the jaw, and the side away from the window goes down as a whole.
  if(!P.hid)for(let i=0;i<n;i++){const c=id[i];if(c===NECK)P.tone[i]-=(P.child?.07:.10)*underJaw(R,i);else if(c===FACE)P.tone[i]-=(P.child?.10:.17)*smooth(.10,.66,R[i*3]*far)}
  facet(P,6,.55);
- const flesh=ramp(P,wax?[[0,-.70,2+hue[0],1+hue[1]],[.20,-.46,3+hue[0],2+hue[1]],[.42,-.24,2+hue[0],2+hue[1]],[.62,-.07,1+hue[0],1+hue[1]],[.80,.03,hue[0]*.6,hue[1]*.6],[.93,.16,-1,0],[1.0,.34,-1,0]]:[[0,-.55,3,3],[.3,-.30,3,4],[.6,-.09,1,2],[.85,.05,0,1],[1,.24,-1,1]],{white:90,own:[P.skin[0]*.985,P.skin[1]*.96,P.skin[2]*.96]});
+ const flesh=ramp(P,wax?[[0,-.70,2+hue[0],1+hue[1]],[.20,-.46,3+hue[0],2+hue[1]],[.42,-.24,2+hue[0],2+hue[1]],[.62,-.07,1+hue[0],1+hue[1]],[.80,.03,hue[0]*.6,hue[1]*.6],[.93,.16,-1,0],[1.0,.34,-1,0]]:[[0,-.55,3,3],[.3,-.30,3,4],[.6,-.09,1,2],[.85,.05,0,1],[1,.24,-1,1]],{white:90,own:[P.skin[0]*.985,P.skin[1]*.94,P.skin[2]*(wax?.90/* the wax itself is yellow and adds to it */:.96)]});
  target(P,T,{flesh,fl:[1.14,-.04],cloth:{mixed:1,L:[9,92],dark:.42,light:.14,warm:1/* a red is raised with red lead; with white it would be rose */},hair:{lo:6,dark:.52,k:.97,up:0,warm:1},blood:.26});
  // Red where the blood is: cheeks, tip of the nose, over the eyes, forehead, chin, ears.
  blush(P,T,rose);
@@ -451,11 +451,25 @@ SI.media.encaustic=(B,spec)=>{SI.hang?.(B,spec,1);const chest=SI.pots.for(spec),
   for(const[pts,s,W,a]of[[[[.33,7.452],[.42,7.452],[.50,7.42]],-f.far,2.8,.42],[[[.33,7.452],[.42,7.452],[.50,7.42]],f.far,2.4,.20]])lay(pts,s,W,lt,a,light[1],TAPER);
   // brows: laid as a dark band first
   /* dark brows are laid nearly at full strength and warm: over the skin a thin grey would turn blue */const bL=lab((P.ctx.face?.traits?.browCol||[.05,.035,.025]).map(v=>SI.toSRGB(clamp(v)))),bd=smooth(34,18,bL[0]),brow=rgbOf(Math.max(9,bL[0]*.9+1),Math.max(4,bL[1]*.8+2),Math.max(6,bL[2]*.8+3)),browInk=rgbOf(Math.max(6,bL[0]*.66),bL[1]*.9+2,bL[2]*.85+2)/* fair brows stay fair */;
-  for(const b of f.brows){const up=4.5*k+(kd?0:bd*.75*b.P.reduce((a,q)=>a+q[2],0)/b.P.length),Q=seen(b.P.map(q=>[q[0],q[1]-up,q[4],q[2]]));if(Q.length<5)continue;const hf=Q.reduce((a,q)=>a+q[3],0)/Q.length,W0=clamp(hf*mix(2.1,2.6,bd),(P.man?8:kd?4.2:5.6)*k,(P.man?13:kd?7:mix(9.5,15,bd))*k),q0=Q[0],dn=[q0[0]-(Q[3][0]-q0[0])*.5,q0[1]+9*k,q0[2]];stroke(P,[dn,...Q],W0,brow,kd?.42:mix(.60,.86,bd),{h:.6,soft:.85,dry:.10,streak:.10,seed:.21+b.s*.1,id:FACE},t=>.35+.75*Math.sin(PI*clamp(t*.80+.12)));for(let j=0;j<5;j++){const a=Math.min(Q.length-5,Math.round(j*.17*Q.length)),e=Math.min(Q.length,a+5+Math.round(.25*Q.length)),v=(.5-r())*W0*.7+(j<2?1.5*k:0);stroke(P,Q.slice(a,e).map((q,i,L)=>[q[0],q[1]+v-(i/(L.length-1))*W0*.28]),W0*(.42-.05*j),browInk,(kd?.40:.58)*(1-.08*j),{h:1.2,soft:.5,dry:.24,streak:.16,seed:r(),id:FACE},TAPER)}}
+  // Keep the gap and arch of the projected hairs. A broad return stroke
+  // towards the nose would join the two brows on a turned head.
+  for(const b of f.brows){
+   const Q=seen(b.P.map(q=>[q[0],q[1],q[4],q[2],q[3]]));if(Q.length<5)continue
+   const density=P.ctx.spec.brows?.density??1,ink=clamp(Math.sqrt(density))*(kd?.62:1)
+   const W0=Q.reduce((a,q)=>a+2*q[3],0)/Q.length
+   stroke(P,Q,W0,brow,ink*mix(.60,.84,bd),{h:.6,soft:.85,dry:.10,streak:.10,seed:.21+b.s*.1,id:FACE},t=>{
+    const q=Q[Math.round(clamp(t)*(Q.length-1))]
+    return 2*q[3]*Math.sqrt(q[4])/Math.max(.001,W0)
+   })
+   for(let j=0;j<5;j++){
+    const a=Math.min(Q.length-5,Math.round(j*.17*Q.length)),e=Math.min(Q.length,a+5+Math.round(.25*Q.length)),v=(.5-r())*.60
+    stroke(P,Q.slice(a,e).map((q,i,L)=>[q[0],q[1]+(v-i/(L.length-1)*.20)*2*q[3]]),W0*(.39-.05*j),browInk,ink*.52*(1-.08*j),{h:1.2,soft:.5,dry:.24,streak:.16,seed:r(),id:FACE},TAPER)
+   }
+  }
   // round the eye: the fold of the lid and the shadow below, soft, under the drawn lines
   for(const e of f.eyes){stroke(P,e.U.map(q=>[q[0],q[1]-1.5*k]),4.6*k,c.ink,.40,{h:.4,soft:.95,seed:.3},SWELL);stroke(P,e.V.map(q=>[q[0],q[1]+6*k]),6.0*k,soc,kd?.24:.46,{h:.4,soft:.95,seed:.4,id:FACE},SWELL)}
   drawFace(P,{w:1,rag:.20,age:flesh(.17),ageA:.85,ageSoft:1.0,ageLine:.10,ear:{line:c.brown,a:.62,w:2.8,pit:c.ink,pa:.55,light:lt,lA:.42,lw:4},crease:rgbOf(clamp(s0*.36,9,28),13,14),creaseW:3.0,creaseA:.72,creaseUp:6,eye:{white:rgbOf(mix(44,57,s0/80),3,12),veil:rgbOf(24,7,11),rim:c.ink,pupil:[.05,.043,.035],soft:1,size:1.04,iris:dark,inner:1,glint:[.84,.82,.74],spark:.12,lid:lidc,low:rgbOf(clamp(s0*.44,12,36),14,16),w:kd?4.2:5.0,lw:3.2,la:.78,ua:.86,rag:.25,lash:P.female?1.35:.7,lashLow:P.female?1.0:.5,tail:1.2,h:1.5,lift:-3,sat:.9,pup:.50},
-   brow:c.brow,browUp:4.5,browW:1.2,browA:.10,browHair:.7,browHairK:.55,wing:c.red,wingW:3.2,wingA:.66,base:c.brown,baseA:.45,nostril:null,mouth:{soft:1,up:lipU,ua:.36,low:lipL,la:.30,line:rgbOf(clamp(s0*.24,8,18),14,10),w:3.4,a:.86,under:null,light:rgbOf(clamp(s0*.95,36,80),17,13),lA:.46,lw:3.6}});
+   brow:c.brow,browW:1,browA:.06,browHair:.6*clamp(Math.sqrt(P.ctx.spec.brows?.density??1)),browHairK:.55,wing:c.red,wingW:3.2,wingA:.66,base:c.brown,baseA:.45,nostril:null,mouth:{soft:1,up:lipU,ua:.36,low:lipL,la:.30,line:rgbOf(clamp(s0*.24,8,18),14,10),w:3.4,a:.86,under:null,light:rgbOf(clamp(s0*.95,36,80),17,13),lA:.46,lw:3.6}});
   // the lid throws its shade on the ball of the eye; a touch of red in the corner by the nose
   for(const e of f.eyes){const m=e.U.length,Q=e.U.slice(2,m-2).map(q=>[q[0],q[1]+e.open*.15]);stroke(P,Q,e.open*.30,rgbOf(12,6,8),kd?.26:.38,{h:0,soft:.95,seed:.5,id:FACE},SWELL);const a=e.U[0],b=e.V[Math.min(3,e.V.length-1)],a2=e.U[Math.min(3,m-1)];P.fill([[a[0],a[1]],[a2[0],a2[1]+1.5*k],[b[0],b[1]]],lipL,.62,q=>id[q]===FACE)}}
  shadowWork(P,{r:7.5,len:70,vary:5.5,h:1.6,a:.60});
@@ -506,7 +520,7 @@ SI.media.fresco=(B,spec)=>{/* Roman rooms and the caves of Ajanta have painters 
  // Indian painters let every form sink towards its edge on both sides; medieval ones leave three tones; on a plain wall there is hardly more than the colour itself.
  const tn=P.tone,N=B.nor;if(med)for(let i=0;i<n;i++)if(skin(id[i])&&!P.hid){const t=tn[i],e=.30*Math.pow(1-clamp(N[i*3+2]),2);tn[i]=mix(t,t<.42?.34:t<.72?.60:.84,.5)-e}else if(id[i]>=CLOTH)tn[i]=mix(tn[i],.72,.30);if(pla&&!P.hid)for(let i=0;i<n;i++)if(skin(id[i]))tn[i]=mix(tn[i],.80,.36)-.40*Math.pow(1-clamp(N[i*3+2]),1.8);else if(id[i]>=CLOTH)tn[i]=mix(tn[i],.72,.38)
  /* Rome: one flat middle tone, a dark side, and everything else is drawn or hatched on top. */
- const flesh=ramp(P,K.flesh,{white:92});target(P,T,{flesh,fl:K.fl,cloth:K.cloth,hair:K.hair,blood:med||pla?.2:.40});
+ const rich=mix(1.08,1,smooth(36,56,P.skin[0]))/* lime takes more from the colour of dark skin than of fair */,flesh=ramp(P,K.flesh,{white:92,own:[P.skin[0],P.skin[1]*rich,P.skin[2]*rich]});target(P,T,{flesh,fl:K.fl,cloth:K.cloth,hair:K.hair,blood:med||pla?.2:.40});
  
  if((med||pla&&!aeg)&&P.face)for(const s of[1,-1]){const q=P.face.at(.335*s,6.95);if(q&&q[2]>.4){const R0=.115*P.u*(pla?1.3:1),a0=pla?.20:.42;for(let y=q[1]-R0|0;y<q[1]+R0;y++)for(let x=q[0]-R0|0;x<q[0]+R0;x++){const i=P.at(x,y),d=hyp(x-q[0],(y-q[1])*1.1)/R0;if(d<1&&id[i]===FACE){const a=a0*smooth(1,.2,d);T[i*3+1]*=1-.42*a;T[i*3+2]*=1-.50*a}}}}
  shade(P,T,{dark:K.dark,own:.13,skinOwn:.24,rim:K.edge,rimA:.30,turn:.9,hand:med||pla?'steps':'strokes'});cast(P,T);tick(P,'mix');

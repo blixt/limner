@@ -119,8 +119,42 @@ T.folded=Q=>{const n=Q.length-1;let t=0;for(let i=1;i<n;i++){const a=[Q[i][0]-Q[
 T.nose=(P,pen,n,C,r)=>{const{soft}=C,g=clamp(P.k/.5,.6,1.5),on={on:1},turned=P.S?.head?Math.abs(P.S.head.front[0]):0;if(turned<.93)for(const p of[n.bridge,n.other]){if(!p)continue;const Q=pts(P,p,0,1,15),s=seen(p,.55);if(s<.12)continue;for(let i=0;i<2;i++)pen.S(jog(cut(Q,.08+.06*i,.98-.05*i),r,.05),.12,soft,.42*s,{shape:[.05,.7,.6,1,.9,.2],dry:.2,...on})}
  for(const w of n.wings||[]){const Q=pts(P,w,.05,1,11),s=seen(w,.5);if(s<.08)continue;for(let i=0;i<2;i++)pen.S(jog(cut(Q,.30+.12*i,1),r,.05),.13*g,soft,.42*s,{shape:[.05,.7,1,.3],dry:.2,...on})}
  for(const v of n.nostrils||[])if(v.K>.1&&v.line){const Q=pts(P,v.line,0,1,13);if(T.folded(Q))continue;/* seen from the edge it folds back on itself: there is nothing to be seen in it */const w=T.along(v.line.W,1/P.ppm),K_=Math.min(1,v.K*1.5);const deep=T.under_line([24,14,13],C.pots);pen.S(cut(Q,.06,.96),1,blend(soft,T.under_line([26,14,13],C.pots),C.pots[0][0]<24?.8:.35),.60*K_,{shape:t=>Math.max(.12,w(.06+.9*t)*1.45)*Math.sin(3.1416*(.06+.88*t))**.6,dry:.05,...on});pen.S(cut(Q,.16,.88),1,deep,.88*K_,{shape:t=>Math.max(.10,w(.16+.72*t)*.92)*Math.sin(3.1416*(.08+.84*t))**.6,dry:.02,...on})}}
+// Paint between the two visible lip edges. The study has already
+// clipped the light enamel to what shows, leaving the corners dark.
+T.openMouth=(P,pen,m,dark,white,half,on={})=>{
+ if(!m.edge||!m.line)return
+ const gap=new Float32Array(m.line.P.length+m.edge.P.length)
+ gap.set(m.line.P)
+ for(let i=0;i<m.edge.P.length;i+=2){
+  gap[gap.length-2-i]=m.edge.P[i]
+  gap[gap.length-1-i]=m.edge.P[i+1]
+ }
+ T.fill(P,pen,gap,dark,.98,{half,...on})
+ if(m.teeth?.length>5){
+  // One pale stroke for the row, cooler and darker just under the lip
+  // and at its ends. The teeth do not shine like the gold ground.
+  const R=ring(P,m.teeth),x0=Math.min(...R.map(q=>q[0])),x1=Math.max(...R.map(q=>q[0]))
+  const shade=up(white,-29,3,1),lip=pts(P,m.line,0,1,55)
+  T.fill(P,pen,m.teeth,shade,.96,{half,...on})
+  T.model(pen,R,(x,y)=>{
+   const u=(2*x-x0-x1)/Math.max(.01,x1-x0)
+   let d=99
+   for(const p of lip)d=Math.min(d,Math.hypot(x-p[0],y-p[1]))
+   return blend(white,shade,clamp(.65*u*u+.88*Math.exp(-d/(half*4))))
+  },.94,{half,ang:1.55,jit:2.4,...on})
+ }
+}
 /* the mouth is modelled already;  the parting is a dark thread, pressed in the dip of the upper lip and at the corners, and in the lower lip lie a few light ones */
 T.mouth=(P,pen,m,C,r)=>{const q=P.lips_;if(!q||!m?.line)return;const{pink}=C,g=clamp(P.k/.5,.6,1.5),on={on:1},M=q.M.length>17?q.M.slice(q.t0?0:1,q.t0?17:18):q.M,kk=T.along(m.line.K),dk=[27,20,14],fr=q.prof?1:0,sh=t=>q.prof?mix(.35,1,q.t0?t:1-t):(.55+.55*Math.exp(-(((t-q.t0)/.16)**2)))*smooth(-.02,.14,t)*smooth(1.02,.86,t)+.05;
+ if(m.edge){
+  const lip=P.skin_?.lip||[C.pots[3][0]-6,20,16]
+  T.fill(P,pen,m.upper,up(lip,-5),.72,{half:.15*g,...on})
+  T.fill(P,pen,m.lower,up(lip,2),.72,{half:.15*g,...on})
+  T.openMouth(P,pen,m,[18,12,8],[77,2,10],.12*g,on)
+  if(m.low)pen.S(T.below(cut(pts(P,m.low,0,1,20),.29,.62),-.45*g),.17*g,up(lip,13),.50,{shape:[.1,1,.1],dry:.22,...on})
+  pen.S(pts(P,m.line,0,1,25),.24*g,dk,.82,{shape:sh,...on})
+  return
+ }
  pen.S(jog(q.prof?q.M:M,r,.03),.19*g,dk,.90,{shape:sh,dry:.05,...on});pen.S(jog(T.below(q.prof?q.M:M,-.22*g),r,.03),.16*g,[36,26,17],.55,{shape:sh,dry:.15,...on});
  const l_=P.skin_?.lip||[C.pots[3][0]-6,20,16],lit=up(l_,10,-1,0);for(let i=0;i<4;i++){const a=clamp((q.prof?(q.t0?.70:.10):q.t0-.16)+.05*(r()-.5)),b=clamp(a+.24+.08*r());pen.S(T.below(cut(M,a,b),(.40+.09*i)*q.Hl),.12,lit,.40,{shape:[.1,1,.1],dry:.3,...on})}}
 /* what the years drew: a soft dark thread and a light one beside it */

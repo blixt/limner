@@ -7,7 +7,31 @@ test('every technique of the engine is measured',()=>assert.deepEqual([...L.medi
 /* What a technique may choose: how he sits, how much of him is seen, in which light and before what. All the rest is the person. */
 const person=({medium,pose,frame,gaze,hands,with:w,background,seat,light,...who})=>JSON.stringify(who),ASK=[['Kyoto',1795,'F',24],['Edo',1850,'M',40],['Uppsala',1750,'M',52],['Florence',1460,'F',22],['Novgorod',1467,'M',45],['Lalibela',1500,'M',60],['Thebes, Egypt',-1400,'M',35],['Athens',-480,'M',30],['Rome',120,'F',30],['Isfahan',1640,'M',25],['Udaipur',1750,'F',28],['Mexico City',1530,'M',33],['Pine Ridge',1875,'F',40],['Chartres',1210,'M',50],['Seoul',1780,'M',44],['Cusco',1950,'F',8]]
 /* Nobody smiles into a camera for a passport: that is the one rule a technique has for a face, and it takes the smile away and nothing else. */
-const SMILE=/^(cheek-smile|cheek-raise|x-mouth-corner-puller|x-eye-(left|right)-slit)$/,sober=({warm,body,...s})=>({...s,body:{...body,shapes:Object.fromEntries(Object.entries(body.shapes||{}).filter(([k])=>!SMILE.test(k)))}})
+const FORMS=require('../world/shapes.cjs'),MOVED=new Set()
+// A calm portrait stores one lift for both sides. A smile can instead
+// set each side separately. Read both spellings from the controls.
+for(const c of FORMS.groups.find(g=>g.id==='expression').controls){
+ for(const id of c.pair?[c.id,c.id+'@l',c.id+'@r']:[c.id]){
+  for(const v of [c.lo,c.hi]){
+   const posed=FORMS.apply({body:{shapes:{}}},{[id]:v})
+   for(const key of Object.keys(posed.body.shapes))MOVED.add(key)
+  }
+ }
+}
+// The squint slider also writes to eyes. Keep the rest of the eye,
+// including the iris, the resting aperture and both eyelid shapes.
+const sober=({warm,eyes,body,...s})=>{
+ const {squint,...rest}=eyes||{}
+ const shapes=Object.fromEntries(Object.entries(body.shapes||{}).filter(([k])=>!MOVED.has(k)).sort())
+ return {...s,eyes:rest,body:{...body,shapes}}
+}
+test('the passport exception removes a smile but preserves the eye and mouth shapes',()=>{
+ const s={eyes:{iris:'#a7794a',tall:.2},body:{shapes:{'mouth-angles':.25}}}
+ const smile=FORMS.apply(s,{'expression/squint':.2,'expression/lower-lid@l':.3,'expression/corner@r':.1})
+ const calm=FORMS.apply(s,{'expression/lower-lid':.1,'expression/corner':.04})
+ assert.deepEqual(sober(smile),sober(calm))
+ assert.deepEqual(sober(smile),s)
+})
 test('another technique, the same person in the same dress',()=>{for(const[i,[place,year,sex,age]]of ASK.entries()){const q={place,year,sex,age,seed:'same'+i},own=L.plan(q).spec;for(const[j,medium]of L.media().entries())if((i+j)%2===0){const is=medium==='passport'?s=>person(sober(s)):person;assert.equal(is(L.plan({...q,medium}).spec),is(own),`${place} ${year} in ${medium}`)}}})
 /* What a technique does to a request on its way to the builder (SI.build is wrapped by several files) is caught at the last door: nothing is built. A workshop that draws the body itself may leave coat and belt to its own pen, but what the builder gets is the sitter's, and nothing on the head is missing. */
 test('no technique builds another head or dress',()=>{const S=require('../tools/still.cjs').engine(path.join(__dirname,'..')),steps=S.steps,bad=[],face=s=>JSON.stringify([s.age,s.female,s.skin,s.hair,s.beard,s.eyes,s.brows,s.lipTone,s.body]),dress=s=>(s.wear||[]).map(w=>[w.id,w.kind,w.cloth?.name,w.cloth?.col].filter(Boolean).join(' '));S.steps=spec=>spec

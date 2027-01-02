@@ -29,7 +29,7 @@ const pick=(r,a)=>a[Math.min(a.length-1,r()*a.length|0)]
 // ================================================================ 1. pigments
 const PIG={vermilion:'#c6402a',minium:'#d9642f',lake:'#a13a52',rose:'#cf8e93',azurite:'#235d8c',ultramarine:'#2f4597',sky:'#8db0cd',verdigris:'#2f7d5c',green:'#5d8a55',orpiment:'#dcab38',ochre:'#bd8a40',brown:'#7d4d2e',folium:'#7d4d7c',indigo:'#31456a',white:'#ece4d2',grey:'#8f9096',black:'#2b2523'}
 /* What each kind of scriptorium had, by place and time: sources in docs/craft/illumination.md.   years: a sitter of another time gets the pots of its first or last days;  most: how many colours the clothes of one sitter have (rich palettes: no limit);  mark: the smallest mark in a pattern, mm of a leaf 128 mm broad;  slack: how far a mixture may lie from the next */
-const LEAF=[['gold','gold_deep'],['gold','gold_bright']],GILT=['gold','gold_deep','gold_bright'],W_='lead_white',FLESH=[[W_,'vermilion','yellow_ochre','iron_gall'],[W_,'minium','yellow_ochre','soot'],[W_,'red_ochre','yellow_ochre','green_earth'],[W_,'red_ochre','yellow_ochre','soot']]
+const LEAF=[['gold','gold_deep'],['gold','gold_bright']],GILT=['gold','gold_deep','gold_bright'],W_='lead_white',FLESH=[[W_,'vermilion','yellow_ochre','iron_gall'],[W_,'minium','yellow_ochre','soot'],[W_,'red_ochre','yellow_ochre','green_earth'],[W_,'red_ochre','yellow_ochre','soot'],[W_,'red_ochre','madder','soot'],[W_,'red_ochre','lac','soot'],[W_,'red_ochre','orchil','soot']]
 const POTS_={
  /* no lapis and hardly any gold: indigo or woad, orpiment, red lead, verdigris, and `vergaut`, orpiment with indigo */
  insular:{years:[650,820],white:'gypsum',colours:['minium','orpiment','verdigris','indigo','red_ochre','yellow_ochre','orchil'],more:[['orpiment','indigo'],['gypsum','orpiment','indigo'],['gypsum','indigo','orchil'],['gypsum','minium','orchil'],['gypsum','red_ochre','yellow_ochre']],flesh:[['gypsum','minium','yellow_ochre','iron_gall'],['gypsum','red_ochre','yellow_ochre','iron_gall'],['gypsum','red_ochre','orpiment','soot']],touch:1,most:8,mark:.6,slack:2},
@@ -194,7 +194,7 @@ SI.pots.of.illumination=spec=>chestOf(styleOf(spec,spec.medium||{}),spec.year)
 /* the same door for the scenes of the workshop (media-atelier-page.js): a colour as asked -> what the pots of that page give */
 SI.pageDip=spec=>{const st=styleOf(spec,spec.medium||{}),chest=chestOf(st,spec.year),slack=POTS_[st].slack,known=new Map;return c=>{const h=typeof c==='string'?c:c.map(v=>Math.round(v*255)).join();let v=known.get(h);if(!v)known.set(h,v=SI.support.fromLab(...SI.potted.into(chest,SI.support.lab(hex(c)),slack)));return v}}
 SI.media.illumination=leaf
-leaf.before=(b,spec,o)=>camera(b,spec,o);leaf.plan=planOf
+leaf.before=(b,spec,o)=>{const a=SI.study.plainBeard(b,spec);return camera(a,spec,o)||a};leaf.plan=planOf
 ;(SI.courtSit||={}).illumination=s=>({view:s.medium?.view||'given'})/* he sits as he sits, unless a view is asked for */
 /* Rows of points pressed into the leaf along the frame. */
 function punched(S,x,I){const R=grow(I,-15);for(const[x0,y0,x1,y1]of[[R[0],R[1],R[2],R[1]],[R[0],R[1],R[0],R[3]],[R[2],R[1],R[2],R[3]]])along(x0,y0,x1,y1,Math.round(hyp(x1-x0,y1-y0)/13),(X,Y)=>{disc(x,X+.9,Y+1,3.2,'rgba(255,240,180,.75)');disc(x,X,Y,2.8,'rgba(94,62,22,.72)')});for(const d of[7,23]){const Q=grow(I,-d);for(const e of[[0,1,2,1],[0,1,0,3],[2,1,2,3]])ruled(x,Q[e[0]],Q[e[1]],Q[e[2]],Q[e[3]],1.3,'rgba(94,62,22,.6)',{bend:.4})}}

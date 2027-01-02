@@ -74,7 +74,7 @@ const worn=(b,spec,wide,fine)=>{const d=other(own(b.first.spec),own(spec)),one=d
  const t0=performance.now(),r=SI.steps.loose(b,spec,{wide});if(!r)return null;if(one&&r.b!==b&&(row.ms=performance.now()-t0)>SI.carry.slow){const i=made.findIndex(q=>q.v>=v);if(made[i]?.v!==v)made.splice(i<0?made.length:i,0,{v,on:r.b});if(made.length>MANY){let k=1;for(let j=2;j<made.length-1;j++)if(made[j+1].v-made[j-1].v<made[k+1].v-made[k-1].v)k=j;made.splice(k,1)}}return{on:r.b}}
 /* ------------------------------------------------------------------ all together */
 const hides=s=>!!SI.lightOf(s).hide
-SI.carry=(spec,{last:b,wide,fine}={})=>{K??=SI.kernel.own();if(!K||!b?.first)return null;const was=b.first.spec,t0=performance.now(),took={};
+SI.carry=(spec,{last:b,wide,fine}={})=>{K??=SI.kernel.own();if(!K||!b?.first)return null;spec=SI.seen(spec);const was=b.first.spec,t0=performance.now(),took={};
  if(['seed','year','child','bare','attested'].some(k=>was[k]!==spec[k])||!spec.hair!==!was.hair||!spec.beard!==!was.beard||SI.bareChest(was)!==SI.bareChest(spec)||hides(was)!==hides(spec))return null
  // The clothes and the hair, on the figure as it was.
  const key=JSON.stringify(own(spec));if(lately?.b!==b||lately.key!==key||fine&&lately.mean){const r=worn(b,spec,wide,fine);if(!r)return null;lately={b,key,...r}}const on=lately.on;took.worn=performance.now()-t0

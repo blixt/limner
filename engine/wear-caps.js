@@ -199,7 +199,16 @@ function chinRibs(D,{set,bulge,lift}){const el=deg(28.5)+set/1.0,top=[0,Math.sin
 // Ribs -> an even net of rest points, mirrored to the other side.
 function spread(ribs,rows,per){const n=ribs.length,lines=ribs.map(r=>SI.resample(r,rows)),half=[];for(let i=0;i<rows;i++){const f=SI.curve(lines.map(l=>l[i]));half.push([...Array((n-1)*per+1).keys()].map(j=>f(j/((n-1)*per))))}return half.map(l=>[...l.slice(1).reverse().map(q=>[-q[0],q[1],q[2]]),...l])}
 // The cloth itself: what was asked for, or what was usual.
-function kerchiefCloth(ctx,o,size){const y=ctx.year,ask=o.cloth||(y<1800?{name:'linen',col:'linen bleached'}:y<1840?{name:'shirting',col:'cotton white'}:y<1880?{name:'check-kerchief'}:y<1916?{name:'satin',col:'silk black'}:y<1946?{name:'worsted',col:'charcoal'}:y<1967?{name:'scarf-1950'}:{name:'scarf-1970'});let mat=ctx.fabric(ask.name,ask);ctx.capCloth=JSON.stringify(ask)
+// A thin square cut on the bias scatters the light along its yarns.
+// Keep a little directional lustre, even on satin. Leave explicit
+// finishes alone and never alter the cloth shared with a dress.
+function scarfFinish(mat,ask){
+ if(mat.kind!=='silk'||mat.shine==null||mat.rough==null||ask?.shine!=null||ask?.rough!=null)return mat
+ const satin=mat.name==='satin'
+ return {...mat,shine:mat.shine*(satin?.35:.56),rough:Math.max(mat.rough,satin?.59:.65),
+  depth:Math.max(mat.depth??0,.0022),tile:satin&&mat.tile?mat.tile.map(x=>x*1.6):mat.tile}
+}
+function kerchiefCloth(ctx,o,size){const y=ctx.year,ask=o.cloth||(y<1800?{name:'linen',col:'linen bleached'}:y<1840?{name:'shirting',col:'cotton white'}:y<1880?{name:'check-kerchief'}:y<1916?{name:'satin',col:'silk black'}:y<1946?{name:'worsted',col:'charcoal'}:y<1967?{name:'scarf-1950'}:{name:'scarf-1970'});let mat=scarfFinish(ctx.fabric(ask.name,ask),ask);ctx.capCloth=JSON.stringify(ask)
  if(!mat.square&&o.border&&o.border!=='none'&&(o.border_cm??3)>0){const black=dark(ask.col?SI.dyeCol(ask.col):'#e4dccb');const own=o.trim?.col&&(o.border==='lace'||o.trim.col!==ask.col)?SI.dyeCol(o.trim.col):null;mat=bordered(ctx,mat,size,{kind:o.border,cm:o.border_cm||3,lace:/lace/.test(o.trim?.name||'')?o.trim.name:y>=1865&&y<1936?'machine-lace':'bobbin-lace',col:own||(o.border==='lace'?(black?'#15130f':'#f3eee2'):black?'#6f6a63':o.border==='dense_stripe'?'#fbf8f0':'#8a3a30'),laceCol:o.border==='lace'?own||(black?'#1b1917':null):null})}
  return mat}
 function chinKerchief(ctx,o){const F=fit(ctx),k=F.size,r=ctx.rnd('kerchief'),size=(o.size_cm??80)*.1*k,set=(o.setback_cm??3)*.1,rollR=Math.max(.012,(o.edge_roll_cm??1)*.05),ends=(o.ends_cm??16)*.1*k,mat=kerchiefCloth(ctx,o,size),half=size*Math.SQRT1_2
@@ -356,8 +365,8 @@ SI.wear.head_skaut=(ctx,o)=>{const F=fit(ctx),D=F.D,k=F.size,form=o.form||'puffe
  covers(ctx,cover);return{meshes}}
 /* ================================================================== VEIL, with undercap and throat cloth */
 const coif=(ctx,mat,{brow=7.88,cheek=6.92,gap=.022}={})=>{const m=dome(ctx,{edge:around([[0,brow],[28,brow-.03],[50,brow-.20],[62,7.40],[70,7.10],[80,cheek],[110,6.78],[180,6.76]]),pole:[180,8.3],lift:(az,t)=>.035+.02*smooth(0,.1,t),R:50,C:145,gap}),N=ctx.noise3;m.carve((s,t,q)=>.03*(N(q[0]*3+3,q[1]*3,q[2]*3)-.5)*smooth(0,.2,t),m.k);return m.mesh(mat,{first:{r:.007*m.k,deep:.06}})}
-SI.wear.head_veil=(ctx,o)=>{const F=fit(ctx),D=F.D,k=F.size,r=ctx.rnd('veil'),fallen=(o.side_fall_cm??22)*.1,lace=(o.lace_cm??0)*.1,brow=(o.brow_fold_cm??1)*.1,mat=pick(ctx,o.cloth||o.linen,'linen',{col:'linen bleached'}),N=ctx.noise3,seed=r()*50,meshes=[],solid=[]
- const linen=pick(ctx,o.linen||o.cloth,'linen',{col:'linen bleached'})
+SI.wear.head_veil=(ctx,o)=>{const F=fit(ctx),D=F.D,k=F.size,r=ctx.rnd('veil'),fallen=(o.side_fall_cm??22)*.1,lace=(o.lace_cm??0)*.1,brow=(o.brow_fold_cm??1)*.1,mat=scarfFinish(pick(ctx,o.cloth||o.linen,'linen',{col:'linen bleached'}),o.cloth||o.linen),N=ctx.noise3,seed=r()*50,meshes=[],solid=[]
+ const linen=scarfFinish(pick(ctx,o.linen||o.cloth,'linen',{col:'linen bleached'}),o.linen||o.cloth)
  if(o.undercap!==false){meshes.push(coif(ctx,linen))}
  if(o.wimple){meshes.push(throat(ctx,linen,!!o.chin_only))/* chin_only: only from the cheeks under the chin, the neck stays bare */}
  const inner=(o.undercap!==false?.030:0)
@@ -445,5 +454,5 @@ function despeckle(M){const f=M.F,[X,Y,Z]=M.d,XY=X*Y,step=[1,-1,X,-X,XY,-XY],jum
 for(const id of['head_hood','head_veil','head_klut','head_skaut','head_soft_cap','head_band_cap','head_kerchief']){const make=SI.wear[id];SI.wear[id]=(ctx,o)=>{const worn=ctx.solid;ctx.solid=clean(ctx);try{return make(ctx,o)}finally{ctx.solid=worn}};SI.wear[id].layer=80}
 // A gathered cap worn under a hat with a crown.
 const pressed=ctx=>{const w=ctx.spec.wear||[],i=w.findIndex(q=>q.id==='head_soft_cap');return i>=0&&w.some(q=>/^head_(brimmed_hat|hat_world|bucket_hat|round_bonnet)$/.test(q.id))}
-Object.assign(SI,{caps:{pressed,dome,frill,band,bow,tails,ties,wrap,edgeOf,gathers,dummy,fit,seat,Sheet,pleats,covers,hang,onHead,blockAt,heading,fall,mantle,underHelmet}})
+Object.assign(SI,{caps:{scarfFinish,pressed,dome,frill,band,bow,tails,ties,wrap,edgeOf,gathers,dummy,fit,seat,Sheet,pleats,covers,hang,onHead,blockAt,heading,fall,mantle,underHelmet}})
 }

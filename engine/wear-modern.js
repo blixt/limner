@@ -86,10 +86,14 @@ function made(ctx,o,got,{pattern='none',per=.4,at={},trimCol=against(o.cloth?.co
 const shiny=(got,k)=>{const M=new Map();for(const m of got.meshes)if(m.mat?.map&&/linen|wool|leather/.test(m.mat.kind)){if(!M.has(m.mat))M.set(m.mat,{...m.mat,...k});m.mat=M.get(m.mat)}return got}
 const TEES=['#efece4','#23262c','#2b3550','#7d8288','#7a2f2b','#3f5141','#b9c3cc','#d8b65a']
 const dyed=(ctx,o,name,cols,word)=>({name,col:from(cols,ctx.rnd(word)),...o.cloth})
-SI.wear.chest_tshirt=(ctx,o)=>{const neck=o.neck==='V'?'V':'crew',cloth=dyed(ctx,o,'jersey',TEES,'tee');return made(ctx,{...o,cloth},SI.wear.chest_knit(ctx,{fit:.35,...o,sewn:true,gauge_st_cm:16,neck,neck_cm:num(o.neck_cm,neck==='V'?10:2),cloth}),{at:badge(o)||{y:4.30}})}
+/* A round neckline cut low is a crew neck that lies further out; how far the lower edge lies under the base of the neck is its neck_cm. */
+// A child's shirt stays closed at the throat even when the adult
+// pattern called for a deep V or scoop.
+const scoop=(o,age=30)=>age<18?{...o,neck:'crew',scoop:false,neck_cm:2,low_cm:0,out_cm:0}:o.neck==='scoop'?{...o,neck:'crew',scoop:true,neck_cm:1.6,low_cm:clamp(num(o.neck_cm,8),3,13)}:o
+SI.wear.chest_tshirt=(ctx,o)=>{o=scoop(o,ctx.age);const neck=o.neck==='V'?'V':'crew',cloth=dyed(ctx,o,'jersey',TEES,'tee');return made(ctx,{...o,cloth},SI.wear.chest_knit(ctx,{fit:.35,...o,sewn:true,gauge_st_cm:16,neck,neck_cm:num(o.neck_cm,neck==='V'?10:2),cloth}),{at:badge(o)||{y:4.30}})}
 SI.wear.chest_polo=(ctx,o)=>{o={picture_cm:5,...o};const cloth=dyed(ctx,o,'jersey',['#2b3550','#efece4','#3f5141','#7a2f2b','#23262c'],'polo');return made(ctx,{...o,cloth},SI.wear.chest_knit(ctx,{fit:.45,...o,sewn:true,gauge_st_cm:14,neck:'collar',neck_cm:num(o.collar_cm,4),cloth}),{per:.6,at:{x:.75,y:4.62,w:.5,h:.5}})}
 /* Under short sleeves the arms are bare: the shift keeps to the trunk, in the cloth of the shirt. */
-for(const id of['chest_tshirt','chest_polo'])SI.wear[id].under=o=>o.sleeve==='short'||o.low_cm>0/* nothing white in a low neckline */?{top:4.9,cloth:{name:'jersey',...(o.cloth||{})}}:null
+for(const id of['chest_tshirt','chest_polo'])SI.wear[id].under=o=>o.sleeve==='short'||o.low_cm>0||o.neck==='scoop'/* nothing white in a low neckline */?{top:Math.min(4.9,5.28-.1*clamp(num(o.neck==='V'||o.neck==='scoop'?o.neck_cm:o.low_cm,0),0,13)),cloth:{name:'jersey',...(o.cloth||{})}}:null
 SI.wear.chest_sweatshirt=(ctx,o)=>{const cloth=dyed(ctx,o,'jersey',['#8c8f92','#2b3550','#23262c','#6d6a63','#7a2f2b'],'sweat');return made(ctx,{...o,cloth},SI.wear.chest_knit(ctx,{fit:.2,...o,gauge_st_cm:8,neck:o.neck==='V'||o.neck==='zip'?o.neck:'crew',neck_cm:num(o.neck_cm,o.neck==='V'?9:o.neck==='zip'?4:2.6),cloth}),{per:.8,at:badge(o)||{y:4.30}})}
 /* The shirt of a team: smooth shiny knit, a second colour in one of the usual cuts, a number. */
 SI.wear.chest_sports_shirt=(ctx,o)=>{const neck=['V','collar'].includes(o.neck)?o.neck:'crew',cloth=dyed(ctx,o,'jersey',['#b8322c','#2747a0','#e9e4d8','#1f6b4a','#e0b02c'],'team'),got=SI.wear.chest_knit(ctx,{fit:.3,...o,gauge_st_cm:15,neck,neck_cm:num(o.neck_cm,neck==='V'?7:neck==='collar'?4:1.8),cloth});return shiny(made(ctx,{picture:'number',picture_cm:15,...o,cloth},got,{pattern:'none',per:.85,at:{y:4.28},neck:o.neck_trim??true}),{shine:.24,rough:.46})}
@@ -129,13 +133,63 @@ function sleeveless(ctx,got,mat,{w=.12,thick=.03}={}){const K=T().size(ctx),m=SI
 // How far each point lies from an open edge of the cloth (not from a seam, where two pieces meet).
 function fromEdge(m,far=.3){const E=new Map(),x=m.idx,p=m.p,N=p.length/3,at=new Map(),k3=i=>Math.round(p[i*3]*2e3)+','+Math.round(p[i*3+1]*2e3)+','+Math.round(p[i*3+2]*2e3);for(let i=0;i<N;i++){const k=k3(i);at.set(k,(at.get(k)||0)+1)}for(let i=0;i<x.length;i+=3)for(let k=0;k<3;k++){const a=x[i+k],b=x[i+(k+1)%3],q=a<b?a*4194304+b:b*4194304+a;E.set(q,E.has(q)?null:a)}const box=new Map(),c=far,key=(a,b,d)=>a*73856093^b*19349663^d*83492791;for(const v of E.values())if(v!==null&&at.get(k3(v))<2){const k=key(Math.floor(p[v*3]/c),Math.floor(p[v*3+1]/c),Math.floor(p[v*3+2]/c));(box.get(k)||box.set(k,[]).get(k)).push(v)}
  const d=new Float32Array(N).fill(far);for(let i=0;i<N;i++){const a=Math.floor(p[i*3]/c),b=Math.floor(p[i*3+1]/c),e=Math.floor(p[i*3+2]/c);for(let u=-1;u<2;u++)for(let v=-1;v<2;v++)for(let w=-1;w<2;w++)for(const j of box.get(key(a+u,b+v,e+w))||[])d[i]=Math.min(d[i],Math.hypot(p[i*3]-p[j*3],p[i*3+1]-p[j*3+1],p[i*3+2]-p[j*3+2]))}return d}
-// Down in chambers: rows of stitching pull the cloth in, the filling pushes it out between them, and near a seam it puckers.
-function quilted(ctx,m,{per=.72,amp=.15,name='quilt'}={}){const K=T().size(ctx),n=m.n||SI.meshNormals(m),N=m.p.length/6,z=ctx.noise3,ph=ctx.rnd(name)()*40,o=outerOf(m),D=fromEdge(o,.26*K),J=ctx.fig.joints.neck,h=new Float32Array(N);for(let i=0;i<N;i++){const q=at3(m.rest,i),arm=sleeve(q)>-.02,y=arm?0:mix(q[1],5.89+(m.p[i*3+1]-J[1])/ctx.vy,.6*smooth(5.4,5.0,q[1])),v=(arm?down(q)+.62:5.72-y)/per,d=Math.abs(wave(v,1)-.5)*2,bump=Math.sqrt(Math.max(0,1-d*d*.98)),row=Math.floor(v),pk=(z(q[0]*7+ph,row*3.1,q[2]*7)-.5)*.75*smooth(.45,.95,d)+(z(q[0]*1.9+ph,row*2.3+v*.5,q[2]*1.9)-.5)*.42;h[i]=amp*K*(bump*(1+pk)-.12)*smooth(.02,.22*K,D[i])}
- for(let i=0;i<N;i++)for(let k=0;k<3;k++)m.p[i*3+k]+=n[i*3+k]*h[i];m.n=null;m.n=SI.meshNormals(m);/* the shade that gathers in the rows of stitching */if(m.c)for(let i=0;i<N;i++){const s=mix(.66,1.03,smooth(-.05,.62,h[i]/(amp*K)));for(let k=0;k<3;k++)m.c[i*3+k]*=mix(1,s,smooth(.02,.12,D[i]))}return m}
-SI.wear.outer_puffer=(ctx,o)=>{const vest=o.sleeveless===true,b=clamp(num(o.bulk,.7)),got=casual(ctx,{...o,bulk:clamp(.35+.5*b)},{make:'fleece',collar:'stand',closure:'zip',open_cm:13,pockets:false,cloth:{name:'shell',col:from(['#23262c','#2b3550','#7a2f2b','#3f5141','#a8662c'],ctx.rnd('puffer'))}}),mat=got.meshes[0].mat;if(vest){sleeveless(ctx,got,{...mat,id:33},{thick:.05})}quilted(ctx,got.meshes[0],{per:num(o.chamber_cm,5.5)*CM*Math.max(.8,T().size(ctx)),amp:mix(.08,.18,b)*clamp(num(o.chamber_cm,5.5)/5.5,.6,1.4)});SI.wearOn(ctx,outerOf(got.meshes[0]));const col=collarOf(got);if(col)col.mat=o.trim?.col?second(ctx,o,38,'#23262c','shell'):{...col.mat,id:38};return got}
+// Split the shell along the rows of stitching. Each side of a stitch has
+// its own normal, so the two rolls meet in a crease even on a coarse mesh.
+function quilted(ctx,m,{per,amp}){
+ const K=T().size(ctx),o=outerOf(m),D=fromEdge(o,.25*K),J=ctx.fig.joints.neck,phase=ctx.rnd('quilt')()*12
+ const thickness=len(sub(at3(m.p,0),at3(m.p,D.length)))
+ // Spread pressure from the clothing underneath over the panel.
+ // Hold the opening and both sides of each pattern seam in place.
+ const held=SI.rim(o)
+ const soft=SI.relax({...o,p:o.p.slice()},10,{keep:held}),normals=SI.meshNormals(soft)
+ for(let i=0;i<held.length;i++){
+  if(held[i])continue
+  const w=smooth(.03*K,.24*K,D[i])*smooth(1.47,1.08,Math.abs(o.rest[i*3]))
+  for(let j=i*3;j<i*3+3;j++){
+   o.p[j]=mix(o.p[j],soft.p[j],w*.68)
+   o.n[j]=mix(o.n[j],normals[j],w*.75)
+  }
+ }
+ o.home=o.rest;o.rest=new Float32Array(o.p.length)
+ for(let i=0;i<D.length;i++){
+  const q=at3(o.home,i),x=Math.abs(q[0]),arm=smooth(-.2,.26,sleeve(q))*smooth(.25,1.35,down(q))
+  // Across the chest, turn gently down towards the side. Below the
+  // armhole measure along the sleeve so it can bend with the elbow.
+  const y=J[1]-o.p[3*i+1]-K*(.065*Math.min(2,x*x)+.028*Math.sin(q[0]*3+phase))
+  const v=(mix(y,(.54+down(q))*K,arm)+.04*K)/per,t=wave(v+.5,2)
+  o.rest[3*i]=.5-Math.abs(2*t-1) // signed distance to the stitch
+  // Leave room for the sleeve to meet the side without bursting through it.
+  const pit=smooth(.28,.025,Math.abs(sleeve(q)))*smooth(5.33,4.92,q[1])
+  o.rest[3*i+1]=smooth(.008*K,.16*K,D[i])*(1-.63*pit)
+  o.rest[3*i+2]=smooth(.04*K,.38*K,y)
+ }
+ const halves=[1,-1].map(s=>{
+  const b=SI.cut(o,q=>s*q[0])
+  for(let i=0;i<b.p.length;i+=3){
+   const d=Math.min(1,2*Math.abs(b.rest[i])),w=b.rest[i+1],a=b.rest[i+2]
+   // Tiny gathers along the stitching die away on the inflated panel.
+   const gather=ctx.noise(b.home[i]*9+phase,b.home[i+2]*7+b.home[i+1]*2)-.5
+   const loft=Math.sqrt(d*(2-d))+.26*gather*smooth(.52,0,d)
+   // The seam across a shoulder holds the down flat. Farther
+   // along the sleeve the same baffle can fill to its full depth.
+   const shoulder=smooth(4.42,5.48,b.home[i+1])*smooth(.67,1.49,Math.abs(b.home[i]))
+   const armhole=Math.exp(-((sleeve(at3(b.home,i/3))/.044)**2))*smooth(4.21,4.65,b.home[i+1])
+   const h=amp*K*w*mix(.25,.105+.48*loft,a)*(1-.62*shoulder)*(1-.58*armhole)
+   for(let j=i;j<i+3;j++){
+    b.p[j]+=b.n[j]*h
+    if(b.c)b.c[j]*=mix(1,.68+.33*smooth(0,.18,d),w*a)*(1-.115*armhole)
+   }
+  }
+  b.n=SI.meshNormals(b)
+  return b
+ })
+ const jacket=joined(halves)[0]
+ return jacket?T().solidify(jacket,thickness):m
+}
+SI.wear.outer_puffer=(ctx,o)=>{const vest=o.sleeveless===true,b=clamp(num(o.bulk,.7)),got=casual(ctx,{...o,quilted:true,bulk:clamp(.35+.5*b)},{make:'fleece',collar:'stand',closure:'zip',open_cm:13,pockets:false,cloth:{name:'shell',col:from(['#23262c','#2b3550','#7a2f2b','#3f5141','#a8662c'],ctx.rnd('puffer'))}}),mat=got.meshes[0].mat;if(vest){sleeveless(ctx,got,{...mat,id:33},{thick:.05})}got.meshes[0]=quilted(ctx,got.meshes[0],{per:Math.max(1,num(o.chamber_cm,5.5))*CM*Math.max(.8,T().size(ctx)),amp:mix(.08,.18,b)*clamp(num(o.chamber_cm,5.5)/5.5,.6,1.4)});SI.wearOn(ctx,outerOf(got.meshes[0]));const col=collarOf(got);if(col)col.mat=o.trim?.col?second(ctx,o,38,'#23262c','shell'):{...col.mat,id:38};return got}
 SI.wear.outer_puffer.layer=40
 /* A hooded sweatshirt: with a zip, or pulled over the head. The hood lies on the back, or is up (then as a hood of the same cloth). */
-SI.wear.outer_hoodie=(ctx,o)=>{const W=ctx.spec.wear||[],mine=W.findIndex(w=>w.id==='outer_hoodie'),/* a jacket over it closes under its hood, not round it */under=W.some((w,i)=>i>mine&&/^outer_/.test(w.id)&&w.id!=='outer_hoodie'&&!w.sleeveless),zip=o.closure==='zip',up=o.hood==='up',cloth={name:'jersey',col:from(['#8c8f92','#23262c','#2b3550','#6d3a3a','#5e6b5a'],ctx.rnd('hoodie')),...o.cloth},got=casual(ctx,{...o,cloth},{make:'hoodie',under,collar:up?'none':'hood',closure:zip?'zip':'none',open_cm:up?(zip?4:.6):zip?14:5,pockets:false,bulk:.45}),r=made(ctx,{...o,cloth},got,{at:{y:4.18}});if(up){const h=hoodUp(ctx,{cloth,cape_cm:5});r.meshes.push(...h.meshes);if(h.strands)r.strands.push(...h.strands)}return r}
+SI.wear.outer_hoodie=(ctx,o)=>{const W=ctx.spec.wear||[],mine=W.findIndex(w=>w.id==='outer_hoodie'),/* a jacket over it closes under its hood, not round it */coat=W.find((w,i)=>i>mine&&/^outer_/.test(w.id)&&w.id!=='outer_hoodie'),under=!!coat,covered=coat?.collar==='hood'||coat?.id==='outer_raincoat'&&coat.hood!=='none',zip=o.closure==='zip',up=o.hood==='up',cloth={name:'jersey',col:from(['#8c8f92','#23262c','#2b3550','#6d3a3a','#5e6b5a'],ctx.rnd('hoodie')),...o.cloth},got=casual(ctx,{...o,cloth},{make:'hoodie',under,collar:up||covered?'none':'hood',closure:zip?'zip':'none',open_cm:up?(zip?4:.6):zip?14:5,pockets:false,bulk:.45}),r=made(ctx,{...o,cloth},got,{at:{y:4.18}});if(up){const h=hoodUp(ctx,{cloth,cape_cm:5});r.meshes.push(...h.meshes);if(h.strands)r.strands.push(...h.strands)}return r}
 SI.wear.outer_hoodie.layer=40
 /* A hood that belongs to a jacket, drawn up. It is the old hood of wear-caps.js without its cape: cut off just below the neck seam and laid down on the jacket there. */
 const hoodUp=(ctx,o)=>{const got=SI.wear.head_hood(ctx,{state:'up',tail_cm:0,cape_cm:9,...o}),K=T().size(ctx),F=T().facing(ctx),n0=got.meshes[0],low=p=>{const f=F(p);return f[1]/K-(-.02-.42*(f[2]-.10))+.30*smooth(.6,1.3,Math.abs(f[0])/K)},m=SI.cut({...n0,n:n0.n||SI.meshNormals(n0),rest:undefined},p=>low(p)+.10);m.mat={...n0.mat,id:31};for(let i=0;i<m.p.length;i+=3){const p=[m.p[i],m.p[i+1],m.p[i+2]],k=smooth(.16,-.09,low(p));if(!k)continue;const d=ctx.solid.at(...p),n=ctx.solid.out(...p);for(let c=0;c<3;c++)m.p[i+c]-=n[c]*(d+.012)*k}m.n=null;m.n=SI.meshNormals(m);got.meshes[0]=m;return got}
@@ -145,7 +199,7 @@ SI.wear.outer_denim_jacket=(ctx,o)=>{const got=casual(ctx,o,{make:'denim',collar
 SI.wear.outer_denim_jacket.layer=40
 // A collar of sheepskin or pile: the shape of the collar, in fleece, with standing wool.
 function furry(ctx,got,c){const m=collarOf(got);if(!m)return got;const mat=ctx.fabric(c.name||'sheepskin',{...c,id:38}),K=T().size(ctx),o=outerOf(m),n=SI.meshNormals(o),N=o.idx.length/3;m.mat=mat;m.p=m.p.slice();const col=hexOf(c.col||'#e6dcc4'),up=T().outward(ctx);got.strands.push(H().pelt(ctx,'collar',15000,(u,v)=>{const t=Math.min(N-1,Math.floor(u*N))*3,a=o.idx[t],b=o.idx[t+1],d=o.idx[t+2],k=v,q=(u*N)%1,w=[k*(1-q),q*k,1-k],mixed=A=>[0,1,2].map(e=>A[a*3+e]*w[0]+A[b*3+e]*w[1]+A[d*3+e]*w[2]),nn=unit(mixed(n));return{p:mixed(o.p),n:nn,along:unit(add([0,-1,0],up(mixed(o.p)),.4))}},{long:.085*K,lie:.35,col,tip:T().shade(col,1.12),w:.0042,curl:.5,id:38}));return got}
-SI.wear.outer_raincoat=(ctx,o)=>{const up=o.hood==='up',hood=o.hood!=='none',cloth={name:ctx.year<1976?'oilskin':'shell',col:from(['#d9a92e','#2f5d50','#28476a','#a83a2c'],ctx.rnd('rain')),...o.cloth},got=casual(ctx,{...o,cloth},{make:'anorak',collar:up?'none':hood?'hood':'shirt',closure:'snaps',open_cm:up?1.5:7,pockets:false,bulk:.4});if(cloth.name==='shell')shiny(got,{shine:.5,rough:.34});if(up){const h=hoodUp(ctx,{cloth,cape_cm:5});got.meshes.push(...h.meshes)}if(hood&&!up){const c=[...got.meshes].reverse().find(m=>m.mat?.id===36&&m.p.length>9000);if(c)c.mat=o.lining?.col?ctx.fabric(o.lining.name||'jersey',{...o.lining,id:38}):{...c.mat,id:38}}return got}
+SI.wear.outer_raincoat=(ctx,o)=>{const up=o.hood==='up',hood=o.hood!=='none',cloth={name:ctx.year<1976?'oilskin':'shell',col:from(['#d9a92e','#2f5d50','#28476a','#a83a2c'],ctx.rnd('rain')),...o.cloth},got=casual(ctx,{...o,cloth},{make:'anorak',collar:up?'none':hood?'hood':'shirt',closure:'snaps',open_cm:up?1.5:7,pockets:false,bulk:.4});if(cloth.name==='shell')shiny(got,{shine:.082,rough:.79});if(up){const h=hoodUp(ctx,{cloth,cape_cm:5});got.meshes.push(...h.meshes)}if(hood&&!up){const c=[...got.meshes].reverse().find(m=>m.mat?.id===36&&m.p.length>9000);if(c)c.mat=o.lining?.col?ctx.fabric(o.lining.name||'jersey',{...o.lining,id:38}):{...c.mat,id:38}}return got}
 SI.wear.outer_raincoat.layer=40
 /* Leather: biker (broad lapels held by snaps, straps on the shoulders, a slanting zip), flight (sheepskin collar), plain (short, with a shirt collar or a stand). */
 SI.wear.outer_leather_jacket=(ctx,o)=>{const K=T().size(ctx),kind=o.make||'biker',cloth={name:'leather',col:kind==='biker'?'#1b1a1d':from(['#4a2c1c','#33241c','#1f1b1a'],ctx.rnd('hide')),...o.cloth},metal={col:'#b9b8b2',...o.metal};if(kind!=='biker'){const got=casual(ctx,{...o,cloth,metal},{make:kind==='flight'?'blouson':'windcheater',collar:kind==='flight'?'shirt':o.collar||'shirt',closure:'zip',open_cm:14,bulk:.35});if(kind==='flight')furry(ctx,got,{col:'#d8c4a0',...o.lining});return shiny(got,{shine:.62,rough:.34})}
@@ -170,14 +224,51 @@ SI.wear.outer_safety_vest=(ctx,o)=>{const K=T().size(ctx),got=casual(ctx,{...o,s
  delete got.body;return got}
 SI.wear.outer_safety_vest.layer=48
 /* A scarf of winter: knitted or woven, wound round and hanging, or a closed loop. */
-/* The closed loop: laid round the neck twice, thick and soft, over the collar and on the shoulders. The lower ring hangs a little on the chest. */
-const loopScarf=(ctx,o,c)=>{const K=T().size(ctx),r=clamp(num(o.height_cm,6.5),3,12)*.42*CM*K,mat=ctx.fabric(c.name,{...c,name:undefined,id:23}),nz=ctx.noise,s0=ctx.rnd('loop')()*30,meshes=[];
- for(const upper of[0,1]){let P=range(80,i=>{const a=i/80*TAU,f=Math.cos(a),y=upper?5.88-.24*smooth(-.4,1,f):5.74-.62*smooth(-.3,1,f);return ctx.round(a,y,r*(upper?.65:.80)).at});const clear=()=>{P=P.map(p=>{for(let t=0;t<4;t++){const d=ctx.solid.at(...p)-r*.80;if(d>=0)break;p=add(p,ctx.solid.out(...p),-d)}return p})};for(let t=0;t<5;t++){clear();P=even(P,4,true)}clear();P=even(P,1,true)
-  const N=80,n0=P.map(p=>ctx.solid.out(...p));let Q=n0;for(let t=0;t<8;t++)Q=Q.map((v,i)=>unit(add(add(v,Q[(i+N-1)%N],.5),Q[(i+1)%N],.5)));const M=40,rows=P.map((p,i)=>{const a=i/N*TAU,t=unit(sub(P[(i+1)%N],P[(i+N-1)%N])),n=unit(sub(Q[i],mul(t,dot(Q[i],t)))),b=cross(t,n);return range(M,j=>{const g=j/M*TAU,u=g+.55*Math.sin(a*2+s0)+(upper?.9:0),w=(nz(3+Math.cos(a)*1.6+s0,Math.sin(a)*1.6+Math.cos(g)*.9+upper*7)-.5),fold=.17*(1-2*Math.pow(Math.abs(Math.sin(u*2.5)),.55))+.05*Math.sin(u*7+a*3),R=r*(1+w*.30-fold*.75);return add(add(p,n,Math.cos(g)*R*.82),b,Math.sin(g)*R*1.12)})});rows.push(rows[0]);
-  const m=SI.grid(rows,{closed:true,mat}),nn=SI.meshNormals(m);let q=0;for(let j=0;j<M;j++)q+=dot(at3(nn,j),sub(at3(m.p,j),P[0]));if(q<0)H().flip(m);m.n=null;meshes.push(m);SI.wearOn(ctx,m)}
+/* A loop wound twice. Flatten the knit against the collar. The two
+   passes cross on one shoulder and dip at different places in front. */
+const loopScarf=(ctx,o,c)=>{
+ const K=T().size(ctx),r=clamp(num(o.height_cm,6.5),3,12)*.47*CM*K
+ const mat=ctx.fabric(c.name,{...c,name:undefined,id:23}),phase=ctx.rnd('loop')()*TAU,meshes=[]
+ const N=96,M=48
+ for(const upper of[1,0]){
+  const depth=upper?.34:.78,turn=upper?.24:-.16
+  let P=range(N,i=>{
+   const a=i/N*TAU,f=Math.cos(a+turn),y=(upper?6.10:6.04)-depth*smooth(.02,1,f)+.115*Math.sin(2*a+phase)
+   return ctx.round(a,y,r*.43).at
+  })
+  for(let t=0;t<6;t++){
+   P=P.map(p=>{
+    const d=ctx.solid.at(...p)-r*.46
+    return d<0?add(p,ctx.solid.out(...p),-d):p
+   })
+   P=even(P,3,true)
+  }
+  let Q=P.map(p=>{
+   const d=sub(p,ctx.fig.joints.neck)
+   return unit(add(unit([d[0],.28*K,d[2]]),ctx.solid.out(...p),.32))
+  })
+  for(let k=0;k<8;k++)Q=Q.map((v,i)=>unit(add(add(v,Q[(i+N-1)%N],.5),Q[(i+1)%N],.5)))
+  const rows=P.map((p,i)=>{
+   const a=i/N*TAU,t=unit(sub(P[(i+1)%N],P[(i+N-1)%N])),n=unit(sub(Q[i],mul(t,dot(Q[i],t)))),b=cross(t,n)
+   const twist=.25*Math.sin(a*2+phase)+.11*Math.sin(5*a-turn)
+   const width=1.08+.18*Math.sin(a*3+phase)+.08*Math.cos(a*7)
+   return range(M,j=>{
+    const g=PI+j/M*TAU,u=Math.sin(g),v=Math.cos(g)
+    const crease=Math.sin(4.6*u+2*twist+upper*2+a)
+    const h=.43*v+.16*crease+.056*Math.cos(10*u-3*a)+(twist+.24)*u
+    return add(add(p,n,r*h),b,r*u*width)
+   })
+  })
+  rows.push(rows[0])
+  const m=SI.grid(rows,{closed:true,mat}),nn=SI.meshNormals(m)
+  let q=0
+  for(let j=0;j<M;j++)q+=dot(at3(nn,j),sub(at3(m.p,j),P[0]))
+  if(q<0)H().flip(m)
+  m.n=null;meshes.push(m);SI.wearOn(ctx,m)
+ }
  return{meshes,solid:[]}}
 SI.wear.neck_scarf=(ctx,o)=>{const how=o.how||'wound',c={name:'knit',col:from(['#8a2f2f','#2b3550','#6d6a63','#c9a24a','#3f5141'],ctx.rnd('scarf')),...o.cloth};if(how==='loop')return loopScarf(ctx,o,c);return SI.wear.neck_cloth(ctx,{turns:2,height_cm:num(o.height_cm,6.5),knot:{wound:'loose',tucked:'tucked'}[how]||'loose',ends_cm:how==='wound'?num(o.ends_cm,28):0,...o,cloth:c})}
-SI.wear.neck_scarf.layer=60
+SI.wear.neck_scarf.layer=o=>o.how==='tucked'?38:60
 
 /* ================================================================== the head */
 const TW=(ctx,o,key,col,id,name='twill')=>H().stuff(ctx,o,key,name,{col,id,...(name==='twill'?{scale:.6}:{})})
@@ -186,41 +277,68 @@ const panels=(n,per)=>range(n,i=>per.map(p=>(i+p)/n*TAU-PI)).flat()
 const PER=[0,.03,.08,.17,.30,.42,.5,.58,.70,.83,.92,.97]
 /* ------------------------------------------------------------------ knitted cap */
 SI.wear.head_beanie=(ctx,o)=>{const S=H().headOf(ctx).S,cuff=num(o.cuff_cm,6)*CM*S,sl=clamp(num(o.slouch,.2)),gap=num(o.brow_gap_cm,1.2)*CM,r=ctx.rnd('beanie'),ph=r()*40,n3=ctx.noise3,col=H().colOf(o,'cloth',from(['#23262c','#7a2f2b','#2b3550','#6d6a63','#c08a3c'],r)),n=o.stitch==='wide'?2:1,fine=o.stitch==='smooth',g=n>1?26:34
- const s=H().seat(ctx,{gap,back:7.0,tilt:(r()-.5)*4,side:1,ease:.035}),edge=a=>H().overEars(.16)(a)*S,name=o.cloth?.name&&/knit|jersey|rib|islender|fair|lusek|fleece/.test(o.cloth.name)?o.cloth.name:fine?'knit-fine':'rib',mk=(c,id)=>ctx.fabric(name,{...(name==='rib'?{rib:[n,n],gauge:[g,Math.round(g*1.3)]}:{gauge:[g,Math.round(g*1.3)]}),...o.cloth,name:undefined,col:c,id}),mat=mk(col,40),trim=o.trim?.col?ctx.fabric(name,{...(name==='rib'?{rib:[n,n],gauge:[g,Math.round(g*1.3)]}:{gauge:[g,Math.round(g*1.3)]}),...o.trim,name:undefined,id:43}):{...mat,id:43}
- const F=H().skullForm(ctx,s,{edge,lift:(t,a)=>.055+.05*smooth(.1,.5,t)+sl*(.26*smooth(.25,.90,t)+.16*smooth(.15,.5,t)*smooth(1,.55,t)*(.5-.5*Math.cos(a)))}),round=5.2,per=2*n/(g/10),nr=Math.round(round/per),A=nr*6,rise=fine?0:.012*S*(n>1?1.35:1)
- const rib=a=>{const p=wave((a+PI)/TAU*nr,1);return p<.6?Math.sin(p/.6*PI)**.7:-.5*Math.sin((p-.6)/.4*PI)},at=(a,t,h=0)=>{const back=sl*.42*S*smooth(.35,1,t),w=n3(Math.sin(a)*1.7+ph,t*2.6,Math.cos(a)*1.7)-.5,fold=sl*.22*(n3(Math.sin(a)*1.1+ph,t*5.5,Math.cos(a)*1.1+9)-.5)*smooth(.30,.55,t)*smooth(1,.85,t);return add(add(F.at(a,t,h+(w*.05+fold)*S*smooth(0,.3,t)+rib(a)*rise*smooth(1,.72,t)-.030*S*(.5+.5*Math.cos(a*8))*smooth(.66,.94,t)*smooth(1.01,.97,t)),s.fr,-back),s.up,-back*.35)}
+ const s=H().seat(ctx,{gap,back:7.30,tilt:(r()-.5)*4,side:1,ease:.035}),edge=H().overEars(.15*S,.51),name=o.cloth?.name&&/knit|jersey|rib|islender|fair|lusek|fleece/.test(o.cloth.name)?o.cloth.name:fine?'knit-fine':'rib',mk=(c,id)=>ctx.fabric(name,{...(name==='rib'?{rib:[n,n],gauge:[g,Math.round(g*1.3)]}:{gauge:[g,Math.round(g*1.3)]}),...o.cloth,name:undefined,col:c,id}),mat=mk(col,40),trim=o.trim?.col?ctx.fabric(name,{...(name==='rib'?{rib:[n,n],gauge:[g,Math.round(g*1.3)]}:{gauge:[g,Math.round(g*1.3)]}),...o.trim,name:undefined,id:43}):{...mat,id:43}
+ const F=H().skullForm(ctx,s,{edge,lift:(t,a)=>.055+.05*smooth(.1,.5,t)+sl*(.26*smooth(.25,.90,t)+.16*smooth(.15,.5,t)*smooth(1,.55,t)*(.5-.5*Math.cos(a)))}),round=5.2,per=2*n/g,nr=Math.round(round/per),A=fine?96:nr*5,rise=fine?0:.008*S*(n>1?1.35:1)
+ const rib=a=>{const p=wave((a+PI)/TAU*nr,1);return p<.6?Math.sin(p/.6*PI)**.7:-.5*Math.sin((p-.6)/.4*PI)},at=(a,t,h=0)=>{const back=sl*.56*S*smooth(.35,1,t),w=n3(Math.sin(a)*1.7+ph,t*2.6,Math.cos(a)*1.7)-.5,fold=sl*.22*(n3(Math.sin(a)*1.1+ph,t*5.5,Math.cos(a)*1.1+9)-.5)*smooth(.30,.55,t)*smooth(1,.85,t);return add(add(F.at(a,t,h+(w*.06+fold)*S*smooth(0,.3,t)+rib(a)*rise*smooth(.85,.38,t)-.058*S*(.5+.5*Math.cos(a*6+ph))*smooth(.45,.88,t)*smooth(1,.84,t)),s.fr,-back),s.up,-back*.35)}
  const cols=H().cols,Tn=56,body=H().tubeUV(SI.grid(range(Tn,(j,t)=>cols(A,a=>at(a,t))),{closed:true,mat}),round),meshes=[H().done(body)],strands=[]
- if(cuff>.05){const th=1/(1.42*s.mean),PR=[[.10,.012],[-.015,.020],[-.040,.045],[-.030,.080],[.03,.100],[.20,.104],[.42,.100],[.64,.100],[.84,.100],[.94,.096],[.99,.082],[1.0,.060],[.96,.036],[.84,.028]],m=SI.grid(PR.map(([v,h],i)=>cols(A,a=>{const b=1+.10*(n3(Math.sin(a)*1.6+ph,2,Math.cos(a)*1.6)-.5),sw=(n3(Math.sin(a)*2.2+ph,v*2+9,Math.cos(a)*2.2)-.5)*.045*smooth(0,.5,v);return add(F.at(a,Math.max(0,v*b)*cuff*th,(h-.055)*S+sw*S+(i>2&&i<11?rib(a)*rise*1.15:0)),s.up,Math.min(0,v)*.5*S)})),{closed:true,mat:trim});meshes.push(H().done(H().tubeUV(m,round)))}
+ if(cuff>.05){const th=1/(1.42*s.mean),PR=[[.10,.012],[-.015,.020],[-.040,.045],[-.030,.080],[.03,.100],[.20,.104],[.42,.100],[.64,.100],[.84,.100],[.94,.096],[.99,.082],[1.0,.060],[.96,.036],[.84,.028]],m=SI.grid(PR.map(([v,h],i)=>cols(A,a=>{const b=1+.10*(n3(Math.sin(a)*1.6+ph,2,Math.cos(a)*1.6)-.5),sw=(n3(Math.sin(a)*2.2+ph,v*2+9,Math.cos(a)*2.2)-.5)*.045*smooth(0,.5,v);return add(F.at(a,Math.max(0,v*b)*cuff*th,(h-.018)*S+sw*S+(i>2&&i<11?rib(a)*rise*1.15:0)),s.up,Math.min(0,v)*.5*S)})),{closed:true,mat:trim});meshes.push(H().done(H().tubeUV(m,round)))}
  if(o.pompom){const c=o.pompom_cloth?.col||(typeof o.pompom==='object'&&o.pompom.col)||o.trim?.col||T().shade(hexOf(col),1.25),R=num(o.pompom_cm,6)*CM/2*S,top=at(0,1,R*.55),m=ctx.fabric('felt',{...o.pompom_cloth,name:undefined,col:c,id:46});meshes.push(H().done(SI.button(top,s.up,R*.42,1,m)),H().done(SI.button(top,mul(s.up,-1),R*.42,1,m)));strands.push(H().strands(9000,5,ctx.rnd('pompom'),hexOf(c),(i,q)=>{const d=unit([SI.normal(q),SI.normal(q),SI.normal(q)]),b=[SI.normal(q),SI.normal(q)-.4,SI.normal(q)];let p=add(top,d,R*.25);return{pts:range(5,k=>{p=k?add(p,unit(add(d,b,.10*k)),R*.75*(.85+.2*q())/4):p;return p}),w:.0065*S,tone:.72+.45*q()}},{kind:'wool',id:46}))}
  H().coverPlane(ctx,s,edge);return{meshes,strands,solid:[body,...(cuff>.05?[meshes[1]]:[])]}}
 /* ------------------------------------------------------------------ baseball cap: six panels, a button, eyelets, a curved visor with rows of stitching, a strap behind */
 SI.wear.head_baseball_cap=(ctx,o)=>{const S=H().headOf(ctx).S,r=ctx.rnd('ballcap'),ph=r()*40,n3=ctx.noise3,t0={front:0,back:PI,side:.75*(r()<.5?1:-1)}[o.turned||'front']??0,back=Math.abs(t0)>2,visor=num(o.visor_cm,7)*CM*S,bend=clamp(num(o.visor_bend,.5)),high=clamp(num(o.front_high,.5)),col=H().colOf(o,'cloth',from(['#23304d','#23262c','#7a2f2b','#3f5141','#b0a184'],r))
- const s=H().seat(ctx,{gap:back?.36:.17,back:back?7.24:7.18,tilt:(r()-.5)*4,side:1,ease:.045}),loc=a=>{const d=a-t0;return Math.atan2(Math.sin(d),Math.cos(d))},gapA=.34,arch=a=>{const d=Math.abs(Math.abs(loc(a))-PI);return d<gapA?.40*S*Math.sqrt(1-(d/gapA)**2):0},F=H().skullForm(ctx,s,{blur:5,edge:()=>0,lift:(t,a)=>{const f=Math.max(0,Math.cos(loc(a)))**1.5;return .040+(.05+.20*high*f)*Math.sin(PI*clamp(t)**.85)**.8*S+.015*S}})
- const mat=TW(ctx,o,'cloth',col,40),front=o.front?.col?ctx.fabric(o.front.name||'twill',{scale:.6,...o.front,name:undefined,id:41}):{...mat,id:41},vm=o.trim?.col?ctx.fabric(o.trim.name||'twill',{scale:.6,...o.trim,name:undefined,id:44}):{...mat,id:44},dark=ctx.fabric('twill',{col:T().shade(hexOf(col),.6),id:42}),thread=T().shade(hexOf(o.trim?.col||col),1.45)
- const N=6,pf=(a,t)=>{const x=wave((loc(a)+PI)/TAU*N,1),d=Math.min(x,1-x)*TAU/N*s.mean;return(-.014*Math.exp(-d/.022)+.012*Math.sin(PI*x))*smooth(0,.10,t)*smooth(1,.90,t)*S},at=(a,t,h=0)=>{const u=arch(a)/(1.42*s.mean),q=u+(1-u)*t;return F.at(a,q,h+pf(a,q)+(n3(Math.sin(a)*2+ph,q*3,Math.cos(a)*2)-.5)*.022*S*smooth(0,.2,q)*smooth(-.4,.4,-Math.cos(loc(a))+.5))}
- const A=panels(N,PER).map(a=>a+t0),Tn=30,isF=i=>{const k=Math.floor(i/PER.length)%N;return k===2||k===3},meshes=[],strands=[],rows=(cs)=>range(Tn,(j,t)=>cs.map(a=>at(a,t*.995)))
+ const s=H().seat(ctx,{gap:back?.34:.24,back:back?7.54:7.45,tilt:(r()-.5)*2.5,side:1,ease:.045}),loc=a=>{const d=a-t0;return Math.atan2(Math.sin(d),Math.cos(d))},gapA=.34,arch=a=>{const d=Math.abs(Math.abs(loc(a))-PI);return d<gapA?.40*S*Math.sqrt(1-(d/gapA)**2):0},ear=H().overEars(.054*S,.43),F=H().skullForm(ctx,s,{blur:5,edge:ear,lift:(t,a)=>{const f=Math.max(0,Math.cos(loc(a)))**1.5;// Fullness over the temples. The stiff front rises from the bill, then rounds off well below the button.
+  const crown=.10+.14*high*f,side=smooth(.52,1.22,Math.abs(loc(a)))
+  return S*(.042+.036*(1-t)+crown*Math.sin(PI*t**.74)**1.55*(1-.45*t)
+   +side*.008*Math.sin(34*t+4*Math.abs(loc(a))+ph)*smooth(0,.15,t)*smooth(.43,.17,t))}})
+ const mat=TW(ctx,o,'cloth',col,40),front=o.front?.col?ctx.fabric(o.front.name||'twill',{scale:.6,...o.front,name:undefined,id:41}):{...mat,id:41},vm=o.trim?.col?ctx.fabric(o.trim.name||'twill',{scale:.6,...o.trim,name:undefined,id:44}):{...mat,id:44},dark=ctx.fabric('twill',{col:T().shade(hexOf(col),.6),id:42}),thread=T().shade(hexOf(o.trim?.col||col),1.20)
+ const N=6,pf=(a,t)=>{const x=wave((loc(a)+PI)/TAU*N,1),d=Math.min(x,1-x)*TAU/N*s.mean;return(-.022*Math.exp(-d/.026)+.017*Math.sin(PI*x))*smooth(0,.10,t)*smooth(.90,.73,t)*S},at=(a,t,h=0)=>{const u=arch(a)/(1.42*s.mean),q=u+(1-u)*t;return F.at(a,q,h+pf(a,q)+(n3(Math.sin(a)*2+ph,q*3,Math.cos(a)*2)-.5)*.022*S*smooth(0,.2,q)*smooth(-.4,.4,-Math.cos(loc(a))+.5))}
+ const A=panels(N,PER).map(a=>a+t0),Tn=30,meshes=[],strands=[],rows=(cs)=>range(Tn,(j,t)=>cs.map(a=>at(a,t*.995)))
  // the two front panels, and the four behind them
- const cut=[[],[]],ring=[...A,A[0]+TAU],pf0=PER.length*2,pf1=PER.length*4;const frontA=ring.slice(pf0,pf1+1),rest=[...ring.slice(pf1),...ring.slice(1,pf0+1).map(a=>a+TAU)];for(const[cs,m]of[[frontA,front],[rest,mat]]){const g=H().felt(rows(cs),.022*S,{mat:m,closed:false,lip:[1,0]});meshes.push(...g)}
- for(let i=0;i<N;i++){const a=i/N*TAU-PI+t0,P=range(26,j=>at(a,mix(.01,.985,j/25),.002));for(const d of[-1,1])strands.push(T().thread([P.map((p,j)=>add(p,unit(cross(s.up,s.dir(a))),d*.028*S*smooth(1,.8,j/25))).slice(0,24)],{col:thread,w:.0035}));/* an eyelet in each panel */const b=a+PI/N,q=at(b,.60,.004),nn=unit(sub(q,s.O));meshes.push(SI.tube(range(17,k=>{const e=k/16*TAU,u=unit(cross(s.up,nn)),v=cross(nn,u);return add(add(q,u,Math.cos(e)*.028*S),v,Math.sin(e)*.028*S)}),.0085*S,{sides:6,mat:dark}));meshes.push(H().done(SI.button(add(q,nn,-.004),nn,.024*S,.12,{kind:'linen',col:[.01,.01,.01],shine:0,rough:1,id:42})))}
- meshes.push(H().done(SI.button(at(0,1,.004),s.up,.062*S,.5,{...vm,id:45})))
- // the visor
- const Am=rad(60),vp=(a,q)=>{const x=a/Am,L=visor*Math.max(0,1-Math.abs(x)**2.6)**.62,b=a+t0,d=s.dir(b),f=unit(lerp(d,s.dir(t0),.80)),base=ringAt(s,b,.018*S,.03*S+.035*S*Math.cos(b-t0)),beta=rad(mix(6,20,.5)),drop=bend*.42*S*(x*x)*smooth(0,.35,q)*(.35+.65*q)+.05*S*x*x*q;return add(add(base,f,L*q*Math.cos(beta)),s.up,-L*q*Math.sin(beta)-drop)},V=11,W=53,vr=range(V,j=>range(W,i=>vp((i/(W-1)*2-1)*Am,1-j/(V-1)))),vis=H().felt(vr,.030*S,{mat:vm,lining:o.lining?.col?ctx.fabric('twill',{scale:.6,...o.lining,name:undefined,id:46}):{...vm,id:46},closed:false,lip:[1,0]});meshes.push(...vis)
- for(const q of[.93,.78,.63,.48,.33])strands.push(T().thread([range(70,i=>add(vp((i/69*2-1)*Am*.955,q),s.up,.006*S))],{col:thread,w:.0032}))
+ const ring=[...A,A[0]+TAU],pf0=PER.length*2,pf1=PER.length*4;const frontA=ring.slice(pf0,pf1+1),rest=[...ring.slice(pf1),...ring.slice(1,pf0+1).map(a=>a+TAU)];for(const[cs,m]of[[frontA,front],[rest,mat]]){const g=H().felt(rows(cs),.022*S,{mat:m,closed:false,lip:[1,0]});meshes.push(...g)}
+ for(let i=0;i<N;i++){const a=i/N*TAU-PI+t0,da=.031*S/s.mean;for(const d of[-1,1])strands.push(T().thread([range(40,(j,t)=>at(a+d*da*mix(1,1.9,t*t),mix(.012,.93,t),.005*S))],{col:thread,w:.0035*S}));/* an eyelet in each panel */const b=a+PI/N,q=at(b,.60,.004),nn=unit(sub(q,s.O));meshes.push(SI.tube(range(17,k=>{const e=k/16*TAU,u=unit(cross(s.up,nn)),v=cross(nn,u);return add(add(q,u,Math.cos(e)*.028*S),v,Math.sin(e)*.028*S)}),.0085*S,{sides:6,mat:dark}));meshes.push(H().done(SI.button(add(q,nn,-.004),nn,.024*S,.12,{kind:'linen',col:[.01,.01,.01],shine:0,rough:1,id:42})))}
+ meshes.push(H().done(SI.button(at(0,1,.004),s.up,.074*S,.65,{...vm,id:45})))
+ // Cut the stiff bill from the band's own curve. Both faces tuck
+ // into it at the corners, where length and camber vanish together.
+ const Am=rad(57),forward=s.dir(t0),slope=Math.asin(dot(forward,s.head.H.up))+rad(15)
+ const vp=(x,q)=>{
+  const b=t0+Am*x,base=at(b,0,-.013*S),f=unit(lerp(s.dir(b),forward,.86))
+  const reach=visor*Math.max(0,1-Math.abs(x)**3.6)**.58*q
+  const crown=.035*S*(1-x*x)+.22*bend*(.35-1.6*x*x)*reach
+  return add(add(base,f,reach*Math.cos(slope)),s.up,crown-reach*Math.sin(slope))
+ }
+ // The binding runs continuously from the top of the bill to its lining.
+ const vr=range(20,(j,t)=>range(101,(i,u)=>vp(2*u-1,1-t)))
+ const normals=SI.meshNormals(SI.grid(vr)),rBill=.016*S
+ const normal=(i,j)=>at3(normals,j*vr[0].length+i)
+ const inside=vr.map((row,j)=>row.map((p,i)=>add(p,normal(i,j),-2*rBill))).reverse()
+ const rim=range(5,k=>vr[0].map((p,i,row)=>{
+  const n=normal(i,0),d=unit(cross(sub(row[Math.min(row.length-1,i+1)],row[Math.max(0,i-1)]),n))
+  const a=(k+1)*PI/6
+  return add(add(p,n,-rBill*(1+Math.cos(a))),d,rBill*Math.sin(a))
+ }))
+ const lining=o.lining?.col?ctx.fabric('twill',{scale:.6,...o.lining,name:undefined,id:46}):{...vm,id:46}
+ const vis=[H().done(SI.grid([inside[inside.length-1],...rim,...vr],{mat:vm})),H().done(SI.grid(inside,{mat:lining}))]
+ meshes.push(...vis)
+ // Two shallow rows of topstitching, set back from the bound edge.
+ for(const j of [2,3]){
+  const line=vr[j].map((p,i)=>add(p,normal(i,j),.002*S)).slice(j*2,-j*2)
+  strands.push(T().thread([line],{col:thread,w:.002*S}))
+ }
  // a strap across the opening behind
  {const M=26,P=range(M,i=>{const a=t0+PI+(i/(M-1)*2-1)*(gapA*1.12);return a});meshes.push(H().done(SI.grid([[-.004,.0],[0,.012],[.03,.016],[.10,.016],[.13,.012],[.134,0]].map(([h,e])=>P.map(a=>ringAt(s,a,.030*S+e*S,h*S+.01*S))),{mat:{...vm,id:47}})));const b=ringAt(s,t0+PI+.10,.052*S,.075*S);if(o.metal!==false)meshes.push(SI.tube(range(29,k=>{const e=k/28*TAU,u=unit(cross(s.up,s.dir(t0+PI)));return add(add(b,u,H().pw(Math.cos(e),.4)*.075*S),s.up,H().pw(Math.sin(e),.4)*.085*S)}),.011*S,{sides:6,mat:T().metalOf(ctx,o,'silver',48)}))}
  // what is sewn or printed on the front
- if(PRINTS[o.picture]&&!back){const w=num(o.picture_cm,6)*CM*S,n=26,ch=.27,m=SI.grid(range(n,j=>range(n,i=>{const u=i/(n-1)-.5,v=.5-j/(n-1),a=t0+u*w/(s.mean*1.02),t=ch+v*w/(1.42*s.mean);return at(a,t,.012*S)})),{mat:printMat(ctx,o.picture,{col:'#ece8dc',...o.print,text:o.text||(o.picture==='word'?'A':undefined)},60,'felt')});for(let j=0;j<n;j++)for(let i=0;i<n;i++){m.uv[(j*n+i)*2]=i/(n-1);m.uv[(j*n+i)*2+1]=1-j/(n-1)}meshes.push(H().done(H().flipIf(m,s.O,s.dir(t0))))}
- H().coverPlane(ctx,s,a=>arch(a));return{meshes,strands,solid:[meshes[0],meshes[1],vis[0]]}}
+ if(PRINTS[o.picture]&&!back){const w=num(o.picture_cm,6)*CM*S,n=26,ch=.235,m=SI.grid(range(n,j=>range(n,i=>{const u=i/(n-1)-.5,v=.5-j/(n-1),a=t0+u*w/(s.mean*1.02),t=ch+v*w/(1.42*s.mean);return at(a,t,.012*S)})),{mat:printMat(ctx,o.picture,{col:'#ece8dc',...o.print,text:o.text||(o.picture==='word'?'A':undefined)},60,'felt')});for(let j=0;j<n;j++)for(let i=0;i<n;i++){m.uv[(j*n+i)*2]=i/(n-1);m.uv[(j*n+i)*2+1]=1-j/(n-1)}meshes.push(H().done(H().flipIf(m,s.O,s.dir(t0))))}
+ H().coverPlane(ctx,s,a=>arch(a)+ear(a)-.17*S*smooth(.28,.78,Math.cos(loc(a))));return{meshes,strands,solid:[meshes[0],meshes[1],vis[0]]}}
 /* ------------------------------------------------------------------ bucket hat: a soft crown with a flat top and a stitched brim that slopes down all round */
-SI.wear.head_bucket_hat=(ctx,o)=>{const S=H().headOf(ctx).S,r=ctx.rnd('bucket'),ph=r()*40,n3=ctx.noise3,brim=num(o.brim_cm,6)*CM*S,slope=rad(clamp(num(o.brim_deg,42),5,70)),col=H().colOf(o,'cloth',from(['#b0a184','#23262c','#4a678c','#5e6b5a'],r)),s=H().seat(ctx,{gap:.14,back:7.06,tilt:(r()-.5)*5,side:1,ease:.05}),Hc=Math.max(num(o.crown_h,9)*CM*S,s.top+.045*S),mat=TW(ctx,o,'cloth',col,40),fuzzy=/fleece|sheepskin|fur/.test(o.cloth?.name||''),thread=T().shade(hexOf(col),.72),C=96
- const w=(a,h,k=1)=>(n3(Math.sin(a)*2+ph,h*2.4,Math.cos(a)*2)-.5)*k,prof=[[0,.02],[.0,.18],[-.012,.40],[-.035,.62],[-.075,.80],[-.125,.91],[-.20,.975],[-.30,1.0]],pt=(a,e,h,k=1)=>{const f=k*(s.ring(a)+e*S);return s.world(Math.sin(a)*f,h,Math.cos(a)*f)},rows=range(20,i=>{const f=SI.curve(prof.map(q=>[q[0],q[1],0])),[e,v]=f(i/19);return H().cols(C,a=>pt(a,e+w(a,v*Hc,.07)*smooth(0,.3,v),v*Hc+.03*S*w(a,9)*smooth(.6,1,v)))});for(const q of[.82,.64,.44,.22,0])rows.push(H().cols(C,a=>pt(a,-.30,Hc+(1-q)*.012*S+w(a,3,.05)*S*q*(1-q)*2,q)))
- const crown=H().done(SI.grid(rows,{closed:true,mat}));SI.settle(ctx.bare,crown,.03);crown.n=null;H().done(crown);const lay=(a,q)=>{const v=q*brim,k=1+.16*w(a,1),e=(.002*S+v*Math.cos(slope*k))/S,h=.03*S-v*Math.sin(slope*k)-.02*S*q*w(a,5,2)*1.2;return pt(a,e,h)},br=H().felt(range(13,j=>H().cols(C,a=>lay(a,1-j/12))),.026*S,{mat:{...mat,id:44},lining:o.lining?.col?ctx.fabric(o.lining.name||'poplin',{...o.lining,name:undefined,id:46}):{...mat,id:46},lip:[1,0]}),meshes=[crown,...br],strands=[]
+SI.wear.head_bucket_hat=(ctx,o)=>{const S=H().headOf(ctx).S,r=ctx.rnd('bucket'),ph=r()*40,n3=ctx.noise3,brim=num(o.brim_cm,6)*CM*S,slope=rad(clamp(num(o.brim_deg,42),5,70)),col=H().colOf(o,'cloth',from(['#b0a184','#23262c','#4a678c','#5e6b5a'],r)),s=H().seat(ctx,{gap:.28,back:7.61,tilt:(r()-.5)*4,side:1,ease:.062}),Hc=Math.max(num(o.crown_h,8)*CM*S,s.top+.045*S),mat=TW(ctx,o,'cloth',col,40),fuzzy=/fleece|sheepskin|fur/.test(o.cloth?.name||''),thread=T().shade(hexOf(col),.72),C=96
+ const w=(a,h,k=1)=>(n3(Math.sin(a)*2+ph,h*2.4,Math.cos(a)*2)-.5)*k,prof=[[0,.02],[.0,.18],[-.012,.40],[-.035,.62],[-.075,.80],[-.125,.91],[-.20,.975],[-.30,1.0]],pt=(a,e,h,k=1)=>{const f=k*(s.ring(a)+e*S);return s.world(Math.sin(a)*f,h,Math.cos(a)*f)},rows=range(20,i=>{const f=SI.curve(prof.map(q=>[q[0],q[1],0])),[e,v]=f(i/19);return H().cols(C,a=>pt(a,e+w(a,v*Hc,.07)*smooth(0,.3,v),v*Hc+.075*S*w(a,9)*smooth(.6,1,v)))});for(const q of[.82,.64,.44,.22,0])rows.push(H().cols(C,a=>pt(a,-.30,Hc+(1-q)*.012*S+w(a,3,.05)*S*q*(1-q)*2,q)))
+ const crown=H().done(SI.grid(rows,{closed:true,mat}));SI.settle(ctx.bare,crown,.03);crown.n=null;H().done(crown);const lay=(a,q)=>{const v=q*brim,k=1+.33*w(a,1),e=(.002*S+v*Math.cos(slope*k))/S,h=.03*S-v*Math.sin(slope*k)-.065*S*q*w(a,5,2);return pt(a,e,h)},br=H().felt(range(13,j=>H().cols(C,a=>lay(a,1-j/12))),.026*S,{mat:{...mat,id:44},lining:o.lining?.col?ctx.fabric(o.lining.name||'poplin',{...o.lining,name:undefined,id:46}):{...mat,id:46},lip:[1,0]}),meshes=[crown,...br],strands=[]
  if(!fuzzy){for(let q=.95;q>.1;q-=.135)strands.push(T().thread([[...H().cols(120,a=>add(lay(a,q),s.up,.006*S))]],{col:thread,w:.0032}));for(const v of[.10,.90])strands.push(T().thread([H().cols(110,a=>pt(a,v<.5?.008:-.112,v*Hc))],{col:thread,w:.0032}))}
  else strands.push(H().pelt(ctx,'bucket',16000,(u,v)=>{const a=(u*2-1)*PI;if(v<.42){const q=v/.42;return{p:lay(a,q),n:unit(add(s.up,s.dir(a),.6)),along:unit(add(s.dir(a),s.up,-.5))}}const t=(v-.42)/.58*20,i=Math.min(18,Math.floor(t)),row=rows[i],c=Math.floor(u*C)%C;return{p:row[c],n:s.dir(a),along:mul(s.up,-1)}},{long:.09*S,lie:.4,col:hexOf(col),w:.0044,curl:.6}))
  if(o.band??o.trim?.col){const bm=ctx.fabric(o.trim?.name||'ribbon',{width:.32,col:T().shade(hexOf(col),.45),...o.trim,name:undefined,id:43}),K=[[.03,.006],[.03,.016],[.10,.020],[.30,.018],[.34,.012],[.345,.0]];meshes.push(H().done(SI.grid(K.map(([h,e])=>H().cols(C,a=>pt(a,e-.012*h,h*S))),{closed:true,mat:bm})))}
  H().coverPlane(ctx,s,()=>-brim*Math.sin(slope)*.35);return{meshes,strands,solid:[crown,br[0]]}}
 /* ------------------------------------------------------------------ helmets: bicycle (long openings), hard_hat (ridges and a small peak), riding (velvet, a peak and a button), motorcycle (three quarters, over the ears), skate (round, a few holes) */
-SI.wear.head_helmet=(ctx,o)=>{const kind=o.make||'bicycle',S=H().headOf(ctx).S,h=H().headOf(ctx),col=H().colOf(o,'cloth',{bicycle:'#c8452f',hard_hat:'#e8c22c',riding:'#1f2230',motorcycle:'#e9e4d6',skate:'#2f6f6a'}[kind]),thickS={bicycle:.24,hard_hat:.26,riding:.16,motorcycle:.27,skate:.20}[kind]*S,s=H().seat(ctx,{gap:{bicycle:.24,hard_hat:.20,riding:.16,motorcycle:.20,skate:.18}[kind],back:{bicycle:7.45,hard_hat:7.30,riding:7.20,motorcycle:6.95,skate:7.15}[kind],ease:.07,order:3})
+SI.wear.head_helmet=(ctx,o)=>{const kind=o.make||'bicycle',S=H().headOf(ctx).S,h=H().headOf(ctx),col=H().colOf(o,'cloth',{bicycle:'#c8452f',hard_hat:'#e8c22c',riding:'#1f2230',motorcycle:'#e9e4d6',skate:'#2f6f6a'}[kind]),thickS={bicycle:.24,hard_hat:.26,riding:.16,motorcycle:.27,skate:.20}[kind]*S,s=H().seat(ctx,{gap:{bicycle:.24,hard_hat:.20,riding:.16,motorcycle:.20,skate:.18}[kind],back:{bicycle:7.45,hard_hat:7.61,riding:7.20,motorcycle:6.95,skate:7.15}[kind],ease:.07,order:3})
  const side=(a,k,w)=>H().overEars(k,w)(a),edge=a=>(kind==='motorcycle'?-1.0*smooth(.72,1.0,Math.abs(a))*smooth(PI+.4,2.2,Math.abs(a)):kind==='riding'||kind==='skate'?-side(a,-.02,.4)*S:kind==='bicycle'?side(a,.14,.5)*S:side(a,.05,.5)*S),F=H().skullForm(ctx,s,{edge,blur:14,lift:(t,a)=>thickS+(kind==='bicycle'?.10*S*Math.max(0,-Math.cos(a))*Math.sin(PI*t)+.03*S*Math.sin(PI*t):kind==='hard_hat'?.05*S*Math.sin(PI*t):0)})
  const base=ctx.fabric(kind==='riding'?'velvet':'plastic',{...o.cloth,name:undefined,col,id:40}),shell=kind==='riding'?base:{...base,shine:kind==='bicycle'?.55:.8,rough:kind==='bicycle'?.32:.20},trim=ctx.fabric('plastic',{col:kind==='riding'?'#17181c':'#23262c',...o.trim,name:undefined,id:43}),web=ctx.fabric('braid',{metal:false,col:'#23262c',...o.strap,name:undefined,id:45}),C=kind==='bicycle'?220:140,R=kind==='bicycle'?80:46,meshes=[],strands=[]
  // the long openings of a cycling helmet, in rows from front to back: seen from above, across x and along z
@@ -228,8 +346,8 @@ SI.wear.head_helmet=(ctx,o)=>{const kind=o.make||'bicycle',S=H().headOf(ctx).S,h
  const ridge=(a,t)=>{if(kind!=='hard_hat')return 0;const x=Math.sin(a)*Math.cos(t*PI/2),k=smooth(.06,.30,t);return(.055*smooth(.085,.055,Math.abs(x))+.032*smooth(.05,.03,Math.abs(Math.abs(x)-.26)))*S*k},pt=(a,t,e=0)=>F.at(a,t,ridge(a,t)-hole(a,t)*thickS*.85+e),rows=range(R,(j,t)=>H().cols(C,a=>pt(a,t))),m=SI.grid(rows,{closed:true,mat:shell});m.c=new Float32Array(m.p.length).fill(1);if(vents.length)for(let j=0;j<m.rows;j++)for(let i=0;i<m.cols;i++){const k=mix(1,.05,hole((i%C)/C*TAU-PI,j/(R-1)));m.c.fill(k,(j*m.cols+i)*3,(j*m.cols+i)*3+3)}meshes.push(H().done(m))
  // the edge: a rounded rim that turns in to the head
  meshes.push(H().done(SI.grid([[.012,.004],[-.004,.012],[-.022,.004],[-.030,-.04],[-.022,-.5],[-.008,-.95]].map(([v,e])=>H().cols(C,a=>add(F.at(a,0,e>0?e*S:e*thickS*1.0),s.up,v*S))),{closed:true,mat:trim})))
- const peak=(long,Am,beta,mat,t=.02)=>{const vp=(a,q)=>{const L=long*Math.max(0,1-Math.abs(a/Am)**2.4)**.6,f=unit(lerp(s.dir(a),s.fr,.6)),b=add(F.at(a,.0,.0),s.up,.03*S);return add(add(b,f,L*q*Math.cos(beta)),s.up,-L*q*Math.sin(beta)-.10*S*(a/Am)**2*q)};meshes.push(...H().felt(range(8,j=>range(41,i=>vp((i/20-1)*Am,1-j/7))),t*S,{mat,closed:false,lip:[1,0]}))}
- if(kind==='hard_hat')peak(num(o.visor_cm,6)*CM*S,rad(75),rad(18),{...shell,id:44},.028);if(kind==='riding'){peak(num(o.visor_cm,4.5)*CM*S,rad(58),rad(26),{...shell,id:44},.03);meshes.push(H().done(SI.button(F.at(0,1,.004),s.up,.06*S,.6,{...shell,id:46})));const rm=ctx.fabric('ribbon',{width:.2,col:o.trim?.col||'#17181c',id:43});meshes.push(H().done(SI.grid([[.02,.004],[.03,.014],[.16,.014],[.17,.004]].map(([v,e])=>H().cols(C,a=>add(F.at(a,0,e*S),s.up,v*S))),{closed:true,mat:rm})))}
+ const peak=(long,Am,beta,mat,t=.02)=>{const vp=(a,q)=>{const L=long*Math.max(0,1-Math.abs(a/Am)**2.4)**.6,f=unit(lerp(s.dir(a),s.fr,.6)),b=add(F.at(a,.0,.0),s.up,.03*S);return add(add(b,f,L*q*Math.cos(beta)),s.up,-L*q*Math.sin(beta)-L*.18*(a/Am)**2*q)};meshes.push(...H().felt(range(8,j=>range(41,i=>vp((i/20-1)*Am,1-j/7))),t*S,{mat,closed:false,lip:[1,0]}))}
+ if(kind==='hard_hat')peak(num(o.visor_cm,6)*CM*S,rad(75),rad(21),{...shell,id:44},.028);if(kind==='riding'){peak(num(o.visor_cm,4.5)*CM*S,rad(58),rad(26),{...shell,id:44},.03);meshes.push(H().done(SI.button(F.at(0,1,.004),s.up,.06*S,.6,{...shell,id:46})));const rm=ctx.fabric('ribbon',{width:.2,col:o.trim?.col||'#17181c',id:43});meshes.push(H().done(SI.grid([[.02,.004],[.03,.014],[.16,.014],[.17,.004]].map(([v,e])=>H().cols(C,a=>add(F.at(a,0,e*S),s.up,v*S))),{closed:true,mat:rm})))}
  if(kind==='motorcycle'){// a rubber edge round the face, snaps for the visor over the brow
   for(const a of[-.55,0,.55]){const p=F.at(a,.16,.006);meshes.push(H().done(SI.button(p,unit(sub(p,s.O)),.045*S,.6,T().metalOf(ctx,o,'silver',47))))}if(o.visor){const g={kind:'glass',col:linear(hexOf(o.visor.col||'#8a7a5a')),shine:.9,rough:.12,sheer:clamp(num(o.visor_sheer,.55)),id:56,shadow:false},v=SI.grid(range(16,(j,t)=>range(41,i=>{const a=(i/20-1)*1.15,p=F.at(a,.16,.02*S);return add(add(p,s.up,-t*1.35*S),s.fr,.22*S*Math.sin(t*1.7)*Math.cos(a))})),{mat:g});meshes.push(H().done(H().flipIf(v,s.O,s.fr)))}}
  // a stripe over the top in the second colour of the shell

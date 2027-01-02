@@ -7,20 +7,37 @@
 {
 const {clamp,mix,smooth,linear,normal}=SI,PI=Math.PI
 const TRUNK=5.0/* below this the face's own colours end */,X0=-3.3,WIDE=6.6,TOP=5.3,LOW=.7/* as far as anything is seen above the cloth; what lies further down is plain skin */,N=1536,PER=N/WIDE,TALL=Math.ceil((TOP-LOW)*PER)
-/* A part of the figure: the triangles for which keep(lowest y on the standard body) holds. No triangle is cut, so both parts share points along the join, with the same place, slope and colour: no seam. */
-const part=(fig,keep,off)=>{const{p,n,uv,rest:R,idx:I}=fig,at=new Int32Array(R.length/3).fill(-1),of=new Int32Array(at.length),idx=new Uint32Array(I.length),out=off&&(i=>off(Math.abs(R[i*3]),R[i*3+1],R[i*3+2]));let N=0,m=0
- for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2];if(!keep(Math.min(R[a*3+1],R[b*3+1],R[c*3+1]))||off&&out(a)&&out(b)&&out(c))continue;if(at[a]<0){at[a]=N;of[N++]=a}if(at[b]<0){at[b]=N;of[N++]=b}if(at[c]<0){at[c]=N;of[N++]=c}idx[m++]=at[a];idx[m++]=at[b];idx[m++]=at[c]}
- const take=(a,d)=>{const o=new Float32Array(N*d);for(let i=0,j=0;i<N;i++)for(let k=0,q=of[i]*d;k<d;k++)o[j++]=a[q++];return o};return{p:take(p,3),n:take(n,3),uv:take(uv,2),rest:take(R,3),idx:idx.slice(0,m),net:of.slice(0,N)/* which points of the whole they are */}}
+/* Split at the lowest point of each triangle in the standard figure. Both pieces keep the same points along the join. Keep vertices in order of first use. */
+const split=SI.loop('chestPart',{R:'f32',I:'u32',top:'int',line:'num',hidden:'u8',at:'i32 room',of:'i32 raw',idx:'u32 raw',sizes:'i32 out'},(R,I,top,line,hidden,at,of,idx,sizes)=>{
+ let n=0,m=0
+ for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2],low=Math.min(R[a*3+1],R[b*3+1],R[c*3+1])
+  if(top?low<line:low>=line)continue
+  if(hidden.length&&hidden[a]&&hidden[b]&&hidden[c])continue
+  for(let k=0;k<3;k++){const v=I[t+k];if(!at[v]){of[n]=v;n++;at[v]=n}idx[m]=at[v]-1;m++}}
+ sizes[0]=n;sizes[1]=m;return 0})
+const gather=SI.loop('chestGather',{of:'i32',p:'f32',n:'f32',R:'f32',uv:'f32',P:'f32 out',N:'f32 out',rest:'f32 out',U:'f32 out'},(of,p,n,R,uv,P,N,rest,U)=>{
+ for(let i=0;i<of.length;i++){const j=of[i]
+  for(let k=0;k<3;k++){const a=i*3+k,b=j*3+k;P[a]=p[b];N[a]=n[b];rest[a]=R[b]}
+  for(let k=0;k<2;k++)U[i*2+k]=uv[j*2+k]}return 0})
+const part=(fig,top,off)=>{const{p,n,uv,rest:R,idx:I}=fig,size=R.length/3,hidden=off?new Uint8Array(size):null,sizes=new Int32Array(2)
+ if(off)for(let i=0;i<size;i++)if(off(Math.abs(R[i*3]),R[i*3+1],R[i*3+2]))hidden[i]=1
+ split(R,I,top,TRUNK,hidden,size,size,I.length,sizes)
+ const count=sizes[0],net=split.take('of',count),idx=split.take('idx',sizes[1]),P=new Float32Array(count*3),N=new Float32Array(count*3),rest=new Float32Array(count*3),U=new Float32Array(count*2)
+ gather(net,p,n,R,uv,P,N,rest,U);return{p:P,n:N,uv:U,rest,idx,net}}
 // The front of the body as a sheet to draw on: what skin.js asks of an unrolled head.
 const SHEET={trunk:true,uv:(x,y)=>[(x-X0)/WIDE,1-(TOP-y)/WIDE],wide:()=>1}
 // The hand that draws on that sheet: r its chances, told: a list of what it sets down (marks.js).
 const handOf=(x,r,px,ground,told)=>{const dot=(a,y,rad,rgb,al,soft=.5)=>{told?.push([a,y,rad,rgb,al,soft]);const[X,Y]=px(a,y),R=rad*PER,g=x.createRadialGradient(0,0,0,0,0,R);g.addColorStop(0,`rgba(${rgb},${al})`);g.addColorStop(1-soft,`rgba(${rgb},${al*.8})`);g.addColorStop(1,`rgba(${rgb},0)`);x.save();x.translate(X,Y);x.rotate(r()*3);x.scale(1+.3*r(),.7+.3*r());x.fillStyle=g;x.fillRect(-R,-R,2*R,2*R);x.restore()},line=(P,w,rgb,al)=>{x.strokeStyle=`rgba(${rgb},${al})`;x.lineWidth=w*PER;x.beginPath();P.forEach((p,i)=>{const[X,Y]=px(...p);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()};return{x,n:N,per:PER,px,line,dot,ground}}
 /* The tone of the skin from place to place, in the same words as for the neck in face.js, so that one goes over into the other. */
-const shade=(ctx,R,put)=>{const q=ctx.traits,N3=ctx.noise3,wind=q?.wind??.2,late=q?.late??0,C=[1,1,1],by=(r,g,b,k)=>{if(k<=0)return;C[0]*=1+(r-1)*k;C[1]*=1+(g-1)*k;C[2]*=1+(b-1)*k}
- for(let o=0;o<R.length;o+=3){const x=R[o],y=R[o+1],z=R[o+2];C[0]=C[1]=C[2]=1;const n1=N3(x*3.1+9,y*3.1,z*3.1),n2=N3(x*9+3,y*9,z*9),n3=N3(x*26,y*26+5,z*26);by(1.07,1.05,1.0,(n1-.5)*.8);by(1.0,.90,.88,(n2-.45)*.55);by(.95,.93,.93,(n3-.5)*(.25+.5*wind+.4*late));by(.94,.76,.68,wind*.45);by(.97,.93,.90,.4);put(o,C)}}
+const shade=SI.loop('chestShade',{R:'f32',N3:'noise',wind:'num',late:'num',ground:'num',out:'f32 out'},(R,N3,wind,late,ground,out)=>{
+ const C=[1,1,1],by=(r,g,b,k)=>{if(k>0){C[0]*=1+(r-1)*k;C[1]*=1+(g-1)*k;C[2]*=1+(b-1)*k}}
+ for(let o=0;o<R.length;o+=3){const x=R[o],y=R[o+1],z=R[o+2];C[0]=1;C[1]=1;C[2]=1;const n1=N3(x*3.1+9,y*3.1,z*3.1),n2=N3(x*9+3,y*9,z*9),n3=N3(x*26,y*26+5,z*26);by(1.07,1.05,1.0,(n1-.5)*.8);by(1.0,.90,.88,(n2-.45)*.55);by(.95,.93,.93,(n3-.5)*(.25+.5*wind+.4*late));by(.94,.76,.68,wind*.45);by(.97,.93,.90,.4);for(let j=0;j<3;j++)out[o+j]=C[j]/ground}
+ return 0})
 SI.chest={
  // The skin of the head and neck, for the step that makes the bust.
- head:(fig,off)=>{const m=part(fig,y=>y>=TRUNK,off),L=fig.long;if(L)m.net=L.bust&&Uint32Array.from(m.net,i=>L.bust[i])/* in the net of the whole body (bare.js) */;else delete m.net;return m},
+ head:(fig,off)=>{const m=part(fig,1,off),L=fig.long
+  if(L){const of=m.net,b=L.bust,net=m.net=b&&new Uint32Array(of.length)/* in the net of the whole body (bare.js) */;if(b)for(let i=0;i<of.length;i++)net[i]=b[of[i]]}
+  else delete m.net;return m},
  /* Coats, jackets, shirts and gowns are cut to lie on linen. Over a bare chest they are made as if a thin shirt were there, or they would dip into the shoulder beside the neck and come out again in rags. Nobody sees that shirt. */
  sewn:id=>/^chest_/.test(id)&&!/^chest_(wrap|halter|breast|top)/.test(id)||/^outer_/.test(id)&&!/^outer_(draped|mantle|natural_cape|carry_cloth|poncho|felt_cloak|shawl|cloak)/.test(id),
  lined(ctx,make){const was=ctx.solid,c=SI.aside(ctx,{solid:was.clone()}),neck=([x,y,z])=>5.42+.51*smooth(.10,.80,Math.abs(x)+Math.max(0,.55-z)*.6);SI.wearOn(c,SI.shell(ctx,q=>neck(q)-q[1],{ease:.045,smooth:14}));ctx.solid=c.solid;try{return make()}finally{if(ctx.solid===c.solid)ctx.solid=was}},
@@ -29,9 +46,9 @@ SI.chest={
  outward(p,n,R){const N=n.slice();for(const u of[1,-1]){const ring=[],tip=[];let a=[0,0,0];for(let i=0;i<R.length;i+=3){if(R[i+2]<1)continue;const e=Math.hypot(R[i]*u-.83,R[i+1]-3.82);if(e<.11)tip.push(i);else if(e<.24)ring.push(i)}for(const i of ring)for(let k=0;k<3;k++)a[k]+=n[i+k];const l=Math.hypot(...a);if(l>1e-6)for(const i of tip)for(let k=0;k<3;k++)N[i+k]=a[k]/l}return N},
  /* How much hair grows on this chest: none before eighteen, most by forty, on some men hardly any at all their lives. */
  hairOf(ctx){if(ctx.female)return 0;const h=ctx.spec.skin?.chestHair;if(h!=null)return clamp(h);const r=ctx.rnd('chest-hair')();return clamp(1.25*r-.30)*mix(.25,1,smooth(18,36,ctx.age))},
- tone(ctx,R){const c=new Float32Array(R.length);shade(ctx,R,(o,C)=>{for(let k=0;k<3;k++)c[o+k]=C[k]});return c},
- skin(ctx){const{spec}=ctx,q=ctx.traits,F=SI.figureOf(ctx,(x,y)=>y<TRUNK+.4,true),shut=F.long&&(SI.waist?.swimming(spec)||SI.waist?.closed),cut=SI.rolled(spec)&&SI.tops?.hides(spec,F.long)/* a top cut to its pattern (wear-cut.js): the skin ends well under its edge */,arms=cut||ctx.female&&SI.rolled(spec)&&((x,y)=>x<1.12&&y<4.62)/* a woman who turned up her sleeves: under the shirt there is nothing */,m=part(F.long||F,y=>y<TRUNK,arms?(x,y,z)=>arms(x,y,z)||!!shut&&shut(x,y,z):shut/* there is no skin where the cloth between the legs lies (wear-waist.js): whatever happens to the cloth, nothing is seen */),R=m.rest,n=R.length/3,c=new Float32Array(n*3),uv=new Float32Array(n*2),G=q?.ground??1
-  shade(ctx,R,(o,C)=>{for(let k=0;k<3;k++)c[o+k]=C[k]/G});for(let i=0;i<n;i++){uv[i*2]=clamp((R[i*3]-X0)/WIDE,.001,.999);uv[i*2+1]=clamp(1-(TOP-R[i*3+1])/(TALL/PER),.001,.999)}
+ tone(ctx,R){const c=new Float32Array(R.length);shade(R,ctx.noise3,ctx.traits?.wind??.2,ctx.traits?.late??0,1,c);return c},
+ skin(ctx){const{spec}=ctx,q=ctx.traits,F=SI.figureOf(ctx,(x,y)=>y<TRUNK+.4,true),shut=F.long&&(SI.waist?.swimming(spec)||SI.waist?.closed),cut=SI.rolled(spec)&&SI.tops?.hides(spec,F.long)/* a top cut to its pattern (wear-cut.js): the skin ends well under its edge */,arms=cut||ctx.female&&SI.rolled(spec)&&((x,y)=>x<1.12&&y<4.62)/* a woman who turned up her sleeves: under the shirt there is nothing */,m=part(F.long||F,0,arms?(x,y,z)=>arms(x,y,z)||!!shut&&shut(x,y,z):shut/* there is no skin where the cloth between the legs lies (wear-waist.js): whatever happens to the cloth, nothing is seen */),R=m.rest,n=R.length/3,c=new Float32Array(n*3),uv=new Float32Array(n*2),G=q?.ground??1
+  shade(R,ctx.noise3,q?.wind??.2,q?.late??0,G,c);for(let i=0;i<n;i++){uv[i*2]=clamp((R[i*3]-X0)/WIDE,.001,.999);uv[i*2+1]=clamp(1-(TOP-R[i*3+1])/(TALL/PER),.001,.999)}
   const s=ctx.skin.mat;m.c=c;m.uv=uv;m.limb=!!F.long/* the arms go on to the wrist: pose.js */;if(!F.long)delete m.net;m.mat={kind:'skin',col:linear(spec.skin?.col||'#d8a98e'),shine:s.shine,rough:s.rough,id:1,map:ctx.trunkMap||(SI.sketch||!q?null:this.paint(ctx,q)),tile:[1,1]};return ctx.trunk=m},
  /* ---- The picture of the skin: only darker or, for what is laid on it, any colour. ---- */
  paint(ctx,q){const{spec}=ctx,G=q.ground,base=linear(spec.skin?.col||'#d8a98e'),c=new OffscreenCanvas(N,TALL),x=c.getContext('2d',{willReadFrequently:true}),g8=Math.round(255*SI.toSRGB(G)),r=ctx.rnd('chest'),px=(a,y)=>[(a-X0)*PER,(TOP-y)*PER],css=(rgb,a)=>`rgba(${rgb.map(v=>Math.round(255*SI.toSRGB(clamp(v)))).join()},${a})`,ink=(col,a)=>css(col.map((v,i)=>G*v/base[i]),a),dark=smooth(.30,.05,base[1]);x.fillStyle=`rgb(${g8},${g8},${g8})`;x.fillRect(0,0,N,TALL);x.lineCap='round'

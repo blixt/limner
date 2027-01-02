@@ -95,9 +95,9 @@ EXPORT("hairline") int hairline(CF R,CF p,int n,float*restrict col,CF q,int nr,d
   for(int a=a0;a<=a1&&near==1;a++)for(int b=b0;b<=b1&&near==1;b++)for(int c=c0;c<=c1&&near==1;c++)for(int e=head[BUCKET(a,b,c)];e>=0;e=next[e]){const double dx=q[e*3]-x,dy=q[e*3+1]-y,dz=q[e*3+2]-z;if(dx*dx+dy*dy+dz*dz<NEAR*NEAR){near=2;break;}}Q[i]=near;}});
  int b0=Y,b1=0,c0=Z,c1=0;for(int i=0;i<n;i++)if(yes[i]){const int o=PLACE(i);all[o]++;if(yes[i]==2){g[o]++;const int c=o/XY,b=o%XY/X;b0=imin(b0,b);b1=imax(b1,b);c0=imin(c0,c);c1=imax(c1,c);}}if(c1<c0)return 0;b0=imax(0,b0-2);b1=imin(Y-1,b1+2);c0=imax(1,c0-2);c1=imin(Z-2,c1+2);/* nothing is spread further */for(int o=0;o<ALL;o++)if(g[o]!=0)g[o]=(float)((double)g[o]/all[o]);
  const int D[6]={1,X,XY,1,X,XY};for(int t=0;t<6;t++){const int d=D[t];const float*restrict a=g;float*restrict b=h;for(int c=c0;c<=c1;c++)for(int i=c*XY+b0*X;i<c*XY+(b1+1)*X;i++)b[i]=(float)(((double)a[i-d]+a[i]+a[i+d])/3);float*w=g;g=h;h=w;}
- const float*G=g;share(n,1024,^(int from,int to){for(int i=from;i<to;i++){const double rx=R[i*3],ry=R[i*3+1],rz=R[i*3+2];if(ry<low)continue;
+ const float*G=g;share(n,1024,^(int from,int to){for(int i=from;i<to;i++){const double rx=R[i*3],ry=R[i*3+1],rz=R[i*3+2];if(ry<low-.045)continue;
   const double x=(rx-A0)/SIDE-.5,y=(ry-A1)/SIDE-.5,z=(rz-A2)/SIDE-.5;const int a=(int)fl(x),b=(int)fl(y),c=(int)fl(z);if(a<0||b<0||c<0||a>X-2||b>Y-2||c>Z-2)continue;const double e=x-a,f=y-b,t=z-c;const float*o=G+a+b*X+c*XY;if(o[0]==0&&o[1]==0&&o[X]==0&&o[X+1]==0&&o[XY]==0&&o[XY+1]==0&&o[XY+X]==0&&o[XY+X+1]==0)continue;const double aside=1-smooth(.56,.70,mag(rx))*smooth(6.60,6.74,ry)*smooth(7.58,7.42,ry)*smooth(.02,.18,rz)*smooth(1.0,.80,rz);if(aside<.01)continue;
-  const double v=c01((((o[0]*(1-e)+o[1]*e)*(1-f)+(o[X]*(1-e)+o[X+1]*e)*f)*(1-t)+((o[XY]*(1-e)+o[XY+1]*e)*(1-f)+(o[XY+X]*(1-e)+o[XY+X+1]*e)*f)*t)*3.2)*aside;if(v>.01){float*r=col+i*3;r[0]=(float)(r[0]*(1-.26*k*v));r[1]=(float)(r[1]*(1-.33*k*v));r[2]=(float)(r[2]*(1-.36*k*v));}}});
+  const double v=c01((((o[0]*(1-e)+o[1]*e)*(1-f)+(o[X]*(1-e)+o[X+1]*e)*f)*(1-t)+((o[XY]*(1-e)+o[XY+1]*e)*(1-f)+(o[XY+X]*(1-e)+o[XY+X+1]*e)*f)*t)*3.2)*aside*smooth(low-.045,low+.155,ry);if(v>.01){float*r=col+i*3;r[0]=(float)(r[0]*(1-.26*k*v));r[1]=(float)(r[1]*(1-.33*k*v));r[2]=(float)(r[2]*(1-.36*k*v));}}});
 #undef PLACE
 #undef BUCKET
  return 1;}
@@ -136,7 +136,7 @@ EXPORT("h_shell") void h_shell(CF p,CN idx,int n,D c,float*near,float*far,double
 EXPORT("h_tuck") void h_tuck(const Head*H,float*P0,int n){const float*near=(const float*)(int)H->near,*far=(const float*)(int)H->far;const double*c=H->c;share(n,1024,^(int from,int to){for(int i=from;i<to;i++){float*P=P0+i*4;if(underOf(H,P[0],P[1],P[2])<-.10)continue;
  const double x=P[0]-c[0],y=P[1]-c[1],z=P[2]-c[2],l=root(x*x+y*y+z*z);const int q=clothAt(x,y,z,l);if(far[q]<0)continue;const double t=near[q]-.022;if(l>t){const double k=t/l;P[0]=(float)(c[0]+x*k);P[1]=(float)(c[1]+y*k);P[2]=(float)(c[2]+z*k);}}});}
 /* tintScalp: skin seen through hair takes some of its colour. */
-EXPORT("h_scalp") void h_scalp(CF rest,float*c,int n,int region,D want,double k,double dark){D f=FN(region);share(n,256,^(int from,int to){for(int i=from;i<to;i++){const float*r=rest+i*3;if(r[1]<6.3)continue;const double a[3]={r[0],r[1],r[2]},b[3]={r[0],r[1]+.055,r[2]-.06};const double d=c01(ask2(f,a,0)*.6+.5*ask2(f,b,0))*k*dark;if(d>0)for(int q=0;q<3;q++)c[i*3+q]=(float)(c[i*3+q]*mix(1,want[q],d));}});}
+EXPORT("h_scalp") void h_scalp(CF rest,float*c,int n,int region,D want,double k,double dark,int jaw){D f=FN(region);share(n,256,^(int from,int to){for(int i=from;i<to;i++){const float*r=rest+i*3;if(r[1]<(jaw?5.7:6.3))continue;const double a[3]={r[0],r[1],r[2]},b[3]={r[0],r[1]+.055,r[2]-.06};const double d=c01(ask2(f,a,0)*.6+.5*ask2(f,b,0))*k*dark;if(d>0)for(int q=0;q<3;q++)c[i*3+q]=(float)(c[i*3+q]*mix(1,want[q],d));}});}
 
 // ---------------------------------------------------------------- men's comb (hair-men.js, combed)
 /* What a comb says; hair-loops.js writes it in this order. */
@@ -380,7 +380,11 @@ EXPORT("h_ink") void h_ink(CF I0,int n,D q,float*col){const double gr=q[3],lift=
   if(st[0]!=0){const double x=I[5]/st[5],j=fl(x),f=x-j,nearer=cellOf(j+(f<.5?0:1),3.1);const int where=(int)st[7];if(nearer<st[4]*(where==0?1:1.25)&&mag(f<.5?f:1-f)<.30+.18*cellOf(j,7.7)&&(where==0||(where==1?u<.62:where==2?u>.45:mag(I[5])<.62)))b=st+1;}
   C[0]=hi2(.0022,b[0]*v*(1+w));C[1]=hi2(.0018,b[1]*v);C[2]=hi2(.0014,b[2]*v*(1-w));if(truth(lift)){const double e=lift*u*u*(1+.35*nn);if(e>0){C[0]+=e*1.10;C[1]+=e*.92;C[2]+=e*.78;}}if(I[9]>0){const double e=.020*I[9]*smooth(.10,.01,C[1]);C[0]+=e*1.05;C[1]+=e*.92;C[2]+=e*.80;}
   double t1=0,t2=127;const double wide=smooth(.8,2.6,L)*sun;for(int z=0;z<3;z++){R[z]=C[z]*(1-.38*wide);E[z]=lo2(1,C[z]*(1+.55*wide*(z==0?1.05:z==1?1:.85)));}if(wide>.02){t1=44;t2=32;}
-  if(roots[0]!=0){const double len0=roots[1]*.1/hi2(.05,L)*(1+nn*.10);t1=hi2(1,lo2(126,round5(len0*127)));for(int z=0;z<3;z++)R[z]=hi2(.0014,roots[2+z]*v);}
+  if(roots[0]!=0){const double len0=roots[1]*.1/hi2(.05,L)*(1+nn*.10);t1=hi2(1,lo2(126,round5(len0*127)));/* If regrowth extends beyond the cut, the middle colour too is
+     still near the root. Preserve the end colour even when the
+     position packed into seven bits has reached its limit. */
+   const double w0=126./127.,tint=len0>w0?smooth(len0*.45,len0*1.35+.002,1)/smooth(w0*.45,w0*1.35+.002,1):1;
+   for(int z=0;z<3;z++){R[z]=hi2(.0014,roots[2+z]*v);if(tint<1)C[z]=mix(R[z],C[z],tint);}}
   if(tips[0]!=0){const double part=tips[0]==2?.38:tips[1]*.1/hi2(.05,L);t2=hi2(0,lo2(126,round5((1-part*(1+nn*.16+I[2]*.10))*127)));for(int z=0;z<3;z++)E[z]=hi2(.0014,tips[2+z]*v*(1+(z-1)*-w));}
   if(I[10]>0){/* one colour for a piece of a plait or a coil */const double a=(double)I[10]-1,s=roots[0]!=0?1-smooth(t1/127*.45,t1/127*1.35+.002,a):wide>.02?.6*(1-a):0,e=tips[0]!=0?smooth(t2/127,mix(t2/127,1,.7),a):wide>.02?.6*a:0;for(int z=0;z<3;z++)R[z]=C[z]=E[z]=mix(mix(C[z],R[z],s),E[z],e);t1=0;t2=127;}
   const double p=I[7];if(p>0&&bare){const double lit=clamp(.40+.60*(C[0]+C[1]+C[2])/(skin[0]+skin[1]+skin[2]),.45,.95);for(int z=0;z<3;z++){const double s=skin[z]*lit;R[z]=mix(R[z],s,p);C[z]=mix(C[z],s,p);E[z]=mix(E[z],s,p);}}

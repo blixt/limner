@@ -22,6 +22,7 @@ SI.pots.of.tempera_gold=spec=>{const s=styleOf(spec),year=satIn(s,spec);return O
 const HELD=()=>SI.potted.glsl+'uniform sampler2D pic;vec4 at(ivec2 q){return vec4(unlab(inpots(lab(max(texelFetch(pic,q,0).rgb,0.)))),1);}',finish=T.finish;let held=null
 T.finish=(P,rgb,o)=>finish(P,held?SI.kit.map(P.w,P.h,HELD(),{mm:P.mm,in:{pic:rgb,who:P.who,pots_:SI.potted.gate(held.chest,held.slack)}}):rgb,o)
 SI.media.tempera_gold=(B,spec)=>SI.px.work(()=>{const s=styleOf(spec),b=POTS[s],year=satIn(s,spec),chest=chestOf(s,year),was=held,mm=(spec.medium?.mm??260)*(B.w>B.h?B.w/1024:1);held={chest,slack:b.slack};try{return SI.potted(B,spec,chest,{mark:b.mark*B.w/mm,most:b.most,keep:b.most?0:.3,colours:b.most?4:6,slack:b.slack,gilt:b.thread?['gold']:null},P=>WAYS[s]()(P,{...spec,year}))}finally{held=was}})
+SI.media.tempera_gold.before=SI.study.plainBeard
 SI.media.tempera_gold.frame=s=>({head:{italian:.49,coptic:.52,rus:.405,byzantine:.42,ethiopian:.47}[s.medium?.style||'italian']||.45,most:.66,air:(/rus|byz/.test(s.medium?.style)?.075:.02)+(s.hands?.06:0)/* a hand is inside the border, whole */})
 SI.media.tempera_gold.warm=()=>{for(const style of['italian'])SI.kit.warm(()=>SI.media.tempera_gold(SI.kit.nobody(),{seed:1,medium:{id:'tempera_gold',style}}))}
 }

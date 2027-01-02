@@ -43,7 +43,7 @@ const kelvin=PH.kelvin=T=>{const c=raw(T).map((v,i)=>Math.max(.004,v/day[i])),l=
 const polar=(side,up,far)=>[Math.sin(side*RAD)*Math.cos(up*RAD)*far,Math.sin(up*RAD)*far,Math.cos(side*RAD)*Math.cos(up*RAD)*far]
 const LIGHTS=PH.lights={
  /* a tall window at one side of him, an ordinary room behind and round about */
- window:s=>({em:[{at:polar(52*s,16,15),size:[11,15],kind:'rect',K:6300,amount:1,bars:[2,2]}],dome:{up:[.95,.93,.88],side:[.72,.69,.64],down:[.42,.36,.29],amount:.20,from:[-.3*s,.1,.8],lean:.3}}),
+ window:s=>({em:[{at:polar(43*s,16,15),size:[11,15],kind:'rect',K:6300,amount:1,bars:[2,2]}],dome:{up:[.94,.94,.92],side:[.71,.70,.67],down:[.46,.43,.39],amount:.46,from:[-.3*s,.1,.8],lean:.3}}),
  /* the same window nearly in front: hardly a shadow */
  bright:s=>({em:[{at:polar(24*s,14,15),size:[18,15],kind:'rect',K:6000,amount:1,bars:[3,1]}],dome:{up:[1,.98,.94],side:[.85,.82,.78],down:[.55,.49,.42],amount:.38}}),
  /* a studio: a large box of cloth high at one side, a white board opposite, a strip behind him for the hair */
@@ -90,6 +90,7 @@ PH.card=(R,E,n)=>{const o=[0,0,0],N=600;for(let i=0;i<N;i++){const d=ball(i,N),c
    -> [{p | d, c: what a card at the eyes that looks there gets, near}]   i of n passes; most: how many lamps one pass may have */
 PH.lamps=(R,E,i,n,most=8)=>{const out=[],E2=R.em.filter(e=>e.amount>0),W=E2.map(e=>e.amount*Math.sqrt(clamp(e.full/(e.d*e.d)*6,.25,1))),room=lum(R.dome)>1e-6?Math.max(1,Math.round(most*clamp(.42-.05*E2.length,.25,1))):0,own=Math.max(E2.length,most-room);let sum=W.reduce((a,b)=>a+b,0)
  const share=W.map(w=>Math.max(1,Math.floor(own*w/sum)));/* what is left over goes to the first, the key */if(share.length)share[0]+=Math.max(0,own-share.reduce((a,b)=>a+b,0))
+ for(let over=share.reduce((a,b)=>a+b,0)-own;over>0;over--){/* weak lamps have one each all the same: the strong ones give them up, or a pass had more than it holds */const j=share.indexOf(Math.max(...share));if(share[j]<2)break;share[j]--}
  E2.forEach((e,j)=>{const m=e.d>500||e.lens&&e.full<.02?1:share[j];for(let k=0;k<m;k++){let[u,v]=r2(i*m+k,j*5+1),x=u*2-1,y=v*2-1;if(e.kind==='round'||e.kind==='ring'){const h=e.kind==='ring'?e.hole??.8:0,r=Math.sqrt(mix(h*h,1,u)),a=v*2*Math.PI;x=r*Math.cos(a);y=r*Math.sin(a)}
   const p=add(add(e.p,e.u,x*e.a),e.w,y*e.b),q=sub(p,E),d=len(q);out.push({d:unit(q),far:d,near:d<400,p,c:e.glow.map(g=>g*e.card/m),em:R.em.indexOf(e),wide:e.lens&&e.full<.02?0:Math.sqrt(e.full/Math.PI/m)/d/* half as wide as the piece of the light it stands for, seen from him */})}})
  for(let k=0;k<room;k++){const[u,v]=r2(i*room+k,2),y=1-2*u,q=Math.sqrt(1-y*y),a=v*2*Math.PI,d=[q*Math.cos(a),y,q*Math.sin(a)];out.push({d,far:12,near:false,c:domeAt(R.dome,d).map(g=>g*4/room),em:-1,wide:Math.min(.6,1.6/Math.sqrt(room))})}

@@ -79,7 +79,7 @@ vec3 unlab(vec3 l){float y=(l.x+16.)/116.;vec3 x=g3(vec3(y+l.y/500.,y,y-l.z/200.
 `
 const spline=`vec4 bspline(float t){float u=1.-t;return vec4(u*u*u,3.*t*t*t-6.*t*t+4.,3.*u*u*u-6.*u*u+4.,t*t*t)/6.;}`
 // ---------------------------------------------------------------- room to work
-const SIZE={r8:1,rg8:2,rgba8:4,r16f:2,rg16f:4,rgba16f:8,r32f:4,rg32f:8,rgba32f:16,rgb32f:12,r32i:4},LIMIT=1.2e9,THRIFT=6e7
+const SIZE={r8:1,rg8:2,rgba8:4,r16f:2,rg16f:4,rgba16f:8,r32f:4,rg32f:8,rgba32f:16,rgb32f:12,r32i:4},LIMIT=90e6,THRIFT=6e7
 const pool=new Map();let scope=null,held=0
 const bytes=t=>t.w*t.h*SIZE[t.fmt]*(t.mips?1.34:1)
 const track=t=>{t.out=true;if(scope)scope.add(t);return t}

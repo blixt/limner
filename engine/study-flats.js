@@ -26,8 +26,32 @@ const sharp=(S,full)=>{const{B,w,h}=S,A=B.alb,T=S.thing,n=w*h,s=new Map(),O=Uint
 const parted=S=>{const{B,things}=S,T=S.thing,K=B.kind,Q=B.part,by=new Map(things.filter(t=>t&&t.kind==='cloth').map(t=>[t.part,t.id])),hand=new Set(things.filter(t=>t&&t.kind==='hand').map(t=>t.id)),n=new Map(),moved=new Set(),lost=p=>K[p]>3&&(T[p]===0||hand.has(T[p]))&&by.has(Q[p]);if(!by.size)return{T,moved};
  for(let p=0;p<T.length;p+=3)if(lost(p)){const k=by.get(Q[p]);n.set(k,(n.get(k)||0)+3)}const much=new Set([...n].filter(([k,c])=>c>.06*things[k].n&&c>60*S.u*S.u).map(a=>a[0]));if(!much.size)return{T,moved};const O=T.slice();for(const k of much)moved.add(k);
  for(let p=0;p<T.length;p++)if(lost(p)){const k=by.get(Q[p]);if(!much.has(k))continue;if(T[p])moved.add(T[p]);O[p]=k;const b=things[k].box,x=p%S.w,y=p/S.w|0;if(x<b[0])b[0]=x;if(x>b[2])b[2]=x;if(y<b[1])b[1]=y;if(y>b[3])b[3]=y}return{T:O,moved}}
-/* Cropped hair is thin over the ear, and the scalp is seen through it: that is hair too, wherever hair stands all round. */
-const scalp=(S,T,id,t)=>{const{B,w,h,u}=S,R=B.rest,K=B.kind,plain=p=>T[p]===id?1:0,at=p=>T[p]===1&&K[p]===1&&R[p*3+1]>7.30&&R[p*3+2]<.70;let n=0;const[x0,y0,x1,y1]=t.box;for(let y=Math.max(0,y0|0);y<=Math.min(h-1,y1);y+=2)for(let p=y*w+Math.max(0,x0|0),e=y*w+Math.min(w-1,x1|0);p<=e;p+=2)if(at(p))n++;if(n*4<16*u*u||S.hidden)return plain;const Q=new Uint8Array(w*h),L=calm(plain,w,h,t.box,7*u,.40,40*u*u);for(const r of L)fill(Q,w,h,r);return p=>T[p]===id||Q[p]&&at(p)?1:0}
+/* A short clip shows the scalp through the hair. Count the fine hairs
+   that won a sample before the study discarded isolated pen marks. */
+const scalp=(S,T,id,t)=>{
+ const {B,w,h,u}=S,R=B.rest,K=B.kind,plain=p=>T[p]===id?1:0
+ if(S.hidden)return plain
+ const clip=B.built?.strands?.some(s=>s?.clippedSides>0)
+ const at=p=>{
+  if(T[p]!==1||K[p]!==1)return false
+  const y=R[p*3+1],z=R[p*3+2]
+  if(!clip)return y>7.30&&z<.70
+  // Follow the fade down behind the ear, keeping the ear itself clear.
+  return z<.95&&y>(z<.26?6.96:z>.64?7.20:7.32)
+ }
+ if(!clip){
+  let n=0
+  const [x0,y0,x1,y1]=t.box
+  for(let y=Math.max(0,y0|0);y<=Math.min(h-1,y1);y+=2)
+   for(let p=y*w+Math.max(0,x0|0),e=y*w+Math.min(w-1,x1|0);p<=e;p+=2)if(at(p))n++
+  if(n*4<16*u*u)return plain
+ }
+ const fine=p=>K[p]===B.KIND.hair&&B.part[p]===3
+ const source=p=>Number(fine(p)||plain(p))
+ const Q=new Uint8Array(w*h),L=clip?calm(source,w,h,t.box,4*u,.075,40*u*u):calm(plain,w,h,t.box,7*u,.40,40*u*u)
+ for(const r of L)fill(Q,w,h,r)
+ return p=>T[p]===id||Q[p]&&(at(p)||clip&&T[p]===1&&fine(p))?1:0
+}
 const fill=(Q,w,h,r)=>{const n=r.length,X=new Map();for(let i=0,j=n-2;i<n;j=i,i+=2){let a=r[j+1],b=r[i+1];if(a===b)continue;const x=r[i];if(a>b)[a,b]=[b,a];for(let y=Math.max(0,Math.ceil(a));y<Math.min(h,b);y++){let l=X.get(y);if(!l)X.set(y,l=[]);l.push(x)}}for(const[y,l]of X){l.sort((a,b)=>a-b);for(let i=0;i+1<l.length;i+=2)for(let x=Math.max(0,Math.ceil(l[i]));x<Math.min(w,l[i+1]);x++)Q[y*w+x]^=1}}
 /* A sprig, a dot, a buta that the study takes for a weave because it is only a few pixels broad: the colours that are met most in this cloth, and the places of each. What lies there as dust is none.   -> null or {lin the colour of the cloth, signs: [{R rings, lin, k, n}]} */
 const sprigged=(S,T,t)=>{const{B,w,h,u}=S,A=B.alb,id=t.id,b=t.box,x0=Math.max(1,b[0]|0),y0=Math.max(1,b[1]|0),x1=Math.min(w-2,Math.ceil(b[2])),y1=Math.min(h-2,Math.ceil(b[3])),far=(a,b)=>hyp(a[0]-b[0],a[1]-b[1],a[2]-b[2]),c=[0,0,0],/* a dot with its four neighbours: single threads go, a sprig stays */near=p=>{let r=A[p*3],g=A[p*3+1],b=A[p*3+2],n=1;for(let k=0;k<4;k++){const q=k===0?p+1:k===1?p-1:k===2?p+w:p-w;if(T[q]===id){r+=A[q*3];g+=A[q*3+1];b+=A[q*3+2];n++}}c[0]=r/n;c[1]=g/n;c[2]=b/n;return n},seen=new Map();let all=0;

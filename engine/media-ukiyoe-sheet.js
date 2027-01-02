@@ -101,5 +101,5 @@ const alone=(spec,o={})=>{if(!U.inBook(spec))return null;const w=o.square||o.w||
 /* a sheet of nothing, for the programs alone */
 const warm=()=>{const B=new U.Block(16,20,{k:16/225,x0:0,y0:0,seed:1,paper:'#ede0be'});B.fill(V(20,20,200,20,200,250,20,250),B.pot('#cf7259'),{part:'cloth'});U.print(B,{ground:{kind:'mica',c:'#6d6663'},edge:[2,2,223,279],margins:true})}
 Object.assign(U,{build,alone,groundOf,warm,order,mixPots})
-SI.media.ukiyoe=Object.assign((B,spec)=>U.sitter(B,spec),{alone,closer:spec=>U.inBook(spec)?spec:null,warm:()=>SI.kit.warm(()=>U.warm())})
+SI.media.ukiyoe=Object.assign((B,spec)=>U.sitter(B,spec),{before:SI.study.flatBeard,alone,closer:spec=>U.inBook(spec)?spec:null,warm:()=>SI.kit.warm(()=>U.warm())})
 }

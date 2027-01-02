@@ -29,16 +29,29 @@ const stand=(m,S,K,coiled,least)=>{if(!S)return null;const I=m.idx,p=m.p,N=m.n||
  return made?{P:made<n?P.slice(0,made*K*4):P,col:made<n?col.slice(0,made*4):col,K,shadow:false,growth:'skin'}:null}
 let backs;const handBack=()=>backs??=(()=>{const h=SI.hand.load(),N=SI.meshNormals({p:h.shape[0],idx:h.idx});return Float32Array.from({length:h.n},(_,i)=>smooth(.30,.70,N[i*3+2]))})()
 const made=new WeakMap(),seeds=new WeakMap()
-const grow=(b,only)=>{const ctx=b.ctx,spec=ctx?.spec;if(!spec)return[];const all=!only,v=all?hairOf(ctx):0,c=ctx.trunk&&SI.bareChest?.(spec)&&!ctx.female?SI.chest.hairOf(ctx):0;if(v<.02&&c<.02)return[];
+const grow=(b,only)=>{const ctx=b.ctx,spec=ctx?.spec;if(!spec)return[];const bib=!ctx.female&&ctx.age>=18&&spec.skin?.chestHair>0&&spec.wear?.some(w=>w.id==='chest_tshirt'&&w.neck==='V')?clamp(+spec.skin.chestHair):0
+ const all=!only,v=all?hairOf(ctx):0,c=ctx.trunk&&SI.bareChest?.(spec)&&!ctx.female?SI.chest.hairOf(ctx):0;if(v<.02&&c<.02&&!bib)return[];
  const q=ctx.traits||{},her=!!ctx.female,late=q.late??0,base=q.beardCol||linear(spec.hair?.col||'#4a3728'),head=linear(spec.hair?.col||'#4a3728'),grey=linear('#c2bcb0'),coil=clamp(spec.hair?.coil||0),skin=linear(spec.skin?.col||'#d8a98e'),light=.3*head[0]+.6*head[1]+.1*head[2],dark=SI.dermis.dark(spec),out=[]
  /* the body goes grey ten to fifteen years after head and beard; a white hair is clear, and takes the tone of the skin under it */const gr=clamp(1.15*((spec.hair?.grey||0)-.24))*.82+.18*late*smooth(.3,.8,spec.hair?.grey||0)
  /* k: how near her hair comes to a man's */const like=her?smooth(.35,1,v):1,pale=mix(.45,mix(.05,.22,smooth(.02,.2,light)),like),lies=mix(.03,.30,dark)
  const mat=coiled=>({kind:'skin',id:1,lies,hair:{vary:.1,...(coiled>.35?{segs:24}:{})}}),least=b.camera?b.camera.at[1]-b.camera.tall/2-.3:-1e9,wide=mix(.16,.62,c),ring=(spec.skin?.areolaSize||0)*.045+.135
  /* sown once: the roots of a sitter do not ask how he stands, and his place on the standard body (m.rest) is the same array in every pose. sign: all they hang on */
- const sign=[ctx.rnd('down')(),v,c,her,coil,gr,like,pale,dark,ring,...base,...skin].join();const bed=(name,m,R,coiled,make)=>{let beds=seeds.get(m.rest);if(!beds)seeds.set(m.rest,beds=new Map());const was=beds.get(name);let S=was&&was.sign===sign&&was.I===m.idx?was.S:undefined;if(S===undefined){const rnd=ctx.rnd('down '+name),colour=(k,fade)=>{const w=rnd()<k,s=.75+.55*rnd();return(w?grey:base).map((x,i)=>mix(x*(w?1:s),skin[i]*.9,w?mix(.25,.66,dark):fade))},curl=L=>(rnd()<.5?-1:1)*L/(mix(.010,.028,rnd())*mix(2.8,1,coiled));const[field,most,way,look]=make(rnd,colour,curl);S=sow(m.idx,R,field,most,rnd,way,look,coiled>.6?4:1);beds.set(name,{sign,I:m.idx,S})}const s=stand(m,S,coiled>.35?13:5,coiled>.35,least);if(s){s.mat=mat(coiled);out.push(s)}}
+ const sign=[ctx.rnd('down')(),v,c,bib,her,coil,gr,like,pale,dark,ring,...base,...skin].join();const bed=(name,m,R,coiled,make)=>{let beds=seeds.get(m.rest);if(!beds)seeds.set(m.rest,beds=new Map());const was=beds.get(name);let S=was&&was.sign===sign&&was.I===m.idx?was.S:undefined;if(S===undefined){const rnd=ctx.rnd('down '+name),colour=(k,fade)=>{const w=rnd()<k,s=.75+.55*rnd();return(w?grey:base).map((x,i)=>mix(x*(w?1:s),skin[i]*.9,w?mix(.25,.66,dark):fade))},curl=L=>(rnd()<.5?-1:1)*L/(mix(.010,.028,rnd())*mix(2.8,1,coiled));const[field,most,way,look]=make(rnd,colour,curl);S=sow(m.idx,R,field,most,rnd,way,look,coiled>.6?4:1);beds.set(name,{sign,I:m.idx,S})}const s=stand(m,S,coiled>.35?13:5,coiled>.35,least);if(s){s.mat=mat(coiled);out.push(s)}}
  for(const m of b.meshes){if(m.mat?.kind!=='skin'||!m.rest||m.p.length<900)continue;
   if(m.hand){if(!all||v<.05)continue;const h=SI.hand.load();if(m.rest.length!==h.n*3)continue;const S=h.shape[0],k=v*mix(.15,mix(1,1.5,v),like);bed('hand '+m.hand,m,S,0,(rnd,colour)=>{const back=handBack();return[i=>{const x=S[i*3],y=S[i*3+1];if(!back[i]||x>.40)return 0;const f=smooth(-.75,-.35,y)*smooth(.86,.55,y)*mix(.18,1,smooth(.25,-.42,x))+.85*smooth(1.0+.3*Math.min(0,x+.25),1.07+.3*Math.min(0,x+.25),y)*smooth(1.27+.5*Math.min(0,x+.25),1.18+.5*Math.min(0,x+.25),y);return f>.02?back[i]*f*560*k:0},1500,r=>r[1]>.93?[-.25,.95,0]:[-.60,.75,0],r=>({long:(r[1]>.93?.055:.085)*(.6+.8*rnd())*mix(.7,1.1,v),wide:mix(.00012,mix(.00022,.00032,v),like),up:.20,off:.7*(rnd()-.5),bend:.9*(rnd()-.3),col:colour(gr*.6,pale+.1)})]});continue}
-  if(m.p.length<3000||m.rest.length!==m.p.length)continue;const R=m.rest;let low=9;for(let i=1;i<R.length;i+=30)if(R[i]<low)low=R[i];if(low>4.95)continue
+  if(m.p.length<3000||m.rest.length!==m.p.length)continue;const R=m.rest;let low=9;for(let i=1;i<R.length;i+=30)if(R[i]<low)low=R[i];// A tuft can reach the pit of the neck above the shirt. Sow on
+  // the exposed skin so the binding covers its lower ends.
+  if(bib&&low<5.68)bed('sternum '+m.p.length,m,R,coil,(rnd,colour,curl)=>[
+   i=>{
+    const j=i*3,x=R[j],y=R[j+1]
+    if(R[j+2]<.47||Math.abs(x)>.56||y>5.7||y<4.6)return 0
+    const width=mix(.13,.33,bib)*mix(1,.58,smooth(4.85,5.55,y))
+    return 1900*bib*Math.exp(-((x/width)**2))*smooth(5.43+.23*bib,4.87,y)*smooth(4.60,4.83,y)
+   },650,r=>[-r[0]*2,-1,0],()=>{
+    const L=mix(.07,.22,rnd())*mix(.7,1.12,bib)
+    return{long:L,wide:.00042+.00018*rnd(),up:.085,off:2.1*(rnd()-.5),bend:coil>.35?curl(L):(rnd()-.5)*5,col:colour(gr,.08)}
+   }])
+  if(low>4.95)continue
   if(c>.02)bed('chest '+m.p.length,m,R,coil,(rnd,colour,curl)=>[i=>{const x=R[i*3],y=R[i*3+1],z=R[i*3+2],a=Math.abs(x);if(z<.55||y>4.95||y<1.25||a>1.45)return 0;const mid=Math.exp(-((x/(wide*.95))**2)-((y-4.22)/(y>4.22?.36+.18*c:.60))**2),side=Math.exp(-(((a-.66)/(wide*.80))**2)-((y-3.92)/(.26+.26*c))**2),line=.8*Math.exp(-((x/(.07+.10*c))**2))*smooth(1.2,1.6,y)*smooth(3.9,3.4,y)*smooth(.06,.35,c),round=smooth(ring*.8,ring*1.15,Math.hypot(a-.80,y-3.80));const f=Math.max(mid,.95*side,line)*round*smooth(4.98,4.55,y);return f>.015?f*mix(500,1500,c)*Math.min(1,c*4)*mix(1,1.5,coil):0},9000,
    r=>{const x=r[0],e=x<0?-1:1,a=Math.abs(x);return r[1]>3.3?[-e*(.15+.75*smooth(.05,.9,a)),-.85+.35*smooth(4.3,4.9,r[1]),0]:[-e*.95*smooth(.02,.25,a),-.75,0]},r=>{const L=mix(.13,.33,rnd())*mix(.75,1.15,c)*mix(1,.66,coil)*(r[1]<3.3?.75:1);return{long:L,wide:(.00036+.00016*rnd())*mix(1,1.15,coil),up:mix(.16,.05,coil),off:coil>.35?PI2*rnd():1.1*(rnd()-.5),bend:coil>.35?curl(L):(rnd()<.5?-1:1)*mix(.6,2.4,rnd()*rnd()),col:colour(gr,pale*.6)}}])
   if(v>.02&&all){const cr=coil*.8,far=mix(260,1250,v**1.35);
@@ -46,6 +59,42 @@ const grow=(b,only)=>{const ctx=b.ctx,spec=ctx?.spec;if(!spec)return[];const all
     r=>{const e=r[0]<0?-1:1,f=smooth(2.7,3.2,Math.abs(r[0]));return f>.5?[e*.72,-.60,-.07]:[e*.55,-.80,-.30]},r=>{const L=mix(.075,mix(.10,.185,v),like)*(.55+.75*rnd());return{long:L,wide:mix(.00013,mix(.00022,.00036,v)+.00008*rnd(),like),up:mix(.17,.06,cr),off:cr>.35?.6*PI2*(rnd()-.5):.75*(rnd()-.5),bend:cr>.35?curl(L):1.3*(rnd()-.35),col:colour(gr*.5,pale+mix(.15,.05,like))}}])
    if(low<-1.5&&like>0){let seen=false;for(let i=0;i<R.length&&!seen;i+=3)seen=R[i+1]<-.5&&m.p[i+1]>least;if(seen)bed('legs '+m.p.length,m,R,cr,(rnd,colour,curl)=>[i=>{const y=R[i*3+1];if(y>-.5||y<-6||Math.abs(R[i*3])>2.3)return 0;return(smooth(-2.9,-3.5,y)*smooth(-6,-5.3,y)+.35*smooth(-.5,-1.4,y)*smooth(-2.9,-2.3,y))*mix(200,800,v)*like},7000,r=>[(r[0]<0?-1:1)*.35,-.93,.05],r=>{const L=mix(.12,.20,v)*(.55+.75*rnd());return{long:L,wide:.00028+.0001*rnd(),up:mix(.18,.06,cr),off:.7*(rnd()-.5),bend:cr>.35?curl(L):1.0*(rnd()-.4),col:colour(gr*.3,pale)}}])}}}
  return out}
+/* The few longer vellus hairs that stand clear of the cheek and
+   neck against a bright background. The photograph resolves them
+   as separate fibres, so they need their own depth and coverage. */
+const fuzz=new WeakMap()
+SI.dermis.faceDown=b=>{
+ const {ctx,meshes}=b,spec=ctx.spec,k=spec.skin||{}
+ const v=clamp(k.faceDown??.5)*smooth(9,18,ctx.age??spec.age??30)
+ if(!v||SI.lightOf?.(spec).hide)return []
+ const was=fuzz.get(meshes)
+ if(was?.spec===spec)return was.list
+ const list=[],rnd=ctx.rnd('vellus'),base=linear(k.col||'#d8a98e')
+ for(const m of meshes){
+  const R=m.rest
+  if(!R||m.mat?.kind!=='skin'||m.hand||R.length!==m.p.length||R.length<3000)continue
+  let top=0
+  for(let i=1;i<R.length;i+=48)top=Math.max(top,R[i])
+  if(top<5.5)continue
+  const S=sow(m.idx,R,i=>{
+   const y=R[3*i+1],x=Math.abs(R[3*i]),z=R[3*i+2]
+   if(y<5.45||y>7.23||z<-.06||x<.25||x>.78)return 0
+   const jaw=smooth(6.10,6.45,y),side=smooth(.27+.06*jaw,.39+.11*jaw,x)
+   return 1140*v*side*smooth(5.45,5.75,y)*smooth(7.23,7,y)*smooth(-.06,.3,z)
+  },3500,rnd,r=>[Math.sign(r[0])*.13,-.94,.27],()=>{
+   // Only a small fraction of a translucent shaft hides the
+   // skin underneath. Its effective width is diameter times
+   // opacity, so the lens can still pick it up at the silhouette.
+   const q=rnd(),s=.46+.22*rnd()
+   return {long:.009+.023*q*q,wide:.085*(.00013+.000072*rnd()),up:.43+.42*rnd(),
+    off:.9*(rnd()-.5),bend:1.55*(rnd()-.45),col:base.map(c=>s*c)}
+  })
+  const hair=stand(m,S,4,false,-Infinity)
+  if(hair){hair.mat={kind:'hair',id:3,hair:{vellus:true,polish:0}};list.push(hair)}
+ }
+ fuzz.set(meshes,{spec,list})
+ return list
+}
 SI.dermis.hairOf=hairOf
 SI.dermis.hair=b=>{const spec=b?.ctx?.spec;if(!spec)return[];const only=!SI.dermis.on(spec.medium?.id),was=made.get(b.meshes);if(was&&was.spec===spec&&was.only===only)return was.list;const list=grow(b,only);made.set(b.meshes,{spec,only,list});return list}
 }

@@ -8,6 +8,7 @@
                                         at(t): how light the place is on the sheet, share(t): how much of it the ink covers for that, as ink and paper mix in the eye
      SI.tone.light(S, {under}) -> {g, w, h, t, map, at(x, y)}                   S: the study. The light on all bare skin as the study plans it, 0..1, measured on the face, on the same scale for every skin; -1 where there is none
      SI.tone.told(L) -> 0..1                                                    how much a skin has to be told by a tone of its own: 0 a fair one .. 1
+     SI.tone.lightOf(B) -> L                                                    the lightness to ask that with: of the sitter's skin as it is said, or as measured where that is lighter
      SI.tone.share(S, L, {paper, ink}) -> (x, y) -> 0..1                        all of it in one: what the ink should cover at that place of the skin, seen from a step away (L: true: how light it should be instead, in L*)
      SI.tone.way(S) -> {g, w, h, c, s}                                          the way of a cutter's tool over a face, for S.shade({form})
      SI.tone.bones(x, y)                                                        0..1: where the light stands on the bones (places on the standard head)
@@ -40,6 +41,7 @@ const way=(S,{calm=.016}={})=>{const F=S.form,{g,w,h}=F,N=w*h,c=F.c.slice(),s=F.
  const k=Math.exp(-g/(calm*S.F));for(const V of[c,s])for(let z=0;z<2;z++){for(let i=1;i<N;i++)if(on[i]&&on[i-1])V[i]+=k*(V[i-1]-V[i]);for(let i=N-2;i>=0;i--)if(on[i]&&on[i+1])V[i]+=k*(V[i+1]-V[i]);for(let i=w;i<N;i++)if(on[i]&&on[i-w])V[i]+=k*(V[i-w]-V[i]);for(let i=N-w-1;i>=0;i--)if(on[i]&&on[i+w])V[i]+=k*(V[i+w]-V[i])}
  return{g,w,h,c,s}}
 /* how much a skin is told by a tone of its own: 0 a fair one, whose light is the bare sheet, .. 1; between them the two ways of telling it go over into each other */const told=L=>smooth(62,50,L)
+/* How light a sitter is for that: as light as his skin is said to be. What a summer, freckles and the blood in a cheek take off it is told by the lines; measured with them a light brown face in the sun fell among the dark ones, and was cut all over like the face of a very old woman. */const lightOf=B=>{const m=SI.own(B).skin?.lab[0],c=B.ctx?.spec.skin?.col,l=/^#[0-9a-f]{6}$/i.test(c||'')?SI.support.lab(c)[0]:0;return Math.max(m??70,l)}
 /* what the ink should cover at a place of the skin: (x, y) -> 0..1 */const share=(S,L,o={})=>{const spots=SI.own.pale(S.B);if(spots){/* a place without pigment has the window of its own colour */const a=share_(S,L,o),b=share_(S,Math.max(L,spots.lab[0]),o);return(x,y)=>{const k=spots.at(x|0,y|0);return k<=0?a(x,y):mix(a(x,y),b(x,y),k)}}return share_(S,L,o)},share_=(S,L,o={})=>{const W=window(L,o),T=light(S),R=S.B.rest,{w,h}=S,k=o.bones??.24,c=o.clear??.18,most=o.most??.93;return(x,y)=>{const t=T.at(x,y);if(t<-.5)return o.L?W.at(.4):W.share(.4);const i=(clamp(y|0,0,h-1)*w+clamp(x|0,0,w-1))*3;const v=t+k*bones(R[i],R[i+1])*smooth(.12,.5,t);return o.L?W.at(v):clamp(W.share(v)-c*smooth(.90,1.04,t),.03,most)}}
-SI.tone={window,light,plan,share,told,way,bones,star,Y}
+SI.tone={window,light,plan,share,told,lightOf,way,bones,star,Y}
 }

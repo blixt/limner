@@ -96,7 +96,7 @@ const begin=(B,spec)=>{const beads=SI.support.beads?.(B),S=SI.study.fresh(B),{w,
  return Z}
 
 SI.media.woodcut=(B,spec)=>SI.px.work(()=>{const t0=performance.now(),Z=begin(B,spec),{S}=Z,took={},step=(k,f)=>{const t=performance.now();f();took[k]=Math.round(performance.now()-t)};
- step('who',()=>{W.prepare(Z);Z.dusk=clamp((.30-(Z.things[1]?.lum??.4))/.20)*(S.hidden?0:1);Z.skinL=SI.own(B).skin?.lab[0]??70;Z.told=S.hidden?0:SI.tone.told(Z.skinL);frameOf(Z)});step('lines',()=>{W.outlines(Z);W.guards(Z);W.little(Z)});
+ step('who',()=>{W.prepare(Z);Z.dusk=clamp((.30-(Z.things[1]?.lum??.4))/.20)*(S.hidden?0:1);Z.skinL=SI.tone.lightOf(B);Z.told=S.hidden?0:SI.tone.told(Z.skinL);frameOf(Z)});step('lines',()=>{W.outlines(Z);W.guards(Z);W.little(Z)});
  step('face',()=>{if(!S.hidden)W.face(Z);W.ear(Z)});step('skin',()=>{W.skin(Z);W.marks(Z)});step('hair',()=>W.hair(Z));step('cloth',()=>W.cloth(Z));step('fur',()=>{W.fur(Z);W.plumes(Z);W.shields(Z)});step('hands',()=>W.hands(Z));step('ground',()=>ground(Z));step('frame',()=>{frame(Z);age(Z)});
  const wash=Z.o.colour?W.colour(Z):null,t1=performance.now(),c=press({...Z,wash,face:[S.chin[0]/Z.ppm,(S.chin[1]-.95*Z.E)/Z.ppm,1.75*Z.E/Z.ppm]});c.took2={...took,draw:Math.round(t1-t0),press:Math.round(performance.now()-t1),hand:Z.name,is:[Z.ground,Z.frame,Z.lies?'on a card':''].join(' '),pieces:Z.black.n+Z.white.n+Z.over.n};return c})
 

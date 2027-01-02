@@ -122,6 +122,26 @@ const things=S=>{const{B,w,h,n,ctx}=S,kind=B.kind,part=B.part,D=B.depth,K=B.KIND
     for(let j=j0;j<=j1;j++){if(V[j]<-1e8)continue;const y=U[j],o=(a+j)*w,t=T[o+V[j]*way],e_=Math.min(1,(j-j0)/6,(j1-j)/6),dent=k_*e_*(2.3*g((y-7.29)/.105)+1.9*mix(1.15,.35,full)*g((y-6.80)/.125)+.9*g((y-6.44)/.055)*smooth(.35,.6,afx)),e=Math.ceil(Math.min(B_[j],y>7.0?1e9:V[j])-dent+.3);for(let x=e;x<V[j]&&x-e<.08*S.F;x++)if(T[o+x*way]===1)T[o+x*way]=t;/* and where a lash was taken away the skin under it is given back */for(let x=V[j];x<=B_[j]-dent;x++){const q=o+x*way;if(D[q]>-90&&T[q]===t&&y>7.1)T[q]=1;else break}}}}
   /* An ear of which hair or cap leave only a scrap is no ear: the scrap is given to what lies over it */if(!S.hidden)for(const e of[1,-1]){const P=[[.58,7.33],[.45,7.35],[.36,7.27],[.35,7.12],[.42,6.97],[.52,6.87],[.60,6.86],[.60,7.10]].map(([z,y])=>S.px(ctx.fig.near([.80*e,y,z]).at));let area=0,x0=1e9,y0=1e9,x1=-1,y1=-1;P.forEach((p,i)=>{const q=P[(i+1)%P.length];area+=p[0]*q[1]-q[0]*p[1];x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});area=Math.abs(area)/2;const m=.03*S.F,L=[],near=new Map();x0=Math.max(1,x0-m|0);y0=Math.max(1,y0-m|0);x1=Math.min(w-2,x1+m|0);y1=Math.min(h-2,y1+m|0);for(let y=y0;y<=y1;y++)for(let q=y*w+x0,z=y*w+x1;q<=z;q++){if(T[q]!==1)continue;const X=R[q*3]*e,Y=R[q*3+1],Z=R[q*3+2];if(X<.655||Y<6.80||Y>7.40||Z<.30||Z>.655)continue;L.push(q);for(const o of[-1,1,-w,w]){const t=T[q+o];if(t>1&&t!==1&&list[t]?.kind!=='hand')near.set(t,(near.get(t)||0)+1)}}
    let best=0,n=0;for(const[t,c]of near)if(c>n){n=c;best=t}const share=L.length/Math.max(1,area);(S.earSeen||(S.earSeen={}))[e]=best?share:1;if(best&&share<.42)for(const q of L)T[q]=best}}
+ // In a study the clipped ends of several hairs describe one patch of
+ // stubble. Count the visible ends before isolated specks are tidied
+ // away. Fill only skin on the same surface, never a hand or collar.
+ const beard=list.find(o=>o?.kind==='beard')
+ if(beard&&/^(?:stubble|now-stubble|now-short-regions)$/.test(S.spec.beard?.style)&&
+    (S.spec.beard.mm??0)<=5&&beard.n>12*S.u){
+  const [x0,y0,x1,y1]=beard.box,r=Math.ceil(1.45*S.u),id=beard.id
+  const W=x1-x0+1,H=y1-y0+1,count=new Uint16Array(W*H)
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+   const q=y*w+x
+   if(T[q]!==id)continue
+   for(let j=Math.max(y0,y-r);j<=Math.min(y1,y+r);j++){
+    const dx=Math.floor(Math.sqrt(r*r-(y-j)**2))
+    for(let i=Math.max(x0,x-dx);i<=Math.min(x1,x+dx);i++)
+     if(T[j*w+i]===1&&Math.abs(D[j*w+i]-D[q])<.08)count[(j-y0)*W+i-x0]++
+   }
+  }
+  const least=Math.max(2,Math.round(.26*r*r))
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(count[j*W+i]>=least)T[(j+y0)*w+i+x0]=id
+ }
  /* single hairs and specks do not make an outline */const least=Math.max(12,4*S.u*S.u);tidy(T,null,w,h,least,v=>v&&(list[v].rough||list[v].n<least*3||list[v].part===1));crumbs(S,T,D,w,h,list,S.u);poked(T,D,w,h,list,S.u,S.strung);ironed(T,D,w,h,list,S.u,S.strung);/* Beside temple, cheek and ear no hand follows every hair: the border between skin and hair is made calm there */if(eye&&!S.hidden){const R=B.rest,r=Math.max(2,Math.round(1.5*S.u)),y0=Math.max(r+1,eye[1]-.12*S.F|0),y1=Math.min(h-r-2,eye[1]+.95*S.F|0),bx=list[1].box,x0=Math.max(r+1,bx[0]-r),x1=Math.min(w-r-2,bx[2]+r),W=x1-x0+1+2*r+1,H=y1-y0+1+2*r+1;if(W>9&&H>9){const A=new Int32Array(W*H),C=new Int32Array(W*H),hair=new Uint8Array(256);for(const o of list)if(o&&(o.kind==='hair'))hair[o.id]=1;/* only what lies near that border is asked: squares of r with their neighbours */const bw=Math.ceil(w/r)+2,near=new Uint8Array(bw*(Math.ceil(h/r)+2)),say=(x,y)=>{const i=x/r|0,j=y/r|0;for(let b=Math.max(0,j-1);b<=j+1;b++)for(let a=Math.max(0,i-1);a<=i+1;a++)near[b*bw+a]=1};for(let j=1;j<H;j++){let a=0,c=0,was=0;const o=(y0-r+j-1)*w+x0-r-1,J=j*W,I=J-W;for(let i=1;i<W;i++){const t=T[o+i],k=t===1?1:hair[t]?2:0;if(k){c++;if(k===1)a++;const u=T[o+i-w];if(k+was===3||(k===1?hair[u]:u===1))say(x0-r+i-1,y0-r+j-1)}was=k;A[J+i]=A[I+i]+a;C[J+i]=C[I+i]+c}}const N=new Uint8Array(T.subarray(y0*w,(y1+1)*w)),n=2*r+1,sum=(V,i,j)=>V[(j+n)*W+i+n]-V[j*W+i+n]-V[(j+n)*W+i]+V[j*W+i];for(let y=y0;y<y1;y++)for(let x=x0,o=(y/r|0)*bw;x<x1;x++){if(!near[o+(x/r|0)]){x=((x/r|0)+1)*r-1;continue}const q=y*w+x,t=T[q];if(t!==1&&!hair[t])continue;const i=x-x0,j=y-y0;if(i+n>=W||j+n>=H)continue;const a=sum(A,i,j),c=sum(C,i,j);if(!a||a===c)continue;if(t===1&&a<.46*c){let k=0;for(let d=1;d<=r&&!k;d++)for(const o of[d,-d,d*w,-d*w])if(hair[T[q+o]]){k=T[q+o];break}if(k)N[(y-y0)*w+x]=k}else if(t!==1&&a>.54*c&&kind[q]&&D[q]>-90&&R[q*3+1]>5)N[(y-y0)*w+x]=1}T.set(N,y0*w)}}/* skin that peeps through hair in spots smaller than a lip is hair */tidy(T,null,w,h,(S.hidden?420:13)*S.u*S.u,v=>v===1);for(const o of list)if(o)o.z/=o.n||1
  /* A thin cloth is laid in as threads with gaps, and what lies behind shows in the gaps. For the lines its own surface counts: of the pixels round about the nearest one. */S.depth=D;S.pick=null;const beside=[1,-1,w,-w,w+1,w-1,1-w,-1-w,2,-2,2*w,-2*w];for(const o of list)if(o&&o.n&&o.kind==='cloth'&&(made.get(o.part)?.sheer||o.stuff==='lace'&&!S.strips.some(s=>s.part===o.part&&!s.frill)/* a cap of net */)){o.sheer=true;if(!S.pick){S.depth=D.slice();S.pick=new Int32Array(n)}const[x0,y0,x1,y1]=o.box,id=o.id,near=S.depth,pick=S.pick;for(let y=Math.max(2,y0);y<=Math.min(h-3,y1);y++)for(let q=y*w+Math.max(2,x0),e=y*w+Math.min(w-3,x1);q<=e;q++){if(T[q]!==id)continue;let b=q,m=D[q]+.012;for(let k=0;k<12;k++){const p=q+beside[k];if(T[p]===id&&D[p]>m)m=D[p],b=p}pick[q]=b;near[q]=D[b]}}
  /* who is in front of whom: asked where they meet */const m=list.length,A=new Int32Array(m*m);if(Q){Q.open();const a=Q.zero(Q.get(m*m),m*m*4);Q.x.s_front(Q.in(T),Q.in(D),w,h,m,a);Q.out(a,m*m,A)}else for(let y=1;y<h;y+=2){let q=y*w+1;for(let x=1;x<w;x++,q++){const t=T[q],l=T[q-1],u=T[q-w];if(t===l&&t===u)continue;if(t!==l&&t&&l){if(D[q]>D[q-1])A[t*m+l]++;else A[l*m+t]++}if(t!==u&&t&&u){if(D[q]>D[q-w])A[t*m+u]++;else A[u*m+t]++}}}
@@ -221,5 +241,194 @@ study.fresh=make
 /* Lips that are painted (spec.lips): how thick the paint lies 0..1 and how dark it is. Every hand that draws in lines fills them by this. */
 study.rouge=ctx=>{const t=ctx.hidden?null:ctx.spec?.lips;if(!t?.col)return{amount:0,dark:0};const[r,g,b]=SI.linear(t.col);return{amount:clamp(t.amount??.8)*(1-.6*(t.small||0)),dark:clamp(1.06-1.05*Math.sqrt(.2126*r+.7152*g+.0722*b),0,.95)}}
 study.tools={solve,fit,path,slice,reverse,ease,pulls,ribbon,trace,tidy,calm,gridOf,lazy,clamp,mix,smooth,hyp}
+// Keep the sitter intact. Only the flat crafts put aside clipped
+// shafts before making their study, to lay one tone in their place.
+const clip=beard=>beard&&(/^(now-)?stubble$/.test(beard.style)||/^(now-)?short$/.test(beard.style)&&beard.mm<=10)
+study.flatBeard=(b,spec)=>clip(spec.beard)?{...b,strands:b.strands.filter(s=>s.mat?.id!==4)}:b
+// A hair that stands off the head is thinner than any pencil or brush.
+// Seen as part of the mass it makes a floating blob. In these crafts
+// only the hand itself draws a stray hair, as a line from a lock.
+const COMBED=/^(chalks|charcoal|crayon|pencil|redchalk|lithograph|etching|gouache|screenprint|codex|court_miniature|cloth_painting|ukiyoe|yamatoe|ink_wash|silk_portrait|vase|wall_egypt|earth_wall|hide_painting)$/
+study.combed=(b,spec)=>COMBED.test(spec.medium?.id||'')&&b.strands?.some(s=>s.loose)?{...b,strands:b.strands.filter(s=>!s.loose)}:b
+// Fair hair is a dull brownish pigment that lets light through: the eye
+// takes its colour from the lit side, and calls it straw. A craft that
+// lays hair as one flat tone never shows that side, so it is given the
+// lit colour to begin with. Red gains a little, brown and black nothing.
+const LIT=/^(silk_portrait|tempera_gold|yamatoe|screenprint|ukiyoe|ink_wash|gouache|court_miniature|cloth_painting|illumination|codex|earth_wall|wall_egypt)$/
+// k: how much lighter, tone: how much more colour. A beard is denser and
+// lies in the shade of the face: it gains its colour and little light.
+const lit=(hex,k=1,tone=k)=>{
+ if(!/^#[0-9a-f]{6}$/i.test(hex||''))return hex
+ const {lab,fromLab}=SI.support,[l,a,b]=lab(hex),c=hyp(a,b),warm=a>-2&&b>0
+ const fair=smooth(37,54,l)*smooth(90,60,l)*mix(1,.5,smooth(34,50,c))
+ const red=warm&&a>.55*b?smooth(16,28,c)*(1-fair)*smooth(18,30,l):0
+ const up=k*(12*fair+5*red),more=1+tone*(warm?.3*fair*smooth(4,9,c)*smooth(34,18,c):0)
+ return up>.2||more>1.01?'#'+fromLab(l+up,a*more,b*more).map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join(''):hex
+}
+const litHair=(h,k=1)=>{
+ const o={...h,col:lit(h.col||'#5b4632',k),greyCol:lit(h.greyCol||'#bdb8ae',k)}
+ for(const p of['roots','tips','streaks']){const v=h[p];if(v)o[p]=typeof v==='string'?lit(v,k):v.col?{...v,col:lit(v.col,k)}:v}
+ return o
+}
+// What colour hair is as the eye reads it, the grey ones counted in: for
+// a craft that sees too little of it on the sheet to measure it.
+study.hairSeen=(spec,beard)=>{
+ const h=spec.hair||{},b=beard&&spec.beard||{},o=litHair({...h,col:b.col||h.col,greyCol:b.greyCol||h.greyCol})
+ const a=SI.linear(o.col),c=SI.linear(o.greyCol),k=clamp(b.grey??h.grey??0)
+ return'#'+a.map((v,i)=>{const x=mix(v,c[i],k);return Math.round(255*clamp(x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055)).toString(16).padStart(2,'0')}).join('')
+}
+// The clipped hair below the ears thins out on the neck to single hairs.
+// Laid as a flat tone it hung there as a lump with a torn edge. The flat
+// styles end the hair of a short cut at the lobe, as a barber draws it.
+const shorn=new WeakMap()
+study.napes=(b,spec)=>{
+ if(!study.flat(spec.medium?.id)&&!/^(hide_painting|vase)$/.test(spec.medium?.id||'')||b.ctx?.hidden||!b.ctx?.skullCentre)return b
+ let HD
+ const inside=b.ctx.skullCentre
+ const strands=b.strands.map(s=>{
+  if(s.mat?.id!==3||s.loose||!s.P||!s.K)return s
+  if(shorn.has(s))return shorn.get(s)
+  HD||=SI.mane.headOf(b.ctx)
+  const K=s.K,P=s.P,wide=K*4
+  let Q=null
+  for(let o=0;o+wide<=P.length;o+=wide){
+   const e=o+wide-4,r=HD.rest(P[o],P[o+1],P[o+2])
+   if(r[1]>6.92||r[1]<6||r[2]>.35||Math.hypot(P[e]-P[o],P[e+1]-P[o+1],P[e+2]-P[o+2])>.3)continue
+   Q||=P.slice()
+   // Out of sight within the skull: every list keeps its order.
+   for(let k=o;k<o+wide;k+=4){for(let j=0;j<3;j++)Q[k+j]=inside[j];Q[k+3]=0}
+  }
+  const set=Q?{...s,P:Q}:s
+  shorn.set(s,set)
+  return set
+ })
+ return{...b,strands}
+}
+study.lit=lit
+study.flat=id=>LIT.test(id||'')
+const sunny=new WeakMap()
+study.sunlit=(b,spec)=>{
+ const h=spec.hair
+ if(!study.flat(spec.medium?.id)||!h||b.ctx?.hidden)return b
+ const to=litHair(h)
+ if(to.col===(h.col||'#5b4632')&&!(h.grey>.05)&&!h.tips&&!h.roots&&!h.streaks)return b
+ const key=JSON.stringify(to)
+ return{...b,strands:b.strands.map(s=>{
+  if(s.mat?.id!==3||!s.recolour)return s
+  const had=sunny.get(s)
+  if(had?.key===key)return had.set
+  const set={...s,col:null,mat:{...s.mat,hair:{...s.mat.hair}}}
+  set.recolour(to);sunny.set(s,{key,set})
+  return set
+ })}
+}
+// A craft of few flat tones cannot draw a cropped beard hair by hair:
+// it falls apart into spots. Stubble is left out there. Up to 5 mm,
+// where each hair stands by itself, a beard becomes one closed skin of hair over the jaw, cut off clean at lips,
+// cheek and throat. Lashes carry the beard's number too, and stay.
+const cropped=b=>!!b&&/^(now-)?(short|short-regions)$/.test(b.style)&&(b.mm??7)>2.6&&(b.mm??7)<=10
+const stubbly=b=>!!b&&(/^(now-)?stubble$/.test(b.style)||/^(now-)?(short|short-regions)$/.test(b.style)&&(b.mm??7)<=2.6)
+const still=()=>.5
+study.stubbly=stubbly
+study.cropped=cropped
+const grows=b=>{
+ const P=SI.beardParts,part=k=>b[k]??1,bare=part('cheek')<.25,low=bare?.9:mix(.2,.6,b.line??.4)
+ const sides=Math.max(part('jaw'),bare?0:part('cheek'))>=.25
+ return(x,y,z,n)=>y>7.2||y<5.9||z<.35||Math.abs(x)>.80?0:Math.max(
+  sides?P.cheekHair(x,y,z,{low},still):0,
+  part('chin')<.25?0:P.chinHair(x,y,z,sides||part('lip')>=.25),
+  part('throat')<.25?0:.8*P.throatHair(x,y,z,{throat:6.26})/* no further than round the edge of the jaw: on a flat tone hair on the throat reads as a long beard */,
+  part('lip')<.25?0:P.lipHair(x,y,z,n,{}))
+}
+const shell=(b,spec)=>{
+ const m=b.meshes.find(m=>m.mat?.id===1&&m.rest&&m.n&&!m.hand),T=SI.beardParts?.tint(b.ctx,spec.beard)
+ if(!m||!T)return null
+ const {p:P,n:N,rest:R,idx:I}=m,at=grows(spec.beard),D=new Float32Array(R.length/3),cut=.30
+ for(let i=0;i<D.length;i++)D[i]=at(R[3*i],R[3*i+1],R[3*i+2],[N[3*i],N[3*i+1],N[3*i+2]])-cut
+ const p=[],n=[],rest=[],uv=[],idx=[],made=new Map()
+ // A corner lies on the head, or where the edge of the beard crosses
+ // the side of a triangle: so the edge is a clean line.
+ const corner=(i,j=i)=>{
+  const key=Math.min(i,j)*D.length+Math.max(i,j)
+  let k=made.get(key)
+  if(k!==undefined)return k
+  const t=i===j?0:D[i]/(D[i]-D[j]),out=i===j?mix(.004,.013,smooth(0,.35,D[i])):.004
+  made.set(key,k=p.length/3)
+  const v=(A,d)=>A[3*i+d]+(A[3*j+d]-A[3*i+d])*t
+  for(let d=0;d<3;d++){n.push(v(N,d));p.push(v(P,d)+v(N,d)*out);rest.push(v(R,d))}
+  uv.push(v(R,1),v(R,0))
+  return k
+ }
+ for(let i=0;i<I.length;i+=3){
+  const t=[I[i],I[i+1],I[i+2]],on=t.filter(v=>D[v]>0).length
+  if(!on)continue
+  const ring=[]
+  for(let k=0;k<3;k++){
+   const a=t[k],b=t[(k+1)%3]
+   if(D[a]>0)ring.push(corner(a))
+   if(D[a]>0!==D[b]>0)ring.push(D[a]>0?corner(a,b):corner(b,a))
+  }
+  for(let k=2;k<ring.length;k++)idx.push(ring[0],ring[k-1],ring[k])
+ }
+ if(!idx.length)return null
+ // The shorter it is, the more of the skin shines through.
+ const fair=SI.linear(lit(T.col,.15,1)).map((v,i)=>v/Math.max(.002,SI.linear(T.col)[i])),grey=SI.linear(T.greyCol),skin=b.ctx.skinLin||SI.linear(spec.skin?.col||'#d8a98e')
+ const k=mix(.5,.9,smooth(2.5,6.5,spec.beard.mm??7)),col=T.lin.map((v,i)=>Math.max(.002,mix(skin[i],mix(v*fair[i],grey[i]*.75,clamp(T.grey)),k)))
+ return{p:new Float32Array(p),n:new Float32Array(n),rest:new Float32Array(rest),uv:new Float32Array(uv),idx:new Uint32Array(idx),mat:{kind:'hair',col,shine:0,rough:1,id:4}}
+}
+// The roots had darkened the skin. Without them it is clean again, up
+// to where the hair of the temple begins.
+const washed=m=>{
+ if(!m.c||!m.rest||m.mat?.id!==1||m.hand)return m
+ const c=Float32Array.from(m.c),R=m.rest
+ for(let i=0;i<c.length;i+=3){
+  const y=R[i+1],k=y<5.7||R[i+2]<.35||Math.abs(R[i])>.8?0:smooth(7.10,6.95,y)*smooth(5.7,5.85,y)
+  if(k)for(let d=0;d<3;d++)if(c[i+d]<1)c[i+d]=mix(c[i+d],1,k)
+ }
+ return{...m,c}
+}
+// bare: the craft draws its own lashes, and wants none put aside.
+study.plainBeard=(b,spec,{bare=false}={})=>{
+ const B=spec.beard,short=cropped(B)
+ if(b.ctx?.hidden||!short&&!stubbly(B))return b
+ const own=short?shell(b,spec):null
+ const meshes=b.meshes.map(washed)
+ return{...b,meshes:own?[...meshes,own]:meshes,strands:b.strands.filter(s=>s.mat?.id!==4||!bare&&!s.ink)}
+}
+// One skin wash for the flat crafts. Work in the head's own coordinates
+// so it turns under the chin and stops at lips, ear and collar.
+study.shaving=S=>{
+ const {spec,hidden,w,h}=S,b=spec.beard
+ if(hidden||!SI.mayShave(spec)||S.things.some(o=>o?.kind==='beard'&&o.n>40*S.u*S.u)||b&&b.style!=='none'&&!clip(b))return null
+ const d=Math.max(spec.skin?.stubble??0,clip(b)?clamp(.24+.14*(b.mm??1.8))*clamp((b.thick??.5)*2):0)
+ if(!d)return null
+ const T=S.thing,R=S.B.rest,out=new Uint8Array(w*h),box=S.things[1]?.box
+ if(!box)return null
+ const strength=clamp(d)*mix(.55,1,smooth(.40,.04,S.ctx.face?.traits?.beardCol?.[1]??.04))
+ for(let y=box[1];y<=box[3];y++)for(let q=y*w+box[0];q<=y*w+box[2];q++){
+  if(T[q]!==1)continue
+  const x=Math.abs(R[3*q]),v=R[3*q+1],z=R[3*q+2]
+  if(v<5.96||v>7.12||z<.42||x>.71)continue
+  const jaw=smooth(6.69,6.45,v-.42*smooth(.42,.66,x))*smooth(5.96,6.25,v)
+  const lip=smooth(6.825,6.75,v-.11*x)*smooth(.32,.17,x)
+  const clear=smooth(.03,.095,Math.abs(v-6.61)+Math.max(0,x-.205))
+  out[q]=Math.round(255*strength*Math.max(jaw,.85*lip)*clear*smooth(.42,.74,z)*smooth(.71,.63,x)*(SI.beardParts?.shaved(x,v,z)??1))
+ }
+ return out
+}
+// A beard of a few millimetres has its own colour, the blue shade of a
+// shaved jaw has not. Linear colour, and how much of it covers the skin.
+study.whisk=S=>{
+ const b=S.spec.beard,T=clip(b)&&!S.hidden&&SI.beardParts?.tint(S.ctx,b)
+ if(!T)return[0,0,0,0]
+ const own=SI.linear(T.col),fair=SI.linear(lit(T.col,.15,1)),grey=SI.linear(T.greyCol)
+ const col=T.lin.map((v,i)=>mix(v*fair[i]/Math.max(.002,own[i]),grey[i]*.75,clamp(T.grey)))
+ const mm=study.stubbly(b)?Math.min(2.6,b.mm??1.8):b.mm
+ return[...col,mix(.35,.85,smooth(1.2,4.6,mm))]
+}
+study.shavingTex=S=>{
+ const v=study.shaving(S)
+ return v?SI.px.up(v,S.w,S.h,'r8'):SI.px.up(new Uint8Array(1),1,1,'r8')
+}
 SI.study=study
 }

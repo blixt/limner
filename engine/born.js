@@ -51,21 +51,101 @@ const chance=(seed,wild)=>{const r=random((seed>>>0^0x51ed270b)>>>0),x=new Float
 const seatOf=(P,R0,ref=B.ref)=>{const{ix,w,skin}=B;let W=0,ay=0,az=0,by=0,bz=0;for(let i=0;i<skin;i++){if(w[i]<.5)continue;const o=ix[i]*3;W++;ay+=P[o+1];az+=P[o+2];by+=R0[o+1]+ref[i*3+1];bz+=R0[o+2]+ref[i*3+2]}ay/=W;az/=W;by/=W;bz/=W;let c=0,s=0;for(let i=0;i<skin;i++){if(w[i]<.5)continue;const o=ix[i]*3,y=P[o+1]-ay,z=P[o+2]-az,Y=R0[o+1]+ref[i*3+1]-by,Z=R0[o+2]+ref[i*3+2]-bz;c+=y*Y+z*Z;s+=y*Z-z*Y}const a=Math.atan2(s,c);return{ay,az,by,bz,c:Math.cos(a),s:Math.sin(a)}}
 /* What a face does, by the names it has always had here, in the measured expressions of the same model (their names are those of the usual blend shapes, .L and .R together where a name has no side). At 1 each goes as far as the old one did:
    a full smile takes the corner of the mouth 7 mm outwards, 11 up and 8 back. */
-const DO={'x-mouth-smile':{}/* the kit's second half of a smile, which goes with the first there: here it is in the measured one */,'x-mouth-corner-puller':{mouthSmile:.95,cheekSquint:.30,mouthDimple:.10},'x-lip-lift':{lipAlone:.66},'cheek-smile':{cheekRaiser:.55},'cheek-raise':{cheekRaiser:.50,eyeSquint:.45},'mouth-lift':{mouthSmile:.42},'x-eye-slit':{eyeSquint:1},'x-eye-opened-up':{eyeWide:.4},'x-eye-closure':{eyeSquint:.3},
+const DO={'lower-lid-rise':{eyeSquint:.36},'x-mouth-smile':{}/* the kit's second half of a smile, which goes with the first there: here it is in the measured one */,'x-mouth-corner-puller':{mouthSmile:.95,cheekSquint:.30,mouthDimple:.10},'x-lip-lift':{lipAlone:.66},'cheek-smile':{cheekRaiser:.55},'cheek-raise':{cheekRaiser:.50,eyeSquint:.45},'mouth-lift':{mouthSmile:.42},'x-eye-slit':{eyeSquint:1},'x-eye-opened-up':{eyeWide:.4},'x-eye-closure':{eyeSquint:.3},
  'x-eyebrows-down':{browDown:1},'x-eyebrows-extern-up':{browOuterUp:.75},'x-eyebrows-inner-up':{browInnerUp:.7},'x-eyebrows-up':{browOuterUp:.55,browInnerUp:.15},'x-mouth-compression':{mouthPress:.8,mouthRollUpper:.15,mouthRollLower:.2},'x-mouth-depression':{mouthFrown:1},'x-mouth-depression-retraction':{mouthLowerDown:1},
  'x-mouth-elevation':{mouthUpperUp:1,noseSneer:.3},'x-mouth-eversion':{mouthFunnel:.5,mouthShrugLower:.3},'x-mouth-open':{jawOpen:1},'x-mouth-parling':{mouthUpperUp:.55,mouthLowerDown:.45},'x-mouth-part-later':{jawOpen:.1,mouthUpperUp:.9,mouthLowerDown:.9},'x-mouth-protusion':{mouthFunnel:1},'x-mouth-pursing':{mouthPucker:1},
  'x-mouth-retraction':{mouthStretch:.3,mouthDimple:.5},'x-mouth-upward-retraction':{mouthSmile:.6,mouthUpperUp:.45,mouthLowerDown:.45},'x-nose-elevation':{noseSneer:.5}}
 const plain=n=>{const m=/^([lr])-(.*)$/.exec(n)||/^(x-(?:eye|eyebrows|nose))-(left|right)-(.*)$/.exec(n);return!m?[n,'']:m.length===3?[m[2],m[1]==='l'?'_L':'_R']:[m[1]+'-'+m[3],m[2]==='left'?'_L':'_R']},mood=n=>DO[plain(n)[0]]
 const moods=s=>s.spec?.born!==false&&s.born!==false&&s.body?.born!==false&&!!kit()?.moods
 /* -> their sum on the points (dm) */
-const moved=list=>{const{n,moods:J}=B,W=new Map(),D=new Float32Array(n*3);for(const[name,w]of list){const[id,side]=plain(name),to=DO[id];for(const k in to)for(const e of J.at.has(k)?[k]:side?[k+side]:[k+'_L',k+'_R'])W.set(e,(W.get(e)||0)+w*to[k])}for(const[e,w]of W){const alone=e.startsWith('lipAlone'),i=J.at.get(alone?'mouthUpperUp'+e.slice(8):e),s=w*J.size[i];if(i===undefined||Math.abs(w)<1e-3)continue;const o=i*n*3;if(alone){/* the lip alone: the wings of the nose, which go up with it in life, stay where they are */const m=B.under??=(()=>{const R=SI.figure.rest0();return Float32Array.from(B.ix,v=>smooth(6.93,6.70,R[v*3+1]))})();for(let j=0;j<n;j++){const a=s*m[j];if(a)for(let k=j*3;k<j*3+3;k++)D[k]+=J.v[o+k]*a}}else for(let k=0;k<n*3;k++)D[k]+=J.v[o+k]*s}return D}
+const moved=list=>{const{n,moods:J}=B,W=new Map(),D=new Float32Array(n*3);for(const[name,w]of list){const[id,side]=plain(name),to=DO[id];for(const k in to)for(const e of J.at.has(k)?[k]:side?[k+side]:[k+'_L',k+'_R'])W.set(e,(W.get(e)||0)+w*to[k])}for(const[e,w]of W){const alone=e.startsWith('lipAlone'),i=J.at.get(alone?'mouthUpperUp'+e.slice(8):e),s=w*J.size[i];if(i===undefined||Math.abs(w)<1e-3)continue;const o=i*n*3;if(alone){/* the lip alone: the wings of the nose, which go up with it in life, stay where they are */const m=B.under??=(()=>{const R=SI.figure.rest0();return Float32Array.from(B.ix,v=>smooth(6.93,6.70,R[v*3+1]))})();for(let j=0;j<n;j++){const a=s*m[j];if(a)for(let k=j*3;k<j*3+3;k++)D[k]+=J.v[o+k]*a}}else for(let k=0;k<n*3;k++)D[k]+=J.v[o+k]*s}
+ smileStretch(list,D)
+ return D}
+// The pull of a smile and the stretch across the teeth are separate.
+// Follow the corners back around the arch and let the middle of the
+// lips lag behind. As the lips part, the upper rim clears the crowns
+// and the lower lip follows the curve of their cutting edges.
+function smileStretch(list,D){
+ const shape=Object.fromEntries(list),pull=shape['x-mouth-corner-puller']||0
+ if(pull<=.15)return
+ const active=smooth(.15,.36,pull),wide=clamp(shape['x-mouth-retraction']||0)
+ const lift=clamp((shape['x-lip-lift']||0)+.5*((shape['l-x-lip-lift']||0)+(shape['r-x-lip-lift']||0)))
+ const lower=clamp(shape['x-mouth-depression-retraction']||0),R=SI.figure.rest0()
+ const sides=['r-','l-'].map(side=>clamp((shape['cheek-raise']||0)+(shape[side+'cheek-raise']||0)))
+ const soft=t=>Math.exp(-t*t),mouth=clamp(.65*lift+.72*lower)
+ const grin=clamp(pull+.35*wide),shut=1-smooth(.025,.38,mouth)
+ for(let i=0;i<B.skin;i++){
+  const r=B.ix[i]*3,x=Math.abs(R[r]),y=R[r+1],z=R[r+2],sign=Math.sign(R[r])
+  if(x>.56||y<6.13||y>7.12||z<.96)continue
+  const w=active*smooth(.96,1.22,z),u=y-6.61,t=clamp(x/.25)
+  const lips=soft(u/.134)*smooth(.46,.25,x),edge=soft((x-.245)/.13)*soft(u/.135)
+  const cheek=sides[sign>0?1:0]*soft((x-.355)/.14)*soft((y-6.92)/.135)
+  const part=mouth*smooth(.28,.11,x)*smooth(6.45,6.575,y)*smooth(6.765,6.645,y)
+  const top=smooth(6.597,6.627,y)
+  const wing=soft((x-.198)/.056)*soft((y-6.608)/.065)
+  // Tension gathers just outside the commissure, even with the
+  // lips closed. Spread the soft chin pad without widening the jaw.
+  const pad=soft((y-6.335)/.121)*smooth(.31,.14,x)*smooth(6.13,6.25,y)
+  const dimple=soft((x-.278)/.046)*soft((u-.008)/.065)
+  // A closed corner tucks in. As the lips part, let it travel
+  // out and around the dental arch with the lifted cheek.
+  const rim=shut*grin*soft(x/.22)*soft(u/.10)
+  const shoulder=mouth*soft((x-.133)/.086)*soft((u-.028)/.064)
+  const j=i*3
+  const turn=edge*smooth(.074,.21,x)
+  D[j+2]-=Math.min(0,D[j+2])*(.19+.21*shut)*turn*w
+  D[j]+=w*sign*((.012-.016*shut)*wide*lips*t+(.028-.070*shut)*pull*edge*t+.014*grin*pad*clamp(x/.16)+.008*cheek)
+  D[j+1]+=w*(.041*cheek+(.046+.059*shut)*grin*edge*t*t-.009*shoulder*top-.39*rim*u+.006*grin*pad
+             -(.009+.006*shut)*pull*lips*(1-t*t)+part*(.019+.004*top)-.014*wing*mouth*(2*top-1))
+  D[j+2]+=w*(.008*cheek+.006*grin*turn-.008*part-.017*rim-(.007+.014*shut)*grin*dimple-.014*grin*pad*soft(x/.15))
+ }
+}
 /* The mean head at an age, and that of the grown: [where its points are against the standard net, how big its face is against a grown one] */
 const FACE=[.71,.745,.775,.80,.84,.87,.905,.94,.97,.99,1,1]
 const mean=(age,fem)=>{const{ages:A,K,size,f,mean,v}=B.grow,L=A.length;let i=0;while(i<L-2&&age>A[i+1])i++;const t=clamp((age-A[i])/(A[i+1]-A[i])),D=mean.slice();for(let k=0,o=0;k<K;k++,o+=D.length){const at=s=>mix(f[s*L+i][k],f[s*L+i+1][k],t),w=mix(at(0),at(1),fem)*size[k];for(let j=0;j<D.length;j++)D[j]+=v[o+j]*w}return[D,mix(FACE[i],FACE[i+1],t)]}
-/* THE HAIR UNDER THE CAP. Who is scanned wears a cap, and the hair under it is measured with the head: the mean of the scans is 5 % wider over the ears than heads are, and 5 to 8 % higher (vertex to chin 235 and 245 mm; 219 and 232 in the tables of
-   the American army, whose callipers press the hair down). So much is taken off again where hair grows: at the crown thirteen millimetres, over the ears and behind five, growing evenly from the middle of the skull outwards, so that it stays as round as it was. In dm for each point of the skin of the head. */
-const CAP={top:.13,side:.05},cap=()=>B.cap??=(()=>{const R=SI.figure.rest0(),{ix,skin,n,mean}=B,D=new Float32Array(n*3);for(let i=0;i<skin;i++){const o=ix[i]*3,x=R[o]+mean[i*3],y=R[o+1]+mean[i*3+1],z=R[o+2]+mean[i*3+2],back=smooth(.55,-.45,z);
- D[i*3+1]=-CAP.top*smooth(7.62,8.62,y)*mix(.85,1,smooth(1.35,.55,z));const w=smooth(mix(7.15,6.85,back),mix(8.05,7.75,back),y);D[i*3]=-CAP.side*w*x/.76*smooth(1.2,.4,z);D[i*3+2]=CAP.side*w*back}return D})()
+/* THE HAIR UNDER THE CAP. Who is scanned wears a cap, and the hair under it is measured with the head: the mean of the scans is 158 mm broad and its crown stands 115 mm (women) to 118 (men) over the eyes, where the callipers of the American army find 154 and 148 of breadth and 232 and 219
+   from the crown to the chin (ANSUR II; for children AnthroKids). But the skull is a dome that keeps its breadth far up: seventy millimetres over the eyes it still has nine tenths of it. So the hair is taken off like a shell, as thick above as at the sides, and what is left is laid on the skull of the scans: wide, by how high over the eyes
+   (dm), how much broader a skull is than this library's mean has it; top and back: how much lower the crown, and how much shorter the back. Men, women, boys, girls. */
+const CAP={at:[.10,.25,.40,.55,.70,.80,.90],wide:[[0,0,0,.006,.02,.037,.06],[.006,.014,.018,.03,.05,.075,.11]],top:[.03,-.065,-.01,-.045],back:[.05,.02]},caps=[],cap=(fem,kid=0)=>caps[fem+kid*2]??=(()=>{const R=SI.figure.rest0(),{ix,skin,n,mean}=B,D=new Float32Array(n*3),W=CAP.wide[fem],A=CAP.at;for(let i=0;i<skin;i++){const o=ix[i]*3,x=R[o]+mean[i*3],y=R[o+1]+mean[i*3+1],z=R[o+2]+mean[i*3+2],back=smooth(.55,-.45,z),e=y-7.27;
+ D[i*3+1]=-CAP.top[fem+kid*2]*smooth(7.62,8.62,y)*mix(.85,1,smooth(1.35,.55,z));let j=0;while(j<A.length-2&&e>A[j+1])j++;const t=smooth(A[j],A[j+1],e),w=smooth(mix(7.15,6.85,back),mix(8.05,7.75,back),y);D[i*3]=x*mix(W[j],W[j+1],t)*smooth(A[0]-.25,A[0],e)*smooth(1.2,.4,z);D[i*3+2]=CAP.back[fem]*w*back;corners(D,i,x,y,z,fem,kid)}return D})()
+/* THE CORNERS OF THE FOREHEAD. Taking the hair off like a shell also took bone from the temples and the upper corners of the forehead,
+   where nobody wore hair or cap: seen from above the brow ran back like an egg. The hairline of 102 people, marked from the front, in
+   three quarters and in profile (Face Research Lab London Set, CC BY 4.0), says where the skin really is: on the surface of the scans
+   up to 55 degrees from straight ahead, and back on this head at the ear. CORNER: mm outwards from an axis 60 mm behind the eyes, rows
+   from 10 mm under the eyes to 110 above, columns from 0 to 90 degrees; men, women. Read as a smooth net, so that no crease shows. */
+const CORNER=[[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,.2,.2,0,0,0],[0,0,0,.2,.7,1.1,.9,.2,0,0],[0,0,0,1,2.4,2.8,1.9,.5,0,0],[0,0,0,1.5,3.8,4.7,3.3,1,0,0],[0,0,0,1.7,5.9,7.4,5.2,2,.1,0],[0,0,.3,3.3,8,9,6.3,2.5,.2,0],[0,0,1,4.5,8.9,9.4,6.2,2.6,.3,0],[0,0,1.4,4.5,7.7,7.5,5.1,2.2,.2,0],[0,0,1.3,3.3,5.1,5,3.3,1.4,.1,0],[0,0,.6,1.7,2.6,2.4,1.6,.7,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0]]
+const cornerAt=(h,a)=>{const B3=t=>{const u=1-t;return[u*u*u/6,(3*t*t*t-6*t*t+4)/6,(3*u*u*u-6*u*u+4)/6,t*t*t/6]},i=Math.floor(h),j=Math.floor(a),p=B3(h-i),q=B3(a-j);let s=0;for(let y=0;y<4;y++){const R=CORNER[i-1+y];if(R)for(let x=0;x<4;x++)s+=p[y]*q[x]*(R[Math.min(9,Math.abs(j-1+x))]||0)}return s}
+/* rest is the head upright and as large as the figure's own: lean and scale lead from there to the one that stood before the camera */
+function corners(D,i,x,y,z,fem,kid){const t=[.0496,.0959][fem],k=[1.105,1.011][fem],u=y-7.285,v=z-1.267,h=(u+v*t)*k,Z=(v-u*t)*k+.6,X=Math.abs(x)*k,a=Math.atan2(X,Z)*18/Math.PI;if(h<-.3||h>1.2||a>10)return;const d=cornerAt(h*10+1,a)*[1,.95][fem]*(kid?.75:1)*.01/k,r=Math.hypot(X,Z);if(!d)return;const o=Z/r*d;D[i*3]+=Math.sign(x)*X/r*d;D[i*3+1]+=-o*t;D[i*3+2]+=o}
+/* The side of the forehead keeps its breadth well above the brow. At the
+   temples the orbit and ear hold it still below. Above, the same arc runs
+   round to the parietal bones and dies out before the crown. Distances are
+   per side in mm. Use the mean as a map, so both arcs meet smoothly even
+   on a tilted or unusually high head. */
+function forehead(N,R,who,size,young){
+ const s=who.spec,{mean:M,ix,skin}=B,amount=k=>clamp(s[k]??s.body?.[k]??0,-6,7)
+ const low=amount('temple_mm')+1.25*(1-young),high=amount('forehead_mm')+2.35*(1-young)
+ const breadth=clamp(s.cap_mm??s.body?.cap_mm??0,-12,10)
+ const turn=amount('brow_turn_mm')
+ if(!low&&!high&&!breadth&&!turn)return
+ for(let i=0,k=0;i<skin;i++,k+=3){
+  const o=ix[i]*3,y=R[o+1]+M[k+1]
+  // The whole dome narrows together above the forehead. Ease through
+  // the midline so the top remains round even with a large change.
+  if(breadth&&y>7.93)N[k]+=.01*size*breadth*(2*smooth(-.54,.54,R[o]+M[k])-1)*smooth(7.93,8.29,y)
+  if(y<=7.29||y>=8.43)continue
+  const x=R[o]+M[k],z=R[o+2]+M[k+2],a=Math.abs(x)
+  const w=smooth(.14,.6,a)*smooth(-.36,.54,z)*smooth(7.29,7.56,y)*smooth(8.43,8.05,y)
+  N[k]+=Math.sign(x)*.01*size*w*mix(low,high,smooth(7.54,7.93,y))
+  // Start turning the brow back well before the temple. The
+  // centre stays still, as do the orbits and the side of the skull.
+  if(turn)N[k+2]-=.01*size*turn*smooth(.02,.61,a)*smooth(.55,1.05,z)*
+   smooth(7.30,7.58,y)*smooth(8.42,8.03,y)
+ }
+}
+/* WHERE THE EARS SIT. Under that cap the ears of the scans were pressed down: their middle lies 30 mm under the eyes, and in the profiles of 27 people photographed upright (Face Research Lab London Set, CC BY 4.0) it is 13 (men) and 20 (women), and 4 mm further back; the army's callipers say the same of the notch before the ear.
+   So they are lifted with the skin round them: up, back (dm), men and women. */
+const EAR=[[.165,.045],[.10,.045]],ears=fem=>ears[fem]??=(()=>{const R=SI.figure.rest0(),{ix,skin,n}=B,D=new Float32Array(n*3),[u,b]=EAR[fem];for(let i=0;i<skin;i++){const o=ix[i]*3,x=Math.abs(R[o]),y=R[o+1]-7.12,z=R[o+2]-.38;if(x<.35)continue;const far=Math.hypot(Math.max(0,Math.abs(y)-.30)/(y>0?.62:.50),Math.max(0,Math.abs(z)-.27)/.46),w=smooth(1,0,far)*smooth(.40,.66,x);D[i*3+1]=u*w;D[i*3+2]=-b*w}return D})()
 /* WHAT THE YEARS DO. Between twenty-five and eighty-five no place of a face moves more than some eight millimetres, and the skull not at all; but the lips sink back and their red gets low, the lip above gets long, the tip of the nose hangs while its wings go back, the edge of the
    jaw breaks where the jowl comes forward of it, the ears grow, and temples and cheek bones come out. MARKS: places on the standard head (the left side); YEARS: how far each has moved at 45, 65 and 85 against twenty-five, [out, up, forward] in millimetres, women first, then men.
    From the studies in docs/GROWTH.md, where each number has its source and how far it can be trusted. Between the marks the skin goes along (radial basis functions, the broad quiet kind); places without a number hold it: neck, crown and the back of the head.
@@ -108,6 +188,40 @@ let base=null
 const LIP=[[474,3774,3773,3772,3771,6055,3770,3724,3723,3738,5311,3736],[493,3787,3781,3775,3742,3749,5286]],lips=()=>B.lips??=(()=>{const R=SI.figure.rest0(),{ix,skin}=B,at=new Map();for(let i=0;i<skin;i++)at.set(ix[i],i);const twin=v=>{let b=v,d=9;for(let i=0;i<skin;i++){const o=ix[i]*3,e=(R[o]+R[v*3])**2+(R[o+1]-R[v*3+1])**2+(R[o+2]-R[v*3+2])**2;if(e<d){d=e;b=ix[i]}}return b}
  const rows=[1,-1].map(s=>LIP.map(l=>l.map(v=>{const u=s>0?v:twin(v);return[Math.abs(R[v*3]),at.get(u)*3,R[v*3+1]]}))),move=[];for(let i=0;i<skin;i++){const o=ix[i]*3,x=R[o],a=Math.abs(x),y=R[o+1],z=R[o+2];if(a>.30||z<1.15||y<6.30||y>6.80)continue;const r=rows[x<0?1:0],line=(run(r[0],a,2)+run(r[1],a,2))/2,d=y-line,w=(d>0?smooth(.17,.01,d):smooth(.24,.01,-d))*smooth(1.15,1.34,z)*smooth(.30,.235,a);if(w>.003)move.push([i*3,x,x<0?1:0,(d>0?-1:1)*w/2])}return{rows,move}})(),run=(l,a,c,f=q=>q[c])=>{let i=1;while(i<l.length-1&&l[i][0]<a)i++;const p=l[i-1],q=l[i];return mix(f(p),f(q),clamp((a-p[0])/(q[0]-p[0]||1)))}
 const shut=N=>{const{rows,move}=lips(),R=SI.figure.rest0(),{ix}=B,at=(q,c)=>R[ix[q[1]/3]*3+c]+N[q[1]+c],gap=rows.map(r=>{const[u,l]=r.map(l=>l.map(q=>[Math.abs(at(q,0)),0,at(q,1)])),end=Math.min(u[u.length-1][0],l[l.length-1][0]);return Array.from({length:31},(_,k)=>k/100<end?(run(u,k/100,2)-run(l,k/100,2))*smooth(end,end-.05,k/100):0)});for(const[k,x,s,w]of move){const t=clamp(Math.abs(x+N[k])*100,0,29.9),i=t|0;N[k+1]+=mix(gap[s][i],gap[s][i+1],t-i)*w}}
+/* THE CHEEK BETWEEN FRONT AND SIDE. Heads fitted to faces from the front and from the side stand right in both outlines, but in three quarters
+   the far edge of a hundred portraits runs half a millimetre further out below the eye and up to 2.6 mm further in beside the mouth and chin: the
+   cheekbone stands over a cheek that falls in, where the mean of the scans is round. Rows every 10 mm from the height of the eyes down, women and men,
+   mm outwards, strongest 35 degrees from straight ahead. Children keep their round cheeks. outline.cheek_mm: six more such moves, 10 to 100 mm under the eyes. */
+const FAR=[[0,.4,.45,-.05,-1,-1.9,-2.3,-2.45,-2.1,-1.5,-.2,0],[0,.5,.6,.2,-.9,-1.9,-2.2,-2.65,-3.5,-2.6,-.4,0]]
+function cheeks(N,R,who,size,young){
+ const own=who.spec.outline?.cheek_mm,p=Array.isArray(own)?[0,1,2,3,4,5].map(i=>clamp(+own[i]||0,-8,8)):null,f=clamp(who.fem),grown=1-young
+ if(!grown&&!p)return
+ const{mean:M,ix,skin}=B,t=mix(.0496,.0959,f),s=mix(1.105,1.011,f)
+ for(let i=0,k=0;i<skin;i++,k+=3){
+  const o=ix[i]*3,u=R[o+1]+M[k+1]-7.285,v=R[o+2]+M[k+2]-1.267,x=R[o]+M[k],h=-(u+v*t)*s*10
+  if(h<=0||h>=11||v<-1)continue
+  const Z=(v-u*t)*s+.6,X=Math.abs(x)*s,r=Math.hypot(X,Z),a=Math.atan2(X,Z)*57.3
+  // At 10 and 15 mm below the eyes the mean dropped 4.8 and
+  // 7.4 mm between x=16 and 28 mm. The scans drop 1 and 5.
+  // Ease the upper wall back and lift the cheek beside it.
+  // The surface pass below spreads both offsets across the join.
+  if(grown&&h<4.2&&X<.52&&Z>.53){
+   const cheek=(X-.308-.023*(h-1.6))/.114,b=(h-1.52)/1.68
+   const wall=(X-.146-.052*(h-.89))/.078,d=(h-1.08)/.59
+   const rise=2.09*Math.exp(-cheek*cheek-b*b)-4.21*Math.exp(-wall*wall-d*d)
+   const pad=rise*smooth(.32,.87,h)*smooth(4.2,3.3,h)*
+     smooth(.53,.67,Z)*smooth(.52,.43,X)*smooth(.02,.087,X)
+   const lift=.01*pad*size*grown/s
+   N[k+1]-=lift*t;N[k+2]+=lift
+  }
+  const w=smooth(9,31,a)*smooth(68,39,a)*smooth(.60,.70,r)
+  if(!w)continue
+  const j=Math.floor(h),l=h-j,q=l*l*(3-2*l)
+  let d=mix(mix(FAR[1][j],FAR[1][j+1],q),mix(FAR[0][j],FAR[0][j+1],q),f)*grown
+  if(p){const e=clamp((h-1)/1.8,0,5),m=Math.min(4,Math.floor(e));d+=mix(p[m],p[m+1],smooth(0,1,e-m))*smooth(0,1,h)*smooth(11,10,h)}
+  d*=.01*size*w/s/r;N[k]+=Math.sign(x)*X*d;N[k+1]-=Z*t*d;N[k+2]+=Z*d
+ }
+}
 /* THE EYES STAND IN THE MIDDLE OF THEIR LIDS, or nearly: from the corner by the nose it is .51 of the way in grown people. In the hundred shapes the eyes and the lids go their own ways, up to .46 and .55, and a small child has .41 to .44 (the corners by the nose are nearly as far apart as they will ever be): then the iris stands in the corner as soon as he looks aside,
    and he seems to squint, as many small children do in photographs though they do not. So two thirds of what is out of the way is put right: a millimetre, at most two. */
 /* slips: what a nose or a cheek that was asked for did to those corners: no reason for an eye to move, nor for all that asks where the joints are to be made anew */
@@ -125,12 +239,49 @@ const lids=(N,usual,said)=>{const Y=B.lids;if(!Y)return;const{n,K,m,w,P,d}=Y,D=n
   for(let i=0;i<n;i++)if(m[i]>.002){const g=[0,0,0];for(let k=0,q=i*3;k<K;k++,q+=n*3)for(let a=0;a<3;a++)g[a]+=P[q+a]*c[k];for(let a=0;a<3;a++)N[I[i]*3+a]+=m[i]*(g[a]-D[i*3+a])*(a?1:s)}}}
 const middle=(N,age,slips,by)=>{const R=SI.figure.rest0(),{ix,skin}=B,at=eyesOf(),want=mix(.51,.46,smooth(14,2,age));
  for(const{ball,corners,all}of at){const x=i=>R[ix[i]*3]+N[i*3],[a,b]=corners.map(i=>x(i)-slips.reduce((s,v)=>s+v[i*3],0)*by),c=ball.reduce((s,i)=>s+x(i),0)/ball.length,d=Math.round((a+(b-a)*want-c)*.67*1e5)/1e5/* or the last digit would tell that something was asked elsewhere */;for(const i of all)N[i*3]+=d}}
-/* THE ROOT OF THE NOSE is one bend, about a centimetre wide: bone under thin skin. A low bridge under a high brow, each from its own word, met there in a crease. So along the height the skin there runs through the straight line that fits it best over a centimetre and a half, and across it keeps its form. */
-const root=N=>{const R=SI.figure.rest0(),{ix,skin}=B,t=B.root??=(()=>{const n=ix[169]*3,yn=R[n+1],zn=R[n+2],near=[];for(let i=0;i<skin;i++){const o=ix[i]*3;if(Math.abs(R[o])<.30&&Math.abs(R[o+1]-yn)<.46&&R[o+2]>zn-.35)near.push(i)}
- const out=[];for(const i of near){const o=ix[i]*3,x=R[o],y=R[o+1],w=smooth(.11,.04,Math.abs(x))/* not into the hollows beside it: there it dented the skin over the inner corner of the eye */*smooth(.24,.12,Math.abs(y-yn-.02));if(w<.01)continue;const A=[0,0,0,0].map(()=>[0,0,0,0]),rows=[];for(const j of near){const q=ix[j]*3,dx=R[q]-x,dy=R[q+1]-y,g=Math.exp(-.5*(dx/.045)**2-.5*(dy/.075)**2);if(g<1e-4)continue;const f=[1,dy*10,dx*10,dx*dx*100];rows.push([j,g,f]);for(let a=0;a<4;a++)for(let b=0;b<4;b++)A[a][b]+=g*f[a]*f[b]}
-  /* the first row of the inverse */const M=A.map((r,a)=>[...r.map((v,b)=>v+(a===b&&a?1e-3:0)),a?0:1]);for(let a=0;a<4;a++){let m=a;for(let b=a+1;b<4;b++)if(Math.abs(M[b][a])>Math.abs(M[m][a]))m=b;[M[a],M[m]]=[M[m],M[a]];for(let b=0;b<4;b++)if(b!==a){const k=M[b][a]/M[a][a];for(let c=a;c<5;c++)M[b][c]-=k*M[a][c]}}const e=M.map((r,a)=>r[4]/r[a]);
-  out.push([i,w,rows.map(([j,g,f])=>[j,g*(e[0]*f[0]+e[1]*f[1]+e[2]*f[2]+e[3]*f[3])])])}return out})();
- const at=j=>R[ix[j]*3+2]+N[j*3+2],to=t.map(([i,w,l])=>{let v=0;for(const[j,g]of l)v+=g*at(j);return w*(v-at(i))});t.forEach(([i],k)=>N[i*3+2]+=to[k])};
+/* Soften the line running on from the outer corner of each eye. */
+const hollow=N=>{const R=SI.figure.rest0(),{ix,skin}=B,t=B.hollow??=(()=>{const at=new Map(),nb=new Map(),F=SI.figure.quads(),zone=(x,y,z)=>smooth(.458,.480,x)*smooth(.68,.58,x)*smooth(7.17,7.225,y)*smooth(7.36,7.31,y)*smooth(.8,.95,z)/* and the line that ran on from the outer corner */;
+ for(let i=0;i<skin;i++)at.set(ix[i],i);const join=(a,b)=>{const i=at.get(a),j=at.get(b);if(i===undefined||j===undefined)return;let l=nb.get(i);if(!l)nb.set(i,l=new Set());l.add(j)};for(let q=0;q<F.length;q+=4)for(let k=0;k<4;k++){join(F[q+k],F[q+(k+1&3)]);join(F[q+(k+1&3)],F[q+k])}
+ const out=[];for(let i=0;i<skin;i++){const o=ix[i]*3,w=zone(Math.abs(R[o]),R[o+1],R[o+2]);if(w>.02&&nb.has(i))out.push([i,w,[...nb.get(i)]])}return out})(),P=(i,c)=>R[ix[i]*3+c]+N[i*3+c];
+ for(let k=0;k<16;k++){const to=t.map(([,,L])=>[0,1,2].map(c=>L.reduce((a,j)=>a+P(j,c),0)/L.length));t.forEach(([i,w],q)=>{for(let c=0;c<3;c++)N[i*3+c]+=(to[q][c]-P(i,c))*w*(c===1?.25:.55)})}}
+/* UNDER THE CHIN. The scans were made of people lying their chins low, and under that mean chin hung a bag: in the profiles of 102 people (Face Research Lab London Set, CC BY 4.0) the line from the chin back to the throat runs up to 14 mm (men) and 7 mm (women) higher. So the floor of the mouth is lifted there, and the throat goes up with it.
+   CHIN gives the lift in mm every 8 mm behind the front of the chin, men and women.
+   The front stays low. Smoothing rounds this edge up into the throat, so start lifting behind the chin pad. */
+const CHIN=[[-.5,1,6.5,11,14.5,18,18,13,9],[-1.5,.4,2.4,5,7,8.2,10,9,7]],chins=fem=>chins[fem]??=(()=>{const R=SI.figure.rest0(),{ix,skin,n,mean}=B,D=new Float32Array(n),T=CHIN[fem];for(let i=0;i<skin;i++){const o=ix[i]*3,x=Math.abs(R[o]+mean[i*3]),y=R[o+1]+mean[i*3+1],z=R[o+2]+mean[i*3+2],low=6.12+1.5*x*x,d=Math.max(0,1.47-1.8*x*x-z)/.08,k=Math.min(T.length-2,d|0);if(x>.85||z<.3)continue;
+  D[i]=.01*mix(T[k],T[k+1],Math.min(1,d-k))*mix(1,smooth(.38,.12,x),smooth(2,0,d))*mix(1,.35,smooth(.34,.62,x))*smooth(.85,.66,x)*smooth(low+.24,low+.05,y)*smooth(5.35,5.95,y)*smooth(.3,.6,z)}return D})(),
+ chin=(N,fem,size)=>{const a=chins(0),b=chins(1);for(let i=0;i<a.length;i++){const d=mix(a[i],b[i],fem);if(d)N[i*3+1]+=d*size}};
+// One region from the nose across the cheeks. Run out gradually
+// over about two centimetres. Keep the mean surface intact and
+// let only differences from it spread to the neighbouring points.
+const midFace=(x,y)=>smooth(1,.52,Math.hypot(x/.50,(y-7.06)/.55))
+function surface(N){
+ const {mean,ix,skin,held}=B,R=SI.figure.rest0()
+ const rows=B.surface??=(()=>{
+  const at=placesOf(),F=SI.figure.quads(),neighbours=new Map()
+  for(let i=0;i<skin;i++){
+   const j=ix[i]*3,x=R[j],y=R[j+1],z=R[j+2]
+   const w=midFace(x,y)*smooth(.9,1.25,z)*smooth(6.65,6.83,y)*(1-(held?.[i]||0))
+   if(w>.001)neighbours.set(i,[i*3,w,new Set()])
+  }
+  for(let t=0;t<F.length;t+=4)for(let k=0;k<4;k++){
+   const a=at[F[t+k]],b=at[F[t+((k+1)%4)]]
+   if(!(a>=0&&a<skin&&b>=0&&b<skin))continue
+   neighbours.get(a)?.[2].add(3*b);neighbours.get(b)?.[2].add(3*a)
+  }
+  return [...neighbours.values()].filter(q=>q[2].size).map(([i,w,L])=>[i,w,[...L]])
+ })()
+ const D=new Float32Array(rows.length*3)
+ for(let t=0;t<7;t++){
+  let k=0
+  for(const [i,w,L] of rows)for(let c=0;c<3;c++){
+   let sum=0
+   for(const j of L)sum+=N[j+c]-mean[j+c]
+   D[k++]=w*.55*(sum/L.length-(N[i+c]-mean[i+c]))
+  }
+  k=0
+  for(const [i] of rows)for(let c=0;c<3;c++)N[i+c]+=D[k++]
+ }
+}
 function head(P,R0,who,mid,big,near=[],plain=P/* as he is, but for those words: where the neck begins, that is what goes on */){last=null;const born=who.spec.born??who.spec.body?.born;if(born===false||!kit())return;const{ix,n,skin,mean:M,ref}=B,G=big||P,young=smooth(18,7,who.age),D=new Float32Array(n*3),Q=new Float32Array(n*3)
  const seen=(P,q,f)=>{for(let i=0,k=0;i<n;i++,k+=3){const o=ix[i]*3,y=P[o+1]-q.ay,z=P[o+2]-q.az;f(k,o,P[o],y*q.c-z*q.s+q.by,y*q.s+z*q.c+q.bz)}}
  let q=seatOf(G,R0);seen(G,q,(k,o,X,Y,Z)=>{Q[k]=X;Q[k+1]=Y;Q[k+2]=Z;D[k]=X-R0[o]-ref[k];D[k+1]=Y-R0[o+1]-ref[k+1];D[k+2]=Z-R0[o+2]-ref[k+2]})
@@ -139,13 +290,15 @@ function head(P,R0,who,mid,big,near=[],plain=P/* as he is, but for those words: 
  const free=Array.isArray(born)?born:chance(who.spec.seed??1,(who.spec.unlike??who.spec.body?.unlike??WILD)*mix(1,.85,young));for(let i=0;i<x.length;i++)x[i]+=free[i]||0;lay(N,x);{const w=B.grow?.woman&&who.fem>0?B.grow.woman:null;lids(N,w?k=>M[k]+w[k]*who.fem:k=>M[k],said);/* a nose, a cheek: laid on after the lids, which hear no word about them */const Y=B.lids,held=Y?B.held??=(()=>{const h=new Float32Array(n);for(const I of Y.sides)for(let i=0;i<Y.n;i++)h[I[i]]=Math.max(h[I[i]],Y.m[i]);return h})():null;for(const a of slips)for(let i=0,k=0;i<n;i++){const u=held?1-held[i]:1;for(let c=0;c<3;c++,k++)if(a[k])N[k]+=a[k]*u}}
  let size=1;if(who.age<25&&B.grow){const[A]=mean(25,who.fem),[C,k]=mean(who.age,who.fem);size=k;const own_=mix(1,CHILD,young)*mix(1,.65,smooth(8,2,who.age))/* what is his own shows less in a child, and least in a small one: a broad jaw or a long lip comes with the years */;by=k*own_;for(let i=0;i<N.length;i++)N[i]=C[i]+(N[i]-A[i])*by+(i%3===1?.07*young:0)/* a measured chin hangs lower than the kit's: some neck has to be seen under it */;q=seatOf(plain,R0,C);seen(plain,q,(k,o,X,Y,Z)=>{Q[k]=X;Q[k+1]=Y;Q[k+2]=Z})}
  let old=null;if(who.age>=25){old=years(who.age,who.fem,who);if(old)for(let i=0;i<old.length;i++)N[i]+=old[i];if(G!==P){/* the neck is his own as it is now */q=seatOf(plain,R0);seen(plain,q,(k,o,X,Y,Z)=>{Q[k]=X;Q[k+1]=Y;Q[k+2]=Z})}}
- {const D=cap();for(let k=0;k<D.length;k++)if(D[k])N[k]+=D[k]*size}
- middle(N,who.age,B.lids?[]:slips,by);shut(N);root(N);let go=null;if(who.moods){/* a small head has small muscles */const D=moved(who.moods),k=size;for(let i=0;i<N.length;i++)N[i]+=D[i]*k;go=mid?.map(v=>{const i=ix.indexOf(v)*3;return i<0?[0,0]:[D[i+1]*k,D[i+2]*k]})}
+ {const f=clamp(who.fem),[a,b,c,e]=[cap(0),cap(1),cap(0,1),cap(1,1)];for(let k=0;k<a.length;k++){const d=mix(mix(a[k],b[k],f),mix(c[k],e[k],f),young);if(d)N[k]+=d*size}const E=ears(0),W=ears(1);for(let k=0;k<E.length;k++){const d=mix(E[k],W[k],Math.max(f,young));if(d)N[k]+=d*size}}
+ forehead(N,R0,who,size,young)
+ cheeks(N,R0,who,size,young)
+ middle(N,who.age,B.lids?[]:slips,by);shut(N);surface(N);hollow(N);chin(N,who.fem,size*mix(1,.4,young));let go=null;if(who.moods){/* a small head has small muscles */const D=moved(who.moods),k=size;for(let i=0;i<N.length;i++)N[i]+=D[i]*k;go=mid?.map(v=>{const i=ix.indexOf(v)*3;return i<0?[0,0]:[D[i+1]*k,D[i+2]*k]})}
  if(old&&mid){/* the teeth stand further back too, two thirds of the way of the lips before them; up and down they stay */const t=mid.map(v=>{const i=ix.indexOf(v)*3;return i<0?[0,0]:[0,old[i+2]*.66]});go=go?go.map((v,i)=>[v[0]+t[i][0],v[1]+t[i][1]]):t}
  /* back to his own seat; at the root of the neck the kit's own neck goes on */
  for(let i=0,k=0;i<n;i++,k+=3){const o=ix[i]*3,m=smooth(5.93+.20*young,6.45+.10*young,R0[o+1]+.38*(R0[o+2]-.4)/* square to the neck, which leans forward: the neck is the body's own, thick or thin or a child's; that of a small child is short and goes on right up to the skull */);if(m<=0)continue;const X=R0[o]+N[k],Y=R0[o+1]+N[k+1],Z=R0[o+2]+N[k+2],a=mix(Q[k],X,m),b=mix(Q[k+1],Y,m)-q.by,c=mix(Q[k+2],Z,m)-q.bz;P[o]=a;P[o+1]=b*q.c+c*q.s+q.ay;P[o+2]=-b*q.s+c*q.c+q.az}
  last={slit:said?.map(v=>v[0]/.029),q,x,asked,young,N,Q,size,keep:who.age<25?size*(1-.9*young):1};return go}
 /* The rest of the mean head on the net refined once. H: the axes of the head as he now holds it (fig.head). to: where a point of the bust lies on another such net. */
 const fine=(pm,H,to)=>{if(!last)return;const{ix,v,s}=B.fine,{c,s:sn}=last.q;for(let i=0;i<ix.length;i++){const o=(to?to[ix[i]]:ix[i])*3,x=v[i*3]*s*last.keep,y0=v[i*3+1]*s*last.keep,z0=v[i*3+2]*s*last.keep,y=y0*c+z0*sn,z=-y0*sn+z0*c;for(let k=0;k<3;k++)pm[o+k]+=H.right[k]*x+H.up[k]*y+H.front[k]*z}}
-SI.born={head,LIDS,zone,signed,typical,stays,unyear,cap,get quiet(){return kit()&&quiet()},grows:s=>s.spec?.born!==false&&s.born!==false&&s.body?.born!==false&&!!kit()?.grow,fine,moods,mood,get on(){return!!last},get last(){return last},read,kit}
+SI.born={head,midFace,LIDS,zone,signed,typical,stays,unyear,cap,get quiet(){return kit()&&quiet()},grows:s=>s.spec?.born!==false&&s.born!==false&&s.body?.born!==false&&!!kit()?.grow,fine,moods,mood,get on(){return!!last},get last(){return last},read,kit}
 }

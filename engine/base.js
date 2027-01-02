@@ -37,5 +37,9 @@ const join=(...ms)=>{ms=ms.flat().filter(Boolean);let P=0,U=0,K=0;for(const m of
 const button=(at,n,r,h=.35,mat)=>{const a=unit(Math.abs(n[1])<.9?cross([0,1,0],n):cross([1,0,0],n)),b=cross(n,a),rows=[];for(let i=0;i<=6;i++){const t=i/6*1.5708,R=r*Math.cos(t),H=r*h*Math.sin(t);rows.push([...Array(20).keys()].map(j=>{const q=j/20*6.28318;return add(add(add(at,a,R*Math.cos(q)),b,R*Math.sin(q)),n,H)}))}return grid(rows,{closed:true,mat})}
 // Tube along points: cords, piping, spectacle wire, chains.
 const tube=(P,r,{sides=10,closed=false,mat}={})=>{const rows=[];let up=[0,1,.13];for(let i=0;i<P.length;i++){const t=unit(sub(P[Math.min(P.length-1,i+1)],P[Math.max(0,i-1)]));let a=sub(up,mul(t,dot(up,t)));a=unit(len(a)<1e-4?cross(t,[1,0,0]):a);up=a;const b=cross(t,a),R=typeof r==='function'?r(i/(P.length-1)):r;rows.push([...Array(sides).keys()].map(j=>{const q=j/sides*6.28318;return add(add(P[i],a,R*Math.cos(q)),b,R*Math.sin(q))}))}return grid(rows,{closed:true,mat})}
-globalThis.SI={/* a phone: whoever loads the engine says so beforehand (gpu.js, quick.js) */thrift:!!globalThis.LIMNER_THRIFT,clamp,mix,smooth,add,sub,mul,dot,cross,len,unit,lerp,random,normal,noise2,noise3,fbm,linear,toSRGB,rotate,curve,resample,normals,meshNormals,grid,evenNormals,thicken,join,button,tube,wear:{},media:{}}
+// Also used when the face is measured without the rest of the sitter.
+const mayShave=s=>!s.child&&s.sex!=='F'&&!(s.female>.5)&&!(s.body?.female>.5)&&Math.min(s.age??30,s.body?.age??30)>=18
+/* rubbed from head to foot with fat and ochre, 0..1: skin.paste. Said apart from skin.shine, which everybody has more or less of: a shiny nose is no red earth. */
+const rubbed=s=>clamp(s.skin?.paste||0)
+globalThis.SI={mayShave,rubbed,/* a phone: whoever loads the engine says so beforehand (gpu.js, quick.js) */thrift:!!globalThis.LIMNER_THRIFT,clamp,mix,smooth,add,sub,mul,dot,cross,len,unit,lerp,random,normal,noise2,noise3,fbm,linear,toSRGB,rotate,curve,resample,normals,meshNormals,grid,evenNormals,thicken,join,button,tube,wear:{},media:{}}
 }

@@ -40,6 +40,11 @@ test('the planner in the page plans the same people as the one in Node',()=>{con
  const c=M.catalogue();for(const k of['wear','hair','beard'])assert.ok(c[k].length>3,k);assert.ok(M.suggest('kyo',1700).some(x=>/Kyoto/.test(x.name)))})
 test('children stay in clothes that cover them, whatever a file asks for',()=>{const R=require('../editor/app/rules.js'),kid={year:1990,age:9,female:1,neckline:4.8,wear:[{id:'chest_halter'},{id:'chest_dress',neck:'deep_v',neck_cm:14,sheer:.6}],beard:{style:'full'}},s=R.clean(kid);assert.deepEqual(s.wear.map(w=>w.id),['chest_dress']);assert.equal(s.wear[0].neck,'round');assert.ok(s.wear[0].neck_cm<=3);assert.equal(s.wear[0].sheer,0);assert.equal(s.neckline,undefined);assert.equal(s.beard,null)
  const grown={...kid,age:30};assert.equal(R.clean(grown).wear.length,2);assert.equal(R.clean({...kid,age:-4}).age,2);assert.throws(()=>R.fromOutside([1]));assert.throws(()=>R.fromOutside({a:1}));const o=R.fromOutside({year:1900,age:40,seed:3,evil:{x:1},wear:[{id:'chest_shirt'},{no:1}]});assert.equal(o.evil,undefined);assert.equal(o.wear.length,1)})
+test('a person from a file is the person who was saved, to the last measure',()=>{const R=require('../editor/app/rules.js'),K=load('editor/app/keep.js');let n=0
+ for(const place of['London','Kyoto','Lagos'])for(const year of[1780,1974,2026])for(const sex of'FM'){const s=plain(L.plan({place,year,sex,age:30,seed:'saved'}).spec);assert.deepEqual(plain(R.fromOutside(s)),s,`${place} ${year} ${sex}`);if(s.nose&&s.ears&&s.jaw)n++
+  /* and a locked face is kept whole */const t=plain(L.plan({place,year,sex,age:44,seed:'next'}).spec),h=plain(K.hold('@face',t,s));for(const k of['nose','ears','jaw','outline','neck','eyes','lips','skin'])assert.deepEqual(h[k],s[k],k)}assert.ok(n>10)})
+test('paint from the shop is for grown people, in the years before 1996 too',()=>{const R=require('../editor/app/rules.js');for(const year of[1965,1974,1995,2026])for(const seed of'abcd'){for(const age of[16,17])assert.equal(L.plan({place:'Stockholm',year,sex:'F',age,seed}).spec.makeup,undefined);assert.equal(L.plan({place:'London',year,sex:'M',age:25,seed}).spec.makeup,undefined)}
+ const c=R.clean({age:9,female:1,wear:[],makeup:{lids:{col:'#755649',amount:.5}},lips:{col:'#b65a68',amount:.2,upper_mm:.4},beard:{style:'short'}});assert.equal(c.makeup,undefined);assert.deepEqual(plain(c.lips),{upper_mm:.4});assert.equal(c.beard,null)})
 test('a bare chest: the editor and the engine have one rule',()=>{const R=require('../editor/app/rules.js'),SI=require('../tools/still.cjs').engine(),wear=[{id:'neck_garland'}];let n=0;for(const age of[3,17,18,20,21,60])for(const female of[0,.5,.6,1])for(const body of[undefined,{age:16},{female:1-female}])for(const attested of[undefined,'a/b: neck_garland','a/b: neck_tie','neck_garland',': '])for(const bare of['chest','all',true,undefined]){const s={year:1800,seed:1,age,female,wear,body,attested,bare};assert.equal(R.bareOk(s),SI.bareChest(s),JSON.stringify(s));const c=R.clean(s);assert.equal(R.bareOk(c),c.bare==='chest');assert.ok(!SI.bareChest(c)||SI.bareChest(s));if(age<18||female>.5&&!attested?.endsWith(': neck_garland'))assert.equal(c.bare,undefined);n++}assert.ok(n>1000)
  /* Age, sex, clothes, and the year for a woman: each covers at once. */
  const man={year:1800,age:40,female:0,bare:'chest',wear:[{id:'neck_torc'}]},her={year:1700,age:30,female:1,bare:'chest',attested:'x/y: neck_torc',wear:[{id:'neck_torc'}]};assert.equal(R.clean(man),man);assert.equal(R.clean(her),her);for(const o of[{age:17},{female:1},{female:.7}])assert.equal(R.clean({...man,...o}).bare,undefined);for(const o of[{age:20},{female:0},{wear:[]},{wear:[{id:'neck_torc'},{id:'head_turban'}]},{attested:undefined}]){const c=R.clean({...her,...o});assert.equal(c.bare,undefined,JSON.stringify(o));assert.equal(c.attested,undefined)}assert.equal(R.dated(her,1701).bare,undefined);assert.equal(R.dated(her,1700).bare,'chest');assert.equal(R.dated(man,1990).bare,'chest')
@@ -60,11 +65,11 @@ test('numbers people can read come back as they were typed',()=>{const M=load('e
 test('plain words: no name from inside the engine, ages as people say them',()=>{const M=load('editor/app/model.js');for(const s of M.SECTIONS)for(const g of M.groupsOf(s.id))for(const c of g.controls){assert.match(c.name,/^[^_]+$/,c.id);assert.match(c.name,/^\p{Lu}/u,c.id);for(const w of c.ends||[])assert.ok(!/_/.test(w),c.id)}const age=M.groupsOf('body').flatMap(g=>g.controls).find(c=>c.id==='person/age');assert.equal(M.plain(age,3),'Small child');assert.equal(M.plain(age,24),'Young');assert.equal(M.plain(age,88),'Very old')
  const weight=M.groupsOf('body').flatMap(g=>g.controls).find(c=>c.id==='build/weight');for(const v of[0,.2,.4,.6,.8,1])assert.ok(!/little very|very very/i.test(M.plain(weight,v)),M.plain(weight,v))})
 test('steps back and forward; a slider being drawn is one step',()=>{delete require.cache[require.resolve('../editor/app/store.js')];const S=require('../editor/app/store.js');S.start({spec:{a:0}},'x');for(let i=1;i<9;i++)S.set({spec:{a:i}},'slide',{key:'k'});S.settle();S.set({spec:{a:20}},'jump');assert.equal(S.undo(),'jump');assert.equal(S.spec().a,8);assert.equal(S.undo(),'slide');assert.equal(S.spec().a,0);assert.equal(S.redo(),'slide');assert.equal(S.spec().a,8);assert.deepEqual(S.put({a:[1,2]},['a',1],5),{a:[1,5]});assert.deepEqual(S.put({a:{b:1}},['a','b'],undefined),{a:{}});S.guard(d=>d.spec.a===20?{spec:{a:0}}:d);S.set({spec:{a:20}},'x');S.set({spec:{a:3}},'y');S.undo();assert.equal(S.spec().a,0);S.guard(d=>d)})
-test('one file: nothing from outside, not too large, and every script can be read',()=>{const p=B.parts(),html=B.page(p,{inline:true});assert.ok(html.length<28e6,(html.length/1e6).toFixed(1)+' MB');const scripts=[...html.matchAll(/<script(?![^>]*x-gzip)[^>]*>([\s\S]*?)<\/script>/g)];assert.ok(scripts.length>=2);for(const[,code]of scripts)new vm.Script(code);for(const k of['engine','mind','worker'])new vm.Script(p.assets[k].toString());const head=html.replace(/<script[\s\S]*?<\/script>/g,'');assert.ok(!/(src|href)="https?:/.test(head)&&!/@import|url\(http/.test(head));assert.ok(!/\/Users\/|\/home\//.test(html.replace(/<script type="application\/x-gzip[\s\S]*?<\/script>/g,'')))})
+test('one file: nothing from outside, not too large, and every script can be read',()=>{const p=B.parts(),html=B.page(p,{inline:true});assert.ok(html.length<30e6/* 0.11: a finer net for ears and faces is 1.3 MB of it, the measures of heads and the habits of peoples half a megabyte */,(html.length/1e6).toFixed(1)+' MB');const scripts=[...html.matchAll(/<script(?![^>]*x-gzip)[^>]*>([\s\S]*?)<\/script>/g)];assert.ok(scripts.length>=2);for(const[,code]of scripts)new vm.Script(code);for(const k of['engine','mind','worker'])new vm.Script(p.assets[k].toString());const head=html.replace(/<script[\s\S]*?<\/script>/g,'');assert.ok(!/(src|href)="https?:/.test(head)&&!/@import|url\(http/.test(head));assert.ok(!/\/Users\/|\/home\//.test(html.replace(/<script type="application\/x-gzip[\s\S]*?<\/script>/g,'')))})
 test('the page in a browser: opens from the disk, paints, changes, goes back, travels as text',{skip:!!process.env.SKIP_DRAW,timeout:900000},async t=>{const file=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'limner-editor-')),'editor.html');fs.writeFileSync(file,B.page(B.parts(),{inline:true}));t.after(()=>fs.rmSync(path.dirname(file),{recursive:true,force:true}))
  const free=await require('../lib/turn.cjs')(),exe=[process.env.LIMNER_CHROME,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium'].find(f=>f&&fs.existsSync(f)),b=await require('playwright-core').chromium.launch({executablePath:exe,headless:true,args:['--headless=new','--use-mock-keychain','--password-store=basic','--no-first-run','--ignore-gpu-blocklist',...(process.platform==='darwin'?['--use-angle=metal']:[])]});t.after(async()=>{await b.close();free()})
  const p=await b.newPage({viewport:{width:390,height:844}}),bad=[];p.on('pageerror',e=>bad.push(e.message));p.on('console',m=>m.type()==='error'&&bad.push(m.text()));p.setDefaultTimeout(400000);await p.goto('file://'+file,{waitUntil:'commit'});const painted=()=>p.waitForFunction(()=>window.limnerEditor?.stage.latest()&&limnerEditor.stage.state().painted);await p.waitForFunction(()=>document.querySelector('.app')?.dataset.ready==='1');await painted()
- const r=await p.evaluate(async()=>{const E=limnerEditor,a=JSON.stringify(E.store.spec());E.app.change('Nose',s=>({...s,body:{...s.body,weight:.9}}));const b=E.store.spec().body.weight,t=await E.files.toText(),back=await E.files.fromText('see: '+t);E.store.undo();return{b,same:JSON.stringify(E.store.spec())===a,back:back.spec.body.weight,length:t.length}});assert.equal(r.b,.9);assert.ok(r.same);assert.equal(r.back,.9);assert.ok(r.length<6000,r.length+' letters')
+ const r=await p.evaluate(async()=>{const E=limnerEditor,a=JSON.stringify(E.store.spec());E.app.change('Nose',s=>({...s,body:{...s.body,weight:.9}}));const b=E.store.spec().body.weight,t=await E.files.toText(),back=await E.files.fromText('see: '+t);E.store.undo();return{b,same:JSON.stringify(E.store.spec())===a,back:back.spec.body.weight,length:t.length}});assert.equal(r.b,.9);assert.ok(r.same);assert.equal(r.back,.9);assert.ok(r.length<10000/* a grown person carries a whole head of his own, some 180 shapes, and his soft tissue: six to eight thousand letters, still one message */,r.length+' letters')
  /* Words people type; a line that was cut; the form follows a step back. */
  const q=await p.evaluate(async()=>{const E=limnerEditor,first=w=>E.search.find(w)[0]?.name||'',o={beret:first('beret'),eyebrows:first('eyebrows'),tartan:first('tartan'),shirt:first('checked shirt'),blond:first('blond')};E.app.change('Coat',s=>({...s,year:1960,age:30,wear:[{id:'chest_shirt'}]}));E.search.find('checked shirt')[0].put();const w=E.store.spec().wear;o.collar=w.some(x=>x.id==='neck_turned_collar'&&x.cloth.name===w.find(y=>y.id==='chest_shirt').cloth.name);E.store.undo();E.store.undo();const t=await E.files.toText();o.place=(await E.files.fromText(t)).request?.place===E.store.get().request?.place;o.cut=await E.files.fromText(t.slice(0,-200)).then(()=>'',e=>e.message);return o});assert.equal(q.beret,'Flat round bonnet');assert.equal(q.eyebrows,'Brows');assert.equal(q.tartan,'Tartan');assert.equal(q.shirt,'Checked shirt');assert.match(q.blond,/lond hair/);assert.ok(q.collar,'the shirt and its collar are of one cloth');assert.ok(q.place);assert.match(q.cut,/cut off/)
  /* A bare chest: found by any of its names, put on and taken back; offered when the last thing comes off; nothing of it for a woman or a boy; and the setting that covers everybody. */
@@ -82,7 +87,25 @@ test('the page in a browser: opens from the disk, paints, changes, goes back, tr
  /* In shadow the face is not to be seen in the picture, not even while the next one is being painted. */
  await painted();const lit=await p.evaluate(async()=>{const E=limnerEditor,stage=document.querySelector('.stage'),model=()=>document.querySelector('.model'),bad=[];E.app.change('Light',s=>({...s,light:{side:-1,id:'shroud'}}));for(let k=0;k<3;k++){await new Promise(ok=>{const t0=performance.now(),look=()=>{const dark=E.stage.state().dark,seen=!stage.classList.contains('painted')&&getComputedStyle(model()).visibility!=='hidden';if(seen&&!dark)bad.push(k);if(E.stage.latest()&&stage.classList.contains('painted')||performance.now()-t0>20000)return ok();setTimeout(look,8)};look()});E.app.change('Nose',s=>({...s,body:{...s.body,weight:.3+.2*k}}))}return bad.length});assert.equal(lit,0)
  /* Nothing lies outside a narrow phone, in any section; and while the page is hidden nothing is drawn. */
- await painted();const wide=await p.evaluate(async()=>{const out=[];for(const s of limnerEditor.M.SECTIONS){limnerEditor.app.go(s.id);await new Promise(ok=>setTimeout(ok,60));if(document.documentElement.scrollWidth>innerWidth||document.querySelector('.body').scrollWidth>innerWidth)out.push(s.id)}return out});assert.deepEqual(wide,[])
+ await painted()
+ const styles=await p.evaluate(()=>{
+  const E=limnerEditor,root=document.querySelector('.scroll')
+  E.app.change('Modern',s=>({...s,year:2026,age:40,female:0,beard:null}))
+  const choose=(kind,id,key)=>{
+   E.app.go(kind)
+   const count=root.querySelectorAll('[data-pick^="now-"]').length
+   root.querySelector('[data-pick="'+id+'"]').click()
+   const row=root.querySelector('[data-id="'+kind+'/'+key+'"]')
+   const label=row.querySelector('.name').getBoundingClientRect()
+   const field=row.querySelector('input.num').getBoundingClientRect()
+   return [count,E.store.spec()[kind].style,row.querySelector('.unit').textContent,label.right<=field.left]
+  }
+  const both=[choose('hair','now-ponytail','swing_mm'),choose('beard','now-long','length_cm')]
+  E.store.undo();E.store.undo();E.store.undo()
+  return both
+ })
+ assert.deepEqual(styles,[[32,'now-ponytail','mm',true],[12,'now-long','cm',true]])
+ const wide=await p.evaluate(async()=>{const out=[];for(const s of limnerEditor.M.SECTIONS){limnerEditor.app.go(s.id);await new Promise(ok=>setTimeout(ok,60));if(document.documentElement.scrollWidth>innerWidth||document.querySelector('.body').scrollWidth>innerWidth)out.push(s.id)}return out});assert.deepEqual(wide,[])
  const drawn=await p.evaluate(async()=>{const E=limnerEditor,hide=on=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>on});document.dispatchEvent(new Event('visibilitychange'))};hide(true);const n=E.times.length;E.app.change('Nose',s=>({...s,body:{...s.body,weight:.2}}));await new Promise(ok=>setTimeout(ok,2500));const m=E.times.length;hide(false);return m-n});assert.equal(drawn,0)
  await painted();const o=await p.evaluate(async()=>{const x=await limnerEditor.files.render('square',256,'image/webp');return{w:x.W,h:x.V,n:x.blob.size}});assert.equal(o.w,256);assert.equal(o.h,256);assert.ok(o.n>2000);assert.deepEqual(bad,[])})
 test('the web site on a plain host: threads share memory, and Chrome gets the engine as a script it can keep compiled',{skip:!!process.env.SKIP_DRAW,timeout:300000},async t=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'limner-site-'));require('../tools/site.cjs').make(dir);t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
@@ -110,3 +133,83 @@ test('the hand on it: painting follows painting, the label waits, a kept face st
  /* A phone: it opens as a picture, comes close for a face, and two fingers are not a double tap. */
  {const{p,c,dry,roll}=await open({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2}),state=()=>p.evaluate(()=>limnerEditor.stage.state()),sheet=()=>p.evaluate(()=>document.querySelector('.app').dataset.sheet);assert.equal(await sheet(),'low');assert.ok((await p.locator('.easel').boundingBox()).width>340);await roll('tap');assert.equal(await sheet(),'low');await p.locator('.area[data-area=face]').tap();await p.waitForTimeout(700);assert.equal(await sheet(),'mid');assert.ok((await state()).zoom>1.3);await p.locator('.area[data-area=body]').tap();await p.waitForTimeout(700);assert.equal((await state()).zoom,1)
   const e=await p.locator('.easel').boundingBox(),x=e.x+e.width/2,y=e.y+e.height/2,cdp=await c.newCDPSession(p),two=(type,d)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:x-d,y,id:1},{x:x+d,y,id:2}]});await two('touchStart',20);for(const d of[30,45,60])await two('touchMove',d);await two('touchEnd');await p.waitForTimeout(500);assert.ok((await state()).zoom>1.8,'a pinch stays');await p.touchscreen.tap(x,y);await p.waitForTimeout(80);await p.touchscreen.tap(x,y);await p.waitForTimeout(500);assert.equal((await state()).zoom,1);await c.close()}})
+test('hairline sliders move a free curve without shifting the other temple or the sideburn',()=>{
+ const M=require('../tools/held-back.cjs').model()
+ const control=id=>M.groupsOf('hair').flatMap(g=>g.controls).find(c=>c.id==='hair/'+id)
+ const s={hair:{style:'now-quiff',roots_l_mm:Array(10).fill(80),roots_r_mm:Array(10).fill(82)}}
+ const c=control('corner-l-mm'),m=c.set(s,8)
+ assert.equal(m.hair.roots_l_mm[4],88)
+ assert.equal(m.hair.roots_l_mm[9],80)
+ assert.equal(m.hair.roots_r_mm[4],82)
+ assert.deepEqual(plain(c.set(m,0).hair.roots_l_mm),s.hair.roots_l_mm)
+ const raised=control('line-mm').set(s,5)
+ assert.equal(raised.hair.roots_r_mm[0],87)
+ assert.equal(control('peak-mm').set(raised,3).hair.roots_l_mm[0],82)
+ assert.equal(s.hair.roots_l_mm[0],80)
+})
+
+test('the first menu has every modern cut and keeps beard choices separate',()=>{
+ const E=page(),{M,T}=E,cuts=require('../lib/modern-cuts.cjs'),cat=M.cat()
+ const names={hair:cat.hair.map(p=>p.id),beard:cat.beard.map(p=>p.id),hairlist:cuts.hair,beardlist:cuts.beard}
+ E.sit({place:'London',year:2026,sex:'M',age:33,seed:1})
+ M.learn(names)
+ M.learn(names)
+ for(const kind of ['hair','beard']){
+  assert.equal(cat[kind].filter(p=>p.id.startsWith('now-')).length,cuts[kind].length)
+  for(const x of cuts[kind]){
+   const p=M.styleOf(kind,x.id),s=T.styled(kind,E.store.spec(),p)
+   assert.equal(s[kind].style,x.id)
+   const opts=T.options(kind,p,q=>q[kind],(q,v)=>({...q,[kind]:v}))
+   for(const [key,range] of Object.entries(x.set)){
+    if(range===null)continue // the cut explicitly turns this option off
+    const c=opts.find(o=>o.key===key),msg=kind+' '+x.id+' '+key
+    assert.ok(c?.name&&!/_| mm$/.test(c.name),msg)
+    assert.equal(c.name,L.settings.pieces[kind][x.id].options[key].name,msg)
+    if(key.endsWith('_mm'))assert.equal(c.unit,'mm',msg)
+    if(c.kind==='range'&&x.start?.[key]==null&&key!=='thick'){
+     const first={[kind]:{style:x.id}},changed=c.set(first,range[0])
+     assert.equal(c.get(first),null,msg)
+     assert.equal(M.plain(c,c.get(first)),'As usual')
+     assert.equal(c.get(changed),range[0],msg)
+     assert.ok(!Object.hasOwn(c.set(changed,undefined)[kind],key),msg)
+    }
+   }
+  }
+ }
+ const hit=E.search.find('Buzz cut').find(x=>x.thumb==='hair/now-buzz')
+ assert.ok(hit)
+ hit.put()
+ assert.equal(E.store.spec().hair.style,'now-buzz')
+})
+test('measurements, automatic hairlines, waves and photographic controls on the page',()=>{
+ const {M}=page(),cat=M.cat(),cuts=require('../lib/modern-cuts.cjs')
+ M.learn({hairlist:cuts.hair,beardlist:cuts.beard})
+ for(const p of cat.wear)for(const o of p.options){
+  const key=p.id+'.'+o.key
+  assert.ok(o.name&&!o.name.includes('_'),key)
+  if(o.key.endsWith('_mm'))assert.equal(o.unit,'mm',key)
+ }
+ const option=(id,k)=>cat.byId.get(id).options.find(o=>o.key===k)
+ for(const k of ['dx','dy','dz'])assert.equal(option('extra_hair_lock',k).step,.05)
+ assert.equal(option('extra_necklace','width_mm').step,.1)
+ const s={age:37,hair:{style:'now-bob',high:.1,temples:.1,roots_l_mm:Array(10).fill(80),roots_r_mm:Array(10).fill(82)}}
+ for(const c of M.groupsOf('hair').flatMap(g=>g.controls).filter(c=>['hair/high','hair/temples'].includes(c.id))){
+  assert.ok(c.when(s))
+  const h=c.set(s,.6).hair
+  assert.ok(h.roots_l_mm[4]>80&&h.roots_r_mm[4]>82)
+  assert.equal(h.roots_l_mm[9],80)
+ }
+ for(const k of ['wave_pitch_mm','wave_start_mm','clumping','curl_frizz']){
+  const show=M.waits('now-bob',k)
+  assert.ok(!show({wave:0})&&show({wave:.5})&&show({wave:0,wave_diameter_mm:10}))
+ }
+ const controls=M.SHAPES.flatMap(g=>g.controls)
+ for(const c of controls.filter(c=>c.photo)){
+  assert.ok(c.when({...s,medium:{id:'camera'}}),c.id)
+  assert.ok(!M.offered(c,{...s,medium:{id:'oil'}}),c.id)
+ }
+ const out=controls.find(c=>c.id==='neck/larynx-out'),smooth=out.set(s,0)
+ assert.equal(out.get(s),null)
+ assert.equal(out.get(smooth),0)
+ assert.equal(out.get(out.set(smooth,undefined)),null)
+})

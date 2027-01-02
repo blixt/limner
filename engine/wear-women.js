@@ -126,7 +126,7 @@ const shiftEdge=ctx=>{const low=ctx.child?5.50:clamp(ctx.spec.neckline??5.42,5.0
 /* A neckline as one number per point: 0 on the line, more than 0 where there is cloth, near the line about true dm.
    y front depth, back depth at the nape, w half width at the shoulder, k shape: 1 V, 2 round, 7 square. */
 // Above the neck there is no cloth, ever: the ears stand further out than most necklines are wide, and would count as inside.
-const TOP=5.80,CEILING=6.05,cutNeck=({y=5,back=5.62,w=.8,k=2})=>q=>{if(q[1]>CEILING)return CEILING-q[1];const D=TOP-mix(back,y,smooth(-.05,.45,q[2])),dy=Math.max(0,TOP-q[1])/D,x=Math.abs(q[0])/w,K=mix(2,k,smooth(-.05,.45,q[2]));return(Math.pow(Math.pow(x,K)+Math.pow(dy,K),1/K)-1)*Math.min(w,D)}
+const TOP=5.80,CEILING=6.05,cutNeck=({y=5,back=5.62,w=.8,k=2})=>q=>{const D=TOP-mix(back,y,smooth(-.05,.45,q[2])),dy=Math.max(0,TOP-q[1])/D,x=Math.abs(q[0])/w,K=mix(2,k,smooth(-.05,.45,q[2]));const r=(Math.pow(Math.pow(x,K)+Math.pow(dy,K),1/K)-1)*Math.min(w,D);return q[1]>CEILING?Math.min(r,CEILING-q[1])/* the throat above the opening is no part of the gown: a ring of it came along, and a new nose made the gown again */:r}
 const highNeck=(ctx,up=.035)=>{const e=shiftEdge(ctx);return q=>e(q)+up+.10*smooth(.35,-.15,q[2])-q[1]}
 // Armhole: more than 0 out on the arm. drop 0 = natural shoulder point, 1 = 5 cm down the arm, minus = high and narrow set.
 const armhole=(drop=0)=>q=>Math.abs(q[0])-1.45-Math.max(0,q[1]-4.55)*(.29+.52*drop)-.02
@@ -164,8 +164,8 @@ function layer(ctx,m,inside,{lift=.02,flat=null,mat,thick=.02,worn={},tidy=5}={}
 
 /* ------------------------------------------------------------------ sleeves */
 /* The arm as cloth meets it: direction, and how far everything worn so far stands from its middle, by angle (0 outwards, + to the front) and by dm down the arm. */
-const ARM={F:40,T:40,lo:-.7,step:.12},long=ctx=>ctx.age<7?3.75:ctx.child?3.4:2.9
-function armOf(ctx,side){const C=SI.figureOf(ctx,(x,y)=>x*side>=1.36&&y>=1.5).coarse,J=ctx.fig.joints,k=side>0?'l':'r',S=J[k+'-shoulder'],E=J[k+'-elbow'],ax=unit(sub(E,S)),half=(v,...no)=>unit(no.reduce((a,b)=>sub(a,mul(b,dot(a,b))),v)),o=half(mul(ctx.fig.chest.right,side),ax),w=half(ctx.fig.chest.front,ax,o),{F,T,lo,step}=ARM,R=new Float32Array(F*T),K=new Float32Array(F*T),X=new Float32Array(F*T),scale=len(sub(E,S))/2.55
+const ARM={F:40,T:40,lo:-.7,step:.12},long=ctx=>{if(ctx.spec.stance){/* a whole figure (stance.js) is seen to the wrist */const J=ctx.fig.joints,a=len(sub(J['l-elbow'],J['l-shoulder']));return 2.55*(1+SI.forearm(ctx)/a)}return ctx.age<7?3.75:ctx.child?3.4:2.9}
+function armOf(ctx,side){const C=SI.figureOf(ctx,(x,y)=>x*side>=1.36&&y>=1.5).coarse,J=ctx.fig.joints,k=side>0?'l':'r',S=J[k+'-shoulder'],E=J[k+'-elbow'],ax=unit(sub(E,S)),half=(v,...no)=>unit(no.reduce((a,b)=>sub(a,mul(b,dot(a,b))),v)),o=half(mul(ctx.fig.chest.right,side),ax),w=half(ctx.fig.chest.front,ax,o),{F,lo,step}=ARM,T=ctx.spec.stance?54:ARM.T,R=new Float32Array(F*T),K=new Float32Array(F*T),X=new Float32Array(F*T),scale=len(sub(E,S))/2.55
  for(let i=0;i<C.p.length;i+=3){const x=C.rest[i]*side,y=C.rest[i+1];if(x<1.36||y<1.5||x-1.45<(y-4.6)*.2)continue;const q=[C.p[i]-S[0],C.p[i+1]-S[1],C.p[i+2]-S[2]],t=dot(q,ax)/scale,a=dot(q,o),b=dot(q,w),f=(Math.atan2(b,a)/TAU+1)*F%F,g=(t-lo)/step;if(g<0||g>=T-1)continue;const r=Math.hypot(a,b),i0=Math.floor(f),j0=Math.floor(g);for(const[d,e]of[[0,0],[1,0],[0,1],[1,1]]){const h=(d?f-i0:1-f+i0)*(e?g-j0:1-g+j0)+1e-4,c=(j0+e)*F+(i0+d)%F;R[c]+=r*h;K[c]+=h}}
  for(let c=0;c<R.length;c++)if(K[c])R[c]/=K[c];for(let n=0;n<F;n++){let left=0;const q=R.slice(),h=K.slice();for(let j=0;j<T;j++)for(let i=0;i<F;i++){const c=j*F+i;if(h[c])continue;let s=0,z=0;for(const e of[j*F+(i+1)%F,j*F+(i+F-1)%F,j?c-F:-1,j<T-1?c+F:-1])if(e>=0&&h[e]){s+=q[e];z++}if(z){R[c]=s/z;K[c]=1}else left++}if(!left)break}
  // Clothes already on the arm push the sleeve out. Towards the ribs only a little, or the body itself would count.

@@ -5,7 +5,7 @@
 
      SI.pots.PIGMENTS[id] = {name, hex, from, to, strong}      the shared table: colour as it stands in a finished picture in its binder; from, to: years in which it was in use anywhere; strong: how much a little of it does in a mixture (1);  metal: leaf or powder of gold and silver: it is in the chest, but no cloth and no skin is dealt it, only what asks for it by name
      SI.pots.add({id: {...}})                                   more of them, from the file of a technique
-     SI.pots.chest({pots: [id, ..], mix: [[id, id, id], ..], flesh: [[id, id, id], ..], steps, year, ground}) -> chest
+     SI.pots.chest({pots: [id, ..], mix: [[id, id, id], ..], washes: [[top, base], ..], flesh: [[id, id, id], ..], steps, year, ground}) -> chest
                     pots: what there was (whatever is younger than `year` is left out); mix: which of them were rubbed together, two or three at a time, in parts of 1/steps (8), and a pinch of one in another; all others are used as they are; flesh: the mixtures for skin (else mix); ground: '#hex' of the sheet or wall that worn paint lets through
        chest.cells      [{lab, rgb, hex, of: [[id, share], ..]}]    every colour it can give;  chest.bodies: the mixtures for skin, where they are others
        chest.near(lab, {light, hue}) -> cell                 the nearest one; light: how much a step of lightness counts beside a step of hue (1.25)
@@ -33,10 +33,29 @@ const look=(l,c,w=1.25)=>{const x=(c[0]-l[0])*w,C=hyp(l[1],l[2]),k=hyp(c[1],c[2]
 const natural=l=>{const C=hyp(l[1],l[2]),t=Math.atan2(l[2],l[1])*57.296;return C<8||l[0]<22&&C<13||t>22&&t<108&&C<54}
 /* Skin: as light as it is, before all; then its hue, for a skin that has lost its red is putty and one that has lost its yellow is a doll; a little stronger or fainter in colour does it no harm. */
 const body=(l,c,w)=>{const C=hyp(l[1],l[2]);if(C<2)return hyp((c[0]-l[0])*w,c[1]-l[1],c[2]-l[2]);const k=hyp(c[1],c[2]),v=(c[1]*l[2]-c[2]*l[1])/Math.max(k,3)/* the angle, at his own strength: paler paint is no truer */;return hyp((c[0]-l[0])*w,(k-C)*(k<C?1:.75),v*(v<0?1.9:1.6))}
-function chest({pots,mix=[],flesh=mix,steps=8,year,ground}){const lab=SI.support.lab,P={};for(const id of pots){const p=PIGMENTS[id];if(!p)throw Error('no such pigment: '+id);if(year!=null&&(p.from>year||p.to<year))continue;const rgb=rgbOf(p.hex),k=rgb.map(ks);/* a part of soot does what many parts of chalk do: parts are counted by what they do to the eye, so that one and one stands half way */P[id]={id,rgb,strong:(p.strong??1)/Math.sqrt(.2126*k[0]+.7152*k[1]+.0722*k[2]),ks:k}}
+function chest({pots,mix=[],washes=[],flesh=mix,steps=8,year,ground}){const lab=SI.support.lab,P={};for(const id of pots){const p=PIGMENTS[id];if(!p)throw Error('no such pigment: '+id);if(year!=null&&(p.from>year||p.to<year))continue;const rgb=rgbOf(p.hex),k=rgb.map(ks);/* a part of soot does what many parts of chalk do: parts are counted by what they do to the eye, so that one and one stands half way */P[id]={id,rgb,strong:(p.strong??1)/Math.sqrt(.2126*k[0]+.7152*k[1]+.0722*k[2]),ks:k}}
  const cell=(L,q)=>{const s=q.reduce((a,b)=>a+b,0),of=L.map((p,j)=>[p.id,q[j]/s]).filter(p=>p[1]>1e-6),rgb=of.length===1?P[of[0][0]].rgb:mixed(L,q);return{lab:lab(rgb),rgb,hex:hexOf(rgb),of}}
  const cells=[],bodies=[],seen=new Set,from=new Map,put=(L,q,to=cells)=>{const c=cell(L,q),k=(to===cells?'':'*')+c.of.map(p=>p[0]+p[1].toFixed(4)).sort().join();if(!seen.has(k)){seen.add(k);to.push(c);if(L.length>1)from.set(c,L)}},sets=M=>M.map(m=>m.map(id=>P[id]).filter(Boolean)).filter(m=>m.length)
  for(const id in P)put([P[id]],[1]);const M=sets(mix),F=sets(flesh);/* whoever has the two iron reds takes the one that is needed for a skin: white makes red ochre yellowish and haematite pink */if(P.haematite&&P.red_ochre)for(const m of F.slice())if(m.includes(P.red_ochre)&&!m.includes(P.haematite)&&m.length>2)F.push(m.map(p=>p===P.red_ochre?P.haematite:p));if(!cells.length)throw Error('a medium without a pot');const all=(M,to,s)=>{for(const m0 of M){const m=m0.length>4?m0.slice(0,4):m0,n=m.length;/* and a pinch of one in a bowl of another: cream is white that saw a brush of ochre */for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(i!==j)for(const k of[2,5]){const q=Array(n).fill(0);q[i]=1;q[j]=k*s;put(m,q,to)}if(n===2)for(let i=1;i<s;i++)put(m,[i,s-i],to);if(n>2)for(let i=0;i<=s;i++)for(let j=0;j<=s-i;j++)if(n===3)put(m,[i,j,s-i-j],to);else for(let k=0;k<=s-i-j;k++)put(m,[i,j,k,s-i-j-k],to)}};all(M,cells,steps);if(flesh!==mix||F.length>M.length)all(F,bodies,8)
+ // A wash over soot keeps the colour of the grains where a wet mixture
+ // goes grey. Estimate transmission from the pigment on the light ground.
+ // Light from the darker layer passes back through the wash. Keep the
+ // deepest value for the soot itself.
+ for(const [top,base] of washes){
+  const a=P[top],b=P[base]
+  if(!a||!b)continue
+  const dark=b.rgb.reduce((s,v)=>s+lin(v)/3,0),floor=lab(b.rgb)[0]
+  const paper=ground?rgbOf(ground):[1,1,1]
+  for(let i=1;i<12;i++){
+   const t=i/12,light=t+(1-t)*dark
+   const rgb=a.rgb.map((v,k)=>{
+    const colour=lin(v),through=Math.min(1,colour/Math.max(.004,lin(paper[k])))
+    return enc(colour*light*through**(1-t))
+   })
+   const l=lab(rgb)
+   if(l[0]>floor+1)cells.push({lab:l,rgb,hex:hexOf(rgb),of:[[top,t],[base,1-t]]})
+  }
+ }
  const G=ground?lab(rgbOf(ground)):null,d=(a,b,w)=>hyp((a[0]-b[0])*w,a[1]-b[1],a[2]-b[2])
  const dyes=cells.filter(c=>!c.of.some(p=>PIGMENTS[p[0]].metal)),near=(l,{light=1.25}={})=>{let b=dyes[0],e=1e9;for(const c of dyes){const v=look(l,c.lab,light);if(v<e){e=v;b=c}}return b}
  /* mixtures that nobody tells apart are asked for once; a pot as it is goes before a mixture */const few=(()=>{const H=new Set;return dyes.filter(c=>{const k=c.lab.map(v=>Math.round(v/1.7)).join();return!H.has(k)&&H.add(k)})})()
@@ -49,7 +68,7 @@ function chest({pots,mix=[],flesh=mix,steps=8,year,ground}){const lab=SI.support
   /* what comes into question: for each the nearest, not too near to each other, or there is nowhere to give way to */const pool=[],place=new Map,put=c=>{let k=place.get(c);if(k===undefined){place.set(c,k=pool.length);pool.push(c)}return k},ask=[...few,...own.map(l=>bowl(l,light)).filter(Boolean)],first=own.map((l,i)=>{const Q=[];let lo=1e9;for(const c of ask)if(!only||only(c,i)){const v=look(l,c.lab,light);if(v<lo)lo=v;if(v<lo+34)Q.push([v,c])}Q.sort((a,b)=>a[0]-b[0]);const T=[];for(const[v,c]of Q){if(T.length>=24||T.length>7&&v>lo+34)break;if(T.every((t,j)=>far(t.lab,c.lab)>(j<5?1.2:3)))T.push(c)}return T.map(put)})
   const m=pool.length,E=own.map((l,i)=>Float64Array.from(pool,c=>(only&&!only(c,i)?400/* what may not be taken */:0)+look(l,c.lab,light)*W[i])),D=new Float32Array(m*m).fill(-1),gap=(p,q)=>{let v=D[p*m+q];if(v<0)D[p*m+q]=D[q*m+p]=v=far(pool[p].lab,pool[q].lab);return v}
   /* two cloths: how far apart they are, how far they have to stay, which is the lighter one and by how much it has to be */const P=own.map((a,i)=>own.map((b,j)=>{const o=far(a,b),x=a[0]-b[0];return{near:o<7,need:Math.min(apart+.12*Math.max(0,o-12),o*.6),w:Math.min(W[i],W[j])*clamp((o-5)/12,.3,1)/* two creams that are nearly one are no great loss */,s:Math.abs(x)>9?Math.sign(x):0,k:Math.min(6,Math.abs(x)*.35)}})),pair=(i,j,p,q)=>{const r=P[i][j];if(r.near)return p===q?0:.12*gap(p,q);const got=gap(p,q);let e=got<r.need?2.2*(r.need-got)*r.w:0;if(r.s){const g=(pool[p].lab[0]-pool[q].lab[0])*r.s;if(g<r.k)e+=1.3*(r.k-g)*r.w}return e}
-  for(const b of beside)own.forEach((l,i)=>{const need=Math.min(apart,far(l,b.lab)*.5);if(need>6)for(let k=0;k<m;k++){const got=far(pool[k].lab,b.got||b.lab);if(got<need)E[i][k]+=2.2*(need-got)*Math.min(W[i],.6)}})
+  for(const b of beside)own.forEach((l,i)=>{const need=Math.min(apart,far(l,b.lab)*(apart>15?.95:.5)/* a craft that asks for so much loses a part of it on its ground */);if(need>6)for(let k=0;k<m;k++){const got=far(pool[k].lab,b.got||b.lab);if(got<need)E[i][k]+=2.2*(need-got)*Math.min(W[i],.6)}})
   const at=first.map((T,i)=>T.length?T.reduce((a,k)=>E[i][k]<E[i][a]?k:a,T[0]):E[i].indexOf(Math.min(...E[i]))),cost=(A,i,k)=>{let v=E[i][k];for(let j=0;j<n;j++)if(j!==i)v+=pair(i,j,k,A[j]);return v},price=A=>{let v=0;for(let i=0;i<n;i++){v+=E[i][A[i]];for(let j=0;j<i;j++)v+=pair(i,j,A[i],A[j])}return v},settle=(A,from,turns)=>{for(let turn=0,moved=true;turn<turns&&moved;turn++){moved=false;for(let i=0;i<n;i++){let b=A[i],e=cost(A,i,b);for(const k of from(i))if(k!==b&&E[i][k]<e){const v=cost(A,i,k);if(v<e-1e-9){e=v;b=k}}if(b!==A[i]){A[i]=b;moved=true}}}return A}
   settle(at,i=>first[i],6);if(most){let had=[...new Set(at)],A=at.slice()
    while(had.length>most){/* two bowls become one */let best=null,e=1e18;const T=[];for(let a=0;a<had.length;a++)for(let b=0;b<a;b++){const I=[];for(let i=0;i<n;i++)if(A[i]===had[a]||A[i]===had[b])I.push(i);let k0=0,k1=0,v0=1e18,v1=1e18,was=0;for(const i of I)was+=E[i][A[i]];for(let k=0;k<m;k++){let v=0;for(const i of I)v+=E[i][k];if(v<v0){v1=v0;k1=k0;v0=v;k0=k}else if(v<v1){v1=v;k1=k}}T.push([v0-was,I,k0,k1])}

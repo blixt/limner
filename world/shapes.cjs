@@ -12,7 +12,7 @@
    apply(spec, {'nose/width':.4, 'ear/size@l':.2}) -> spec     a new spec; what is not named stays exactly as it was, also shapes no slider knows. Values are kept within limits(id, spec).
                                                                {gentle:true}: kept within gentle(id, spec), for whoever asks by chance or for a whole people and not for this one person
    read(spec) -> values                                        everything that differs from the middle. apply(spec, read(spec)) is the same spec.
-   add(spec, {'nose/root':-.2}) -> spec                       moves sliders from where the sitter has them, a child's never beyond gentle
+   add(spec, {'nose/root':-.2}) -> spec                       moves sliders from where the sitter has them (one side: 'ear/size@l'), a child's never beyond gentle
    preset(spec, 'nose/button', {side:'l'}) -> spec             the whole group goes back to the middle first (keep:true: it does not); side: only that ear or eye
    limits(id, spec) -> {lo, hi, at} | null                     null: not for this age, sex or dress. The same ends for a child as for everybody: a child may be fat, thin, small, strong
    gentle(id, spec) -> {lo, hi, at} | null                     the same, but narrower for a child: where chance keeps to
@@ -81,9 +81,18 @@ group('neck','Neck',[
  c('width','Width',['Narrow','Wide'],{'neck-scale-horiz':1},{lo:-1.1,hi:1.7,young:[-.6,.7]}),
  c('depth','Depth from front to back',['Shallow','Deep'],{'neck-scale-depth':1},{lo:-1,hi:1.4,young:YOUNG}),
  c('forward','Carriage of the head',['Drawn back','Forward'],{'neck-forward':1},{lo:-.6,hi:.9,young:[-.3,.4]}),
+ c('column','Change of neck width on each side in mm',['In','Out'],'neck.column_mm',{lo:-8,hi:8,step:.25,measure:true,from:15}),
+ c('shade','Depth of shadow under the jaw in photographs',['Light','Deep'],'neck.shade',{photo:true,step:.05}),
+ c('setback','Set the throat back in mm',['Forward','Back'],'neck.setback_mm',{lo:-12,hi:12,step:.25,measure:true,from:15}),
+ c('tendon','Change of neck tendon relief in mm',['Softer','Stronger'],'neck.tendon_mm',{lo:-2.25,hi:3,step:.25,measure:true,from:15}),
+ c('nape-fill','Fill the nape in mm',['Hollow','Full'],'neck.nape_mm',{lo:-8,hi:22,step:.5,measure:true}),
+ c('nape-fold','Crease at the nape in mm',['Smooth','Deep'],'neck.crease_mm',{lo:0,hi:9,step:.5,measure:true}),
  c('nape','Nape',['Hollow','Full'],{'neck-back-scale-depth':1},{young:YOUNG}),
  c('under-chin','Under the chin',['Taut','Double chin'],{'neck-double':1},{lo:-.8,hi:1.1,young:[-.2,.5]}),
  one('larynx','Adam\'s apple',['Smooth','Strong'],{'neck-larynx':1},{from:14}),
+ c('larynx-up','Raise the Adam’s apple in mm',['Lower','Higher'],'neck.larynx_mm',{lo:-15,hi:42,step:1,measure:true,from:14}),
+ c('larynx-down','How far the Adam’s apple sits below the chin',['High','Low'],'neck.larynx_down_mm',{lo:12,hi:55,at:null,unset:26,free:true,step:1,measure:true,from:14}),
+ c('larynx-out','How far the Adam’s apple projects',['Smooth','Prominent'],'neck.larynx_out_mm',{lo:0,hi:14,at:null,unset:0,free:true,step:.5,measure:true,from:14}),
  one('cords','Cords and loose skin',['None','Strong'],{'x-neck-platysma':1},{hi:.55,from:18,usual:30}),
  one('throat','Swelling at the throat',['None','Large'],{'neck-throat':1}),
 ],
@@ -118,6 +127,7 @@ group('head','Head',[
  c('crown','Crown',['Flat','High'],{'skull-crown':1},{lo:-.5,hi:.7,young:YOUNG}),
  c('broad','Breadth above the ears',['Narrow','Broad'],{'skull-wide':1},{lo:-1.2,hi:1.9,young:[-.8,1.9]}),one('leant','Crown shaped in the cradle',['Not','Leaning far back'],{'head-slope':1}),
  c('taper','Top of the head',['Broad','Pointed'],{'skull-point':1},{lo:-.35,hi:.6,young:[-.35,.5]}),
+ c('cap','Breadth of the upper crown in mm',['Narrow','Broad'],'body.cap_mm',{lo:-12,hi:10,step:.25,measure:true,young:[-4,4]}),
  c('back-high','Where the back is fullest',['Low','High'],{'skull-back-high':1},{lo:-.5,hi:.7,young:YOUNG}),
  c('drawn','Skull drawn up and back',['Low','Drawn out'],{'forehead-nubian':1},{lo:-.25,hi:.4,young:[-.15,.2]}),
  one('oval','Oval',['Not','Oval'],{'head-oval':1}),
@@ -139,6 +149,9 @@ group('forehead','Forehead and hairline',[
  c('height','Height of the forehead',['Low','High'],{'forehead-scale-vert':1},{lo:-.5,hi:.5,young:[-.3,.4]}),
  c('slope','Slope',['Upright','Sloping back'],{'forehead-trans-forward/backward':1},{lo:-.8,hi:1,young:YOUNG}),
  c('round','Bulge',['Flat','Rounded'],{'forehead-round':1},{lo:-.6,hi:1,young:[-.4,.8]}),
+ c('temple-width','Breadth at each temple in mm',['Narrow','Broad'],'body.temple_mm',{lo:-6,hi:7,step:.25,measure:true,young:[-3,3]}),
+ c('brow-turn','Setback above the outer brow in mm',['Flatter','Rounder'],'body.brow_turn_mm',{lo:-6,hi:7,step:.25,measure:true,young:[-3,3]}),
+ c('corners','Breadth at each upper forehead corner in mm',['Narrow','Broad'],'body.forehead_mm',{lo:-6,hi:7,step:.25,measure:true,young:[-3,3]}),
  c('temples','Temples',['Hollow','Full'],{'forehead-temple':1},{young:YOUNG}),
  c('ridge','Ridge of the brows',['Smooth','Strong'],{'eyebrows-trans-backward/forward':1},{lo:-.8,hi:.45,young:[-.5,.3]}),
  c('brow-height','Height of the brows',['Low','High'],{'eyebrows-trans-down/up':1},{young:YOUNG}),
@@ -154,6 +167,7 @@ group('cheeks','Cheeks',[
  c('arch','Breadth at the cheekbones',['Narrow','Broad'],{'cheek-wide':1},{lo:-.9,hi:1.2,young:YOUNG}),c('front','Bone under the eyes',['Set back','Forward'],{'cheek-front':1},{lo:-.8,young:YOUNG}),
  c('height','Height of the cheekbones',['Low','High'],{'cheek-trans':1},{pair:true,lo:-.8,hi:1,young:YOUNG}),
  c('fullness','Fullness',['Lean','Full'],{'cheek-volume':1},{pair:true,young:[-.4,1]}),
+ c('depth','Hollow beneath cheekbone in mm',['Full','Hollow'],'cheeks.hollow_mm',{pair:true,lo:-4,hi:7,step:.1,measure:true}),
  c('hollow','Beside the mouth',['Hollow','Full'],{'cheek-inner':1},{pair:true,young:[-.3,.8]}),
  one('folds','Folds from nose to mouth',['Smooth','Marked'],{'mouth-laugh-lines-in':1},{young:[0,.2]}),
  one('dimples','Dimples',['None','Deep'],'skin.dimples')],
@@ -163,6 +177,22 @@ group('cheeks','Cheeks',[
 group('jaw','Jaw and chin',[
  c('width','Width of the jaw',['Narrow','Broad'],{'jaw-width':1},{pair:true,lo:-.8,hi:.9,young:YOUNG}),
  c('corner','Corner of the jaw',['Soft','Square'],{'chin-bones':1},{young:[-1,.3]}),
+ one('under-fold','Fold under the chin in mm',['Smooth','Deep'],'jaw.under_fold_mm',{hi:6,step:.1,measure:true}),
+ c('masseter','Thickness of the jaw muscle in mm',['Less','More'],'jaw.masseter_mm',{lo:-4,hi:12,step:.25,measure:true,from:15}),
+ one('border','Turn under the jaw and chin in mm',['As shaped','More'],'jaw.border_mm',{hi:6,step:.25,measure:true,from:15}),
+ c('edge','Change of relief along the jaw in mm',['Softer','Sharper'],'jaw.edge_mm',{lo:-2.25,hi:3,step:.25,measure:true,from:15}),
+ c('recede','Set the chin back below the lip in mm',['Forward','Back'],'jaw.recede_mm',{lo:-6,hi:16,step:.5,measure:true}),
+ c('fold','Groove between lower lip and chin in mm',['Flatter','Deeper'],'jaw.fold_mm',{lo:-2,hi:6,step:.1,measure:true}),
+ c('throat','Raise the bend into the throat in mm',['Lower','Higher'],'jaw.throat_mm',{lo:-10,hi:15,step:.5,measure:true}),
+ c('run','Change of underjaw length in mm',['Shorter','Longer'],'jaw.run_mm',{lo:-15,hi:18,step:.5,measure:true}),
+ c('tilt','Change of underjaw slope in degrees',['Down towards throat','Up towards throat'],'jaw.tilt_deg',{lo:-15,hi:15,step:.5,measure:true}),
+ one('blend','Round the underside of the chin into the throat',['As shaped','Smooth'],'jaw.blend',{measure:true}),
+ c('tuck','Raise the underside of the chin in mm',['Lower','Higher'],'jaw.tuck_mm',{lo:-5,hi:10,step:.5,measure:true}),
+ one('cleft-depth','Vertical groove between paired chin pads in mm',['As shaped','Deep'],'jaw.cleft_mm',{hi:4,step:.1,measure:true}),
+ one('flat','Span of level lower chin in mm',['As shaped','Broad'],'jaw.flat_mm',{hi:52,step:1,measure:true}),
+ one('pad','Depth of the rounded pad behind the chin in mm',['As shaped','Full'],'jaw.pad_mm',{hi:20,step:.5,measure:true}),
+ one('fill','Fill beneath the jaw in mm',['As shaped','Full'],'jaw.fill_mm',{hi:18,step:.5,measure:true}),
+ one('softness','Soft tissue over the jaw',['Sharp edge','Rounded into the neck'],'jaw.softness',{measure:true}),
  c('corner-height','Where the corner lies',['High','Low'],{'jaw-angle':1},{pair:true,lo:-.8,hi:.8,young:YOUNG}),
  c('chin-height','Height of the chin',['Short','Long'],{'chin-height':1},{hi:.85,young:[-.8,.4]}),
  c('chin-width','Width of the chin',['Narrow','Broad'],{'chin-width':1},{young:[-.8,.4]}),
@@ -185,6 +215,7 @@ group('nose','Nose',[
  c('back','Width of the back of the nose',['Narrow','Broad'],{'nose-width2':1},{young:YOUNG}),
  c('wings','Width across the wings',['Narrow','Broad'],{'nose-width3':1},{lo:-.7,hi:1,young:[-.6,.6]}),
  c('root','Root of the nose',['Deep-set','High'],{'nose-greek':1},{lo:-.9,hi:1.6,young:[-.8,.5]}),
+ c('socket-fill','Fullness beside the bridge at the inner eye',['Hollow','Full'],'nose.socketFill',{...P,lo:-1,hi:1,step:.05,measure:true}),
  c('hump','Hump',['Hollow','Humped'],{'nose-hump':1},{lo:-1,hi:1,mid:.25,young:[-.8,.3]}),
  c('curve','Line of the back',['Curving in','Arched'],{'nose-curve':1},{young:[-1,.4]}),
  one('saddle','Sunken bridge',['None','Deep'],{'nose-saddle':1},{young:[0,.7]}),
@@ -193,6 +224,21 @@ group('nose','Nose',[
  one('bulb','Bulb at the tip',['None','Round'],{'nose-bulb':1},{young:[0,.5]}),
  c('base','Base of the nose',['Low','High'],{'nose-base':1},{lo:-.8,hi:.8,young:[-.3,.8]}),
  c('nostrils','Nostrils',['Narrow','Wide'],{'nose-nostrils-width':1},{lo:-.9,hi:1,young:YOUNG}),
+ c('sill','Raise the nostril floor in mm',['Lower','Higher'],'nose.sill_mm',{...P,lo:-2,hi:5,step:.1,measure:true}),
+ c('nostril-out','Move the nostril outward in mm',['In','Out'],'nose.out_mm',{...P,lo:-2.5,hi:2.5,step:.05,measure:true}),
+ c('nostril-up','Move the nostril upward in mm',['Down','Up'],'nose.up_mm',{...P,lo:-3,hi:3,step:.05,measure:true}),
+ one('tip-round','Round the underside of the tip',['Tight','Broad'],'nose.tipRound',{step:.02}),
+ c('cap-width','Change of width across the rounded tip in mm',['Narrower','Wider'],'nose.capWidth_mm',{lo:-4,hi:4,step:.1,measure:true}),
+ one('supratip','Dip of the bridge above the tip in mm',['Straight','Hollow'],'nose.supratip_mm',{at:1.5,hi:3,step:.05,measure:true}),
+ one('cleft','Cleft between the tip lobes in mm',['Smooth','Split'],'nose.cleft_mm',{at:0,hi:.7,step:.01,measure:true}),
+ c('septum','Change of septum width in mm',['Narrower','Wider'],'nose.septum_mm',{lo:-3,hi:6,step:.1,measure:true}),
+ c('aperture','Change of nostril height in mm',['Lower','Taller'],'nose.aperture_mm',{...P,lo:-3,hi:3,step:.1,measure:true}),
+ c('span','Change of one nostril’s width in mm',['Narrower','Wider'],'nose.span_mm',{...P,lo:-4,hi:4,step:.1,measure:true}),
+ c('arch','Nostril arch in mm',['Lower','Higher'],'nose.arch_mm',{...P,lo:-2,hi:3,step:.1,measure:true}),
+ c('outer','Outer end of the nostril in mm',['Lower','Higher'],'nose.outer_mm',{...P,lo:-4,hi:4,step:.1,measure:true}),
+ c('wing-drop','Lower the wing beside the nostril in mm',['Higher','Lower'],'nose.wing_mm',{...P,lo:-4,hi:6,step:.1,measure:true}),
+ one('round','Round the inner corners of the nostrils',['As shaped','Soft'],'nose.round',{...P,measure:true}),
+ c('columella','Raise the septum edge in mm',['Lower','Higher'],'nose.columella_mm',{lo:-3,hi:4,step:.1,measure:true}),
  c('nostril-angle','Slant of the nostrils',['Down','Up'],{'nose-nostrils-angle':1},{lo:-.7,hi:.9,young:YOUNG}),
  c('flare','Flare of the wings',['Close','Flared'],{'nose-flaring':1},{lo:-.8,hi:1,young:YOUNG}),
  c('partition','Skin between the nostrils',['Hidden','Showing'],{'nose-septumangle':1},{young:YOUNG}),
@@ -213,6 +259,17 @@ group('mouth','Mouth',[
  c('stand','How far it stands out',['Set back','Forward'],{'mouth-scale-depth':1},{lo:-.8,hi:.9,young:YOUNG}),
  c('upper','Upper lip',['Thin','Full'],{'mouth-upperlip-height':1},{young:[-.6,.7]}),
  c('lower','Lower lip',['Thin','Full'],{'mouth-lowerlip-height':1},{young:[-.6,.7]}),
+ c('upper-edge','Add height to upper lip in mm',['Thinner','Fuller'],'lips.upper_mm',{lo:-3,hi:4,step:.1,measure:true}),
+ c('lower-edge','Add height to lower lip in mm',['Thinner','Fuller'],'lips.lower_mm',{lo:-4,hi:4,step:.1,measure:true}),
+ one('straight','Straighten the line where the lips meet',['As shaped','Straight'],'lips.straight',{measure:true}),
+ c('seam','Raise the middle of the lip seam in mm',['Lower','Higher'],'lips.seam_mm',{lo:-4,hi:5,step:.1,measure:true}),
+ c('bow-depth','Lift both peaks of the bow in mm',['Lower','Higher'],'lips.bow_mm',{lo:-2,hi:3,step:.1,measure:true}),
+ c('bead','Drop of the middle of the seam in mm',['Raised','Low'],'lips.bead_mm',{lo:-1.2,hi:1.5,step:.1,measure:true}),
+ c('pads','Relief of the two lower pads in mm',['Even','Round'],'lips.pads_mm',{lo:-0.7,hi:1.2,step:.1,measure:true}),
+ c('pocket','Hollow at the mouth corners in mm',['Flat','Deep'],'lips.pocket_mm',{lo:-0.8,hi:1.6,step:.1,measure:true}),
+ c('columns','Ridges under the nose in mm',['Faint','Raised'],'lips.columns_mm',{lo:-0.65,hi:1,step:.1,measure:true}),
+ c('roll','Upper lip projection at the middle in mm',['Set back','Forward'],'lips.roll_mm',{lo:-1.5,hi:2,step:.1,measure:true}),
+ c('taper','Taper the lower lip at the sides in mm',['Full','Thin'],'lips.taper_mm',{lo:-1.8,hi:2.4,step:.1,measure:true}),
  c('upper-roll','Swell of the upper lip',['Flat','Swelling'],{'mouth-upperlip-volume':1},{young:[-.6,.7]}),
  c('lower-roll','Swell of the lower lip',['Flat','Swelling'],{'mouth-lowerlip-volume':1},{mid:.3,young:[-.6,.7]}),
  c('upper-width','Width of the upper lip',['Short','Long'],{'mouth-upperlip-width':1},{lo:-.8,hi:.8,young:YOUNG}),
@@ -234,6 +291,22 @@ group('eyes','Eyes',[
  c('rims','Outer rims of the eyes',['Set back','Forward'],{'face-flat':1},{lo:-.8,young:YOUNG}),
  c('height','Height on the face',['Low','High'],{'eye-trans-down/up':1},{pair:true,lo:-.6,hi:.6,young:[-.3,.3]}),
  c('open','Height of the opening',['Narrow','Tall'],'eyes.tall',P),
+ c('pad','Pad under the eye in mm',['Hollow','Full'],'eyes.pad_mm',{pair:true,lo:-2,hi:5,step:.1,measure:true}),
+ c('pad-down','Move the pad under the eye in mm',['Raise','Lower'],'eyes.pad_down_mm',{pair:true,lo:-4,hi:12,step:.1,measure:true}),
+ c('reach','Outer eye corner in mm',['Towards nose','Towards ear'],'eyes.outer_mm',{...P,at:0,lo:-1.5,hi:2,step:.05,measure:true}),
+ c('peak','Shift the high point of the upper lid in mm',['Towards nose','Towards ear'],'eyes.peak_mm',{...P,at:-.55,lo:-3,hi:3,step:.05,measure:true}),
+ one('hood','Descent of the hood over the lashes in mm',['None','Low'],'eyes.hood_mm',{...P,at:0,lo:0,hi:5,step:.05,measure:true}),
+ one('overhang','Drop of skin over the upper lid crease in mm',['Little','Deep'],'eyes.overhang_mm',{...P,at:2.05,hi:3.5,step:.05,measure:true}),
+ one('plate','Curve of the upper lid above the lashes in mm',['Flat','Full'],'eyes.plate_mm',{...P,at:.52,hi:1.2,step:.02,measure:true}),
+ one('pleat','Spacing of fine folds at the crease in mm',['Single','Separated'],'eyes.pleat_mm',{...P,at:.78,hi:2.5,step:.02,measure:true}),
+ one('temple-shade','Shade across the white towards the outer eye corner in photographs',['Light','Deep'],'eyes.temple_shade',{photo:true,...P,at:1,lo:.6,hi:1.5,step:.01}),
+ one('brow-shade','Shade beneath the brow in photographs',['Light','Deep'],'eyes.brow_shade',{photo:true,...P,at:.28,hi:1,step:.01}),
+ one('corner-shine','Shine of the skin beside the inner eye corner in photographs',['Matte','Glossy'],'eyes.corner_shine',{photo:true,...P,at:.55,hi:1,step:.01}),
+ one('lid-lines','Depth of fine skin folds above and below the eye in mm',['Smooth','Deep'],'eyes.lid_lines_mm',{photo:true,...P,at:.078,hi:.25,step:.005,measure:true}),
+ c('arch','Drop both eye corners in mm',['Flat','Arched'],'eyes.arch_mm',{...P,lo:-2,hi:3,step:.1,measure:true}),
+ one('roll','Roll below the lashes in mm',['Flat','Full'],'eyes.roll_mm',{...P,at:.55,hi:1.6,step:.05,measure:true}),
+ one('roll-height','Distance from lashes to the lower crease in mm',['Narrow','Broad'],'eyes.roll_height_mm',{...P,at:4.4,lo:2,hi:7,step:.1,measure:true}),
+ c('dip','Dip of the lower lid in mm',['Raise','Lower'],'eyes.dip_mm',{pair:true,lo:-2,hi:3,step:.1,measure:true}),
  one('lid','How far the lids open',['Wide','Heavy'],'eyes.lid',{at:.5,pair:true}),
  c('outer','Outer corner',['Down','Up'],{'eye-corner2':1.5},P),
  c('inner','Inner corner',['Down','Up'],{'eye-corner1':1},{pair:true,lo:-.8,hi:.8}),
@@ -253,6 +326,29 @@ group('eyes','Eyes',[
  ['high-fold','High fold line',{fold:.9,crease:1,hollow:-.4}],['bags','With bags',{bags:.9,lid:.6}],['long','Long and level',{size:.35,open:-.5,outer:.15}]])
 
 group('ears','Ears',[
+ c('ridge','Inner ridge in mm',['Lower','Higher'],'ears.ridge_mm',{...P,lo:-2,hi:4,step:.1,measure:true}),
+ c('ridge-angle','Inner ridge angle in degrees',['Top in','Top out'],'ears.ridge_deg',{...P,lo:-28,hi:28,step:1,measure:true}),
+ c('bowl','Bowl depth in mm',['Flat','Deep'],'ears.bowl_mm',{...P,lo:-2,hi:4,step:.1,measure:true}),
+ c('roll','Roll of the rim in mm',['Flatter','Fuller'],'ears.roll_mm',{...P,lo:-1.5,hi:2.5,step:.1,measure:true}),
+ c('fork','Lower arm of the fork in mm',['Lower','Higher'],'ears.fork_mm',{...P,lo:-2,hi:3,step:.1,measure:true}),
+ c('root','Root of the rim in mm',['Flatter','Fuller'],'ears.root_mm',{...P,lo:-1.5,hi:2.5,step:.1,measure:true}),
+ c('tragus','Flap in front of the ear canal in mm',['Flatter','Fuller'],'ears.tragus_mm',{...P,lo:-1,hi:2,step:.1,measure:true}),
+ c('antitragus','Knob below the bowl in mm',['Flatter','Fuller'],'ears.antitragus_mm',{...P,lo:-1.5,hi:2.5,step:.1,measure:true}),
+ c('lift','Raise the ear in mm',['Lower','Higher'],'ears.lift_mm',{...P,lo:-12,hi:12,step:.5,measure:true}),
+ c('forward','Move the ear forward in mm',['Back','Forward'],'ears.forward_mm',{...P,lo:-12,hi:12,step:.5,measure:true}),
+ c('stand','Change in angle away from the head in degrees',['Closer','Further out'],'ears.stand_deg',{...P,lo:-18,hi:18,step:.5,measure:true}),
+ c('twist','Turn from rim to lobe in degrees',['Lobe out','Top out'],'ears.twist_deg',{...P,lo:-18,hi:18,step:.5,measure:true}),
+ c('flush','Redness of the ear',['Paler','Redder'],'ears.flush',{...P,lo:-1,hi:1,step:.05}),
+ c('pitch','Tilt in profile in degrees',['Top back','Top forward'],'ears.pitch_deg',{...P,lo:-18,hi:18,step:.5,measure:true}),
+ c('length-change','Change in height in mm',['Shorter','Taller'],'ears.height_mm',{...P,lo:-12,hi:12,step:.5,measure:true}),
+ c('width-change','Change in width in mm',['Narrower','Wider'],'ears.width_mm',{...P,lo:-9,hi:9,step:.5,measure:true}),
+ c('middle-out','Middle rim out in mm',['Closer','Further out'],'ears.middle_mm',{...P,lo:-5,hi:8,step:.1,measure:true}),
+ c('upper-out','Upper rim out in mm',['Closer','Further out'],'ears.upper_mm',{...P,lo:-8,hi:14,step:.5,measure:true}),
+ c('lobe-lift','Raise the lobe in mm',['Longer','Shorter'],'ears.lobe_lift_mm',{...P,lo:-5,hi:5,step:.25,measure:true}),
+ c('opening','Visible ear canal',['Covered','Open'],'ears.opening',{...P,lo:0,hi:2,step:.05,at:1}),
+ c('attachment','Lobe attachment height in mm',['Joined','Free'],'ears.attachment_mm',{...P,lo:0,hi:11,step:.5,at:6,measure:true}),
+ c('lobe-forward','Swing the lobe in mm',['Back','Forward'],'ears.lobe_forward_mm',{...P,lo:-7,hi:7,step:.25,measure:true}),
+ c('lobe-out','Lobe out in mm',['Closer','Further out'],'ears.lobe_mm',{...P,lo:-8,hi:12,at:4,step:.5,measure:true}),
  c('size','Size',['Small','Large'],{'ear-scale':1},P),
  c('height','Height',['Short','Tall'],{'ear-scale-vert':1},{...P,lo:-.8,hi:1}),
  c('depth','Width',['Narrow','Wide'],{'ear-scale-depth':1},{...P,lo:-.8,hi:1}),
@@ -277,13 +373,14 @@ group('ears','Ears',[
  ['swollen','Thickened by blows',{swollen:.9},{from:14}],['one-missing','One missing',{'missing@l':1}]])
 
 group('expression','Expression',[
- c('smile','Smile',['None','Broad'],{'x-mouth-corner-puller':1},{lo:0,hi:.85,also:{'cheek-smile':[0,.9],'x-eye-left-slit':[0,.12],'x-eye-right-slit':[0,.12]}}),
+ c('smile','Smile',['None','Broad'],{'x-mouth-corner-puller':1},{lo:0,hi:.85,also:{'cheek-smile':[0,.45]}}),
  c('corners','Corners of the mouth',['Firm','Light'],'warm',{at:.2}),
  c('corner','One corner higher',['Lower','Higher'],{'mouth-lift':1},{pair:true,lo:-.6}),
- one('lip-up','Upper lip lifted',['Easy','Teeth showing'],{'x-lip-lift':1}),
+ one('lip-up','Upper lip lifted',['Easy','Teeth showing'],{'x-lip-lift':1},{pair:true}),
  one('wide','Mouth drawn wide',['Easy','Wide'],{'x-mouth-retraction':1},{hi:.9}),
  one('lip-down','Lower lip drawn down',['Easy','Lower teeth showing'],{'x-mouth-depression-retraction':1},{hi:.8}),
  one('cheeks','Cheeks raised',['Easy','Raised'],{'cheek-raise':1},{pair:true}),
+ one('lower-lid','Lower lid raised',['Easy','Raised'],{'lower-lid-rise':1},{pair:true}),
  one('pressed','Lips pressed together',['Easy','Pressed'],{'x-mouth-compression':1},{hi:.9}),
  one('pursed','Lips pursed',['Easy','Pursed'],{'x-mouth-pursing':1},{hi:.6}),
  one('forward','Lips pushed out',['Easy','Pouting'],{'x-mouth-protusion':1},{hi:.6}),
@@ -298,7 +395,14 @@ group('expression','Expression',[
  one('wrinkle','Nose wrinkled',['Easy','Wrinkled'],{'x-nose-compression':1},{hi:.8}),
  one('flare','Nostrils spread',['Easy','Spread'],{'x-nose-*-dilatation':1},{pair:true}),
  one('sneer','Upper lip raised',['Easy','Raised'],{'x-nose-*-elevation':1},{pair:true,hi:.6})],
-[['calm','Calm',{}],['faint-smile','Faint smile',{smile:.28,corners:.3,cheeks:.12}],['smile','Smile',{smile:.55,corners:.3,cheeks:.35}],['broad-smile','Broad smile',{smile:.85,corners:.3,cheeks:.6}],['laughing','Smile with teeth',{smile:.8,corners:.4,open:.20,'lip-up':.10,'lip-down':.30,cheeks:.7}],['closed-teeth','Smile with closed teeth',{smile:.75,corners:.3,'lip-up':.10,'lip-down':.38,open:.05,cheeks:.55}],['half-smile','Half a smile',{smile:.25,corners:.5,'corner@l':.8,'cheeks@l':.4}],['stern','Stern',{pressed:.55,frown:.45,corners:-.5}],['severe','Severe',{pressed:.8,frown:.85,sad:.2,corners:-.8}],
+[['calm','Calm',{}],
+ ['faint-smile','Faint smile',{smile:.19,wide:.10,corners:.2,cheeks:.22,'lower-lid':.16}],
+ ['smile','Smile',{smile:.34,wide:.38,corners:.3,cheeks:.48,'lower-lid':.29}],
+ ['broad-smile','Broad smile',{smile:.52,wide:.62,corners:.3,cheeks:.70,'lower-lid':.36}],
+ ['laughing','Smile with teeth',{smile:.62,wide:.20,corners:.4,open:.20,'lip-up':.14,'lip-down':.30,cheeks:.7,'lower-lid':.38}],
+ ['closed-teeth','Smile with closed teeth',{smile:.58,wide:.24,corners:.3,'lip-up':.14,'lip-down':.38,open:.05,cheeks:.58,'lower-lid':.32}],
+ ['half-smile','Half a smile',{smile:.25,corners:.5,'corner@l':.8,'cheeks@l':.4,'cheeks@r':.14,'lower-lid@l':.24,'lower-lid@r':.10}],
+ ['stern','Stern',{pressed:.55,frown:.45,corners:-.5}],['severe','Severe',{pressed:.8,frown:.85,sad:.2,corners:-.8}],
  ['raised-brow','One brow raised',{'raise@l':.9,'raise-outer@l':.4}],['surprised','Surprised',{raise:.9,open:.4}],['worried','Worried',{worry:.8,sad:.25}],['sad','Sad',{worry:.55,sad:.45,corners:-.5}],['doubting','Doubting',{'raise@r':.6,'frown@l':.4,pressed:.35}],
  ['pouting','Pouting',{forward:.45,sad:.2}],['tired','Tired',{close:.28,sad:.12}],['squinting','Eyes narrowed',{squint:.55,frown:.25}],['speaking','About to speak',{open:.22}]])
 
@@ -341,13 +445,20 @@ group('skin','Skin',[
  c('strength','Strength of the colour',['Greyish','Strong'],null,{lo:2,hi:40,at:25,tone:1,path:'skin.col'}),
  c('undertone','Undertone',['Rosy','Golden'],null,{lo:15,hi:85,at:52,tone:2,path:'skin.col'}),
  one('ruddy','Blood in the cheeks',['Pale','Ruddy'],'skin.ruddy',{at:.45}),
+ c('nose-root-shine','Shine at the root of the nose',['Matte','Oily'],'skin.noseRootShine',{photo:true,measure:true}),
+ c('nose-tip-shine','Shine at the tip of the nose',['Matte','Oily'],'skin.noseTipShine',{photo:true,measure:true}),
+ c('nose-wing-shine','Shine on the wings of the nose',['Matte','Oily'],'skin.noseWingShine',{photo:true,measure:true}),
+ c('wing-shade','Contact below each wing of the nose',['Soft','Deep'],'skin.wingShade',{photo:true,measure:true}),
+ c('nostril-shade','Shade inside the nostrils',['Light','Deep'],'skin.nostrilShade',{photo:true,measure:true}),
+ c('nose-grain','Pores on the tip and wings',['Fine','Coarse'],'skin.noseGrain',{photo:true,measure:true}),
  c('nose-red','Nose',['Pale','Red'],'skin.noseRed'),
  c('ear-red','Ears',['Pale','Red'],'skin.earRed'),
  one('weather','Sun and wind',['Sheltered','Weathered'],'skin.weather',{at:.2,young:[0,.4]}),
+ one('face-tan','Tan on the face, ears and neck',['None','Deep'],'skin.faceTan',{from:18,measure:true}),
  one('burn','Sunburn',['None','Strong'],'skin.sunburn'),
  one('freckles','Freckles',['None','Many'],'skin.freckles'),
  c('freckle-size','Size of the freckles',['Fine','Large'],'skin.freckleSize'),
- {id:'freckle-place',name:'Where the freckles are',kind:'choice',path:'skin.freckleAt',at:'face',values:[['face','Nose, cheeks and brow'],['nose','Only over the nose'],['cheeks','Cheeks'],['all','Face, neck and shoulders']]},
+ {id:'freckle-place',name:'Where the freckles are',kind:'choice',path:'skin.freckleAt',at:'face',values:[['face','Nose, cheeks and brow'],['clusters','Sunlit clusters'],['nose','Only over the nose'],['cheeks','Cheeks'],['all','Face, neck and shoulders']]},
  c('lips','Lips',['Pale','Deep'],'lipTone'),
  one('circles','Dark circles',['None','Strong'],'skin.circles'),
  one('veins','Broken veins',['None','Many'],'skin.veins',{from:14}),
@@ -364,7 +475,7 @@ group('skin','Skin',[
  c('areola-tone','Colour of the areolas',['Light','Dark'],'skin.areolaTone',{from:18,bare:true}),
  c('areola-size','Size of the areolas',['Small','Large'],'skin.areolaSize',{from:18,bare:true}),
  c('areola-form','Form of the areolas',['Flat','Raised'],'skin.areolaForm',{from:18,bare:true}),
- one('stubble','Shadow of a shaved beard',['None','Strong'],'skin.stubble',{at:.4,her:0,from:17}),
+ one('stubble','Shadow of a shaved beard',['None','Strong'],'skin.stubble',{at:.4,her:0,from:18}),
  one('patches','Patches without colour',['None','Large'],'skin.patches'),
  one('patches-even','The patches on both sides',['Uneven','Mirrored'],'skin.patchesEven',{at:.7})],
 [['average','As the colour is',{}],['clear','Clear',{freckles:0,veins:0,spots:0,acne:0,pits:0,weather:0,ruddy:.35,pores:.2,nevi:.1,vessels:.05}],['freckled','Freckled',{freckles:.75}],['freckled-all','Freckled all over',{freckles:1,'freckle-place':'all','freckle-size':.3}],['ruddy','Ruddy',{ruddy:.95,'nose-red':.3,'ear-red':.3}],['pale','Pale',{ruddy:.05,lips:-.6}],
@@ -385,8 +496,9 @@ const PLACES=[['forehead','Forehead',[.0,7.78]],['temple-l','Left temple',[.56,7
  /* seen on a bare chest only */['breast','Breast bone',[.0,4.6],1],['side-l','Left side of the chest',[.85,4.35],1],['side-r','Right side of the chest',[-.85,4.35],1],['arm-l','Left upper arm',[2.4,4.65],1],['arm-r','Right upper arm',[-2.4,4.65],1]].map(([id,name,at,bare])=>({id,name,at,...(bare?{bare:true}:{})}))
 const SHAPE=[['line','Line'],['lines','Three lines'],['dot','Dot'],['dots','Row of dots'],['ring','Ring'],['triangle','Triangle'],['square','Square'],['cross','Cross'],['wave','Wave'],['zigzag','Zigzag'],['band','Band']]
 const ANGLE={key:'angle',name:'Turned',lo:-90,hi:90,at:0},SIZE=(lo,hi,at)=>({key:'size',name:'Size in cm',lo,hi,at})
-const MARKS=[{kind:'mole',name:'Mole',fields:[SIZE(.15,1.2,.35),{key:'raised',name:'Raised',lo:0,hi:1,at:.4},{key:'col',name:'Colour',kind:'colour'}]},{kind:'beauty',name:'Beauty mark',fields:[SIZE(.12,.45,.24)]},
- {kind:'birthmark',name:'Birthmark',fields:[SIZE(.6,9,2.5),{key:'tone',name:'Colour',kind:'choice',at:'brown',values:[['brown','Brown'],['wine','Wine red'],['pink','Pink'],['pale','Pale'],['blue','Blue grey']]},{key:'amount',name:'Strength',lo:.1,hi:1,at:.7}]},
+const SPOT=[{key:'feather_mm',name:'Soft edge in mm',lo:0,hi:5,at:0,step:.1},{key:'amount',name:'Opacity',lo:0,hi:1,at:1}]
+const MARKS=[{kind:'mole',name:'Mole',fields:[SIZE(.15,1.2,.35),...SPOT,{key:'raised',name:'Raised',lo:0,hi:1,at:.4},{key:'col',name:'Colour',kind:'colour'}]},{kind:'beauty',name:'Beauty mark',fields:[SIZE(.12,.45,.24),...SPOT]},
+ {kind:'birthmark',name:'Birthmark',fields:[SIZE(.6,9,2.5),{key:'mirror',name:'On both sides',kind:'switch',at:false},{key:'height_cm',name:'Height in cm, zero follows width',lo:0,hi:9,at:0},{key:'tone',name:'Colour',kind:'choice',at:'brown',values:[['brown','Brown'],['wine','Wine red'],['pink','Pink'],['pale','Pale'],['blue','Blue grey'],['bare','Without pigment']]},{key:'amount',name:'Strength',lo:.1,hi:1,at:.7}]},
  {kind:'scar',name:'Scar',fields:[{key:'length',name:'Length in cm',lo:.5,hi:12,at:3},ANGLE,{key:'bend',name:'Bend',lo:-1,hi:1,at:.1},{key:'width',name:'Width',lo:.05,hi:.6,at:.16},{key:'old',name:'Age',lo:0,hi:1,at:.7},{key:'sewn',name:'Sewn',kind:'switch',at:false}]},
  {kind:'lip-scar',name:'Scar of a mended lip',fields:[{key:'side',name:'Side',kind:'choice',at:'l',values:[['l','Left'],['r','Right'],['both','Both']]},{key:'amount',name:'How clear',lo:.2,hi:1,at:.6}]},
  {kind:'burn',name:'Healed burn',fields:[SIZE(1.5,12,5),{key:'old',name:'Age',lo:0,hi:1,at:.8},{key:'amount',name:'Strength',lo:.2,hi:1,at:.7}]},{kind:'bruise',name:'Bruise',fields:[SIZE(1,6,2.5),{key:'old',name:'Age',lo:0,hi:1,at:.3}]},
@@ -431,6 +543,7 @@ const same=(a,b)=>typeof a==='number'&&typeof b==='number'?Math.abs(a-b)<=6e-5:a
 const HEX=/^#[0-9a-f]{6}$/i
 /* Marks as they may be drawn: known kinds, numbers within their limits, no tattoo before eighteen. */
 const tidyMarks=(list,age=30)=>(Array.isArray(list)?list:[]).slice(0,24).flatMap(m=>{const K=MARKS.find(q=>q.kind===m?.kind);if(!K||age<(K.from||0))return[];const o={kind:m.kind};if(Array.isArray(m.at)){const y=clamp(+m.at[1]||7,3.2,8.3),w=y<5.1?2.6:.72;o.at=[round(clamp(+m.at[0]||0,-w,w)),round(y)]}if(m.around!=null){o.around=round(clamp(+m.around||0,-3.1,3.1));o.y=round(clamp(+m.y||6.9,5.1,8.3))}if(!o.at&&o.around==null&&m.kind!=='lip-scar')o.at=[.42,6.92];if(m.seed!=null)o.seed=m.seed>>>0
+ if((m.kind==='tattoo'||m.kind==='paint')&&Array.isArray(m.strokes))o.strokes=m.strokes.slice(0,32).filter(Array.isArray).map(line=>line.slice(0,128).filter(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)).map(p=>p.map(x=>round(clamp(x,-1,1))))).filter(line=>line.length>=2)
  for(const f of K.fields){const v=m[f.key];if(v==null)continue;if(f.kind==='colour'){if(HEX.test(v))o[f.key]=v}else if(f.kind==='choice'){if(f.values.some(q=>q[0]===v))o[f.key]=v}else if(f.kind==='switch')o[f.key]=!!v;else if(Number.isFinite(+v))o[f.key]=round(clamp(+v,f.lo,f.hi))}return[o]})
 const fit=(k,v,spec,within=limits)=>{if(k.kind==='colour')return HEX.test(v)?v.toLowerCase():undefined;if(k.kind==='choice')return k.values.some(q=>q[0]===v)?v:undefined;if(k.kind==='switch')return!!v;if(k.kind==='marks')return tidyMarks(v,spec.age);if(k.kind==='teeth')return(Array.isArray(v)?v:[]).map(Number).filter(n=>n>=11&&n<=47&&n%10>=1&&n%10<=7).slice(0,28);const L=within(k.id,spec);return Number.isFinite(+v)?clamp(+v,L.lo,L.hi):undefined}
 function apply(spec,values,{gentle:soft=false}={}){const within=soft?gentle:limits,out={...spec,body:{...spec.body,shapes:{...spec.body?.shapes}}},S=out.body.shapes;let shaped=false,col=null,tone=null
@@ -448,13 +561,13 @@ function apply(spec,values,{gentle:soft=false}={}){const within=soft?gentle:limi
  if(!shaped){if(!spec.body&&Object.keys(out.body).length<2)delete out.body;else if(spec.body?.shapes)out.body.shapes=spec.body.shapes;else delete out.body.shapes}return out}
 function read(spec){const out={};for(const k of byId.values()){if(k.path&&k.tone==null&&k.pair&&['l','r'].some(q=>get(spec,own(k.path,q))!==undefined)){const v=now(k,spec);if(same(v[0],v[1])){if(!same(v[0],k.at))out[k.id]=round(v[0])}else{out[k.id+'@l']=round(v[0]);out[k.id+'@r']=round(v[1])}continue}
  if(k.path&&k.tone==null){const v=get(spec,k.path);if(v!==undefined&&(k.kind==='colour'||!same(v,mid(k,spec))))out[k.id]=typeof v==='number'?round(v):v;continue}const v=now(k,spec);if(k.tone!=null){if(spec.skin?.col)out[k.id]=round(v[0])}else if(v.length>1&&!same(v[0],v[1])){out[k.id+'@l']=round(v[0]);out[k.id+'@r']=round(v[1])}else if(!same(v[0],k.at))out[k.id]=round(v[0])}return out}
-/* On top of what a sitter has already: add(spec, {'nose/root':-.2}) moves each slider by so much, within its limits, both sides alike. */
-const add=(spec,more)=>{const has=read(spec),v={};for(const[id,d]of Object.entries(more)){const k=byId.get(id);if(!k)throw Error(`There is no slider "${id}".`);if(!d)continue;if(has[id+'@l']!==undefined||has[id+'@r']!==undefined)for(const q of['@l','@r'])v[id+q]=(has[id+q]??k.at)+d;else v[id]=(has[id]??k.at)+d}return Object.keys(v).length?apply(spec,v,{gentle:true}):spec}
+/* On top of what a sitter has already: add(spec, {'nose/root':-.2}) moves each slider by so much, within its limits, both sides alike, or one of them ('expression/frown@l'). */
+const add=(spec,more)=>{const has=read(spec),v={};for(const[name,d]of Object.entries(more).sort((a,b)=>a[0].includes('@')-b[0].includes('@'))){const[id,side]=name.split('@'),k=byId.get(id);if(side&&k?.pair){if(d)v[name]=(v[name]??v[id]??has[name]??has[id]??k.at)+d;continue}if(!k||side)throw Error(`There is no slider "${id}".`);if(!d)continue;if(has[id+'@l']!==undefined||has[id+'@r']!==undefined)for(const q of['@l','@r'])v[id+q]=(has[id+q]??k.at)+d;else v[id]=(has[id]??k.at)+d}return Object.keys(v).length?apply(spec,v,{gentle:true}):spec}
 /* The middle of a group: shapes at nothing, words of the spec taken out, so that the engine decides again. The colour of the skin stays. */
 const clear=(spec,g)=>{const back={};for(const k of g.controls)if(k.set&&now(k,spec).some(v=>!same(v,0))||k.also&&k.path&&now(k,spec).some(v=>!same(v,k.at)))back[k.id]=k.at;const out={...apply(spec,back)};for(const k of g.controls)if(k.path&&k.path!=='skin.col')for(const w of k.pair?[k.path,own(k.path,'l'),own(k.path,'r')]:[k.path])drop(out,w);return out}
 function preset(spec,id,{side,keep=false}={}){const[g,p]=String(id).split('/'),G=groups.find(q=>q.id===g),T=G?.presets.find(q=>q.id===p);if(!T)throw Error(`There is no "${id}".`);if(!suits(T,spec))return spec;if(side){const v={};for(const k of G.controls)if(k.pair)v[k.id+'@'+side]=T.values[k.id]??T.values[k.id+'@l']??0;return apply(spec,v)}let out=apply(keep?spec:clear(spec,G),T.values);for(const[k,v]of Object.entries(T.spec||{}))if(out[k.split('.')[0]]!==null){out={...out};set(out,k,v)}return out}
 /* A face by chance: every slider of the groups drawn round the middle, so that strong features stay few. rnd: () -> 0..1. The same rnd gives the same face. */
-const random=(rnd,spec={},{strength=.5,groups:only=['build','neck','head','forehead','cheeks','jaw','nose','mouth','eyes','ears','sides']}={})=>{const out={},n=()=>{let s=0;for(let i=0;i<6;i++)s+=rnd();return(s-3)/.707};for(const g of groups)if(only.includes(g.id))for(const k of g.controls){const a=n(),b=rnd(),L=gentle(k.id,spec);if(!L||k.kind||k.alone||k.path&&!/^body\.(?!bust|bones)/.test(k.path)||/missing|swollen|throat|folded/.test(k.id))continue;if(k.lo===0&&!k.path){if(b<.22*strength+.05)out[k.id]=round(clamp(Math.abs(a)*.72*strength,L.lo,L.hi*.8));continue}const t=clamp(a*.42*strength,-.85,.85);out[k.id]=round(clamp(k.at+(t<0?t*(k.at-L.lo):t*(L.hi-k.at)),L.lo,L.hi))}return out}
+const random=(rnd,spec={},{strength=.5,groups:only=['build','neck','head','forehead','cheeks','jaw','nose','mouth','eyes','ears','sides']}={})=>{const out={},n=()=>{let s=0;for(let i=0;i<6;i++)s+=rnd();return(s-3)/.707};for(const g of groups)if(only.includes(g.id))for(const k of g.controls){if(k.measure)continue;const a=n(),b=rnd(),L=gentle(k.id,spec);if(!L||k.kind||k.alone||k.path&&!/^body\.(?!bust|bones)/.test(k.path)||/missing|swollen|throat|folded/.test(k.id))continue;if(k.lo===0&&!k.path){if(b<.22*strength+.05)out[k.id]=round(clamp(Math.abs(a)*.72*strength,L.lo,L.hi*.8));continue}const t=clamp(a*.42*strength,-.85,.85);out[k.id]=round(clamp(k.at+(t<0?t*(k.at-L.lo):t*(L.hi-k.at)),L.lo,L.hi))}return out}
 const defaults=spec=>Object.fromEntries([...byId.values()].filter(k=>limits(k.id,spec)).map(k=>[k.id,k.at]))
 const api={groups,apply,add,read,preset,limits,gentle,control,random,defaults,suits,marks:MARKS,places:PLACES,tidyMarks}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,api);if(typeof SI!=='undefined')SI.shapes=api

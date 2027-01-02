@@ -223,10 +223,24 @@ function hatched(H,P,Q,o){const{g,w,h}=P,ppm=H.ppm,G=g/ppm,r=o.r,W=w*G,HH=h*G,ca
  for(let v=b[1]+gap;v<b[3];v+=gap*mix(.72,1.30,r())){if(left--<=0){if(chain){lay(chain,true);chain=null}left=4+r()*8|0;turn=Math.tan((r()-.5)*2*o.swing);gap=mix(o.gap[0],o.gap[1],r()**1.4);uc=mix(b[0],b[2],.3+.4*r());zig=r()<o.turn;way=r()<.7?1:-1;pen=mix(.85,1.08,r())}
   const runs=[];let a=null,last=0,sum=0,m=0;for(let u=b[0]-2;u<=b[2]+2;u+=st){const v2=v+(u-uc)*turn,q=at(u*ca-v2*sa,u*sa+v2*ca);if(q>from){if(a===null){a=u;sum=m=0}last=u;sum+=q;m++}else if(a!==null&&(u-last>o.jump||q<=0&&u-last>1.2)){runs.push([a,last,sum/m]);a=null}}if(a!==null)runs.push([a,last,sum/m])
   for(const[a,e,q]of runs){if(e-a<o.least||r()<(o.skip||0))continue;let s=a;const pts=(s,e)=>{const n=clamp(Math.ceil((e-s)/5),2,12),E=[];for(let i=0;i<=n;i++){const u=mix(s,e,i/n),v2=v+(u-uc)*turn;E.push([u,v2,Math.max(at(u*ca-v2*sa,u*sa+v2*ca),q*.6)])}return E}
-   if(zig&&runs.length===1&&e-a<46){const E=pts(a-(r()*.8),e+r()*1.2);if(chain&&chain.back)E.reverse();if(chain){const back=chain.back;chain.push(...E);chain.back=!back}else{chain=E;chain.back=true}if(chain.length>60){lay(chain,true);chain=null}continue}
+   if(zig&&runs.length===1&&e-a<46){const E=pts(a-(r()*.8),e+r()*1.2);if(chain&&chain.back)E.reverse();/* the hand turns beside the last stroke, it does not run across the face to the next */if(chain){const a=chain[chain.length-1],b=E[0];if(hyp(a[0]-b[0],a[1]-b[1])>14){lay(chain,true);chain=null}}if(chain){const back=chain.back;chain.push(...E);chain.back=!back}else{chain=E;chain.back=true}if(chain.length>60){lay(chain,true);chain=null}continue}
    if(chain){lay(chain,true);chain=null}
    while(s<e){let l=mix(o.len[0],o.len[1],r()**1.5);if(e-s-l<o.len[0]*.7)l=e-s;const past=r()<.3?r()*o.over[1]:-(r()**2)*o.over[0]*.6,s0=s-(r()<.25?r()*o.over[1]*.6:-r()*o.over[0]*.35),e0=Math.min(e,s+l)+(s+l>=e?past:0);if(e0-s0>1.2){const E=pts(s0,e0);if(way<0)E.reverse();lay(E)}s+=l+mix(-2.5,1.8,r())}}}
  if(chain)lay(chain,true)}
+// A broad stroke of shade stops at an eye and goes on behind it. Over
+// the lids it would leave a smear where the look should be.
+function apart(S,P,Q){
+ const{g,w,h}=P
+ for(const e of S.face.eyes){
+  const W=e?.white
+  if(!(e?.K>.15)||!(W?.length>7))continue
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9
+  for(let i=0;i<W.length;i+=2){x0=Math.min(x0,W[i]);x1=Math.max(x1,W[i]);y0=Math.min(y0,W[i+1]);y1=Math.max(y1,W[i+1])}
+  const a=(x1-x0)*.60,b=Math.max((y1-y0)*.85,a*.48),cx=(x0+x1)/2,cy=(y0+y1)/2
+  for(let y=Math.max(0,(cy-b)/g|0);y<=Math.min(h-1,(cy+b)/g);y++)for(let x=Math.max(0,(cx-a)/g|0);x<=Math.min(w-1,(cx+a)/g);x++)
+   if(hyp(((x+.5)*g-cx)/a,((y+.5)*g-cy)/b)<1)Q[y*w+x]=0
+ }
+}
 /* The face of a hand that has one thick stick: no feature stands by itself. Pale lines that look for the form come first; then brow, upper lid and socket are struck as one dark shape, the nose is the edge of the shade beside it, a dab under the tip and a nostril, the mouth a line pressed at its corners with a short shadow under the lip. */
 function bold(S,H,M,o){if(S.hidden)return;const{r,dusk,age}=o,f=S.face,ppm=H.ppm,z=clamp(S.mm/ppm/.42,.62,1.5),way=(S.lamp[0]||S.side||1)>0?1:-1,young=smooth(20,9,age),soft=Math.max(young,S.female?mix(.75,.35,smooth(35,70,age)):0),q0=(v)=>M.line.q*v,ld=M.load,glints=f.eyes.filter(e=>e.glint&&e.K>.3).map(e=>e.glint),free=(x,y)=>{for(const g of glints)if(hyp(x-g[0],y-g[1])<Math.max(.34*ppm,g[2]))return 0;return 1}
  const fill=(R,A,d,o_={})=>scrub(H,R,A,(o_.pitch||.42)*z,(o_.half||.36)*z,(x,y)=>q0(d)*(o_.glint?free(x,y):1),r,{load:ld*(o_.load||1),in:o_.in??.02,least:.2}),line=(p,w,v,o_={})=>follow(H,p,1,q0(v),{wide:w*z,load:ld*(o_.load||1),even:.5,...o_}),bow=(a,b)=>t=>.35+.65*Math.pow(Math.sin(PI*clamp(mix(a,b,t))),.7)
@@ -299,7 +313,7 @@ const draw=(B,spec)=>SI.px.work(()=>{const K=SI.kit,X=SI.px,G=SI.gpu,o=spec.medi
   const lift=M.lift?M.lift*Math.max(0,1-2.2*dusk):0/* on a dark skin a clean line of bread is a white scratch: its lights are planned as tone */;if(lift){const E=new K.List(12),R=penOf(E,ppm);bread(S,R,M,{r:random(sd^0x1B),k:lift,plan,dusk,ends:e_,veiled});if(E.n)K.ribbons(E,RUBBER,{to,mm})}
   if(veiled&&M.pack&&!M.bold){/* a face that is withheld: one slanting pack of the same strokes as the clothes, from the hair down over it, and again under the jaw */const Q=halved(S,plan,{ppm,dusk:0,share:[0,0,0],flesh:true}),r=random(sd^0x18);hatched(H,plan,Q,{...M.pack,slant,r,load:ld});if(M.pack.again)hatched(H,plan,Q,{...M.pack,...M.pack.again,slant:slant+(M.pack.again.slant||.12),r,load:ld})}
   if(veiled&&M.pack)jawOf(S,H,M,{r:random(sd^0x1C)})
-  if(M.bold){/* the shade of a thick stick is laid first, stroke by stroke */const Q=halved(S,plan,{ppm,dusk,tan:veiled?0:smooth(.66,.54,own[1])*(1-dusk),share:M.share}),rh=random(sd^0x18),{g,w:pw,h:ph,kind:kd,z:pz}=plan,ends=new Float32Array(Q.length),on=k=>{const V=new Float32Array(Q.length);for(let i=0;i<Q.length;i++)if(Q[i]>.02&&k(kd[pz[i]]))V[i]=Q[i]*ends[i];return V};for(let y=0,i=0;y<ph;y++)for(let x=0;x<pw;x++,i++)if(Q[i]>.02){const k=kd[pz[i]];ends[i]=k===SKIN&&y*g<chin[1]+.2*F?1:e_(x*g,y*g,1)}const skin=on(k=>k===SKIN||k===HAND),cloth=on(k=>k===CLOTH||k===HARD),X=M.hatch,a=slant*(side*(M.turnTo||1)>0?1:1);hatched(H,plan,cloth,{...X.cloth,slant:a,r:rh,load:ld});hatched(H,plan,cloth,{...X.deep,slant:a-.10,r:rh,load:ld});hatched(H,plan,skin,{...X.skin,slant:a+.12,r:rh,load:ld*.85});hatched(H,plan,skin,{...X.skin2,slant:a+.30,r:rh,load:ld*.85})}
+  if(M.bold){/* the shade of a thick stick is laid first, stroke by stroke */const Q=halved(S,plan,{ppm,dusk,tan:veiled?0:smooth(.66,.54,own[1])*(1-dusk),share:M.share}),rh=random(sd^0x18),{g,w:pw,h:ph,kind:kd,z:pz}=plan,ends=new Float32Array(Q.length),on=k=>{const V=new Float32Array(Q.length);for(let i=0;i<Q.length;i++)if(Q[i]>.02&&k(kd[pz[i]]))V[i]=Q[i]*ends[i];return V};for(let y=0,i=0;y<ph;y++)for(let x=0;x<pw;x++,i++)if(Q[i]>.02){const k=kd[pz[i]];ends[i]=k===SKIN&&y*g<chin[1]+.2*F?1:e_(x*g,y*g,1)}const skin=on(k=>k===SKIN||k===HAND);if(!veiled)apart(S,plan,skin);const cloth=on(k=>k===CLOTH||k===HARD),X=M.hatch,a=slant*(side*(M.turnTo||1)>0?1:1);hatched(H,plan,cloth,{...X.cloth,slant:a,r:rh,load:ld});hatched(H,plan,cloth,{...X.deep,slant:a-.10,r:rh,load:ld});hatched(H,plan,skin,{...X.skin,slant:a+.12,r:rh,load:ld*.85});hatched(H,plan,skin,{...X.skin2,slant:a+.30,r:rh,load:ld*.85})}
   if(M.line){const laid=laidOf(plan,e_,ppm,S.chin[1]);folds(S,H,M,{r:random(sd^0x12),ends:e_,laid});outlines(S,H,M,{r:random(sd^0x11),ends:e_,seed:sd,glass,laid})}
   if(M.bold)bold(S,H,M,{r:random(sd^0x14),dusk,age:spec.age||30});else likeness(S,H,M,{r:random(sd^0x14),dark:dusk,age:spec.age||30})
   /* MARKS ON THE SKIN lie here: over the modelling and the features, under the hair that falls across them. */marks(S,H,M,{r:random(sd^0x16)})

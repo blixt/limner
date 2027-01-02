@@ -42,7 +42,7 @@ const scalp=(ctx,h,o={})=>{const old=smooth(50,85,ctx.age),kid=smooth(12,3,ctx.a
  const n2=ctx.noise,k=.0131,wob=sharp?0:o.wobble??1,L=LINES[o.clipped?'clipped':sharp?'sharp':man?'men':'women'].map(([a,y])=>[a*k,y+high*.34*smooth(48,20,a)+temples*.26*smooth(12,28,a)*smooth(52,38,a)+(o.nape||0)*smooth(108,130,a)]),N=L.length,LA=Float64Array.from(L,l=>l[0]),LY=Float64Array.from(L,l=>l[1]),uneven=o.uneven??.045
  const at=$('spot.coily scalp',{k,N,LA,LY,wob,n2,uneven,bald},(x,y,z)=>{const zz=z-.5,ax=Math.abs(x);if(ax>.68&&y<7.35&&y>6.8&&zz>-.15&&zz<.22&&ax>.70+.02*(7.4-y))return-9;const a=Math.atan2(ax,zz)/DEG*k;let e=9,m=1e9,i=0;while(i<N-2&&a>LA[i+1])i++;/* from the piece above or below it outwards, as long as a piece can still be nearer */for(let up=1;up>=-1;up-=2)for(let j=up>0?i:i-1;j>=0&&j<N-1;j+=up){const p=LA[j],q=LY[j],dx=LA[j+1]-p,dy=LY[j+1]-q;if(a>=p&&a<=p+dx)e=q+dy*(a-p)/dx;else{const g=a<p?p-a:a-p-dx;if(g*g>=m)break}const t=clamp(((a-p)*dx+(y-q)*dy)/(dx*dx+dy*dy)),w=(p+dx*t-a)**2+(q+dy*t-y)**2;if(w<m)m=w}
   let d=(y>=e?1:-1)*Math.sqrt(m)+wob*((n2(x*6+40,(y+zz)*6)-.5)*uneven+(n2(x*17+9,(y-zz)*17)-.5)*uneven*.6);if(bald>1.05){const r=mix(.12,1.02,clamp((bald-1)/3)),cx=Math.hypot(x,(z-mix(.05,.52,clamp((bald-1.4)/1.2)))*mix(1,.62,clamp((bald-1.4)/1.2)));d=Math.min(d,cx-r+(y<7.55?9:0)+(n2(x*9,z*9)-.5)*.08)}return d})
- const own=SI.ownEdge?.(h);if(own){const line=(x,y,z)=>at(x,y-own(x,z),z);return{at:h.above?(x,y,z)=>Math.min(line(x,y,z),h.above(x,y,z)*.8):line,man,old,kid,bald,sharp}}
+ const own=SI.ownEdge?.(h);if(own||Array.isArray(h.temple_mm)||SI.freeRoots(h)){const base=SI.templeLine(h,own?(x,y,z)=>at(x,y-own(x,z),z):at),line=SI.rootLine(h,base,n2);return{at:h.above?(x,y,z)=>Math.min(line(x,y,z),h.above(x,y,z)*.8):line,man,old,kid,bald,sharp}}
  return{at:h.above?$('spot.coily above',{at,h},(x,y,z)=>Math.min(at(x,y,z),h.above(x,y,z)*.8))/* sides clipped by a barber: see hair-modern.js */:at,man,old,kid,bald,sharp}}
 /* The part of the figure's skin on which something grows: D per point, and the triangles it covers. */
 const region=(ctx,at,low=6.3,edge=.10)=>{const f=ctx.fig,R=f.rest,N=R.length/3,D=new Float32Array(N).fill(-9),tris=[];if(!SI.hairLoops?.ask(at,R,f.n,D,low))for(let i=0;i<N;i++)if(R[i*3+1]>low)D[i]=at(R[i*3],R[i*3+1],R[i*3+2],[f.n[i*3],f.n[i*3+1],f.n[i*3+2]]);const I=f.idx;for(let i=0;i<I.length;i+=3)if(D[I[i]]>-edge&&D[I[i+1]]>-edge&&D[I[i+2]]>-edge)tris.push(i);return{D,tris}}
@@ -52,7 +52,7 @@ const region=(ctx,at,low=6.3,edge=.10)=>{const f=ctx.fig,R=f.rest,N=R.length/3,D
 const greyOf=(ctx,h)=>h.grey??0
 const paint=()=>(r,u,tone,I,m,L=.3,x=0,pale=0,along=-1)=>{SI.ink.note(I,m,normal(r),normal(r),tone,u,L,x,0,pale);I[m*SI.ink.size+10]=along<0?0:1+along}
 /* The colour laid on a set {P, K, ink, mat}: shared with all other hair (SI.ink), only matt, and with a breath of brown on the outermost hairs of black hair. */
-const inked=(ctx,h,set,{shine=.05,lift=1,blend=.35,skin}={})=>SI.ink.done(set,{...h,col:h.col||'#1c1512',grey:greyOf(ctx,h),sun:h.sun??0},{deep:[.42,1.22],vary:1.25,shine,lift,blend,skin})
+const inked=(ctx,h,set,{shine=.05,lift=1,blend=.35,skin,tones}={})=>SI.ink.done(set,{...h,col:h.col||'#1c1512',grey:greyOf(ctx,h),sun:h.sun??0},{deep:tones||[.42,1.22],vary:1.25,shine,lift,blend,skin})
 /* A set of m strands out of longer arrays. */
 const setOf=(P,K,I,m,hair,id=3)=>({P:P.subarray(0,m*K*4),K,ink:I.subarray(0,m*SI.ink.size),mat:{kind:'hair',id,hair}})
 const mean=(ctx,h,k=1)=>{const b=linear(h.col||'#1c1512'),g=linear(h.greyCol||'#bdb8ae'),q=clamp(greyOf(ctx,h));return b.map((v,i)=>Math.max(.0022,mix(v,g[i]*.72,Math.pow(q,1.5))*k))}
@@ -67,7 +67,14 @@ const curlTile=(()=>{let c=null;return()=>{if(c)return c;const n=512,r=random(77
    of hair, so nothing shines through; on it sit thousands of small coils, wound like springs, several side by side where the hair has clumped into curls.
    s {name, reg {D,tris}, line at(), len(q) dm, grow(q) world direction, coil 0..1, clump 0..1 (0 picked out, 1 curls together), axis(q,r)? the way coils lie, cover, fluff dm, id} */
 const mass=(ctx,h,s)=>{const f=ctx.fig,HD=head(ctx),S=HD.S,{D,tris}=s.reg,I=f.idx,p=f.p,nn=f.n,R=f.rest,r=ctx.rnd('coils'+s.name),map=new Map(),V=[],hat=ctx.covers.length>0,scars=SI.skinArt?.hairless?.(ctx),SK=s.skin?linear(ctx.spec.skin?.col||'#d8a98e'):null,KEY=unit(SI.lightOf?.(ctx.spec)?.key||[-.75,.62,.8])
- const vert=v=>{let i=map.get(v);if(i!==undefined)return i;const at=[p[v*3],p[v*3+1],p[v*3+2]],n=[nn[v*3],nn[v*3+1],nn[v*3+2]],l=HD.local(at),L=len(l),q={at,n,d:D[v],x:l[0]/L,y:l[1]/L,z:l[2]/L,r0:L/S,rest:[R[v*3],R[v*3+1],R[v*3+2]]};let H=Math.max(0,s.len(q));if(scars&&H<.22)H*=1-scars(...q.rest,H<.06?1.5:4);const g=s.grow?s.grow(q,H):n;const w=clamp(H*(s.ramp?.62:.45),.035,(s.ramp||.17)*S),t=clamp((q.d+.012)/w);let up=q.d<=-.012?0:Math.sqrt(1-(1-t)*(1-t));if(s.flat)up=smooth(-.012,.03,q.d);H*=up;
+ const vert=v=>{let i=map.get(v);if(i!==undefined)return i;const at=[p[v*3],p[v*3+1],p[v*3+2]],n=[nn[v*3],nn[v*3+1],nn[v*3+2]],l=HD.local(at),L=len(l),q={at,n,d:D[v],x:l[0]/L,y:l[1]/L,z:l[2]/L,r0:L/S,rest:[R[v*3],R[v*3+1],R[v*3+2]]};let H=Math.max(0,s.len(q));if(scars&&H<.22)H*=1-scars(...q.rest,H<.06?1.5:4);const g=s.grow?s.grow(q,H):n;const w=clamp(H*(s.ramp?.62:.45),.035,(s.ramp||.17)*S),t=clamp((q.d+.012)/w);let up=q.d<=-.012?0:Math.sqrt(1-(1-t)*(1-t));if(s.flat)up=smooth(-.012,.03,q.d)
+  if(s.soft){
+   // A tall coil leaves a shelf when the first row jumps to
+   // full length. Fade in the first few rows over the brow.
+   const brow=smooth(.41,.89,q.rest[2])*smooth(7.23,7.63,q.rest[1])
+   up=mix(up,smooth(.046,.37,q.d),s.soft*brow)
+  }
+  H*=up;
    if(hat){const c=Math.max(ctx.covered(add(at,n,.02)),ctx.covered(add(at,n,H*.5)));H=Math.min(H,c>0?.012:mix(H,.03,smooth(-.20,-.01,c)*.8))}
    // Not into neck, collar or shoulder.
    if(H>.12)for(let k=0;k<9;k++){const e=add(at,g,H);if(ctx.solid.at(...e)>.035)break;H*=.82}
@@ -75,7 +82,8 @@ const mass=(ctx,h,s)=>{const f=ctx.fig,HD=head(ctx),S=HD.S,{D,tris}=s.reg,I=f.id
  const T=[];for(const i of tris)T.push(vert(I[i]),vert(I[i+1]),vert(I[i+2]));const N=V.length;if(!N)return{meshes:[],strands:[]}
  const O=new Float32Array(N*3);V.forEach((q,i)=>O.set(q.out,i*3));let No=SI.normals(O,T)
  // The dark body.
- const coil=clamp(s.coil??1,.35,1),pal=mean(ctx,h),light=smooth(.03,.25,(pal[0]+pal[1]+pal[2])/3),P0=new Float32Array(N*3),uv=new Float32Array(N*2),deep=s.deep??.05;V.forEach((q,i)=>{const lean=clamp(q.g[0]*No[i*3]+q.g[1]*No[i*3+1]+q.g[2]*No[i*3+2],.22,1),k=Math.max(0,q.H-Math.min(q.H*mix(.55,.22,lean),deep*S/lean))/* where hair lies along the skin the body must sink further to stay under the coils */,e=q.H<.02?-.02:k-.012*(1-smooth(0,.05,k));P0.set(add(q.at,q.g,e),i*3);const n3=ctx.noise3,e1=q.out;const wa=(n3(e1[0]*4.5,e1[1]*4.5,e1[2]*4.5)-.5)*.9,wb=(n3(e1[0]*4.5+40,e1[1]*4.5,e1[2]*4.5)-.5)*.9,side1=q.x*(q.z>-.2?1:-1);uv.set([(q.z>.45?e1[0]:e1[2]*Math.sign(q.x))+wa,(q.y>.72?e1[2]:e1[1])+wb],i*2)/* warped, so that it has no direction: media ask which way hair runs */});const under={p:P0,uv,idx:new Uint32Array(T),mat:{kind:'hair',col:mean(ctx,h,mix(1.6,.95,light)),map:curlTile(),tile:[mix(1.3,.75,coil),mix(1.3,.75,coil)],shine:0,rough:1,id:s.id||3}}
+ const coil=clamp(s.coil??1,.35,1),pal=mean(ctx,h),light=smooth(.03,.25,(pal[0]+pal[1]+pal[2])/3),P0=new Float32Array(N*3),uv=new Float32Array(N*2),deep=s.deep??.05;V.forEach((q,i)=>{const lean=clamp(q.g[0]*No[i*3]+q.g[1]*No[i*3+1]+q.g[2]*No[i*3+2],.22,1),k=Math.max(0,q.H-Math.min(q.H*mix(.55,.22,lean),deep*S/lean))/* where hair lies along the skin the body must sink further to stay under the coils */,e=q.H<.02?-.02:k-.012*(1-smooth(0,.05,k));const inset=s.inset?.(q)||0
+  P0.set(add(add(q.at,q.g,e),q.n,-inset),i*3);const n3=ctx.noise3,e1=q.out;const wa=(n3(e1[0]*4.5,e1[1]*4.5,e1[2]*4.5)-.5)*.9,wb=(n3(e1[0]*4.5+40,e1[1]*4.5,e1[2]*4.5)-.5)*.9,side1=q.x*(q.z>-.2?1:-1);uv.set([(q.z>.45?e1[0]:e1[2]*Math.sign(q.x))+wa,(q.y>.72?e1[2]:e1[1])+wb],i*2)/* warped, so that it has no direction: media ask which way hair runs */});const under={p:P0,uv,idx:new Uint32Array(T),mat:{kind:'hair',col:mean(ctx,h,mix(1.6,.95,light)),map:curlTile(),tile:[mix(1.3,.75,coil),mix(1.3,.75,coil)],shine:0,rough:1,id:s.id||3}}
  // The coils. More where the outside is large; none on the side nobody sees.
  const rho=Math.min(s.rho??mix(.085,.021,smooth(.35,1,coil)),(s.fine??9))*mix(.8,1,S)*mix(1,.82,light),sum=[],from=[];let A=0;for(let i=0;i<T.length;i+=3){const a=T[i]*3,b=T[i+1]*3,c=T[i+2]*3;const nz=(No[a+2]+No[b+2]+No[c+2])/3;if(nz<-.35)continue;const u=[O[b]-O[a],O[b+1]-O[a+1],O[b+2]-O[a+2]],v=[O[c]-O[a],O[c+1]-O[a+1],O[c+2]-O[a+2]],d=(V[T[i]].d+V[T[i+1]].d+V[T[i+2]].d)/3,Hm=(V[T[i]].H+V[T[i+1]].H+V[T[i+2]].H)/3,w=(s.crisp?smooth(-.075,-.02,d):smooth(-.03,s.ramp?.105:.045,d))*(s.weight?s.weight(V[T[i]],d):1)*clamp(rho/(Hm*.42+.003),1,2.6);if(w<=0)continue;A+=len(cross(u,v))*.5*w;sum.push(A);from.push(i)}
  if(!A)return{meshes:[under],strands:[]}
@@ -88,11 +96,11 @@ const mass=(ctx,h,s)=>{const f=ctx.fig,HD=head(ctx),S=HD.S,{D,tris}=s.reg,I=f.id
   const ex=bx+ax*L0,ey=by+ay*L0,ez=bz+az*L0;if(ctx.bare.at(ex,ey,ez)<.002||hat&&ctx.covered([ex,ey,ez])>0)continue
   for(let k=0;k<K;k++){const t=k/(K-1),j=(m*K+k)*4,q=bend*t*t;P[j]=bx+ax*L0*t+sx*q;P[j+1]=by+ay*L0*t+sy*q;P[j+2]=bz+az*L0*t+sz*q;P[j+3]=wide*mix(.5,1,edge)*(1-.6*smooth(.7,1,t))}
   put(r,mix(.25,1,depth)*mix(.7,1,edge)*form,normal(r)*.8,ink,m,Math.max(.1,H),bx*.9,SK?s.skin*(.6+.6*r()):0,far?1:depth);m++}}
- const set=inked(ctx,h,setOf(P,K,ink,m,{kids:per,segs:Math.round(clamp(turns*9,10,28)),spring:[rho,reach/turns,mix(1,.32,cl),.12],fan:[rho*.4,rho*mix(1.5,.7,cl),rho*mix(1.7,.8,cl),.35],deep:1,fly:mix(.05,.006,smooth(.016,.036,rho))/* a hair that leaves the mass strays by so many widths of its curl: with wide curls that was a hand's breadth, and dead straight */,vary:.34,swell:Math.min(rho*.8,.02)},s.id||3),{shine:s.shine??.05,lift:s.lift??1,blend:s.blend??.35,skin:SK&&SK.map(v=>v*.8)})
+ const set=inked(ctx,h,setOf(P,K,ink,m,{kids:per,segs:Math.round(clamp(turns*9,10,28)),spring:[rho,reach/turns,mix(1,.32,cl),.12],fan:[rho*.4,rho*mix(1.5,.7,cl),rho*mix(1.7,.8,cl),.35],deep:1,fly:mix(.05,.006,smooth(.016,.036,rho))/* a hair that leaves the mass strays by so many widths of its curl: with wide curls that was a hand's breadth, and dead straight */,vary:.34,swell:Math.min(rho*.8,.02)},s.id||3),{shine:s.shine??.05,lift:s.lift??1,blend:s.blend??.35,tones:s.tones,skin:SK&&SK.map(v=>v*.8)})
  return{meshes:[under],strands:[set],V,out:O,area:A,n:m}}
 /* The hairline itself: fine short curls that lie on the skin, paler where they thin out. */
 const edges=(ctx,h,at,{name='edge',count=2600,L=.13,coil=1,low=6.5,out=.06,into=.07,down=null}={})=>{const HD=head(ctx),S=HD.S,f=ctx.fig,R=f.rest,I=f.idx,r=ctx.rnd('edges'+name),D=ctx.edgeReg||region(ctx,at,low,.12),tri=D.tris.filter(i=>{const d=(D.D[I[i]]+D.D[I[i+1]]+D.D[I[i+2]])/3;return d>-out-.02&&d<into&&f.n[I[i]*3+2]>-.3}),K=9,P=new Float32Array(count*K*4),ink=SI.ink.book(count),sk=linear(ctx.spec.skin?.col||'#d8a98e');let m=0;if(!tri.length)return null
- for(let i=0;i<count;i++){const t=tri[Math.floor(r()*tri.length)],a=I[t],b1=I[t+1],c=I[t+2];let u=r(),v=r();if(u+v>1){u=1-u;v=1-v}const w=1-u-v,g=A=>[0,1,2].map(k=>A[a*3+k]*w+A[b1*3+k]*u+A[c*3+k]*v),d=D.D[a]*w+D.D[b1]*u+D.D[c]*v;if(r()>smooth(-out,into*.5,d))continue;const p=g(f.p),n=unit(g(f.n)),rest=g(R);if(ctx.covers.length&&ctx.covered(p)>-.02)continue;let T=[0,1,2].map(k=>(D.D[b1]-D.D[a])*(f.p[b1*3+k]-f.p[a*3+k])+(D.D[c]-D.D[a])*(f.p[c*3+k]-f.p[a*3+k]));T=unit(add(T,[normal(r),normal(r),normal(r)],len(T)*.8+1e-6));T=unit(sub(T,mul(n,dot(T,n))));const B=cross(n,T),l=L*S*(.35+.9*r()),turn=mix(.35,1.6,coil)*(.5+r())*(r()<.5?-1:1),rh=l*mix(.10,.20,coil),ph=r()*TAU,far=smooth(.03,-out,d);let bad=false;for(let k=0;k<K;k++){const s=k/(K-1),q=ph+turn*TAU*s,x=s*l*.8,y=(Math.sin(q)-Math.sin(ph))*rh,z=.004+.012*s+Math.abs(Math.cos(q)-Math.cos(ph))*rh*.35,j=(m*K+k)*4;for(let e=0;e<3;e++)P[j+e]=p[e]+T[e]*x+B[e]*y+n[e]*z;P[j+3]=.0017*(1-.35*far)*(1-.7*smooth(.5,1,s))}
+ for(let i=0;i<count;i++){const t=tri[Math.floor(r()*tri.length)],a=I[t],b1=I[t+1],c=I[t+2];let u=r(),v=r();if(u+v>1){u=1-u;v=1-v}const w=1-u-v,g=A=>[0,1,2].map(k=>A[a*3+k]*w+A[b1*3+k]*u+A[c*3+k]*v),d=D.D[a]*w+D.D[b1]*u+D.D[c]*v;if(r()>smooth(-out,into*.5,d))continue;const p=g(f.p),n=unit(g(f.n)),rest=g(R);if(ctx.covers.length&&ctx.covered(p)>-.02)continue;let T=[0,1,2].map(k=>(D.D[b1]-D.D[a])*(f.p[b1*3+k]-f.p[a*3+k])+(D.D[c]-D.D[a])*(f.p[c*3+k]-f.p[a*3+k]));T=unit(add(T,[normal(r),normal(r),normal(r)],len(T)*.8+1e-6));T=unit(sub(T,mul(n,dot(T,n))));const B=cross(n,T),l=L*S*(.35+.9*r())*(h.above?.18+.82*smooth(.0,.24,h.above(...rest)):1),turn=mix(.35,1.6,coil)*(.5+r())*(r()<.5?-1:1),rh=l*mix(.10,.20,coil),ph=r()*TAU,far=smooth(.03,-out,d);let bad=false;for(let k=0;k<K;k++){const s=k/(K-1),q=ph+turn*TAU*s,x=s*l*.8,y=(Math.sin(q)-Math.sin(ph))*rh,z=.004+.012*s+Math.abs(Math.cos(q)-Math.cos(ph))*rh*.35,j=(m*K+k)*4;for(let e=0;e<3;e++)P[j+e]=p[e]+T[e]*x+B[e]*y+n[e]*z;P[j+3]=.0017*(1-.35*far)*(1-.7*smooth(.5,1,s))}
   SI.ink.note(ink,m,normal(r),normal(r),0,.9,2,p[0]*.8,.4,clamp(.10+.5*far+.15*r()));ink[m*SI.ink.size+10]=1.01;m++}
  return inked(ctx,h,setOf(P,K,ink,m,{kids:3,segs:12,fan:[.012,.016,.020,.4],thin:.8,fly:.1,swell:.003}),{shine:.03,skin:sk.map(v=>v*.8)})}
 
@@ -107,19 +115,52 @@ const parting=(ctx,where,{end=-.25}={})=>{const x0=PART[where];if(x0==null)retur
 const framesOf=(P,out)=>{const n=P.length,F=new Float32Array(n*9);let A=null;for(let i=0;i<n;i++){const T=unit(sub(P[Math.min(n-1,i+1)],P[Math.max(0,i-1)])),o=typeof out==='function'?out(i/(n-1),P[i]):out||A||[0,0,1];A=sub(o,mul(T,dot(o,T)));if(len(A)<.05)A=sub([.31,.2,.9],mul(T,dot([.31,.2,.9],T)));A=unit(A);const B=cross(T,A);F.set([...T,...A,...B],i*9)}return F}
 const lengthOf=P=>{let L=0;for(let i=1;i<P.length;i++)L+=len(sub(P[i],P[i-1]));return L}
 const threadMat=(ctx,col,o={})=>({kind:'wool',col:linear(col||'#17130f'),shine:.25,rough:.55,id:31,...o})
-const cords=(ctx,h,list,{name='cords',cover=1,max=34000,frizz,shine,wild:strayK=1,kids=2}={})=>{const r=ctx.rnd('cords'+name),bag=()=>({pos:new Float32Array(30000),colr:new Float32Array(30000),uv:new Float32Array(20000),idx:new Uint32Array(60000),v:0,i:0}),room=(b,v,i)=>{for(const[k,want]of[['pos',(b.v+v)*3],['colr',(b.v+v)*3],['uv',(b.v+v)*2],['idx',b.i+i]])if(b[k].length<want){const a=new b[k].constructor(Math.max(want,b[k].length*2));a.set(b[k]);b[k]=a}},hairBag=bag(),thr=bag(),base=mean(ctx,h,.95+.5*smooth(.3,.9,clamp(h.grey||0))),fib=[],coil=h.coil??1,put=paint(),dye=SI.ink.along({...h,col:h.col||'#1c1512'}),gr=clamp(h.grey||0),fz=frizz??mix(.10,.55,coil),told=[]/* for whoever draws them */;let need=0
- for(const c of list){const L=lengthOf(c.pts);if(L<.02||c.pts.length<2)continue;const W=typeof c.w==='function'?c.w:()=>c.w,wm=W(.35),kind=c.kind||'plait',thread=kind==='thread',turns=kind==='plait'?Math.max(1,L/(wm*(c.rhythm||1.55))):kind==='twist'?Math.max(1,L/(wm*(c.rhythm||2.1))):0,thin=wm<.095,M=Math.min(420,Math.max(6,Math.ceil(kind==='plait'?turns*(thin?4.6:wm<.16?6.5:8):kind==='twist'?turns*(thin?6:wm<.16?7:9):thread?L/.0085:L/Math.max(.022,wm*.20)))),sides=thin?4:wm<.16?6:wm<.3?9:12,PP=SI.resample(c.pts,M),F=framesOf(PP,c.out),n=kind==='plait'?3:kind==='twist'?2:1,ph=c.phase??r()*TAU,tone=c.tone??normal(r)*.35,lump=r()*99,hand=c.hand||1,to=thread?thr:hairBag,tcol=c.col?linear(c.col):null
-  told.push({pts:c.pts,w:W,kind:kind==='hank'?'rope':kind,turns,hand:c.hand});const place=(s,t)=>{const w=W(t);if(kind==='plait'){const a=(t*turns+s/3)*TAU+ph;return[Math.sin(a)*w*.27,Math.sin(2*a)*w*.115,w*.245,w*.215]}if(kind==='twist'){const a=(t*turns+s/2)*TAU*hand+ph;return[Math.cos(a)*w*.235,Math.sin(a)*w*.235,w*.275,w*.275]}if(kind==='loc'){const q=ctx.noise(lump+t*L*5,lump)-.5,q2=ctx.noise(lump+t*L*14,lump+7)-.5,v=w*.5*(1+q*.34+q2*.20);return[q2*w*.10,q*w*.12,v,v*.94]}if(thread){const v=w*.5*(1+.055*Math.sin(t*L/.034*TAU));return[0,0,v,v]}return[0,0,w*.5,w*.5*(c.flat||.8)]}
+const cords=(ctx,h,list,{name='cords',cover=1,max=34000,frizz,shine,wild:strayK=1,kids=2}={})=>{// The incompletely covered core under the fibres stays in shade.
+ const section=name==='rows'||name==='braids'&&(h.kind==='locs'||(h.kind||'plaits')==='plaits'),r=ctx.rnd('cords'+name),bag=()=>({pos:new Float32Array(30000),colr:new Float32Array(30000),uv:new Float32Array(20000),idx:new Uint32Array(60000),v:0,i:0}),room=(b,v,i)=>{for(const[k,want]of[['pos',(b.v+v)*3],['colr',(b.v+v)*3],['uv',(b.v+v)*2],['idx',b.i+i]])if(b[k].length<want){const a=new b[k].constructor(Math.max(want,b[k].length*2));a.set(b[k]);b[k]=a}},hairBag=bag(),thr=bag(),base=mean(ctx,h,section?.62-.31*smooth(.12,.75,h.grey||0):.95+.5*smooth(.3,.9,clamp(h.grey||0))),fib=[],coil=h.coil??1,put=paint(),dye=SI.ink.along({...h,col:h.col||'#1c1512'}),gr=clamp(h.grey||0),fz=frizz??mix(.10,.55,coil),told=[]/* for whoever draws them */;let need=0
+ for(const c of list){const L=lengthOf(c.pts);if(L<.02||c.pts.length<2)continue;const W=typeof c.w==='function'?c.w:()=>c.w,wm=W(.35),kind=c.kind||'plait',thread=kind==='thread',turns=kind==='plait'?Math.max(1,L/(wm*(c.rhythm||1.55))):kind==='twist'?Math.max(1,L/(wm*(c.rhythm||2.1))):0,thin=wm<.095,M=Math.min(420,Math.max(6,Math.ceil(kind==='plait'?turns*(section?8:thin?4.6:wm<.16?6.5:8):kind==='twist'?turns*(thin?6:wm<.16?7:9):thread?L/.0085:L/Math.max(.022,wm*.20)))),sides=kind==='loc'?9:thin?(section?6:4):wm<.16?6:wm<.3?9:12,PP=SI.resample(c.pts,M),F=framesOf(PP,c.out),n=kind==='plait'?3:kind==='twist'?2:1,ph=c.phase??r()*TAU,tone=c.tone??normal(r)*.35,lump=r()*99,hand=c.hand||1,to=thread?thr:hairBag,tcol=c.col?linear(c.col):null
+  // A hand changes its pull as it works down a braid. Keep the
+  // three sections in step and let one pass a little wider than
+  // the next. The core and the fine hairs follow the same turn.
+  const box=name==='braids'&&kind==='plait'&&section
+  const loose=box?clamp(ctx.noise(lump,9.52)*1.6-.23):0
+  const plait=(s,t,w)=>{
+   const step=t*turns
+   const pull=box?ctx.noise(lump,step*.42)-.5:0
+   const a=(step+s/3+.41*pull)*TAU+ph
+   const spread=box?1+.45*pull+.35*(ctx.noise(lump+s,step*1.1)-.5):1
+   if(box&&h.plait_cm==null)w*=.79+.33*loose
+   return[Math.sin(a)*w*.27*spread,Math.sin(2*a)*w*.115,w*.245*spread,w*.215*spread]
+  }
+  told.push({pts:c.pts,w:W,kind:kind==='hank'?'rope':kind,turns,hand:c.hand});const place=(s,t)=>{const w=W(t);if(kind==='plait')return plait(s,t,w);if(kind==='twist'){const a=(t*turns+s/2)*TAU*hand+ph;return[Math.cos(a)*w*.235,Math.sin(a)*w*.235,w*.275,w*.275]}if(kind==='loc'){const q=ctx.noise(lump+t*L*5,lump)-.5,q2=ctx.noise(lump+t*L*14,lump+7)-.5,v=w*.5*(1+q*.15+q2*.066);return[q2*w*.037,q*w*.084,v,v*.94]}if(thread){const v=w*.5*(1+.055*Math.sin(t*L/.034*TAU));return[0,0,v,v]}return[0,0,w*.5,w*.5*(c.flat||.8)]}
   room(to,n*M*(sides+1),n*(M-1)*sides*6);for(let s=0;s<n;s++){const o0=to.v,{pos,colr,uv,idx}=to,st=normal(r)*.10;for(let i=0;i<M;i++){const t=i/(M-1),[x,z,ra,rb]=place(s,t),f=i*9,end=i===0||i===M-1?.25:1;for(let j=0;j<=sides;j++){const a=j/sides*TAU,ca=Math.cos(a)*ra*end+x,sa=Math.sin(a)*rb*end+z;const v=to.v++;for(let k=0;k<3;k++)pos[v*3+k]=PP[i][k]+F[f+6+k]*ca+F[f+3+k]*sa;const crease=thread?mix(.55,1.1,.5+.5*Math.sin(t*L/.034*TAU)):mix(.45,1.12,smooth(-.35,.40,sa/(W(t)+1e-6)))*(1+(tone*.14+st));for(let k=0;k<3;k++)colr[v*3+k]=(tcol&&thread?tcol[k]:1)*crease;if(dye&&!thread){const q=dye(t,L);for(let k=0;k<3;k++)colr[v*3+k]*=q[k]}uv[v*2]=t*L;uv[v*2+1]=j/sides*.2}}
    for(let i=0;i<M-1;i++)for(let j=0;j<sides;j++){const a=o0+i*(sides+1)+j,q=to.i;idx[q]=a;idx[q+1]=a+1;idx[q+2]=a+sides+2;idx[q+3]=a;idx[q+4]=a+sides+2;idx[q+5]=a+sides+1;to.i+=6}}
-  if(!thread&&!c.bare){const span=kind==='plait'||kind==='twist'?Math.min(1,.62/turns):Math.min(1,(kind==='loc'?.22:.30)/L),q=L*wm*1.5/(span*L*.0048)*cover*(kind==='loc'?1.25:1);need+=q;fib.push({c,L,W,PP,F,M,n,place,span,q,tone,kind,wm,x:fib.length*.17})}}
- const scale=Math.min(1,max/(need||1)),K=7,total=Math.ceil(need*scale)+fib.length*70,P=new Float32Array(total*K*4),ink=SI.ink.book(total),wide=.0025*Math.sqrt(2/kids)*clamp(1/Math.sqrt(scale),1,1.6);let m=0
- for(const f of fib){const{PP,F,M,L,W,wm}=f,N=Math.round(f.q*scale);for(let i=0;i<N;i++){const s=(r()*f.n)|0,t0=r()*(1-f.span),th=r()*TAU,wild=r()<(.05+.09*coil)*strayK?1:0,am=fz*wm*(wild?.20:.045),p1=r()*TAU,out1=wild?r()*.22*wm+.010*coil:0,wrap=f.kind==='loc'?normal(r)*.9:0,j0=m*K*4;let ok=true;for(let k=0;k<K;k++){const g=k/(K-1),t=t0+f.span*g*(wild?.6:1),x=t*(M-1),a=Math.min(M-2,x|0),u=x-a,[ox,oz,ra,rb]=f.place(s,t),lift=1.04+(wrap?.05*r():0),A=th+Math.sin(g*5+p1)*am/wm*1.6+wrap*g,ca=Math.cos(A)*ra*lift+ox+Math.cos(th)*out1*g,sa=Math.sin(A)*rb*lift+oz+Math.sin(th)*out1*g+Math.sin(g*11+p1)*am*.6,q=a*9;if(k===3){const nz=F[q+8]*Math.cos(th)+F[q+5]*Math.sin(th);if(nz<-.25){ok=false;break}}for(let e=0;e<3;e++)P[j0+k*4+e]=PP[a][e]*(1-u)+PP[a+1][e]*u+F[q+6+e]*ca+F[q+3+e]*sa;P[j0+k*4+3]=wide*(wild?.6:1)*(k===0||k===K-1?.4:1)}
-   if(!ok)continue;const u=mix(.55,1,smooth(-.6,.8,Math.sin(th)))*(f.kind==='loc'?.72:1);put(r,u,f.tone+normal(r)*(f.kind==='loc'?.9:.4),ink,m,L,f.c.x??f.x,0,t0+f.span*.5);m++}
+  if(!thread&&!c.bare){const span=kind==='plait'||kind==='twist'?Math.min(1,.62/turns):Math.min(1,(kind==='loc'?.40:.30)/L),q=L*wm*1.5/(span*L*.0048)*cover*(kind==='loc'?1.25:1);need+=q;fib.push({c,L,W,PP,F,M,n,place,span,q,tone,kind,wm,box,loose,x:fib.length*.17})}}
+ const scale=Math.min(1,max/(need||1)),K=7,total=Math.ceil(need*scale)+fib.length*(name==='braids'?100:70),P=new Float32Array(total*K*4),ink=SI.ink.book(total),wide=(section?.00103:.0025)*Math.sqrt(2/kids)*clamp(1/Math.sqrt(scale),1,1.6);let m=0
+ for(const f of fib){const{PP,F,M,L,W,wm}=f,N=Math.round(f.q*scale);for(let i=0;i<N;i++){const s=(r()*f.n)|0,t0=r()*(1-f.span),th=r()*TAU,wild=r()<(.05+.09*coil)*strayK*(f.box?.62+2.2*f.loose:1)?1:0,am=fz*wm*(wild?.20:.045),p1=r()*TAU,out1=wild?(r()*.22*wm+.010*coil)*(f.box?.92+2.7*f.loose:1):0,wrap=f.kind==='loc'?normal(r)*.67:0,j0=m*K*4;let ok=true;for(let k=0;k<K;k++){const g=k/(K-1),t=t0+f.span*g*(wild&&!f.box?.6:1),x=t*(M-1),a=Math.min(M-2,x|0),u=x-a,[ox,oz,ra,rb]=f.place(s,t),lift=(section?1.09:1.04)+(wrap?.05*r():0),A=th+Math.sin(g*5+p1)*am/wm*1.6+wrap*g,ca=Math.cos(A)*ra*lift+ox+Math.cos(th)*out1*g,sa=Math.sin(A)*rb*lift+oz+Math.sin(th)*out1*g+Math.sin(g*11+p1)*am*.6,q=a*9;if(k===3){const nz=F[q+8]*Math.cos(th)+F[q+5]*Math.sin(th);if(nz<-.25){ok=false;break}}for(let e=0;e<3;e++)P[j0+k*4+e]=PP[a][e]*(1-u)+PP[a+1][e]*u+F[q+6+e]*ca+F[q+3+e]*sa;P[j0+k*4+3]=wide*(wild?(f.box?.46:.6):1)*(k===0||k===K-1?.4:1)}
+   if(!ok)continue;const u=mix(.55,1,smooth(-.6,.8,Math.sin(th)))*(f.kind==='loc'?.72:1);put(r,u,f.tone+normal(r)*(f.kind==='loc'?.48:.4),ink,m,L,f.c.x??f.x,0,t0+f.span*.5);if(section)ink[m*SI.ink.size+8]=f.kind==='loc'?-.91:-.75;m++}
+  if(f.box){
+   // A bent hair can escape across two or three crossings. Start
+   // at a section of the plait and let the tip turn back into it.
+   const count=Math.floor(5+33*f.loose*f.loose)
+   for(let i=0;i<count;i++){
+    const start=r()*.86,span=Math.min(1-start,(.16+.37*r())/L)
+    const phase=r()*TAU,reach=wm*(.41+1.18*r()),sweep=(r()-.5)*2
+    const width=.00049+.00052*r()
+    for(let k=0;k<K;k++){
+     const g=k/(K-1),t=start+span*g,q=Math.min(M-2,Math.floor(t*(M-1)))
+     const u=t*(M-1)-q,p=(m*K+k)*4
+     const a=phase+g*sweep,radius=.30*W(t)+reach*Math.sin(g*PI)*(.81+.36*r())
+     for(let j=0;j<3;j++)P[p+j]=mix(PP[q][j],PP[q+1][j],u)+
+      radius*(F[q*9+6+j]*Math.cos(a)+F[q*9+3+j]*Math.sin(a))
+     P[p+3]=width*(1-.83*g*g)
+    }
+    put(r,.9,f.tone,ink,m,L,f.x,0,start);m++
+   }
+  }
   // The loose end: a small brush of hair, blunt or thin.
   const tl=f.c.tail||0;if(tl>0){const e=PP[M-1],T=[F[(M-1)*9],F[(M-1)*9+1],F[(M-1)*9+2]],w=W(1),n=Math.min(60,Math.round(26+w*160));for(let i=0;i<n;i++){const a=r()*TAU,rr=Math.sqrt(r())*w*.42,le=tl*(.5+.6*r()),j=m*K*4,fl=(r()-.35)*w*mix(.2,.55,coil),p1=r()*TAU;for(let k=0;k<K;k++){const g=k/(K-1),q=(M-1)*9,ca=Math.cos(a)*(rr+fl*g)+Math.sin(g*7+p1)*.012*coil,sa=Math.sin(a)*(rr+fl*g)+Math.cos(g*7+p1)*.012*coil;for(let z=0;z<3;z++)P[j+k*4+z]=e[z]+T[z]*le*g+F[q+6+z]*ca+F[q+3+z]*sa-(z===1?.02*g*g:0);P[j+k*4+3]=wide*.9*(1-.6*g)}put(r,.7+.3*r(),f.tone,ink,m,L,f.x,0,1);m++}}}
  const make=(q,mat)=>q.i?{p:q.pos.slice(0,q.v*3),uv:q.uv.slice(0,q.v*2),idx:q.idx.slice(0,q.i),c:q.colr.slice(0,q.v*3),mat}:null
- return{meshes:[make(hairBag,{kind:'hair',col:base,shine:.03,rough:.9,id:3}),make(thr,threadMat(ctx,list.some(c=>c.kind==='thread'&&c.col)?'#ffffff':'#1a1613'))].filter(Boolean),strands:m?[SI.asRopes(inked(ctx,h,setOf(P,K,ink,m,{kids,fan:kids>2?[.007,.008,.010,.3]:[.004,.006,.008,.3],thin:.8,swell:.004}),{shine:shine??mix(.10,.045,coil),lift:.9,blend:.3}),told)]:[]}}
+ return{meshes:[make(hairBag,{kind:'hair',col:base,shine:.03,rough:.9,id:3}),make(thr,threadMat(ctx,list.some(c=>c.kind==='thread'&&c.col)?'#ffffff':'#1a1613'))].filter(Boolean),strands:m?[SI.asRopes(inked(ctx,h,setOf(P,K,ink,m,{kids,fan:kids>2?[.007,.008,.010,.3]:[.004,.006,.008,.3],thin:.8,swell:.004}),{shine:shine??mix(.10,.045,coil),lift:.9,blend:section?.12:.3}),told)]:[]}}
 
 /* ---------- 6. Ropes that hang ----------
    Plaits are hung up at their roots and let go: weight, length, the head, shoulders and clothes under them and the other plaits beside them decide where they come to rest.
@@ -149,30 +190,77 @@ const family=(P0,P1,top=[0,1,0])=>{P0=unit(P0);P1=unit(P1);const u=unit(sub(P1,P
 /* The hair between the rows: short hairs drawn from the parting into the plait beside it. rows: arrays of head directions with half width; the parting itself stays bare. */
 const drawnIn=(ctx,h,reg,rows,{gapW=.030,count=15000,name='rows',lift=.05,ahead=.07,wide=.0031,mid=0}={})=>{const HD=head(ctx),S=HD.S,f=ctx.fig,I=f.idx,r=ctx.rnd('drawn'+name),D=reg.D,cell=.25,G=new Map(),key=(x,y,z)=>(Math.floor(x/cell)+64)*16384+(Math.floor(y/cell)+64)*128+Math.floor(z/cell)+64;rows.forEach((q,i)=>q.dirs.forEach((d,j)=>{const k=key(...d),g=G.get(k);if(g)g.push([i,j]);else G.set(k,[[i,j]])}))
  const few=rows.every(q=>q.step===1),E=few?new Float32Array(rows.flatMap(q=>q.dirs[0])):null;const sum=[],tri=[];let A=0;for(const i of reg.tris){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3;if((D[I[i]]+D[I[i+1]]+D[I[i+2]])/3<-.03||f.n[a+2]<-.35)continue;A+=len(cross(sub([f.p[b],f.p[b+1],f.p[b+2]],[f.p[a],f.p[a+1],f.p[a+2]]),sub([f.p[c],f.p[c+1],f.p[c+2]],[f.p[a],f.p[a+1],f.p[a+2]])));sum.push(A);tri.push(i)}
- const light=smooth(.1,.5,greyOf(ctx,h)),K=5,n=Math.round(count*mix(1.45,1.9,light)*clamp(A/2/3.4,.3,1.15)),P=new Float32Array(n*K*4),ink=SI.ink.book(n),put=paint();let m=0;if(!A)return null
+ const light=smooth(.1,.5,greyOf(ctx,h)),combed=h.style==='h_braids_many'||h.style==='h_cornrows',K=5,n=Math.round(count*mix(1.45,1.9,light)*clamp(A/2/3.4,.3,1.15)),P=new Float32Array(n*K*4),ink=SI.ink.book(n),put=paint();let m=0;if(!A)return null
  for(let i=0;i<n;i++){const s=r()*A;let lo=0,hi=sum.length-1;while(lo<hi){const q=(lo+hi)>>1;if(sum[q]<s)lo=q+1;else hi=q}const t=tri[lo],a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3;let u=r(),v=r();if(u+v>1){u=1-u;v=1-v}const w=1-u-v,at=[0,1,2].map(k=>f.p[a+k]*w+f.p[b+k]*u+f.p[c+k]*v),d0=D[a/3]*w+D[b/3]*u+D[c/3]*v;if(r()>smooth(-.03,.03,d0)||ctx.covers.length&&ctx.covered(at)>.0)continue;const l=HD.local(at),L=len(l),x=l[0]/L,y=l[1]/L,z=l[2]/L
   // the nearest row, and the nearest place of any other row
   let b1=9,i1=-1,j1=0,b2=9;if(few){let q1=81,q2=81;for(let ri=0,k=0;k<E.length;ri++,k+=3){const e0=E[k]-x,e1=E[k+1]-y,e2=E[k+2]-z,dd=e0*e0+e1*e1+e2*e2;if(dd<q1){q2=q1;q1=dd;i1=ri}else if(dd<q2)q2=dd}b1=Math.sqrt(q1);b2=Math.sqrt(q2)}const cx=Math.floor(x/cell),cy=Math.floor(y/cell),cz=Math.floor(z/cell);if(!few)for(let p=-1;p<2;p++)for(let q=-1;q<2;q++)for(let k=-1;k<2;k++){const g=G.get((cx+p+64)*16384+(cy+q+64)*128+cz+k+64);if(!g)continue;for(const[ri,rj]of g){const e=rows[ri].dirs[rj],dd=Math.hypot(e[0]-x,e[1]-y,e[2]-z);if(ri===i1){if(dd<b1){b1=dd;j1=rj}}else if(dd<b1){b2=b1;b1=dd;i1=ri;j1=rj}else if(dd<b2)b2=dd}}
   if(i1<0||r()>.30+1.5*b1/(b2<8?b2:.3)||mid&&Math.abs(x)<mid*(.8+.4*r())&&y>.1)continue;const gp=gapW*(.75+.5*ctx.noise(x*9+3,z*9+y*5));if(b2<8&&(b2-b1)*L<gp*(1+.35*normal(r)*.4))continue;const row=rows[i1],W=row.dirs,jj=Math.min(W.length-1,j1+Math.max(1,Math.round(ahead*(.5+r())/ (row.step||.03)))),e=row.to||W[jj],k0=m*K,back=gapW>0?0:.30/* no parting: a hair begins a little beyond the border and lies over the next */;for(let k=0;k<K;k++){const g=k/(K-1)*(1+back)-back,dx=mix(x,e[0],g),dy=mix(y,e[1],g),dz=mix(z,e[2],g),q=len([dx,dy,dz]),rr=mix(L,HD.skin(dx/q,dy/q,dz/q),smooth(0,.5,g))+.004+lift*S*smooth(0,1,g)*(row.lift??1)+.004*Math.sin(g*6+i),pt=HD.world(dx/q,dy/q,dz/q,rr),o=(k0+k)*4;P[o]=pt[0];P[o+1]=pt[1];P[o+2]=pt[2];P[o+3]=wide*mix(1,.62,light)*(k===0?.45:1)}
-  put(r,(.62+.4*r())*mix(1,.72,light),normal(r)*.5,ink,m,2,x*.8,0,.02);m++}
- return inked(ctx,h,setOf(P,K,ink,m,{kids:3,fan:[.012,.010,.004,.35],thin:.62,swell:.006,vary:.3}),{shine:.05,lift:.8,blend:.72})}
+  put(r,(.62+.4*r())*mix(1,.72,light),normal(r)*.5,ink,m,2,x*.8,0,.02);if(combed)ink[m*SI.ink.size+8]=-.84;m++}
+ return inked(ctx,h,setOf(P,K,ink,m,{kids:3,fan:[.012,.010,.004,.35],thin:.62,swell:.006,vary:.3}),{shine:.05,lift:.8,blend:combed?.26:.72})}
 
 /* ---------- 8. Coily hair in its own volume ---------- */
 const STYLES={},BEARDS={}
 const cm=(v,d)=>(v??d)/10
-STYLES.h_coily=(ctx,h)=>{const HD=head(ctx),S=HD.S,L0=cm(h.length_cm,3),L=Math.min(L0,.8+Math.max(0,L0-.8)*.45)/* very long hair bends under its own weight */*mix(.82,1,S),shape=h.shape||'round',clipped=h.line==='clipped',sharp=clipped||h.line==='sharp',sc=scalp(ctx,h,{sharp:h.line==='sharp',clipped,uneven:.060}),reg=region(ctx,sc.at),part=parting(ctx,h.part??(shape==='parted'?'left':'none')),coil=h.coil??1,thick=mix(.85,1.12,h.thick??.5),big=smooth(.25,1.2,L),U=HD.U,F=HD.F,X=HD.R,dirW=(x,y,z)=>[X[0]*x+U[0]*y+F[0]*z,X[1]*x+U[1]*y+F[1]*z,X[2]*x+U[2]*y+F[2]*z]
+// Carry the short coils from the temple down to the sideburn.
+function joined(edge,h){
+ const clear=clamp(h.ear_clear_mm??4,0,12)*.01
+ return(x,y,z)=>{
+  const d=edge(x,y,z)
+  if(y<7.30||y>7.72||z<.26||z>.92||Math.abs(x)<.57)return d
+  const around=Math.hypot(z-.49,Math.max(0,y-7.18))-.17-clear
+  const k=smooth(7.30,7.39,y)*smooth(.26,.46,z)*smooth(.92,.74,z)*smooth(7.72,7.58,y)
+  return Math.max(d,around*k-.12*(1-k))
+ }
+}
+STYLES.h_coily=(ctx,h)=>{const HD=head(ctx),S=HD.S,L0=cm(h.length_cm,3),L=Math.min(L0,.8+Math.max(0,L0-.8)*.45)/* very long hair bends under its own weight */*mix(.82,1,S),shape=h.shape||'round',clipped=h.line==='clipped',sharp=clipped||h.line==='sharp',sc=scalp(ctx,h,{sharp:h.line==='sharp',clipped,uneven:.060,nape:clamp(+h.nape_up_mm||0,-15,45)*.01}),shaped=SI.grown?.burnsOf?.(h,sc.at)||sc.at,burn=h.above?(x,y,z)=>Math.min(shaped(x,y,z),.8*h.above(x,y,z)-.065):shaped,line=L<.18&&!clipped&&!h.above?joined(burn,h):burn,reg=region(ctx,line),part=parting(ctx,h.part??(shape==='parted'?'left':'none')),coil=h.coil??1,thick=mix(.85,1.12,h.thick??.5),big=smooth(.25,1.2,L),U=HD.U,F=HD.F,X=HD.R,dirW=(x,y,z)=>[X[0]*x+U[0]*y+F[0]*z,X[1]*x+U[1]*y+F[1]*z,X[2]*x+U[2]*y+F[2]*z]
  // The comb or the scissors made an outline: an egg round the head (half axes a b c about centre y0), or a block.
  const E={round:[.74+L,.84+L*.98,.93+L*.95],picked_out:[.76+L*1.08,.86+L*1.02,.95+L],parted:[.74+L*.95,.84+L*.8,.93+L*.9],high:[.74+L*.52,.84+L*1.14,.93+L*.60],flat_top:[.74+L*.18,9,.93+L*.32],tapered:[.74+L*.75,.84+L,.93+L*.85],pressed_back:[.74+L*.3,.84+L*.5,.93+L]}[shape]||[.74+L,.84+L,.93+L],y0=.10+.06*L
- const grow=q=>{const e=Math.exp(-Math.max(0,q.d)/.26),front=smooth(.2,.8,q.z);let y=q.y*1.02-.02;let g=[q.x,y-e*mix(.42,.22,front)*big,q.z-(shape==='pressed_back'?.75*smooth(-.4,.6,q.z):0)];{const a=Math.sign(q.x)||1,ex=a*.985,ey=-.12,ez=.10,c=q.x*ex+q.y*ey+q.z*ez,k=.6*big*smooth(.62,.95,c)*Math.exp(-Math.max(0,q.d)/.22);g=[g[0]+(ex-q.x)*k*1.6,g[1]+(ey-q.y)*k*1.6,g[2]+(ez-q.z)*k*1.6]}if(shape==='flat_top'){const t=smooth(.45,.78,q.y);g=[mix(g[0],g[0]*.18,t),mix(g[1],1,t),mix(g[2],g[2]*.22,t)]}if(shape==='high'){const t=smooth(.30,.85,q.y);g=[g[0]*mix(1,.62,t),g[1]+.35*t,g[2]*mix(1,.72,t)]}return unit(dirW(...unit(g)))}
+ // The front springs up from the brow and the side curls
+ // turn under the ear. Short coats retain their scalp outline.
+ const round=shape==='round'?smooth(.28,.64,L):0
+ // Once the crown is bare, the remaining curls lie back against
+ // the ear instead of fanning out to the full width of the crown.
+ const recede=smooth(1.75,3.20,sc.bald)*smooth(.14,.41,L)
+ const grow=q=>{const e=Math.exp(-Math.max(0,q.d)/.26),front=smooth(.2,.8,q.z);let y=q.y*1.02-.02;let g=[q.x,y-e*mix(.42,.22,front)*big,q.z-(shape==='pressed_back'?.75*smooth(-.4,.6,q.z):0)];{const a=Math.sign(q.x)||1,ex=a*.985,ey=-.12,ez=.10,c=q.x*ex+q.y*ey+q.z*ez,k=.6*big*smooth(.62,.95,c)*Math.exp(-Math.max(0,q.d)/.22);g=[g[0]+(ex-q.x)*k*1.6,g[1]+(ey-q.y)*k*1.6,g[2]+(ez-q.z)*k*1.6]}if(round){
+   const f=smooth(.26,.86,q.z)
+   g[1]=mix(g[1],q.y-.10-.41*e+.57*f,round)
+   g[2]-=round*f*.39
+  }
+  if(shape==='flat_top'){const t=smooth(.45,.78,q.y);g=[mix(g[0],g[0]*.18,t),mix(g[1],1,t),mix(g[2],g[2]*.22,t)]}if(shape==='high'){const t=smooth(.30,.85,q.y);g=[g[0]*mix(1,.62,t),g[1]+.35*t,g[2]*mix(1,.72,t)]}return unit(dirW(...unit(g)))}
+ const fade=clamp(+h.temple_fade_mm||0,0,38)*.01
+ const front=z=>h.above?1:line===burn?smooth(.15,.62,z):smooth(.52,.87,z)
+ const feather=(q,d)=>{
+  let cover=h.edgeGrowth?h.edgeGrowth(q.rest):1
+  if(round&&!sharp){
+   const [x,y,z]=q.rest,bay=ctx.noise(11*x+2,9*z-7*y)-.5
+   const brow=round*smooth(.37,.84,z)*smooth(7.21,7.60,y)
+   cover*=1-.96*brow*smooth(.25,.023,d+.07*bay)
+  }
+  if(!fade)return cover
+  const side=smooth(.42,.66,Math.abs(q.rest[0]))*front(q.rest[2])
+  return cover*mix(1,.04+.96*smooth(-.01,fade,d),side)
+ }
  const lump=(q,k)=>(ctx.noise3(q.x*2.3+5,q.y*2.3+9,q.z*2.3)-.5)*.24+(ctx.noise3(q.x*6+1,q.y*6,q.z*6+4)-.5)*.20*k+(ctx.noise3(q.x*13+1,q.y*13,q.z*13+4)-.5)*.16,lenOf=(q)=>{let l;if(shape==='pressed_back')l=mix((clipped?.03:.06)+.10*L,L*(clipped?.75:.95),smooth(.38,-.62,q.z)*smooth(-.75,-.1,q.y)+.0);else if(L<.35&&shape!=='flat_top')l=L*(shape==='tapered'?mix(.25,1,smooth(-.1,.6,q.y)):shape==='high'?mix(.4,1.15,smooth(.1,.8,q.y)):1);else{
    // along the growth to the outline
    const g=unit([dot(q.g0,X),dot(q.g0,U),dot(q.g0,F)]),a=E[0],b=E[1],c=E[2],px=q.x*q.r0,py=q.y*q.r0-y0*S/S,pz=q.z*q.r0+.02;let t;if(shape==='flat_top'){const pw=3.2,f=t=>Math.pow(Math.abs((px+g[0]*t)/a),pw)+Math.pow(Math.abs((pz+g[2]*t)/c),pw);let lo=0,hi=L*1.4+.1;if(f(hi)<1)t=hi;else{for(let k=0;k<18;k++){const m=(lo+hi)/2;if(f(m)>1)hi=m;else lo=m}t=lo}const top=(.93+L-y0+.04*(q.z)-py)/Math.max(.05,g[1]);t=Math.min(t,top);t=Math.max(t,.04);t*=mix(.10,1,smooth(-.05,.50,q.y+.12*Math.abs(q.z)))}
    else{const A=(g[0]/a)**2+(g[1]/b)**2+(g[2]/c)**2,B=px*g[0]/a/a+py*g[1]/b/b+pz*g[2]/c/c,C=(px/a)**2+(py/b)**2+(pz/c)**2-1;t=(-B+Math.sqrt(Math.max(0,B*B-A*C)))/A}l=clamp(t,L*.10,L*1.6);if(shape==='tapered')l*=mix(.10,1,smooth(-.15,.70,q.y))}
+  if(recede)l=mix(l,Math.min(l,.062+.075*smooth(.0,-.82,q.z)),recede)
+  if(round){
+   const under=smooth(.41,-.24,q.y)
+   const fringe=smooth(.39,.89,q.z)*smooth(.45,.04,q.d)
+   l*=1-round*(.29*under+.19+.07*smooth(.33,.86,q.z)+.21*fringe)
+  }
   if(part){const e=Math.abs(part.side(q.x,q.z)),k=part.zone(q.y,q.z);l*=mix(1,mix(.05,1,smooth(.012,.10+L*.28,e)),k)}
-  /* clipped closer and closer down the sides and the back */if(clipped)l*=mix(.22,1,smooth(-.05,.62,q.y));return l*S*thick*(1+lump(q,big)*(shape==='flat_top'||sharp?.35:1))}
- const pk=shape==='picked_out',body=mass(ctx,h,{name:'coily',reg,ramp:sharp||shape==='flat_top'?0:.26,len:q=>{q.g0=grow(q);return lenOf(q)},grow:q=>q.g0,coil,fine:shape==='flat_top'?.016:.013+L*.05,clump:shape==='flat_top'?.25:pk?.0:mix(.85,.45,big)*(coil<.8?1:.9)*smooth(-.05,.25,L),loose:pk?.9:.62,fluff:(pk?.13:.055)*mix(.5,1,big)*(shape==='flat_top'?.5:1),stray:pk?.12:.05,cover:pk?1.9:2.2,weight:part?(q,d)=>Math.abs(part.side(q.x,q.z))<.014&&part.zone(q.y,q.z)>.4?0:1:null,
+  // Match the soft undergrowth to the cut of the coils growing through it.
+  if(h.clipAbove)l*=mix(1,.14+.86*smooth(.02,.48,h.above?h.above(...q.rest):q.rest[1]-7.52),h.clipAbove)
+  /* clipped closer and closer down the sides and the back */if(clipped)l*=mix(.22,1,smooth(-.05,.62,q.y));return l*feather(q,q.d)*S*thick*(1+lump(q,big)*(shape==='flat_top'||sharp?.35:1))}
+ const pk=shape==='picked_out',body=mass(ctx,h,{name:'coily',reg,soft:sharp?0:round,width:round?.0021-.00055*round:undefined,rho:round>.5&&coil>.75?.018:undefined,inset:fade||h.edgeGrowth?q=>.068*(1-feather(q,q.d)):null,ramp:sharp||shape==='flat_top'?0:.26,len:q=>{q.g0=grow(q);return lenOf(q)},grow:q=>q.g0,coil,fine:shape==='flat_top'?.016:.013+L*.05,clump:shape==='flat_top'?.25:pk?.0:mix(.85,.45,big)*(coil<.8?1:.9)*smooth(-.05,.25,L),loose:pk?.9:.62,fluff:(pk?.13:.055)*mix(.5,1,big)*(shape==='flat_top'?.5:1),stray:pk?.12:.05,cover:pk?1.9:2.2,weight:part||fade||h.edgeGrowth?(q,d)=>part&&Math.abs(part.side(q.x,q.z))<.014&&part.zone(q.y,q.z)>.4?0:feather(q,d):null,
   axis:shape==='pressed_back'?(q,G,N,r)=>{const b=add(mul(F,-1),U,.15*q.z),t=unit(sub(b,mul(N,dot(b,N)))),k=smooth(-.35,.35,q.z);return add(mix(1,0,k)?mul(G,1-k):[0,0,0],add(mul(t,1),[normal(r),normal(r),normal(r)],.28),k)}:null})
- shadeSkin(ctx,h,sc.at,mix(.62,.80,smooth(.02,.3,L)),sharp?.03:.075);const out=body.strands;if(!sharp)out.push(edges(ctx,h,sc.at,{coil,L:mix(.05,.14,smooth(.05,.6,L)),out:.085,into:.10,count:mix(3600,2500,smooth(0,14,ctx.age>60?14:0))}));return{meshes:body.meshes,strands:out.filter(Boolean)}}
+ const lip=sharp?0:h.edgeGrowth?.08:round*.15
+ const shade=fade?(x,y,z)=>line(x,y,z)-fade*.40*smooth(.42,.66,Math.abs(x))*front(z)-
+   lip*smooth(.54,.91,z)*smooth(7.24,7.64,y):
+   lip?$('spot.coily soft brow',{line,lip},(x,y,z)=>line(x,y,z)-lip*smooth(.54,.91,z)*smooth(7.24,7.64,y)):line
+ shadeSkin(ctx,h,shade,mix(.62,.80,smooth(.02,.3,L)),sharp?.03:.075);const out=body.strands;if(!sharp||fade)out.push(edges(ctx,h,line,{coil,L:sharp?.048:mix(.05,.14,smooth(.05,.6,L)),out:sharp?.022:.085,into:fade||.10,count:sharp?2400:h.edgeGrowth?7100:mix(3600,2500,smooth(0,14,ctx.age>60?14:0))}));return{atTemples:line!==burn,meshes:body.meshes,strands:out.filter(Boolean)}}
 
 /* ---------- 9. Cornrows ---------- */
 /* Beads of clay, glass, shell or metal on the ends or along a plait. at: point, T: along, d dm. */
@@ -199,42 +287,157 @@ const layRows=(ctx,way,n,D)=>{const out=[],run=(f,phi,m=90,lo=.012)=>{const p=[]
   if(way==='spiral'){const q=[];const N=m*90;for(let i=0;i<=N;i++){const t=i/N;q.push(pt(PI+t*m*TAU,mix(.965,.07,t)))}/* neighbours of one long row are rows of their own for the parting */for(let i=0;i<m;i++){let run1=[],k=0;const push=()=>{if(run1.length>9)out.push({dirs:run1,phi:i,part:k++?undefined:i,ring:k>1,of:m});run1=[]};for(const d of q.slice(i*90,(i+1)*90+1)){if(D(...d)>.02&&!(d[1]<-.12&&Math.abs(d[0])>.62))run1.push(d);else push()}push()}}
   else for(let i=0;i<m;i++){const k=mix(.95,.10,i/m),q=[];for(let j=0;j<=100;j++)q.push(pt(PI+j/100*TAU,k));let run1=[];const push=()=>{if(run1.length>9)out.push({dirs:run1,phi:i,ring:true,big:i===0});run1=[]};for(const d of q){if(D(...d)>.02&&!(d[1]<-.12&&Math.abs(d[0])>.62))run1.push(d);else push()}push()}}
  return out}
-STYLES.h_cornrows=(ctx,h)=>{const HD=head(ctx),S=HD.S,sc=scalp(ctx,h,{wobble:.6}),reg=region(ctx,sc.at),D=edgeMap(ctx,reg),n=clamp(Math.round(h.rows??9),4,24),way=h.way||'back',ends=h.ends||(way==='up'?'topknot':'nape'),EL=cm(h.ends_cm,10)*S,rows=layRows(ctx,way,n,D),list=[],ropes=[],r=ctx.rnd('cornrows'),many=ends==='hanging'?Math.round(clamp(+(h.ends_n??(ctx.covers.length?24:0)),0,48)):0
+STYLES.h_cornrows=(ctx,h)=>{
+ // A row needs a path from the temple to the nape. An age
+ // estimate alone must not cut the scalp into separate islands.
+ // Keep explicit bald areas and the sitter's receding temples.
+ const scalpHair=h.bald==null?{...h,bald:0}:h
+ const HD=head(ctx),S=HD.S,sc=scalp(ctx,scalpHair,{wobble:.6}),reg=region(ctx,sc.at),D=edgeMap(ctx,reg),n=clamp(Math.round(h.rows??9),4,24),way=h.way||'back',ends=h.ends||(way==='up'?'topknot':'nape'),EL=cm(h.ends_cm,10)*S,rows=layRows(ctx,way,n,D),list=[],ropes=[],r=ctx.rnd('cornrows'),many=ends==='hanging'?Math.round(clamp(+(h.ends_n??(ctx.covers.length?24:0)),0,48)):0
  // How wide each row may be: its distance to the next one.
  const gapAt=(q,j)=>{let b=9;for(const o of rows){if(o===q)continue;const s=o.dirs;for(let i=0;i<s.length;i+=3){const e=Math.hypot(s[i][0]-q.dirs[j][0],s[i][1]-q.dirs[j][1],s[i][2]-q.dirs[j][2]);if(e<b)b=e}}return Math.min(b,.62)}
  const K0=way==='up'?[0,.90,-.44]:[0,.22,-.97],gather=ends==='bun'||ends==='topknot'
- for(const q of rows){const m=q.dirs.length,g=[];for(let j=0;j<m;j+=4)g.push(gapAt(q,j));q.step=.03;const wAt=t=>{const x=t*(g.length-1),i=Math.min(g.length-2,x|0);return g.length<2?g[0]:mix(g[Math.max(0,i)],g[i+1],x-i)},W=t=>{let w=clamp(wAt(t)*(h.close??.50)*(q.big?1.3:1),.035,h.row||(q.big?.22:.155))*S;if(!q.ring&&q.part===undefined)w*=mix(.34,1,smooth(0,.13,t));if(q.part===0)w*=mix(.4,1,smooth(0,.05,t));return w};q.w=W;const hide=q.front&&ends!=='hanging'
-  const P=q.dirs.map((d,j)=>{const w=W(j/(m-1));return onSkin(ctx,d,w*.30+.012)}).filter((p,j)=>!(ctx.covers.length&&ctx.covered(p)>.05));if(P.length<4)continue;const w1=W(1);list.push({pts:P,w:t=>W(t)*(ends==='nape'&&!q.ring&&q.part===undefined?mix(1,.5,smooth(.86,1,t)):1),kind:'plait',out:(t,p)=>unit(sub(p,HD.c)),tail:ends==='nape'&&!q.ring?.05*S:0})
+ for(const q of rows){const m=q.dirs.length,g=[];for(let j=0;j<m;j+=4)g.push(gapAt(q,j));q.step=.03;const wAt=t=>{const x=t*(g.length-1),i=Math.min(g.length-2,x|0);return g.length<2?g[0]:mix(g[Math.max(0,i)],g[i+1],x-i)},W=t=>{let w=clamp(wAt(t)*(h.close??(way==='side'?.36:.50))*(q.big?1.3:1),.035,h.row||(q.big?.22:.090))*S;if(way==='side'&&h.row==null)w*=.70+.44*ctx.noise(12*q.phi,25*t+4)
+   if(!q.ring&&q.part===undefined)w*=mix(.34,1,smooth(0,.13,t));if(q.part===0)w*=mix(.4,1,smooth(0,.05,t));return w};q.w=W;const hide=q.front&&ends!=='hanging'
+  const P=q.dirs.map((d,j)=>{const w=W(j/(m-1));return onSkin(ctx,d,w*(way==='side'?.135:.22)+.004)}).filter((p,j)=>!(ctx.covers.length&&ctx.covered(p)>.05));if(P.length<4)continue;const w1=W(1);list.push({pts:P,w:t=>W(t)*(ends==='nape'&&!q.ring&&q.part===undefined?mix(1,.5,smooth(.86,1,t)):1),kind:'plait',rhythm:way==='side'?2.24+.74*ctx.noise(12*q.phi,9):1.55,out:(t,p)=>unit(sub(p,HD.c)),tail:ends==='nape'&&!q.ring?.05*S:0})
   if((ends==='hanging'&&!many||q.front)&&!q.ring&&(q.part===undefined||q.part===q.of-1)&&EL>.1){const p1=P[P.length-1],p0=P[P.length-3]||P[0],d=unit(sub(p1,p0)),L=(q.front?Math.min(EL,.9*S):EL)*(.86+.24*r()),mid=[p0,p1,add(p1,d,.06*S),add(p1,unit(add(d,[0,-1,0],1)),.16*S)];ropes.push({pts:mid,L:L+.06,r:Math.max(.03,w1*.5),pin:2,side:q.side,w:Math.max(.055*S,w1)})}}
  /* many thin ends (Chokwe, Lunda): plaits of six millimetres that come from under the rows, or from under the cap, all round from ear to ear, in two storeys */
  for(let i=0;i<many;i++){const up=i%2,a=mix(76,284,(i+.5+(r()-.5)*.5)/many)*DEG,back=smooth(-.1,-.8,Math.cos(a)),y0=(up?.36:.12)*mix(1,.75,back),pts=[];for(let y=y0;y>-.62;y-=.09){const q=Math.sqrt(1-y*y),d=[Math.sin(a)*q,y,Math.cos(a)*q];if(D(...d)<.012&&pts.length>1)break;pts.push(onSkin(ctx,d,(up?.055:.03)*S))}if(pts.length<2)continue;ropes.push({pts,L:lengthOf(pts)+EL*(.55+.55*r()),r:.040*S,pin:2,w:.058*S*(.9+.3*r()),many:true})}
- const meshes=[],strands=[drawnIn(ctx,h,reg,rows,{gapW:mix(.050,.027,smooth(6,18,n))*(h.close?.55:1)*S,lift:.045,count:14000})]
- if(ropes.length){const H=hang(ctx,ropes,many?{steps:30}:{});H.forEach((P,i)=>{const w=ropes[i].w;if(ctx.covers.length){P=P.filter(p=>ctx.covered(p)<.03);if(P.length<3)return}list.push({pts:P,w:t=>w*mix(1,.62,t),kind:'plait',out:(t,p)=>unit([p[0]-HD.c[0],.0,p[2]-HD.c[2]]),tail:h.beads?0:.09*S})});if(h.beads)meshes.push(...deck(ctx,h,H,h.beads===true?'ends':h.beads,i=>ropes[i].w*.7))}
- if(gather)list.push(...knot(ctx,h,K0,Math.max(.22,Math.min(.42,.16+.012*n+EL*.10))*S,way==='up'?.30:.16));const c=cords(ctx,h,list,{name:'rows',max:26000,wild:.35});meshes.push(...c.meshes);strands.push(...c.strands,edges(ctx,h,sc.at,h.close?{count:800,L:.055,coil:h.coil??1}:{count:1500,L:.09,coil:h.coil??1}));shadeSkin(ctx,h,sc.at,.25,.05);return{meshes,strands:strands.filter(Boolean)}}
+ const meshes=[],strands=[drawnIn(ctx,h,reg,rows,{gapW:(way==='side'?.022:mix(.015,.009,smooth(6,18,n)))*(h.close?.55:1)*S,lift:way==='side'?.012:.025,wide:way==='side'?.00068:.0012,count:21500})]
+ if(ropes.length){const H=hang(ctx,ropes,many?{steps:30}:{});H.forEach((P,i)=>{const w=ropes[i].w;if(ctx.covers.length){
+   // A wrap's clearance field extends below its hem. Keep the
+   // path up to the scalp so the hair actually enters the cloth.
+   const start=P.findIndex(p=>ctx.covered(p)<.03)
+   if(start<0||start+1>=P.length)return
+   P=P.slice(Math.max(0,start-6))
+   if(ropes[i].many){
+    const from=P[0],root=add(add(from,HD.U,.32*S),sub(HD.c,from),.38)
+    // Round the hem behind the ear, keeping the roots inside.
+    for(let k=0;k<P.length;k++){
+     const v=sub(P[k],HD.c),y=dot(v,HD.U)/S
+     const ear=smooth(-.98,-.46,y)*smooth(-.36,.1,dot(v,HD.F)/S)
+     P[k]=add(lerp(P[k],HD.c,.48*smooth(-.72,-.27,y)),HD.F,-.22*S*ear)
+    }
+    P.unshift(root,lerp(root,P[0],.55))
+   }
+  }list.push({pts:P,w:t=>w*mix(1,.62,t),kind:'plait',out:(t,p)=>unit([p[0]-HD.c[0],.0,p[2]-HD.c[2]]),tail:h.beads?0:.09*S})});if(h.beads)meshes.push(...deck(ctx,h,H,h.beads===true?'ends':h.beads,i=>ropes[i].w*.7))}
+ if(gather)list.push(...knot(ctx,h,K0,Math.max(.22,Math.min(.42,.16+.012*n+EL*.10))*S,way==='up'?.30:.16));const c=cords(ctx,h,list,{name:'rows',max:26000,wild:.63});meshes.push(...c.meshes);strands.push(...c.strands,edges(ctx,h,sc.at,h.close?{count:800,L:.055,coil:h.coil??1}:{count:1500,L:.09,coil:h.coil??1}));shadeSkin(ctx,h,sc.at,.25,.05);return{meshes,strands:strands.filter(Boolean)}}
 /* Plaits wound into a knot. K where on the head, R how broad, tall how far it stands. */
 const knot=(ctx,h,K,R,tall,{kind='plait',turns=2.3,name='knot',rope=.52,dome=false}={})=>{const HD=head(ctx);K=unit(K);const c=onSkin(ctx,K,.02),N=HD.dir(...K),A=unit(cross(Math.abs(N[1])>.9?HD.F:HD.U,N)),B=cross(N,A),pts=[],m=Math.round(turns*20);if(ctx.covers.length&&ctx.covered(add(c,N,tall*.6))>-.02)return[];const w=R*rope;for(let i=0;i<=m;i++){const t=i/m,a=t*turns*TAU,q=R*(dome?.74*Math.sqrt(Math.max(.012,1-t*t*.99)):mix(.70,.16,Math.pow(t,1.1)));pts.push(add(add(add(c,A,Math.cos(a)*q),B,Math.sin(a)*q),N,w*.36+(tall-w*.2)*Math.pow(t,.9)))}return[{pts,w:t=>w*mix(1,dome?.8:.72,t)*smooth(-.03,.08,t),kind,flat:dome?1:undefined,out:(t,p)=>unit(add(unit(sub(p,c)),N,.6)),rhythm:1.3}]}
 
 /* ---------- 10. Many plaits, twists, locs, tresses ---------- */
 STYLES.h_braids_many=(ctx,h)=>{const HD=head(ctx),S=HD.S,sc=scalp(ctx,h,{wobble:.7}),reg=region(ctx,sc.at),D=edgeMap(ctx,reg),kind=h.kind||'plaits',n=clamp(Math.round(h.n??40),8,90),L=Math.min(cm(h.length_cm,24),n>60?5.4:9)*S,where=h.part||'centre',part=where==='crown'||where==='none'?null:parting(ctx,where,{end:-.6}),gather=h.gather||'loose',fr=cm(h.fringe_cm,0)*S,r=ctx.rnd('braids'),tress=kind==='tresses',coil=h.coil??1
  // Roots in rows like bricks: rings round the crown, each shifted against the last.
- const K=unit([0,.93,-.36]),X=[1,0,0],Y=cross(K,X),roots=[],area=4.9/n,ring=Math.sqrt(area)*.92;let m=0;for(let b=ring*(where==='crown'?.55:.5);b<2.1;b+=ring){const k=Math.max(1,Math.round(TAU*Math.sin(b)/ring*.98)),o=(m++%2)*.5;for(let i=0;i<k;i++){const a=(i+o)/k*TAU+.02,e=add(mul(Y,-Math.cos(a)),X,Math.sin(a)),d=unit(add(mul(K,Math.cos(b)),e,Math.sin(b)));if(D(...d)<mix(.035,.09,smooth(40,10,n))||h.smooth&&(d[1]>.30||d[2]>.05))continue;if(part&&Math.abs(part.side(d[0],d[2]))<ring*.18&&part.zone(d[1],d[2])>.3)d[0]+=ring*.3*(d[0]>part.line(d[2])?1:-1);roots.push({d,b,a})}}
- const share=Math.min(1.4,Math.sqrt(40/Math.max(8,roots.length))),W0=h.plait_cm?clamp(h.plait_cm*.1,.04,.3)*S/* thin as a pencil, however few there are */:(kind==='locs'?.120:tress?.112:kind==='twists'?.128:.135)*S*share*mix(.85,1.15,h.thick??.5),ropes=[],fringe=[]
+ const K=unit([0,.93,-.36]),X=[1,0,0],Y=cross(K,X),roots=[],area=4.9/n,ring=Math.sqrt(area)*.92;let m=0;for(let b=ring*(where==='crown'?.55:.5);b<2.1;b+=ring){const k=Math.max(1,Math.round(TAU*Math.sin(b)/ring*.98)),o=(m++%2)*.5;for(let i=0;i<k;i++){const a=(i+o)/k*TAU+.02,e=add(mul(Y,-Math.cos(a)),X,Math.sin(a)),d=unit(add(mul(K,Math.cos(b)),e,Math.sin(b)));if(D(...d)<(kind==='locs'||kind==='twists'?.005:mix(.035,.09,smooth(40,10,n)))||h.smooth&&(d[1]>.30||d[2]>.05))continue;if(part&&Math.abs(part.side(d[0],d[2]))<ring*.18&&part.zone(d[1],d[2])>.3)d[0]+=ring*.3*(d[0]>part.line(d[2])?1:-1);roots.push({d,b,a})}}
+ // The first pair straddles the part near the front, even
+ // when the next ring of roots would land outside the hairline.
+ if(!ctx.covers.length&&fr<.1&&!h.smooth&&(kind==='locs'||kind==='twists')){
+  for(const s of [-1,1]){
+   const mid=part?.line(.77)||0,x=mid+s*ring*.27
+   const first=roots.filter(q=>(q.d[0]-mid)*s>0&&q.d[2]>.37).sort((a,b)=>
+    (Math.abs(a.d[0]-x)-a.d[2])-(Math.abs(b.d[0]-x)-b.d[2]))[0]
+   if(!first)continue
+   const radial=Math.sqrt(1-x*x)
+   for(let a=.12;a<1.17;a+=.02){
+    const d=[x,radial*Math.sin(a),radial*Math.cos(a)]
+    if(D(...d)>.062){
+     first.d=d
+     break
+    }
+   }
+  }
+ }
+ // Give each hanging section a diameter of its own. Use that
+ // radius for contact as well as for the finished lock.
+ const loose=!tress&&(kind==='locs'||kind==='plaits'),variation=ctx.rnd('lock fall')
+ const share=Math.min(1.4,Math.sqrt(40/Math.max(8,roots.length))),W0=h.plait_cm?clamp(h.plait_cm*.1,.04,.3)*S/* thin as a pencil, however few there are */:(kind==='locs'?.089:tress?.112:kind==='twists'?.128:.083)*S*(loose?clamp(share,.84,1.10):share)*mix(.85,1.15,h.thick??.5),ropes=[],fringe=[]
  if(fr>.1){for(let i=roots.length-1;i>=0;i--){const d=roots[i].d;if(d[2]>.45&&d[1]>.42&&Math.abs(d[0])<.62&&D(...d)<ring*.55)roots.splice(i,1)}const st=clamp(W0/S*1.02,.05,.16);for(let x=-.54;x<=.54;x+=st)for(const deep of[.05,.05+st*1.3,.05+st*2.6]){let y=.95,d=null;for(;y>.2;y-=.02){const z=Math.sqrt(Math.max(0,1-x*x-y*y));if(D(x,y,z)<deep){d=[x,y,z];break}}if(d)roots.push({d:unit([d[0]+(deep>.06&&deep<.06+st*2?st*.5:0),d[1],d[2]]),b:.9,a:x,isF:true})}}
- for(const q of roots){const d=q.d,side=part?(part.side(d[0],d[2])>=0?1:-1):d[0]>=0?1:-1,front=d[2]>.45&&d[1]>.42&&Math.abs(d[0])<.62,isF=!!q.isF,le=(isF?fr+Math.max(0,D(...d))*1.05*S:L*(tress?.96+.06*r():.86+.22*r()))+(tress?-(.55-Math.max(0,d[1]))*.55*S*Math.min(1,L/2.4):0);if(le<.18*S)continue;
+ for(const q of roots){const d=q.d,side=part?(part.side(d[0],d[2])>=0?1:-1):d[0]>=0?1:-1,front=d[2]>.45&&d[1]>.42&&Math.abs(d[0])<.62,isF=!!q.isF,le=(isF?fr+Math.max(0,D(...d))*1.05*S:L*(tress?.96+.06*r():loose?.77+.37*r():.86+.22*r()))+(tress?-(.55-Math.max(0,d[1]))*.55*S*Math.min(1,L/2.4):0);if(le<.18*S)continue;
   // First over the head: down from the crown and off the parting, then free.
-  const T=unit(gather==='topknot'?[0,.88,-.47]:gather==='half_up'?[0,.55,-.84]:[0,-.05,-1]);const tied=gather==='tied_back'||gather==='topknot'||(gather==='half_up'&&d[1]>.32&&!isF);let[x,y,z]=d;const pts=[onSkin(ctx,d,0),onSkin(ctx,d,W0*.62)];let go=W0*.62;let reached=false
-  for(let i=0;i<60&&(go<le||tied);i++){let vx,vy,vz;if(tied){vx=T[0]-x*.999;vy=T[1]-y;vz=T[2]-z;if(x*T[0]+y*T[1]+z*T[2]>.965){reached=true;break}}else if(isF){vx=(d[0])*.6;vy=-1;vz=.2}else{const f=1.5*Math.exp(-Math.abs(x)/.35)*smooth(-.7,.3,z);vx=side*f+x*.5;vy=-.75-.3*(1-y);vz=-(gather==='over_shoulders'?.05:.42)*smooth(-.2,.7,z)-.55*smooth(.55,.75,z)}const e=vx*x+vy*y+vz*z;vx-=x*e;vy-=y*e;vz-=z*e;const l=Math.hypot(vx,vy,vz)||1,st=.085;x+=vx/l*st;y+=vy/l*st;z+=vz/l*st;const q1=Math.hypot(x,y,z);x/=q1;y/=q1;z/=q1;if(!tied&&y<-.05)break;const rr=(HD.over(x,y,z)+W0*(.62+.9*smooth(1.9,.3,q.b)))*1;pts.push(HD.world(x,y,z,rr));go+=st*S}
-  ropes.push({pts,L:gather==='topknot'&&reached?go:Math.max(le,tied&&reached?go+.55*S:0),r:W0*.47,pin:tied?Math.max(2,Math.round(go/Math.max(.095*S,le/30))-1):2,side,free:isF||tied,q,tied,w:W0*(isF?.8:1),isF})}
+  const T=unit(gather==='topknot'?[0,.88,-.47]:gather==='half_up'?[0,.55,-.84]:[0,-.05,-1]);const tied=gather==='tied_back'||gather==='topknot'||(gather==='half_up'&&d[1]>.32&&!isF);  const width=W0*(loose&&!h.plait_cm?.78+.40*variation():1)
+  let[x,y,z]=d
+  const lift=width*(loose||kind==='twists'?.19:.62),pts=[onSkin(ctx,d,0),onSkin(ctx,d,lift)]
+  let go=lift;let reached=false
+  for(let i=0;i<60&&(go<le||tied);i++){let vx,vy,vz;if(tied){vx=T[0]-x*.999;vy=T[1]-y;vz=T[2]-z;if(x*T[0]+y*T[1]+z*T[2]>.965){reached=true;break}}else if(isF){vx=(d[0])*.6;vy=-1;vz=.2}else{const f=1.5*Math.exp(-Math.abs(x)/.35)*smooth(-.7,.3,z);vx=side*f+x*.5;vy=-.75-.3*(1-y);vz=-(gather==='over_shoulders'?.05:.42)*smooth(-.2,.7,z)-.55*smooth(.55,.75,z)}const e=vx*x+vy*y+vz*z;vx-=x*e;vy-=y*e;vz-=z*e;const l=Math.hypot(vx,vy,vz)||1,st=.085;x+=vx/l*st;y+=vy/l*st;z+=vz/l*st;const q1=Math.hypot(x,y,z);x/=q1;y/=q1;z/=q1;if(!tied&&y<-.05)break;const rr=HD.over(x,y,z)+width*((loose||kind==='twists'?.39:.62)+.9*smooth(1.9,.3,q.b))
+   if(i===0&&(loose||kind==='twists')){
+    q.sweep=[x,y,z]
+    pts[1]=onSkin(ctx,q.sweep,lift)
+   }
+   pts.push(HD.world(x,y,z,rr));go+=st*S}
+  ropes.push({pts,L:gather==='topknot'&&reached?go:Math.max(le,tied&&reached?go+.55*S:0),r:width*.47,pin:tied?Math.max(2,Math.round(go/Math.max(.095*S,le/30))-1):2,side,free:isF||tied,q,tied,w:width*(isF?.8:1),isF})}
  const hat=ctx.covers.length>0,keep=ropes.filter(q=>!(hat&&ctx.covered(q.pts[0])>.02&&q.L<.5));const over=gather==='over_shoulders',Cc=ctx.fig.chest,H=hang(ctx,keep,{steps:keep.length>60?22:tress?32:36,stiff:tress?.4:kind==='locs'?.34:.24,pull:over?(x,i,q,k)=>{if(k>6&&!q.free){const y=(x[i*3+1]-HD.c[1])/S;if(y<-.6&&y>-1.8)for(let e=0;e<3;e++)x[i*3+e]+=Cc.front[e]*.010}}:null})
- const Rt=ctx.fig.chest.right,list=[],decked=[],dw=[];H.forEach((P,i)=>{const q=keep[i],o9=sub(P[P.length-1],HD.c);if(!q.tied&&!q.isF&&keep.length>14&&Math.abs(dot(o9,Rt))>1.30*S&&dot(o9,HD.U)>-2.3*S)return/* slipped off the shoulder */;const w=q.w*(kind==='locs'?.72+.5*r():1);let Q=P;if(hat){Q=P.filter(p=>ctx.covered(p)<.03);if(Q.length<3)return}const long=lengthOf(Q);const end=h.beads&&h.beads!=='none';list.push({pts:Q,w:kind==='locs'?t=>w*mix(.62,1,smooth(0,.25,t))*mix(1,.72,smooth(.95,1,t)):t=>w*mix(.72,1,smooth(0,.12,t))*mix(1,tress?.86:.62,smooth(.3,1,t)),kind:kind==='locs'?'loc':kind==='twists'?'twist':kind==='tresses'?(i%7===3?'twist':'plait'):'plait',rhythm:tress?1.35:undefined,out:(t,p)=>unit([p[0]-HD.c[0],.02,p[2]-HD.c[2]+.05]),tail:end||kind==='locs'?0:tress?.03*S:.09*S});if(!q.isF){decked.push(Q);dw.push(w*.72)}})
+ const Rt=ctx.fig.chest.right,list=[],decked=[],dw=[];H.forEach((P,i)=>{const q=keep[i],o9=sub(P[P.length-1],HD.c);if(!q.tied&&!q.isF&&keep.length>14&&Math.abs(dot(o9,Rt))>1.30*S&&dot(o9,HD.U)>-2.3*S)return/* slipped off the shoulder */;const w=q.w
+  // Front locks slide towards the ear as they clear the brow.
+  // Leave a little of the bend below the last point of contact.
+  if(loose&&!q.tied&&!q.isF){
+   const phase=TAU*variation(),period=.86+.73*variation(),swing=.45+.65*variation()
+   const forward=Cc.front,reverse=mul(forward,-1)
+   const chest=dot(o9,forward)>0
+   let ease=0
+   for(let j=2;j<P.length;j++){
+    const p=P[j],d=sub(p,HD.c),z=dot(d,HD.F)/S,y=dot(d,HD.U)/S,t=j/(P.length-1)
+    const release=smooth(.14,-.94,y),bend=phase+t*q.L/period*TAU
+    const tuck=smooth(.45,-.08,y)*smooth(-1.85,-.90,y)
+    const side=release*(.044*Math.sin(bend)+.066*Math.sin(phase+t*4))*S*swing
+    const back=Math.max(0,z-.49)*tuck*.95*S
+    for(let k=0;k<3;k++)p[k]+=side*HD.R[k]-back*HD.F[k]
+    // Front lengths should stay outside the shirt, even where
+    // the local surface normal points along the shoulder.
+    const fall=(HD.c[1]-p[1])/S
+    if(chest&&fall>1.08){
+     const depth=dot(sub(p,HD.c),forward)/S
+     const hit=ctx.solid.hit(add(p,forward,(2.35-depth)*S),reverse,2.50*S)
+     if(hit){
+      // Give the section room to turn over the upper chest.
+      // Limit the change in depth along a lock to avoid a kink.
+      const support=.53*smooth(3.2,1.98,fall)
+      const want=Math.max(dot(sub(hit.at,p),forward),support*S-depth*S)+.92*w+.12*S
+      const offset=ease=clamp(want,Math.max(0,ease-.09*S),ease+.095*S)
+      if(offset>0)for(let k=0;k<3;k++)p[k]+=forward[k]*offset*smooth(1.34,2.30,fall)
+     }
+    }
+    const gap=ctx.solid.at(...p)
+    if(gap<w*.53)P[j]=add(p,ctx.solid.out(...p),Math.min(w*.53-gap,.22*S))
+   }
+  }
+  let Q=P
+  if(hat){
+   // Locks cannot swing away from the head until they clear the hem.
+   // Keep the first free length close to the skin under the cloth.
+   for(let j=1;j<P.length;j++){
+    const p=P[j],d=sub(p,HD.c),y=dot(d,HD.U)/S
+    if(y<-.78)continue
+    const tuck=smooth(-.88,-.08,y)*smooth(.12,.58,dot(d,HD.F)/S)
+    if(tuck)P[j]=add(p,HD.F,-.22*S*tuck)
+    const gap=ctx.bare.at(...P[j])
+    const seat=smooth(-.78,-.04,y)*Math.max(0,gap-.42*w)
+    if(seat)P[j]=add(P[j],ctx.bare.out(...P[j]),-seat)
+   }
+   const start=P.findIndex(p=>ctx.covered(p)<.03)
+   if(start<0||start+2>=P.length)return
+   Q=P.slice(Math.max(0,start-2))
+  }const long=lengthOf(Q);const end=h.beads&&h.beads!=='none';list.push({pts:Q,w:kind==='locs'?t=>w*mix(.23,1,smooth(0,.39*S,t*long))*mix(1,.56,smooth(.91,1,t)):t=>w*mix(.72,1,smooth(0,.12,t))*mix(1,tress?.86:.62,smooth(.3,1,t)),kind:kind==='locs'?'loc':kind==='twists'?'twist':kind==='tresses'?(i%7===3?'twist':'plait'):'plait',rhythm:tress?1.35:kind==='plaits'?2.05+1.76*variation():undefined,out:(t,p)=>unit([p[0]-HD.c[0],.02,p[2]-HD.c[2]+.05]),tail:end||kind==='locs'?0:tress?.03*S:.09*S});if(!q.isF){decked.push(Q);dw.push(w*.72)}})
  const meshes=deck(ctx,h,decked,h.beads,i=>dw[i]),strands=[]
  // Where they are gathered: bound with a cord, or coiled up into a knot on the crown.
  if(gather==='tied_back'||gather==='topknot'||gather==='half_up'){const T=unit(gather==='topknot'?[0,.88,-.47]:gather==='half_up'?[0,.55,-.84]:[0,-.05,-1]),k=keep.filter(q=>q.tied).length,R0=clamp(W0*.42*Math.sqrt(k),.14*S,.42*S),band=ctx.fabric(h.trim?.name||'wool',{col:h.trim?.col||'#6e2a22',id:31});
   if(gather==='topknot'){const R1=clamp(.24*Math.sqrt(1+L/S*.55),.26,.50)*S;list.push(...knot(ctx,h,T,R1,R1*1.15,{kind:kind==='locs'?'loc':kind==='plaits'||tress?'plait':'twist',rope:.46,turns:3.1,dome:true,name:'top'}))}
   else{const at=onSkin(ctx,T,W0*2.2);if(!hat||ctx.covered(at)<-.02)meshes.push(tieRound(ctx,at,HD.dir(...T),R0,.12*S,band))}}
- // The hair of each square is drawn together to its plait.
- /* Under a wrap or a hat the plaits go back out of sight: what shows at the temples is combed after them, not a few squares that lost their plait. */const back=hat&&gather==='tied_back'?d=>unit(add(d,unit(sub([0,-.05,-1],mul(d,dot(d,[0,-.05,-1])))),.34)):null,cells=roots.map(q=>({dirs:[q.d,q.d,q.d],step:1,lift:back?.35:1.1,to:back?.(q.d)}));strands.push(drawnIn(ctx,h,reg,cells,{gapW:back?1e-4:where==='none'&&coil<.3?0/* straight hair rolled into strands (Mojave men): nobody parted the scalp */:mix(.044,.026,smooth(12,60,n))*S*(kind==='locs'?.35:1)*(h.smooth?0:1),mid:h.smooth?.016:0/* {smooth}: combed flat from a middle parting to behind the ears, and plaited only there */,count:back?30000:15000,lift:.05,name:'cells',ahead:0,far:1}))
- const c=cords(ctx,h,list,{name:'braids',max:tress?16000:22000,frizz:tress?.12:undefined,...(kind==='locs'?{kids:5,cover:.62,shine:.03,wild:1.6}:{})});meshes.push(...c.meshes);strands.push(...c.strands,edges(ctx,h,sc.at,{count:1300,L:.09,coil}));shadeSkin(ctx,h,sc.at,kind==='locs'?.8:tress?.75:.5,.05)
+ // Gather the leading strip with the first row. Include short
+ // hairs directed up and back between the first visible sections.
+ if(!hat&&SI.stubble&&(kind==='twists'||kind==='locs')){
+  const fine=SI.stubble(ctx,{name:'front of rows',even:true,kids:1,count:16500,
+   region:([x,y,z])=>{
+    if(z<=.62||y<=7.43)return 0
+    const d=sc.at(x,y,z)
+    return smooth(.62,1.02,z)*smooth(7.43,7.77,y)*smooth(-.06,.046,d)*smooth(.32,.08,d)
+   },
+   len:([x,y,z])=>S*(.045+.042*ctx.noise(x*12,y*17+z)),flow:([x])=>[.73*x,.75,-.79],
+   stand:.19,coil:.19,width:.00054,tint:SI.mane.tintOf(h)})
+  if(fine){fine.mat.hair.vellus=true;strands.push(fine)}
+ }
+ // Draw finer hairs flat along the scalp into each plait.
+ // Leave a narrow seam between adjacent sections.
+ /* Under a wrap or a hat the plaits go back out of sight: what shows at the temples is combed after them, not a few squares that lost their plait. */const back=hat&&gather==='tied_back'?d=>unit(add(d,unit(sub([0,-.05,-1],mul(d,dot(d,[0,-.05,-1])))),.34)):null,cells=roots.map(q=>({dirs:[q.d,q.d,q.d],step:1,lift:back?.35:loose?.23:.34,to:back?.(q.d)||q.sweep}));strands.push(drawnIn(ctx,h,reg,cells,{gapW:back?1e-4:where==='none'&&coil<.3?0/* straight hair rolled into strands (Mojave men): nobody parted the scalp */:mix(.024,.012,smooth(12,60,n))*S*(kind==='locs'||kind==='twists'?.28:1)*(h.smooth?0:1),mid:h.smooth?.016:0/* {smooth}: combed flat from a middle parting to behind the ears, and plaited only there */,count:back?30000:26500,wide:.00116,lift:.05,name:'cells',ahead:0,far:1}))
+ const c=cords(ctx,h,list,{name:'braids',max:tress?16000:28500,frizz:tress?.12:undefined,...(kind==='locs'?{kids:3,cover:1.5,shine:.03,wild:2.1}:{})});meshes.push(...c.meshes);strands.push(...c.strands,edges(ctx,h,sc.at,{count:1300,L:.09,coil}));shadeSkin(ctx,h,sc.at,kind==='locs'?.8:tress?.75:.5,.05)
  return{meshes,strands:strands.filter(Boolean)}}
 
 /* ---------- 11. Threaded and sculpted hair ----------
@@ -275,7 +478,9 @@ STYLES.h_shaved=(ctx,h)=>{const HD=head(ctx),S=HD.S,left=h.left||'none',st=clamp
  const reg0=region(ctx,at0);
  // The clipped hair is short enough to show skin between; roots under the skin tint it even when it is freshly shaved.
  shadeSkin(ctx,h,$('spot.coily shaved',{keep,at0},(x,y,z)=>keep&&keep(x,y,z)>-.02?-9:at0(x,y,z)),mix(.16,.58,st)*(sc.old>.5?.8:1),.05)
- if(st>.04){const b=mass(ctx,h,{name:'stubble',reg:reg0,len:()=>mix(.010,.045,st)*S,coil:Math.max(.6,coil),fine:mix(.003,.010,st),clump:0,cover:mix(.5,1.7,st),stray:0,deep:.2,width:.0015,skin:mix(.62,.28,st),turns:mix(.3,1.1,st*coil),max:27000,weight:q=>keep&&keep(...q.rest)>-.03?0:1});for(const g of b.strands)strands.push({...g,mat:{kind:st<.7?'skin':'hair',id:st<.7?1:3}});/* clipped this short it belongs to the skin: a painter lays it in as a tone and does not draw hairs */}
+ // The razor leaves only the root. The scales have seen little sun
+ // and the pale outer turns of the curl have been cut away.
+ if(st>.04){const b=mass(ctx,h,{name:'stubble',reg:reg0,tones:[.26,.59],len:q=>mix(.010,.045,st)*S*mix(.59,1,smooth(.06,.68,q.y)),coil:Math.max(.6,coil),fine:mix(.003,.010,st),clump:0,cover:mix(.5,1.7,st),stray:0,deep:.2,width:.0011,lift:.3,skin:mix(.1,.035,st),turns:mix(.3,1.1,st*coil),max:27000,weight:q=>keep&&keep(...q.rest)>-.03?0:1});for(const g of b.strands)strands.push({...g,mat:{kind:st<.7?'skin':'hair',id:st<.7?1:3}});/* clipped this short it belongs to the skin: a painter lays it in as a tone and does not draw hairs */}
  if(keep){const reg=region(ctx,at);if(left==='side_lock'){/* Egypt: one lock at the wearer's right, plaited or bound, down to the shoulder */const root=unit([-.90,.36,-.05]),P0=onSkin(ctx,root,.02),w=.26*S,H=hang(ctx,[{pts:[P0,onSkin(ctx,unit([-.96,.22,-.02]),.13*S),onSkin(ctx,unit([-.99,.0,.0]),.20*S)],L:2.0*S,r:w*.5,pin:3,side:-1}],{stiff:.4})[0],Q=[P0,...H.slice(1)];const c=cords(ctx,h,[{pts:Q,w:t=>w*mix(.8,1,smooth(0,.15,t))*mix(1,.62,smooth(.3,1,t)),kind:'plait',out:(t,p)=>unit(add(HD.dir(-1,0,.4),[0,.05,0])),tail:.12*S}],{name:'lock',max:9000});meshes.push(...c.meshes);strands.push(...c.strands,drawnIn(ctx,h,reg,[{dirs:[root,root,root],step:1,lift:2}],{gapW:0,count:5200,ahead:0,lift:.05}));const e=SI.resample(Q,40)[37],T=unit(sub(Q[Q.length-1],Q[Q.length-3]));meshes.push(bead(e,T,w*.40,w*.35,{kind:'metal',col:linear(h.metal?.col||'#b98d3e'),shine:.8,rough:.35,id:31}))}
   else if(tall&&(left==='crest'||left==='roach'))strands.push(...ridge(ctx,h,{roach:left==='roach'}))
   else{const L=({tuft:.42,crest:.40,circle:.16}[left])*S;if(coil<=.45)strands.push(SI.comb(ctx,{name:'left',tint:{col:h.col,grey:h.grey,greyAt:h.greyAt,greyCol:h.greyCol,shine:.10},count:left==='tuft'?5000:8000,wisps:left==='tuft'?400:900,K:14,region:(p,n)=>smooth(-.02,.05,at(...p)),flow:p=>left==='tuft'?[-p[0]*.25+.10,-.62,1.0]:left==='crest'?[p[0]*.5,.35,-.9]:[p[0]*.5,-.6,p[2]>.3?.8:-.8],len:g=>L*(left==='tuft'?1.55:left==='crest'?1.3:1.6)*(.72+.4*g.c),high:()=>left==='crest'?.26:left==='tuft'?.055:.09,stand:left==='crest'?.9:left==='tuft'?.2:.4,stiff:.6,lock:.55,locks:46,wave:coil*.05,ragged:.25,sag:.1}));else{const b=mass(ctx,h,{name:'left',reg,len:q=>L*(1+(n2(q.x*7,q.z*7)-.5)*.3)*(left==='circle'?1:mix(.30,1,smooth(-.02,.30,at0(...q.rest)))),grow:q=>coil>.45?HD.dir(q.x*.7,q.y+.15,q.z*.9):HD.dir(...unit([q.x+.1,q.y*.35-.05,q.z+.55*(q.z>.3?1:-1)])),coil:Math.max(.35,coil),clump:.4,cover:2.6,fine:.019,turns:coil>.45?undefined:.25,reach:coil>.45?.125:.34,crisp:true});meshes.push(...b.meshes);strands.push(...b.strands)}}}
@@ -289,12 +494,15 @@ const zigzag=(ctx,where)=>{const n=ctx.noise,x0=(PART[where]??0)*.8,zz=where==='
 const crimped=(ctx,h,g,{count=7000,amp=.013,size=.055}={})=>{const HD=head(ctx),S=HD.S,r=ctx.rnd('crimp'),N=g.P.length/4/g.K,K=11,P=new Float32Array(count*K*4),ink=SI.ink.book(count),put=paint(),G=g.P,K0=g.K;let m=0;if(!N)return null;for(let i=0;i<count;i++){const s=(r()*N)|0,o=s*K0*4,a0=(o+4*((K0*.3)|0)),seg=Math.hypot(G[a0+4]-G[a0],G[a0+5]-G[a0+1],G[a0+6]-G[a0+2]);if(seg<.004)continue;const span=(.20+.22*r())*S/seg,t0=r()*Math.max(.5,K0-1-span),ph=r()*TAU,wv=size*S*(.7+.7*r()),am=amp*S*(.5+r()),up=.004+.012*r();let bad=false;for(let k=0;k<K;k++){const x=Math.min(K0-1.001,t0+span*k/(K-1)),q=x|0,u=x-q,j=o+q*4,T=[G[j+4]-G[j],G[j+5]-G[j+1],G[j+6]-G[j+2]],p=[G[j]+T[0]*u,G[j+1]+T[1]*u,G[j+2]+T[2]*u],out=unit(sub(p,HD.c)),l=len(T);if(l<.002){bad=true;break}const B=unit(cross(out,T)),y=Math.sin(ph+k/(K-1)*span*seg/wv*TAU*.5)*am,z=(m*K+k)*4;P[z]=p[0]+B[0]*y+out[0]*up;P[z+1]=p[1]+B[1]*y+out[1]*up;P[z+2]=p[2]+B[2]*y+out[2]*up;P[z+3]=.0022*(k===0||k===K-1?.4:1)}if(bad)continue;put(r,.45+.5*r(),normal(r)*.7,ink,m);m++}return inked(ctx,h,setOf(P,K,ink,m,{kids:2,fan:[.006,.010,.012,.3],thin:.7,swell:.004}))}
 const combed=(ctx,h,w,part,o)=>{const g=h.grey||0,mixed=smooth(.02,.15,g)*smooth(.95,.7,g)/* black and white hairs side by side must be fine, or they make stripes */;const skipLine=$('hair.coily skipLine',{part},q=>part&&part.zone(q.y,q.z)>.25&&Math.abs(part.side(q.x,q.z))<part.width*(.55+.9*q.r)),W=SI.women,setup=o.setup,full={K:w.coil>.6?15:17,count:w.coil>.6?12000:Math.round(mix(19000,24000,mixed)),width:mix(.0032,.0021,mixed),part,wander:.14+.25*w.coil,clump:.26,rise:.12,...w.crimp,...o,setup:$('setup.coily combed',{part,setup},(q,r)=>{if(part)q.side=part.side(q.x,q.z)>=0?1:-1;setup?.(q,r)}),skip:$('hair.coily combed skip',{skipLine,o},q=>skipLine(q)||o.skip?.(q)),partAt:part?$('spot.coily combed partAt',{part},(x,y,z)=>mix(1,Math.abs(part.side(x,z)),part.zone(y,z))):null},hh={shine:mix(.30,.045,smooth(.15,.8,w.coil)),...h},out=[W.comb(ctx,hh,full)];if(w.coil>.6)out.push(crimped(ctx,h,out[0],{count:7500}))
  if(w.coil<.6)out.push(W.comb(ctx,hh,{...full,name:o.name+'fine',count:1700,K:7,len:$('hair.coily combed len',{w},q=>(.06+.17*q.r)*w.S*mix(.55,1,smooth(-.09,.02,q.edge))),width:.0012,pale:1.12,skin:true,clump:0,wander:1.2,wave:0,curl:0,floor:null,release:null,stop:null,tips:null,height:$('height.coily combed',{},()=>.035),layer:$('layer.coily combed',{},()=>.6),taper:.85,frizz:.35,weight:$('weight.coily combed',{},(p,e)=>smooth(p[1]<7.4&&p[2]>.6?-.15:-.095,.005,e)*smooth(.10,.02,e)*(p[2]>.2||p[1]<7?1:0))}));else out.push(edges(ctx,h,w.sc.at,{coil:w.coil,L:.12,count:2000}))
+ // The hair is held by the plait or band. Only bend the roots,
+ // keeping the point where they meet it fixed.
+ if(o.gathered)for(const set of out)behindRim(set,w.HD,h,true)
  return{meshes:[W.under(ctx,hh,full)],strands:out}}
 /* How thick the combed hair lies: flat, nothing at the parting. */
 const lie=(w,part,flat=.055,crown=0,side=0)=>$('spot.coily here 4',{flat,w,crown,side,part},(x,y,z)=>{let v=flat*(1+.5*w.coil)+crown*Math.exp(-2*(1-(y*.93-z*.36))/.3)+side*Math.exp(-2*(1-(Math.abs(x)*.88+y*.33+z*.34))/.22);if(part){const e=Math.abs(part.side(x,z));v*=mix(1,.12+.88*smooth(-.02,.24+v,e),part.zone(y,z))}return v*w.thick})
 const passEar=$('spot.coily here 5',{},(x,y,z)=>1-.82*Math.exp(-2*(1-(Math.abs(x)*.955+y*.10+z*.28))/.13))
 /* Short hair before the ear never reaches the plait: wisps on the skin. */
-const wisps=(S,o)=>({...o,setup:$('setup.coily wisps',{o},(q,r)=>{o.setup?.(q,r);q.wisp=q.rest[2]>.55&&q.rest[1]<7.33+.16*r()}),skip:$('hair.coily wisps skip',{o},q=>(q.wisp&&q.r>mix(.05,.50,smooth(7.10,7.44,q.rest[1])))||o.skip?.(q)),len:$('hair.coily wisps len',{S,o},q=>q.wisp?(.05+.32*q.r)*S:o.len(q)),field:$('field.coily wisps',{o},(x,y,z,q,V)=>{if(q.wisp){V[0]=0;V[1]=-1;V[2]=-.42-.5*q.r}else o.field(x,y,z,q,V)}),height:$('height.coily wisps',{o},(x,y,z,q,s)=>q.wisp?.008:o.height(x,y,z,q,s)),stop:$('height.coily wisps stop',{o},(x,y,z,q,s)=>!q.wisp&&o.stop(x,y,z,q,s))})
+const wisps=(S,o)=>({...o,gathered:true,setup:$('setup.coily wisps',{o},(q,r)=>{o.setup?.(q,r);q.wisp=q.rest[2]>.55&&q.rest[1]<7.33+.16*r()}),skip:$('hair.coily wisps skip',{o},q=>(q.wisp&&q.r>mix(.05,.50,smooth(7.10,7.44,q.rest[1])))||o.skip?.(q)),len:$('hair.coily wisps len',{S,o},q=>q.wisp?(.05+.32*q.r)*S:o.len(q)),field:$('field.coily wisps',{o},(x,y,z,q,V)=>{if(q.wisp){V[0]=0;V[1]=-1;V[2]=-.42-.5*q.r}else o.field(x,y,z,q,V)}),height:$('height.coily wisps',{o},(x,y,z,q,s)=>q.wisp?.008:o.height(x,y,z,q,s)),stop:$('height.coily wisps stop',{o},(x,y,z,q,s)=>!q.wisp&&o.stop(x,y,z,q,s))})
 const fringeOf=(ctx,h,w,cmv)=>cmv>.05?SI.women.fringe(ctx,{shine:.14,...h},{...w,mess:.12},{length:cmv/10,wide:.50,plain:w.coil<.35&&!(h.fringe_thin>.2),count:Math.round((w.coil<.35?9800:7000)*(1-.80*clamp(h.fringe_thin||0))),curl:w.coil>.5?w.coil:0,thick:(h.fringe_flat?.012/* pressed down by a band that lies over its roots */:.075)*(1-.6*clamp(h.fringe_thin||0)),uneven:clamp(h.fringe_thin||0)}):[]
 const noFringe=(h,cmv)=>$('hair.coily noFringe',{cmv},q=>cmv>.05&&q.rest[2]>1.02&&q.y>.45&&Math.abs(q.x)<.50)
 /* From behind the ear down: over the collar bone on the chest (front) or behind the shoulder. Then it is let go. */
@@ -317,14 +525,21 @@ const tassel=(ctx,h,e,T,w,kind,i)=>{const S=head(ctx).S,out={meshes:[],strands:[
  return out}
 const place=(b,o)=>{b.meshes.push(...(o.meshes||[]).filter(Boolean));b.strands.push(...(o.strands||[]).filter(Boolean));return b}
 /* A tail of unplaited hair along a line: many hairs, a little twisted. */
-const clearThroat=(ctx,g)=>{if(!g||!g.P)return g;const HD=head(ctx),S=HD.S,C=ctx.fig.chest,{P,K,col}=g,n=P.length/4/K;let m=0;for(let i=0;i<n;i++){let bad=false;for(let k=K>>1;k<K;k++){const j=(i*K+k)*4,x=P[j]-HD.c[0],y=P[j+1]-HD.c[1],z=P[j+2]-HD.c[2];if(y<-1.08*S&&(x*C.front[0]+z*C.front[2])>-.05*S&&Math.abs(x*C.right[0]+z*C.right[2])<(.40+.10*(i%7)/7)*S){bad=true;break}}if(bad)continue;if(m!==i){P.copyWithin(m*K*4,i*K*4,(i+1)*K*4);col.copyWithin(m*4,i*4,i*4+4)}m++}return{...g,P:P.subarray(0,m*K*4),col:col.subarray(0,m*4)}}
+const clearThroat=(ctx,g,tuck=false)=>{if(!g||!g.P)return g;const HD=head(ctx),S=HD.S,C=ctx.fig.chest,{P,K,col}=g,n=P.length/4/K;let m=0;for(let i=0;i<n;i++){let bad=false;for(let k=tuck?0:K>>1;k<K;k++){const j=(i*K+k)*4,x=P[j]-HD.c[0],y=P[j+1]-HD.c[1],z=P[j+2]-HD.c[2]
+ if(tuck){
+  // Do not grow stray curls through the ear or halfway down the cheek.
+  const up=(x*HD.U[0]+y*HD.U[1]+z*HD.U[2])/S,f=(x*HD.F[0]+y*HD.F[1]+z*HD.F[2])/S
+  if(up<-.17&&up>-.89&&f>-.21&&f<.53&&(up<-.33||f<.12)){bad=true;break}
+ }
+ if(k>=K>>1&&y<-1.08*S&&(x*C.front[0]+z*C.front[2])>-.05*S&&Math.abs(x*C.right[0]+z*C.right[2])<(.40+.10*(i%7)/7)*S){bad=true;break}}if(bad)continue;if(m!==i){P.copyWithin(m*K*4,i*K*4,(i+1)*K*4);col.copyWithin(m*4,i*4,i*4+4)}m++}return{...g,P:P.subarray(0,m*K*4),col:col.subarray(0,m*4)}}
 const hank=(ctx,h,w,pts,r0,o={})=>SI.women.ropes(ctx,{shine:mix(.14,.045,w.coil),...h},[{pts,r:typeof r0==='function'?r0:t=>r0*smooth(-.2,.15,t)*mix(1,.55,smooth(.5,1,t)),n:o.n||5200,flat:o.flat||[1.15,.8],twist:o.twist??.3,cover:o.cover??.75,ragged:.22,taper:.7,up:ctx.fig.chest.front,frizz:.12+.5*w.coil}],{name:o.name||'hank',K:22,width:.0030})
 STYLES.h_two_plaits=(ctx,h)=>{const w=dress(ctx,h),{HD,S}=w,part=zigzag(ctx,h.part==='zigzag'?'zigzag':'centre'),fr=h.fringe_cm||0,front=h.front!==false,L=cm(h.length_cm,40)*S,wrap=h.wrap||'none',loose=h.loose,Ks=[-1,1].map(s=>unit([s*.62,-.54,-.52])),A=Ks.map(K=>SI.women.toKnot(K,{part,away:1.1,fade:.22,drop:.30,dropTo:0,free:true})),v0=lie(w,part)
  const b=combed(ctx,h,w,part,wisps(S,{name:'two',skip:noFringe(h,fr),field:$('field.coily h_two_plaits',{A},(x,y,z,q,V)=>A[q.side>0?1:0](x,y,z,q,V)),len:$('hair.coily h_two_plaits len',{Ks,S},q=>{const K=Ks[q.side>0?1:0];return(Math.acos(clamp(q.x*K[0]+q.y*K[1]+q.z*K[2],-1,1))*1.05+.14)*.9*S}),stop:$('height.coily h_two_plaits stop',{Ks},(x,y,z,q)=>{const K=Ks[q.side>0?1:0];return x*K[0]+y*K[1]+z*K[2]>.988}),height:$('height.coily h_two_plaits',{v0},(x,y,z)=>v0(x,y,z)*passEar(x,y,z))})),W=(h.thick_cm?cm(h.thick_cm)*S:.29*S*Math.sqrt(w.thick)*mix(1,1.12,w.coil))
  const ropes=hang(ctx,[-1,1].map((s,i)=>lineDown(ctx,s,Ks[i],L,W*.5,front)),{steps:36,stiff:.35,gap:.012}),list=[];ropes.forEach((P,i)=>{if(ctx.covers.length)P=P.filter(p=>ctx.covered(p)<.03);if(P.length<4)return;const wAt=t=>W*mix(1.04,.62,smooth(.1,1,t))*smooth(-.10,.06,t),e=P[P.length-1],T=unit(sub(e,P[P.length-3])),tas=h.tassels&&h.tassels!=='none';if(loose){const wound=wrap!=='none',bindAt=h.tied==='halfway'?.42:null;b.strands.push(hank(ctx,h,w,P,wound?t=>wAt(t)*mix(.50,.36,smooth(0,.14,t))*mix(1,1.35,smooth(.90,1,t)):t=>wAt(t)*.62*(bindAt===null?1:1-.42*Math.exp(-(((t-bindAt)/.07)**2))),{name:'h'+i,flat:wound?[1,.95]:undefined}));if(bindAt!==null){const Q=SI.resample(P,60),j=Math.round(bindAt*59);b.meshes.push(tieRound(ctx,Q[j],unit(sub(Q[j+1],Q[j-1])),wAt(bindAt)*.44,.16*S,ctx.fabric(h.trim?.name||'wool',{col:h.trim?.col||'#7d2620',id:31})))}}else list.push({pts:P,w:wAt,kind:'plait',out:ctx.fig.chest.front,tail:tas?.04*S:.26*S,rhythm:1.5});if(wrap!=='none')place(b,windRound(ctx,h,P,t=>wAt(t)*(loose?.98:1.0),wrap,{from:wrap==='ribbon'?.05:wrap==='cloth'?.24:h.cuff_cm?Math.min(.5,.19+(+h.cuff_cm||3)*.1*head(ctx).S/lengthOf(P)):.16,to:wrap==='ribbon'?.97:.90}));if(h.cuff_cm||h.thongs_cm)b.meshes.push(...SI.plaitDress(ctx,h,P,wAt));if(wrap!=='none'){}else if(!loose)b.meshes.push(tieRound(ctx,add(e,T,-.02),T,wAt(1)*.42,.07*S,ctx.fabric('wool',{col:h.trim?.col||'#5a2420',id:31})));place(b,tassel(ctx,h,e,T,W,h.tassels,i))})
  if(list.length)place(b,cords(ctx,{...h,coil:w.coil},list,{name:'two',max:15000,cover:1.5,wild:.6,shine:mix(.13,.05,w.coil)}));b.strands.push(...fringeOf(ctx,h,w,fr));b.strands=b.strands.filter(Boolean);return b}
 STYLES.h_one_plait=(ctx,h)=>{const w=dress(ctx,h,{nape:.10}),{HD,S}=w,where=h.part||'centre',part=where==='none'?null:{...zigzag(ctx,where),zone:$('two.coily h_one_plait zone',{},(y,z)=>smooth(-.55,-.35,z)*smooth(-.1,.25,y))},fr=h.fringe_cm||0,L=cm(h.length_cm,50)*S,W=cm(h.thick_cm,3)*S,K=unit([0,-.44,-.90]),v0=lie(w,part,.055,.02),yaw=(ctx.spec.pose?.turn||0)+(ctx.spec.pose?.yaw||0),side=h.side||(yaw>0?-1:1)*-1,over=h.over_shoulder!==false,F=SI.women.toKnot(K,{part,away:1.5,fade:.30,drop:.35,dropTo:.05,free:true})
- const b=combed(ctx,h,w,part,wisps(S,{name:'one',skip:noFringe(h,fr),field:F,len:$('hair.coily h_one_plait len',{K,S},q=>(Math.acos(clamp(q.x*K[0]+q.y*K[1]+q.z*K[2],-1,1))*1.02+.16)*.9*S),stop:$('height.coily h_one_plait stop',{K},(x,y,z)=>x*K[0]+y*K[1]+z*K[2]>.985),height:$('height.coily h_one_plait',{v0},(x,y,z)=>v0(x,y,z)*passEar(x,y,z))})),ln=lineDown(ctx,over?side:.02,K,L,W*.5,over);if(over){const N=[onSkin(ctx,K,.02*S),onSkin(ctx,K,W*.5+.03*S),onSkin(ctx,unit([side*.36,-.60,-.72]),W*.5+.05*S),onSkin(ctx,unit([side*.70,-.70,-.32]),W*.5+.07*S)];ln.pts=[...N,...ln.pts.filter((p,i)=>i>4&&HD.local(p)[1]<-1.05*S)]}
+ const n=ctx.noise
+ const b=combed(ctx,h,w,part,wisps(S,{name:'one',skip:noFringe(h,fr),field:F,len:$('hair.coily h_one_plait len',{K,S},q=>(Math.acos(clamp(q.x*K[0]+q.y*K[1]+q.z*K[2],-1,1))*1.02+.16)*.9*S),stop:$('height.coily h_one_plait stop',{K},(x,y,z)=>x*K[0]+y*K[1]+z*K[2]>.985),height:$('height.coily h_one_plait',{v0,n},(x,y,z)=>v0(x,y,z)*passEar(x,y,z)*(.38+1.87*n(12*z-5*y+2*x,3*x+8)))})),ln=lineDown(ctx,over?side:.02,K,L,W*.5,over);if(over){const N=[onSkin(ctx,K,.02*S),onSkin(ctx,K,W*.5+.03*S),onSkin(ctx,unit([side*.36,-.60,-.72]),W*.5+.05*S),onSkin(ctx,unit([side*.70,-.70,-.32]),W*.5+.07*S)];ln.pts=[...N,...ln.pts.filter((p,i)=>i>4&&HD.local(p)[1]<-1.05*S)]}
  let P=hang(ctx,[ln],{steps:36,stiff:.4,gap:.012})[0];if(ctx.covers.length)P=P.filter(p=>ctx.covered(p)<.03);if(P.length>3){const wAt=t=>W*mix(1.04,.58,smooth(.15,1,t))*smooth(-.06,.05,t),e=P[P.length-1],T=unit(sub(e,P[P.length-3])),rb=h.ribbon||'none',C=ctx.fig.chest.front,col=h.ribbonCol||h.trim?.col||({narrow:'#7a2f2b',broad:'#a5322a',flowers:'#e9dfcf',gold_drops:'#c39a45'})[rb]||'#3b2a22',cloth=h.trim?.name||'silk';place(b,cords(ctx,{...h,coil:w.coil},[{pts:P,w:wAt,kind:'plait',out:over?C:mul(C,-1),tail:(rb==='broad'?.12:.34)*S,rhythm:1.5}],{name:'one',max:15000,cover:1.6,wild:.6,shine:mix(.13,.05,w.coil)}));const tieAt=add(e,T,-.05*S);b.meshes.push(tieRound(ctx,tieAt,T,wAt(1)*.44,(rb==='broad'?.16:.08)*S,ctx.fabric(cloth,{col,id:31})));if(rb==='narrow')b.meshes.push(...SI.women.bow(ctx,add(tieAt,C,wAt(1)*.45),C,add(mul(T,-1),[0,1,0],1.4),.40*S,col,{tails:1.1,band:.22,fabric:cloth}));if(rb==='broad'){/* a flat band, folded once and hanging in two long ends */const X=unit(cross([0,1,0],C)),mat=ctx.fabric(cloth,{col,id:31}),bw=Math.max(.26,W*.95),at=add(tieAt,C,wAt(1)*.5+.02);for(const s of[-1,1]){const rows=[];for(let i=0;i<=12;i++){const t=i/12;rows.push([...Array(7).keys()].map(j=>{const v=j/6-.5;return add(add(add(at,X,s*(.02+.09*t)*S+v*bw*mix(.35,1,smooth(0,.25,t))),[0,-1,0],t*.95*S-(i===12?Math.abs(v)*.10*S*s:0)),C,.02*Math.sin(t*5+v*3+s)+.012*s+.01)}))}b.meshes.push(SI.thicken(SI.grid(rows,{mat}),.008))}b.meshes.push(...SI.women.bow(ctx,at,C,[0,1,0],.62*S,col,{tails:0,band:.42,fabric:cloth}))}
   if(rb==='flowers'){const Q=SI.resample(P,60),r=ctx.rnd('flowers');for(let i=6;i<58;i+=6){const t=i/59,s=(i/6)%2?1:-1,at=add(add(Q[i],over?C:mul(C,-1),wAt(t)*.42),ctx.fig.chest.right,s*wAt(t)*.18);b.meshes.push(...blossom(ctx,at,over?C:mul(C,-1),(.085+.03*r())*S,(i/6)%3===0?(h.trim?.col2||'#c9574a'):col,r()*TAU))}}
   if(rb==='gold_drops'){const Q=SI.resample(P,60),m=ctx.fabric('metal',{col:h.metal?.col||'#c39a45',id:31}),O=over?C:mul(C,-1);for(let i=8,k=0;i<58;i+=7,k++){const t=i/59,at=add(Q[i],O,wAt(t)*.40),a=unit(add(O,[0,.15,0]));b.meshes.push(SI.button(at,a,.075*S,.45,m),SI.button(add(at,[0,-1,0],.12*S),a,.038*S,.8,m))}}}
@@ -333,12 +548,66 @@ STYLES.h_one_plait=(ctx,h)=>{const w=dress(ctx,h,{nape:.10}),{HD,S}=w,where=h.pa
 const blossom=(ctx,at,out,R,col,a0=0)=>{const N=unit(out),A=unit(cross([0,1,0],N)),B=cross(N,A),mat=ctx.fabric('silk',{col,id:31}),ms=[];for(let k=0;k<5;k++){const a=a0+k/5*TAU,D1=add(mul(A,Math.cos(a)),B,Math.sin(a)),D2=cross(N,D1),rows=[];for(let i=0;i<=4;i++){const t=i/4;rows.push([...Array(5).keys()].map(j=>{const v=j/4*2-1,wd=R*.42*Math.sin(clamp(t*.85+.12)*PI)**.7;return add(add(add(at,D1,R*(.12+.88*t)),D2,v*wd),N,R*(.10+.22*t*t+.10*v*v))}))}ms.push(SI.grid(rows,{mat}))}ms.push(SI.button(add(at,N,R*.08),N,R*.24,.7,ctx.fabric('wool',{col:'#c99a35',id:31})));return ms}
 /* Long hair worn down. The length is the length of a hair from the crown; what grows lower ends at the same line. */
 /* Curls that hang: every guide line becomes a spring. Its hairs are short pieces laid end to end in the same turn, so that they read as one curl. rad, pitch dm; puff: how far the mass stands off. */
-const corkscrews=(ctx,h,guide,{rad,pitch,per=5,puff=.1,name='springs'})=>{const HD=head(ctx),S=HD.S,r=ctx.rnd(name),K0=guide.K,G=guide.P,N=G.length/4/K0,K=22,P=new Float32Array(N*K*4),ink=SI.ink.book(N),hat=ctx.covers.length>0;let m=0,most=1
- for(let i=0;i<N;i++){let pts=[],l=0;for(let k=0;k<K0;k++){const j=(i*K0+k)*4,p=[G[j],G[j+1],G[j+2]];if(k){const e=len(sub(p,pts[pts.length-1]));if(e<1e-4)break;l+=e}pts.push(p)}if(pts.length<4||l<.15)continue
-  const lay=Math.pow(r(),.6),w1=r()*TAU,w2=r()*TAU,sway=(.035+.05*r())*S,off=puff*S*(lay*1.15-.10);let Q=SI.resample(pts,K);for(let k=0;k<K;k++){const p=Q[k],o=sub(p,HD.c),zf=dot(o,HD.F)/S,d=unit(add([o[0],Math.max(-.1*S,o[1])*.8,o[2]],HD.F,-S*Math.max(0,zf)*.9*smooth(.3,-.1,dot(o,HD.U)/S-.3))),aa=k/(K-1)*l,sw=smooth(.1,.8,aa),face=smooth(.35,.75,dot(o,HD.F)/S)*smooth(.35,.1,dot(o,HD.U)/S);Q[k]=add(add(p,d,(off*mix(.35,1,smooth(.2,1.5,aa))*smooth(0,.3,aa)+Math.sin(aa/S*3.1+w1)*sway*sw)*(1-.6*face)),HD.R,Math.sin(aa/S*2.3+w2)*sway*sw*(1-face))}
+const corkscrews=(ctx,h,guide,{rad,pitch,per=5,puff=.1,combed=false,name='springs'})=>{const HD=head(ctx),S=HD.S,r=ctx.rnd(name),K0=guide.K,G=guide.P,N=G.length/4/K0,K=combed?36:22,P=new Float32Array(N*K*4),ink=SI.ink.book(N),hat=ctx.covers.length>0;let m=0,most=1
+ for(let i=0;i<N;i++){let pts=[],l=0;for(let k=0;k<K0;k++){const j=(i*K0+k)*4,p=[G[j],G[j+1],G[j+2]];if(k){const e=len(sub(p,pts[pts.length-1]));if(e<1e-4||combed&&e>.32*S)break;l+=e}pts.push(p)}if(pts.length<4||l<.15)continue
+  const lay=Math.pow(r(),.6),w1=r()*TAU,w2=r()*TAU,sway=(.035+.05*r())*S*(combed?.45:1),off=puff*S*(lay*1.15-.10);let Q=SI.resample(pts,K);for(let k=0;k<K;k++){const p=Q[k],o=sub(p,HD.c),zf=dot(o,HD.F)/S,d=unit(add([o[0],Math.max(-.1*S,o[1])*.8,o[2]],HD.F,-S*Math.max(0,zf)*.9*smooth(.3,-.1,dot(o,HD.U)/S-.3))),aa=k/(K-1)*l,sw=smooth(.1,.8,aa),face=smooth(.35,.75,dot(o,HD.F)/S)*smooth(.35,.1,dot(o,HD.U)/S);Q[k]=add(add(p,d,(off*mix(.35,1,smooth(.2,1.5,aa))*smooth(0,.3,aa)+Math.sin(aa/S*3.1+w1)*sway*sw)*(1-.6*face)),HD.R,Math.sin(aa/S*2.3+w2)*sway*sw*(1-face))}
   if(hat){/* a curl that springs off the head would stand outside the hood that lies over it: what counts is the head below */const under=p=>ctx.covered(onSkin(ctx,unit(HD.local(p)),.02))>-.02;Q=Q.filter(p=>ctx.covered(p)<.01&&!(dot(sub(p,HD.c),HD.U)>-.35*S&&under(p)));if(Q.length<4)continue;Q=SI.resample(Q,K);l*=Q.length/K}most=Math.max(most,l/(pitch*S));for(let k=0;k<K;k++){const j=(m*K+k)*4;P[j]=Q[k][0];P[j+1]=Q[k][1];P[j+2]=Q[k][2];P[j+3]=.0026*(k===K-1?.4:1)}SI.ink.note(ink,m,normal(r)*.6,normal(r),normal(r)*.9,mix(.30,.95,lay),l,i*.31);m++}
- return inked(ctx,h,setOf(P,K,ink,m,{kids:26,segs:Math.round(clamp(most*11,40,230)),spring:[rad*S*1.05,pitch*S,.34,.04],fan:[rad*.35*S,rad*.42*S,rad*.55*S,.22],deep:1,fly:.05,thin:.95,vary:.42,swell:rad*S*.85}),{shine:.09,lift:1})}
+ return inked(ctx,h,setOf(P,K,ink,m,{kids:26,segs:Math.round(clamp(most*11,combed?86:40,230)),spring:[rad*S*1.05,pitch*S,.34,.04],fan:[rad*.30*S,rad*.37*S,rad*.44*S,.22],deep:1,fly:combed?0:mix(.05,.001,smooth(.028,.073,rad)),thin:.95,vary:.42,swell:rad*S*.85}),{shine:.09,lift:1})}
 const downField=({part,back=.42,away=1.5,fade=.45,down=.5,guard=2.4,tuck})=>{const W=unit([0,.93,-.36]),K=[-1,1].map(s=>unit([s*.74,-.40,-.54])),kn=K.map(k=>SI.women.toKnot(k,{part,free:true,away:1.1,fade:.25,drop:.25,dropTo:0}));return $('field.coily downField',{tuck,kn,W,part,fade,away,back,guard,down},(x,y,z,q,V)=>{if(tuck&&q.tuck){kn[(q.side??(q.x>0?1:-1))>0?1:0](x,y,z,q,V);return}const d=x*W[0]+y*W[1]+z*W[2];let a=x*d-W[0],b=y*d-W[1],c=z*d-W[2];const l=Math.hypot(a,b,c)||1;a/=l;b/=l;c/=l;if(part){const f=part.zone(y,z),e=Math.exp(-Math.abs(part.side(x,z))/fade);a+=q.side*away*e*f;c-=(back+.25*e)*smooth(-.1,.6,z)*f}else{/* no parting: combed back from the brow, then down */const k=smooth(-.35,.55,z)*smooth(.05,.55,y);a=mix(a,x*.9,k);b=mix(b,.25,k);c=mix(c,-1.35,k)}c-=back*smooth(.25,.85,z)*smooth(.10,.45,Math.abs(x));c-=guard*smooth(.50,.80,z)*smooth(.62,.34,y)*smooth(.05,.3,Math.abs(x));b-=down*smooth(.6,-.1,y);V[0]=a;V[1]=b;V[2]=c})}
+// The hanging part has passed the ear. Carry the loose ends and
+// the outer turns of the curls through the same channel as the comb.
+function behindRim(g,HD,hair,gathered=false){
+ if(!g?.P)return g
+ const {P,K}=g,{c,R,U,F,S}=HD
+ // Short edge hairs cannot reach behind the ear. Leave them at
+ // their roots. Otherwise the tuck stretches them into long spikes.
+ let pull=0,start,sweep,reach,loft,feather
+ const depth=clamp(hair.ear_fill_mm??13,0,20)*.01,tight=clamp(hair.ear_tight??.72)
+ for(let j=0;j<P.length;j+=4){
+  const k=j/4%K
+  if(!k){
+   const t=j+4*(K-1)
+   start=HD.local(P.subarray(j,j+3))
+   reach=Math.hypot(P[t]-P[j],P[t+1]-P[j+1],P[t+2]-P[j+2])/S
+   pull=gathered?0:smooth(.19,.62,reach)
+   // Keep neighbouring locks at slightly different distances from
+   // the scalp. At one depth they merge into a single dark ribbon.
+   loft=.014*Math.sin(28*start[1]+13*start[2])+.009*Math.sin(j*.773)
+   feather=smooth(.08,-.16,start[1]/S)*smooth(-.02,.21,start[2]/S)*smooth(.50,.68,Math.abs(start[0])/S)
+   P[j+3]*=1-.78*feather
+   sweep=smooth(.44,.67,Math.abs(start[0])/S)*smooth(.40,.04,start[1]/S)*smooth(-.14,.12,start[2]/S)
+   continue
+  }
+  // Lead the side section along the scalp. Even the short hairs
+  // follow the turn above the rim before the long lengths fall.
+  if(sweep>0){
+   const u=k/(K-1),d=u*reach
+   P[j+3]*=1-.78*feather*smooth(.90,.20,d)
+   const w=sweep*smooth(1.02,.52,d)*(gathered&&reach>.49?smooth(.96,.50,u):1)
+   if(w>0){
+    const z=start[2]/S-d,t=smooth(0,.27,d)
+    const y=mix(start[1]/S,.115-depth+.40*start[1]/S+loft,t)-.43*smooth(-.23,-.65,z)
+    const x=start[0]/S,r=Math.hypot(x,y,z)||1
+    const a=HD.skin(x/r,y/r,z/r)+(.078-.048*tight+loft)*S*smooth(0,.09,d)
+    const aim=HD.world(x/r,y/r,z/r,a)
+    for(let b=0;b<3;b++)P[j+b]=mix(P[j+b],aim[b],w)
+    if(w>.99)continue
+   }
+  }
+  if(!pull)continue
+  const x=(P[j]-c[0])/S,y=(P[j+1]-c[1])/S,z=(P[j+2]-c[2])/S
+  const h=x*U[0]+y*U[1]+z*U[2]
+  if(h>.34||h< -1.65)continue
+  const side=Math.abs(x*R[0]+y*R[1]+z*R[2]),front=x*F[0]+y*F[1]+z*F[2]
+  if(side<.35||front< -1.02)continue
+  const a=smooth(.35,.68,side)*smooth(.34,.035,h)*smooth(-1.65,-.91,h)*smooth(-.64,-.22,front)*smooth(0,2.4,k)
+  const back=S*a*Math.max(0,front+.46)*(1-sweep*smooth(.88,.52,k/(K-1)*reach))
+  const near=smooth(-1.09,-.58,front)*smooth(.15,-.34,h)*smooth(-1.72,-1.05,h)*smooth(0,2.4,k)
+  const inward=Math.max(.86*Math.max(0,side-.73)*near,Math.max(0,side-1.01)*smooth(.30,-.03,h))*S*Math.sign(x*R[0]+y*R[1]+z*R[2])
+  for(let d=0;d<3;d++)P[j+d]-=pull*(F[d]*back+R[d]*inward)
+ }
+ return g
+}
 STYLES.h_long=(ctx,h)=>{const L=cm(h.length_cm,35),curl=clamp(h.curl??h.coil??.1),tied=h.tied||'none',fr=h.fringe_cm||0;
  if(tied==='wrapped_two'||tied==='halfway'&&(h.in_front||'both')!=='none'){const o=STYLES.h_two_plaits(ctx,{...h,coil:curl,length_cm:Math.max(12,(L-1.55)*10),front:(h.in_front||'both')!=='none',wrap:tied==='wrapped_two'?(h.wrap||'cloth'):'none',loose:true,part:'centre'});return o}
  const w=dress(ctx,{...h,coil:curl},{nape:tied==='none'?0:.10}),{HD,S}=w,C=ctx.fig.chest,where=h.part||'centre',part=where==='none'?null:{...zigzag(ctx,where),zone:$('two.coily h_long zone',{},(y,z)=>smooth(-.57,-.35,z)*smooth(-.1,.25,y))},floor=1.70-L,short=L<1.7,inF=h.in_front||'both',yaw=(ctx.spec.pose?.turn||0)+(ctx.spec.pose?.yaw||0),one=yaw>0?1:-1
@@ -355,8 +624,8 @@ STYLES.h_long=(ctx,h)=>{const L=cm(h.length_cm,35),curl=clamp(h.curl??h.coil??.1
  const wavy=smooth(.08,.5,curl),tight=curl>.47;let b;if(!tight)b=combed(ctx,h,w,part,{...o,wave:.075*wavy*(1+.55*loose),waveSize:mix(1.05,.62,wavy)*(1-.20*loose),waveMix:.42,curl:.022*smooth(.42,.62,curl),curlSize:.34,frizz:.08+.4*curl+.14*loose});
  else{/* hundreds of springy curls over a dark, loose under-layer; tighter curls stand further out */
   b=combed(ctx,h,w,part,{...o,K:15,count:8000,frizz:.35,clump:.7,clumps:300,wave:.035,waveSize:.5,curl:.03,curlSize:.25});const k=smooth(.45,1,curl),guide=SI.women.comb(ctx,h,{K:16,...o,part,name:'ringlets',count:Math.round(mix(330,470,k)*(short?1.15:1)),clump:0,wander:.5,layer:null,weight:$('weight.coily h_long',{fr},(p,e)=>smooth(-.01,.06,e)*(fr&&p[2]>1&&p[1]>7.75?0:1)),setup:$('setup.coily h_long 2',{part,o},q=>{if(part)q.side=part.side(q.x,q.z)>=0?1:-1;o.setup(q)})});
-  b.strands.push(corkscrews(ctx,h,guide,{rad:mix(.098,.034,k),pitch:mix(.42,.105,k),puff:mix(.07,.34,k)*smooth(.6,2,L+.3)}))}
- b.strands=b.strands.map(g=>clearThroat(ctx,g)); b.strands.push(...fringeOf(ctx,h,w,fr));b.strands=b.strands.filter(Boolean);return b}
+  b.strands.push(corkscrews(ctx,h,tuck&&never?behindRim(guide,HD,h):guide,{rad:mix(.098,.034,k),pitch:mix(.42,.105,k),puff:mix(.07,.34,k)*smooth(.6,2,L+.3)}))}
+ b.strands=b.strands.map(g=>clearThroat(ctx,tuck&&never?behindRim(g,HD,h):g,tuck&&never)); b.strands.push(...fringeOf(ctx,h,w,fr));b.strands=b.strands.filter(Boolean);return b}
 
 /* ---------- 14. Beards ---------- */
 /* Hair of the face: colour and grey follow the head. */
@@ -377,6 +646,6 @@ BEARDS.b_chin_only=(ctx,b)=>{const h=beardHair(ctx,b),HD=head(ctx),S=HD.S,form=b
  const Lr=L/S,wide=form==='goatee'?.19:form==='pointed'?.20:.25,tip=6.14-Lr;return SI.beardParts.grow(ctx,{thick:.5,...b,col:h.col,grey:h.grey,greyAt:h.greyAt,greyCol:h.greyCol,length:1},{lip:null,chin:true,chinWide:wide,throat:{throat:6.12},len:$('flat.coily beard',{Lr},()=>Lr*1.12+.10),high:mix(.08,.16,smooth(.2,1,Lr)),K:Lr>.8?20:14,shape:$('high.coily here',{tip,form,wide},(r,g)=>{const t=clamp((6.30-r[1])/(6.30-tip)),ww=form==='pointed'?mix(wide+.03,.02,Math.pow(t,1.15)):form==='goatee'?mix(wide+.02,.07,t*t):mix(wide+.02,.10,t*t);return Math.min((r[1]-tip)*2+(g.a-.6)*.18,(ww-Math.abs(r[0]))*2.6+(g.b-.5)*.10)}),count:Math.round(mix(6000,9500,smooth(.3,1.4,Lr))),wisps:900,wave:mix(.15,.5,coil*2),curl:coil,lock:.55,ragged:.45,sag:.25})}
 
 /* ---------- registering ---------- */
-SI.coily={head,scalp,region,mass,edges,paint,cords,hang,layRows,drawnIn,knot,styles:STYLES,beards:BEARDS,edgeMap,onSkin,setOf,inked,curlTile,shadeSkin,mean,framesOf,lengthOf,windRound,tassel,corkscrews,hangs:hang,lineDown}
+SI.coily={head,scalp,behindRim,region,mass,edges,paint,cords,hang,layRows,drawnIn,knot,styles:STYLES,beards:BEARDS,edgeMap,onSkin,setOf,inked,curlTile,shadeSkin,mean,framesOf,lengthOf,windRound,tassel,corkscrews,hangs:hang,lineDown}
 const put=()=>{SI.hairstyles=Object.assign(SI.hairstyles||{},STYLES);SI.beardstyles=Object.assign(SI.beardstyles||{},BEARDS)};put()
 }

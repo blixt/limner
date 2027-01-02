@@ -48,7 +48,7 @@ A style decides how somebody is drawn, never who it is. So there are two ways, a
 
 ### 1b. Which paints there were
 
-`C.chest` makes the chest of a school out of `BOX`, so there is one truth. A blue coat is Maya blue or, where the books hardly use it, soot; a violet one is cochineal with soot; a navy one is black or dark grey; a pale blue one is Maya blue let down over the white; nothing is sky blue, magenta or lemon.
+`C.chest` uses each school's colours from `BOX`. For a navy coat the painter lays Maya blue over soot. A thin wash over the white ground gives pale blue. A violet coat takes cochineal with soot.
 
 | Paint | Made of | Where found | Source |
 |---|---|---|---|

@@ -64,15 +64,17 @@ const least=(A,B)=>{const a=A.f,b=B.f;for(let i=0;i<a.length;i++)if(b[i]<a[i])a[
 // What hangs is laid over this: arms and trunk as one, everything below the widest place falling straight.
 const post=(ctx,S,R=.8)=>least(mantle(SI.aside(ctx,{solid:S}),R),S)
 // Below the neck a point inside the clothes goes straight out from the middle of the body, as its neighbours do.
-const sweeper=(ctx,M)=>{const F=fit(ctx),O=F.plain([0,5.05,.12]),X=ctx.fig.chest.right,ruff=!!ctx.parts.neck_ruff,top=F.map([0,ruff?6.7:6.2,.3])[1];return(p,room)=>{let h=M.at(...p);if(h>=room||p[1]>top)return p;const v=sub(p,O),d=unit(add(add(mul(X,dot(v,X)*.5),[0,Math.max(.1,v[1]*(ruff&&v[1]>.7?.15:1)),0]),sub(v,add(mul(X,dot(v,X)),[0,v[1],0]))));for(let n=0;n<48&&h<room;n++){p=add(p,d,Math.max(.012,(room-h)*.8));h=M.at(...p)}return p}}
+// Under a closed jaw opening, slide out over the collar. An upward
+// push here would take the front of the opening over the chin.
+const sweeper=(ctx,M,breast=false)=>{const F=fit(ctx),O=F.plain([0,5.05,.12]),X=ctx.fig.chest.right,ruff=!!ctx.parts.neck_ruff,top=F.map([0,ruff?6.7:6.2,.3])[1];return(p,room)=>{let h=M.at(...p);if(h>=room||p[1]>top)return p;const v=sub(p,O),d=unit(add(add(mul(X,dot(v,X)*.5),[0,breast&&!ruff?.08:Math.max(.1,v[1]*(ruff&&v[1]>.7?.15:1)),0]),sub(v,add(mul(X,dot(v,X)),[0,v[1],0]))));for(let n=0;n<48&&h<room;n++){p=add(p,d,Math.max(.012,(room-h)*.8));h=M.at(...p)}return p}}
 const EAR=q=>((Math.abs(q[0])-.80)/.20)**2+((q[1]-7.02)/.40)**2+((q[2]-.50)/.30)**2,atEar=q=>smooth(1.4,.4,((Math.abs(q[0])-.95)/.35)**2+((q[1]-7.15)/.5)**2+((q[2]-.42)/.5)**2)
 // From the standard head to the sitter. cling(q) 0..1: how closely the cloth keeps to the head there; cloth that stands free only keeps out of the way.
-function sit(ctx,rows,{gap,near,cling,S:sol}){const F=fit(ctx),S=F.D.S,k=F.size,out=sweeper(ctx,sol);return rows.map(r=>r.map(q=>{const a=smooth(1.05,1.40,Math.abs(q[0]))*smooth(5.75,5.40,q[1]);let p=a>=1?F.plain(q):a?lerp(F.map(q),F.plain(q),a):F.map(q);if(q[1]<6.35)p=out(p,gap);
+function sit(ctx,rows,{gap,near,cling,S:sol,out=sweeper(ctx,sol)}){const F=fit(ctx),S=F.D.S,k=F.size;return rows.map(r=>r.map(q=>{const a=smooth(1.05,1.40,Math.abs(q[0]))*smooth(5.75,5.40,q[1]);let p=a>=1?F.plain(q):a?lerp(F.map(q),F.plain(q),a):F.map(q);if(q[1]<6.35)p=out(p,gap);
  const want=S.at(q[0],q[1],q[2]),pull=(1-smooth(.12,near,want))*cling(q),room=gap+.040*smooth(5,.2,EAR(q)),aim=Math.max(room,want*k);for(let n=0;n<3;n++){const d=sol.at(...p);if(d<aim&&(d<room||pull>0)||pull>0){const w=d<room?1:pull;p=add(p,sol.out(...p),Math.max(room,mix(d,aim,w))-d)}}return p}))}
 /* One cloth. rest: rows of points on the standard head, from the free edge at the face to the hem. big(s,t,q) are the folds laid in by hand (dm along the normal); then the net falls for `steps` moments
    on S, held(s,t,q) 0..1 saying how firmly it is pinned or lies; it is made fine and takes its small creases. taut: how often it is first drawn tight, as over a comb or horns. */
-function lay(ctx,rest,{S,gap=.045,cr=36,cc=81,R=108,C=289,closed=false,cling=q=>smooth(6.2,6.7,q[1]),near=.45,big=null,small=null,held=()=>0,steps=18,weight=.0035,crisp=.35,room=null,taut=0,tautAt=()=>0,pin=null,name='veil',rough=.004,hair=.045,shake=.035}={}){const F=fit(ctx),k=F.size,out=sweeper(ctx,S),over=q=>smooth(7.0,7.5,q[1]+.35*(.55-q[2]))*smooth(1.32,1.05,Math.hypot(q[0],q[1]-7.45,q[2]-.55))
- const world=sit(ctx,rest,{S,gap,near,cling}),net=Sheet.from(world,rest,cr,cc,{closed});net.about=F.map([0,6.9,.2]);if(big)net.carve(big,k)
+function lay(ctx,rest,{S,gap=.045,cr=36,cc=81,R=108,C=289,closed=false,cling=q=>smooth(6.2,6.7,q[1]),near=.45,big=null,small=null,held=()=>0,steps=18,weight=.0035,crisp=.35,room=null,taut=0,tautAt=()=>0,pin=null,name='veil',rough=.004,hair=.045,shake=.035}={}){const F=fit(ctx),k=F.size,out=sweeper(ctx,S,name==='breast'),over=q=>smooth(7.0,7.5,q[1]+.35*(.55-q[2]))*smooth(1.32,1.05,Math.hypot(q[0],q[1]-7.45,q[2]-.55))
+ const world=sit(ctx,rest,{S,gap,near,cling,out}),net=Sheet.from(world,rest,cr,cc,{closed});net.about=F.map([0,6.9,.2]);if(big)net.carve(big,k)
  const W=closed?cc-1:cc,rows=[...Array(cr).keys()].map(i=>[...Array(cc).keys()].map(j=>net.at(i,j%W))),qs=rows.map((l,i)=>l.map((_,j)=>{const z=(i*cc+j%W)*3;return[net.q[z],net.q[z+1],net.q[z+2]]})),gp=rows.map((l,i)=>l.map((_,j)=>gap+hair*k*over(qs[i][j])*smooth(0,2,i)+(room?room(qs[i][j],j/(cc-1),i/(cr-1))*k:0)))
  const fast=pin?rows.map((l,i)=>l.map((p,j)=>{const q=pin(i/(cr-1),j/(cc-1),p,qs[i][j]);if(q)l[j]=q;return!!q})):null,free=(i,j)=>!(fast&&fast[i][j])
  for(let n=0;n<taut;n++){const o=rows.map(l=>l.slice());for(let i=1;i<cr-1;i++)for(let j=0;j<cc;j++){const w=tautAt(qs[i][j],i/(cr-1),j/(cc-1));if(!w||!free(i,j))continue;const a=o[i-1][j],b=o[i+1][j],c=o[i][closed?(j+W-1)%W:Math.max(0,j-1)],d=o[i][closed?(j+1)%W:Math.min(cc-1,j+1)];let p=o[i][j].map((v,z)=>mix(v,(a[z]+b[z]+c[z]+d[z])/4,w));const e=S.at(...p);if(e<gp[i][j])p=add(p,S.out(...p),gp[i][j]-e);rows[i][j]=p}}
@@ -200,6 +202,22 @@ SI.wear.head_breast_veil=(ctx,o)=>{const F=fit(ctx),D=F.D,k=F.size,r=ctx.rnd('br
     +(loose((((s+.02*(N(q[0]*1.3+seed,y*1.1,q[2]*1.3)-.5))%1)+1)%1)-.4)*mix(.20,.10,short)*drop+.05*(N(q[0]*1.6+seed,y*1.3,q[2]*1.6)-.5)*smooth(.08,.25,t)*smooth(165,120,a)},
   small:(s,t,q)=>{const a=Math.abs(azs(s));return fine(t*2-1,azs(s)/70)*smooth(0,.05,t)*mix(1,.1,smooth(115,165,a))*smooth(5.0,6.0,q[1])},
   held:(s,t)=>{const a=Math.abs(azs(s));return t<.04?1:Math.max(.85*smooth(80,125,a)*smooth(.62,.35,t),.5*smooth(.22,.05,t))}})
+ // Press out the kinks where the opening meets the collar.
+ for(let n=0;n<12;n++){
+  const p=m.p.slice(0,3*m.C)
+  for(let j=1;j<m.C-1;j++){
+   const u=3*j,w=.42*smooth(75,35,Math.abs(azs(j/(m.C-1))))
+   for(let z=u;z<u+3;z++)m.p[z]+=w*(p[z-3]+p[z+3]-2*p[z])
+  }
+ }
+ m.soften(24,.81,q=>smooth(4.5,5.25,q[1])*smooth(6.76,6.25,q[1]))
+ // Let the bias folds cross the smoothed section in shallow arcs.
+ m.carve((s,t,q)=>{
+  const a=azs(s)/66,y=q[1]
+  return swag((6.12-y)*1.6-.42*a*a+.17*a*hand,a*.36)*.55*
+   smooth(1.25,.78,Math.abs(a))*smooth(.01,.08,t)*smooth(4.5,5.25,y)*smooth(6.34,5.91,y)
+ },k)
+ m.clear(S,.012)
  trueWeave(m);meshes.push(m.mesh(mat,{first:{r:.010*k,deep:.06},last:{r:.008*k,deep:.04}}))
  if(wide>.01&&(work||o.trim||o.cloth?.col2))meshes.push(...edging(ctx,m,o,work,wide,k,mat))
  SI.wearOn(ctx,meshes[0]);shut(ctx,rowOf(m),{all:(o.brow_gap_cm??1.5)<3.5})

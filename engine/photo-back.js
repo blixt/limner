@@ -7,14 +7,31 @@
    disc that the open lens makes of a point at that distance (PH.lens.blur). So the round lights in the back of a portrait come by themselves: they are what the lens makes of small bright things. With a small lens, a telephone's, nearly
    nothing is spread, and a place would be seen for what it is, a sketch: there a wall is the honest choice, or the portrait mode of the telephone, which smears it afterwards (photo-digital.js). */
 {
-const{clamp,mix,linear}=SI,PH=SI.photo??={}
+const{clamp,mix,linear,mul}=SI,PH=SI.photo??={}
 /* wall {col, kind 'paint' | 'paper' | 'plaster' | 'brick', dist dm behind his eyes, turn degrees}; place with the distances of its two sheets from him, dm; bright: how light it is there beside the light on him; own: does it have the colour of the light on him (1) or of day (0) */
 const BACKS=PH.backs={
  wall:{wall:{col:'#d8d2c6',kind:'paint',dist:9}},white:{wall:{col:'#eceae5',kind:'paint',dist:7}},grey:{wall:{col:'#8f9294',kind:'paint',dist:10}},green:{wall:{col:'#5f6f5f',kind:'paint',dist:9}},blue:{wall:{col:'#51687c',kind:'paint',dist:9}},ochre:{wall:{col:'#b98a4e',kind:'paint',dist:8}},rose:{wall:{col:'#c79b8c',kind:'paint',dist:8}},
  paper:{wall:{col:'#8b8d90',kind:'paper',dist:20}},paperwhite:{wall:{col:'#f1f1ef',kind:'paper',dist:12}},black:{wall:{col:'#141416',kind:'paper',dist:16}},plaster:{wall:{col:'#e2dccf',kind:'plaster',dist:5}},brick:{wall:{col:'#8d5a45',kind:'brick',dist:7}},
- room:{place:0,far:32,near:16,bright:.42},cafe:{place:1,far:42,near:20,bright:.34},office:{place:2,far:55,near:26,bright:.40},
- garden:{place:3,far:150,near:52,bright:.85,out:1},street:{place:4,far:220,near:70,bright:.80,out:1},sky:{place:5,far:900,near:260,bright:1.25,out:1},night:{place:6,far:240,near:80,bright:.30,own:0}}
+ room:{place:0,far:32,near:16,bright:.42,floor:{kind:2,col:'#a77b52'}},cafe:{place:1,far:42,near:20,bright:.34,floor:{kind:2,col:'#6d4a33'}},office:{place:2,far:55,near:26,bright:.40,floor:{kind:6,col:'#8b8e90'}},
+ garden:{place:3,far:150,near:52,bright:.85,out:1,floor:{kind:3,col:'#ffffff'}},street:{place:4,far:220,near:70,bright:.80,out:1,floor:{kind:4,col:'#b9b3a8'}},sky:{place:5,far:900,near:260,bright:1.25,out:1,floor:{kind:3,col:'#ffffff',far:60}},night:{place:6,far:240,near:80,bright:.30,own:0,floor:{kind:5,col:'#5b5a60'}}}
 PH.backOf=(b,shot={})=>{const o=typeof b==='string'?BACKS[b]||(/^#/.test(b)?{wall:{col:b,kind:'paint',dist:9}}:BACKS.wall):b||BACKS.wall;return o.wall||o.place!=null||o.clear/* nothing: whoever asks puts something there himself */?{...o,seed:o.seed??shot.backSeed??3}:{wall:o}}
+/* WHAT HE STANDS ON, when all of him is seen. Before a wall that is painted or hung with paper the same stuff comes down and runs out under his feet, as in a studio (how: dm of the bend); before a rough wall there is a floor of its own. In a place it goes back to where the far sheet stands.
+     SI.photo.floorOf(back) -> {kind, how, col, near, far}      kind 1 as the wall, 2 boards, 3 grass, 4 slabs of stone, 5 a road, 6 carpet */
+PH.floorOf=back=>{const w=back.wall;if(w)return{how:0,...(w.kind==='plaster'?{kind:2,col:'#8a6444'}:w.kind==='brick'?{kind:4,col:'#a8a296'}:{kind:1,col:w.col||'#d8d2c6',how:w.kind==='paper'?7:4.5}),...w.floor};return{kind:5,col:'#8a8884',how:0,near:back.near||30,far:back.far||60,...back.floor}}
+/* x across, y away from the camera, dm; r: how many dm of it run together there, across and away (the lens, or how small it is) */
+PH.FLOOR=`float gh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031+.37);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float gn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+vec2(1,1)),f.x),f.y);}
+float gk(vec2 f,vec2 r){vec2 x=f*r*2.2;return exp(-dot(x,x));}
+float ge(vec2 p,vec2 f,vec2 r){return(gn(p*f)-.5)*gk(f,r);}
+vec3 floored(float kind,vec3 c,vec2 p,vec2 r){
+ if(kind<2.5){float w=1.45,a=floor(p.x/w),y=p.y+40.*gh(vec2(a,3.)),l=19.+9.*gh(vec2(a,9.));vec2 i=vec2(a,floor(y/l));float t=gh(i+5.),d=min(fract(p.x/w),1.-fract(p.x/w))*w,e=min(fract(y/l),1.-fract(y/l))*l,far=gk(vec2(.5/w,.02),r);vec2 q=p+i*17.;
+  c*=mix(vec3(1),mix(vec3(.74,.70,.66),vec3(1.16,1.17,1.18),t),far);c*=1.+.34*ge(q+vec2(.5*gn(q*vec2(.9,.12)),0),vec2(7.,.35),r)+.26*ge(q,vec2(26.,1.1),r)+.16*ge(q,vec2(.5,.13),r);
+  return c*(1.-.72*max(smoothstep(.055,.02,d)*gk(vec2(4.,.1),r),smoothstep(.05,.02,e)*gk(vec2(.1,4.),r)));}
+ if(kind<3.5){float a=.5+ge(p,vec2(.06,.05),r)+.5*ge(p,vec2(.33,.26),r),b=ge(p,vec2(2.3,1.3),r)+.8*ge(p+3.,vec2(6.5,2.6),r),d=ge(p+7.,vec2(17.,5.),r)+.9*ge(p+1.,vec2(38.,10.),r);vec3 g=mix(vec3(.060,.105,.026),vec3(.185,.260,.070),clamp(a+.55*b+.8*d,0.,1.));return c*mix(g,g*vec3(1.5,1.15,.8),clamp(.5*ge(p+20.,vec2(.9,.6),r)+.12,0.,1.));}
+ if(kind<4.5){vec2 z=vec2(6.,4.);float a=floor(p.y/z.y);vec2 q=p/z+vec2(.5*mod(a,2.)+.1*gh(vec2(a,2.)),0),i=floor(q),f=min(fract(q),1.-fract(q))*z;c*=1.+(gh(i+2.)-.5)*.30*gk(.5/z,r);c*=1.+.22*ge(p,vec2(1.1,.9),r)+.22*ge(p,vec2(9.,7.),r)+.20*ge(p,vec2(34.,26.),r);return c*(1.-.58*max(smoothstep(.10,.03,f.x)*gk(vec2(3.,.1),r),smoothstep(.10,.03,f.y)*gk(vec2(.1,3.),r)));}
+ if(kind<5.5)return c*(1.+.25*ge(p,vec2(.3,.2),r)+.45*ge(p,vec2(16.,11.),r)+.5*ge(p,vec2(41.,29.),r));
+ return c*(1.+.10*ge(p,vec2(.5,.4),r)+.28*ge(p,vec2(22.,15.),r)+.25*ge(p,vec2(51.,33.),r));}
+`
 const PLACES=`uniform int place,sheet;uniform float seed,z,bright,wide;uniform vec3 key;uniform vec2 mid,span,px,size;out vec4 o;
 float h1(float a){return fract(sin(a*127.1+seed*11.7)*43758.5453);}
 float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031+seed*.0137);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -61,14 +78,20 @@ vec4 night(vec2 p){if(sheet==0){vec4 a=vec4(mix(vec3(.030,.026,.030),vec3(.012,.
 void main(){o=vec4(0);for(int k=0;k<9;k++){vec2 u=(gl_FragCoord.xy+(vec2(k%3,k/3)-1.)/3.)/size;vec2 p=mid+(u-.5)*span*vec2(1,-1);vec4 v=place==0?room(p):place==1?cafe(p):place==2?office(p):place==3?garden(p):place==4?street(p):place==5?skyOnly(p):night(p);if(sheet==1)v.rgb*=v.a;/* premultiplied: what is not there gives no light */o+=vec4(max(v.rgb,0.)*bright*key,v.a);}o/=9.;}`
 /* A point becomes a disc: every place gathers from the disc around it. A little brighter towards the rim, as most lenses have it. */
 const SPREAD=`uniform sampler2D t;uniform float r;out vec4 o;void main(){ivec2 q=ivec2(gl_FragCoord.xy),S=textureSize(t,0)-1;int R=int(ceil(r));vec4 s=vec4(0);float w=0.;for(int y=-R;y<=R;y++)for(int x=-R;x<=R;x++){float l=length(vec2(x,y)),k=clamp(r-l+.5,0.,1.)*(.88+.24*l/max(r,1.));if(k<=0.)continue;s+=texelFetch(t,clamp(q+ivec2(x,y),ivec2(0),S),0)*k;w+=k;}o=s/w;}`
-PH.behind=(back,{C,L,w,h,win,fw,fh,rig,shot,eyes,S})=>{if(back.place==null)return null;const g=SI.gpu,PX=SI.px,out=S.take(w,h,'rgba16f',{linear:true}),k1=L.tall(1),
+PH.behind=(back,{C,L,w,h,win,fw,fh,rig,shot,eyes,S,ground})=>{if(back.place==null)return null;const g=SI.gpu,PX=SI.px,out=S.take(w,h,'rgba16f',{linear:true}),k1=L.tall(1),
   /* the light in the place: that of the key, but not all of a bulb's orange */key=(back.own??1)?rig.white.map(v=>back.out?v:mix(v,1,.35)):[1,1,1]
- const sheet=(n,d)=>{const z=shot.dist+d,blur=Math.max(L.blur(z)*(back.blur??1),(shot.smear||0)*fh)/2,/* half, px of the whole picture */step=clamp(Math.ceil(blur/16),1,6),W=Math.ceil(w/step),H=Math.ceil(h/step),pad=Math.ceil(blur/step)+1,PW=W+pad*2,PH_=H+pad*2,tall=k1*z,px=tall/fh*step/* dm of one small pixel there */
+ /* far off he is small, and the lens leaves what lies behind him nearly as sharp as him. A sketch has to be spread a little more */const soft=(back.blur??1)*(ground?1.7:1),/* the floor of the sheets lies as far under his eyes as with a grown person */drop=ground?ground.tall-15.6:0
+ const sheet=(n,d)=>{const z=shot.dist+d,blur=Math.max(L.blur(z)*soft,(shot.smear||0)*fh)/2,/* half, px of the whole picture */step=clamp(Math.ceil(blur/16),1,6),W=Math.ceil(w/step),H=Math.ceil(h/step),pad=Math.ceil(blur/step)+1,PW=W+pad*2,PH_=H+pad*2,tall=k1*z,px=tall/fh*step/* dm of one small pixel there */
   /* where the middle of the window lies on that sheet, seen from the camera; its height is told from his eyes */
-  const cx=((win[0]+win[2]/2)*2-1)*.5*tall*fw/fh+C.F[0]*z+C.pos[0]-eyes[0],cy=(1-(win[1]+win[3]/2)*2)*.5*tall+C.F[1]*z+C.pos[1]-eyes[1]
+  const cx=((win[0]+win[2]/2)*2-1)*.5*tall*fw/fh+C.F[0]*z+C.pos[0]-eyes[0],cy=(1-(win[1]+win[3]/2)*2)*.5*tall+C.F[1]*z+C.pos[1]-eyes[1]+drop
   const a=PX.tmp(PW,PH_,'rgba16f',{linear:true});g.pass(PLACES,{to:a,set:{size:[PW,PH_],wide:blur/step*px,place:back.place,sheet:n,seed:back.seed,bright:back.bright*(shot.backBright??1),key,mid:[cx,cy],span:[PW*px,PH_*px],px:[px,px]}})
   if(blur/step<.75)return[a,pad,W,H];const b=PX.tmp(PW,PH_,'rgba16f',{linear:true});g.pass(SPREAD,{to:b,in:{t:a},set:{r:blur/step}});return[b,pad,W,H]}
  PX.work(()=>{const A=sheet(0,back.far),B=sheet(1,back.near),/* the two sheets have been painted in sizes of their own */at=([t,p,W,H])=>[p/(W+2*p),p/(H+2*p),W/(W+2*p),H/(H+2*p)],a=at(A),b=at(B)
-  g.pass(`uniform sampler2D a,b;uniform vec4 pa,pb;out vec4 o;void main(){vec2 u=gl_FragCoord.xy/vec2(${w}.,${h}.);vec4 n=texture(b,pb.xy+u*pb.zw);o=vec4(texture(a,pa.xy+u*pa.zw).rgb*(1.-n.a)+n.rgb,1);}`,{to:out,in:{a:A[0],b:B[0]},set:{pa:a,pb:b}})})
+  const under=ground?{on:1,eye:C.pos,F:C.F,R:mul(C.R,k1/2*fw/fh),U:mul(C.U,k1/2),box:[win[0]*2-1,win[2]*2,1-win[1]*2,-win[3]*2],G:[...ground.n,ground.w],X:ground.X,Y:ground.Y,kind:ground.kind,c:linear(ground.col),lens:[L.open*soft,L.focus,shot.dist+Math.min(back.far,ground.far),shot.dist+back.near],lit:mul(key,back.bright*(shot.backBright??1)),one:k1/fh}:{on:0}
+  g.pass(PH.FLOOR+`uniform sampler2D a,b;uniform vec4 pa,pb,box,G,lens;uniform float on,kind,one;uniform vec3 eye,F,R,U,X,Y,c,lit;out vec4 o;void main(){vec2 u=gl_FragCoord.xy/vec2(${w}.,${h}.);vec4 n=texture(b,pb.xy+u*pb.zw);vec3 f=texture(a,pa.xy+u*pa.zw).rgb;
+   if(on>.5){vec3 r=F+R*(box.x+u.x*box.y)+U*(box.z+u.y*box.w);float h=dot(eye,G.xyz)-G.w,d=dot(r,G.xyz);vec2 s=max(vec2(one)*lens.zw,lens.x*abs(lens.zw-lens.y)/lens.y*.5),k=smoothstep(s,-s,h+d*lens.zw);
+    if(k.x>0.&&d<0.){float z=min(-h/d,lens.z*1.3),e=max(one*z*.6,lens.x*abs(z-lens.y)/lens.y*.42);vec3 p=eye+r*z;f=mix(f,floored(kind,c,vec2(dot(p-eye,X),dot(p-eye,Y)),vec2(e,e*z/max(h,1.)))*lit,k.x);}
+    n*=1.-k.y;}
+   o=vec4(f*(1.-n.a)+n.rgb,1);}`,{to:out,in:{a:A[0],b:B[0]},set:{pa:a,pb:b,...under}})})
  return out}
 }

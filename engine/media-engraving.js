@@ -65,8 +65,8 @@ void main(){ivec2 q=ivec2(gl_FragCoord.xy),S=textureSize(Z,0)-1;vec4 z=texelFetc
  for(int i=-R;i<=R;i++){if(i==0)continue;ivec2 t=clamp(q+d*i,ivec2(0),S);if(texelFetch(Z,t,0).y!=z.y)continue;vec4 e=texelFetch(F,t,0);float g=exp(-float(i*i)/(2.*s1*s1))*exp(-pow((e.w-D)/(.035+.02*abs(float(i))),2.));f+=e*g;l+=texelFetch(L,t,0)*g;k+=g;}f/=k;l/=k;}`
 /* For the hollows and the broad light: depth and light of flesh and cloth, a quarter as large. Without the hair: it stands so far out that the forehead under it would count as a pit. */
 const FEW=`uniform sampler2D Z,F,L;out vec4 o;void main(){ivec2 b=ivec2(gl_FragCoord.xy)*4,S=textureSize(Z,0);o=vec4(0);for(int y=0;y<4;y+=1)for(int x=0;x<4;x+=1){ivec2 q=b+ivec2(x,y);if(q.x>=S.x||q.y>=S.y)continue;float z=texelFetch(Z,q,0).x;if(z<.5||z==3.)continue;vec4 l=texelFetch(L,q,0);o+=vec4(texelFetch(F,q,0).w,log2((z==4.?l.x:l.w)+.004),log(l.z+.01),1);}o/=16.;}`
-/* The same for the place in the head, flesh only: what the lines follow is the head as an egg, not every lip and nostril. */
-const EGG=`uniform sampler2D Z,rest;out vec4 o;void main(){ivec2 b=ivec2(gl_FragCoord.xy)*4,S=textureSize(Z,0);o=vec4(0);for(int y=0;y<4;y+=1)for(int x=0;x<4;x+=1){ivec2 q=b+ivec2(x,y);if(q.x>=S.x||q.y>=S.y)continue;vec4 z=texelFetch(Z,q,0);if(z.x!=1.&&z.x<4.5)continue;o+=vec4(texelFetch(rest,q,0).xyz,1);}o/=16.;}`
+/* Flesh coverage keeps the face lines going for a little way under the hair. */
+const EGG=`uniform sampler2D Z;out vec4 o;void main(){ivec2 b=ivec2(gl_FragCoord.xy)*4,S=textureSize(Z,0);o=vec4(0);for(int y=0;y<4;y+=1)for(int x=0;x<4;x+=1){ivec2 q=b+ivec2(x,y);if(q.x>=S.x||q.y>=S.y)continue;vec4 z=texelFetch(Z,q,0);if(z.x!=1.&&z.x<4.5)continue;o.w+=1.;}o/=16.;}`
 /* How dark, before it is measured against real works. x: raw 0..1 (0 the lightest), y: which scale it belongs to (1 flesh of the head, 2 cloth, 3 hair, 4 other flesh)
    The light on a face is taken as it falls, wrinkle by wrinkle: a tone made only of large forms gives every sitter the same mask. What the engraver adds is what he knows: he makes small changes of light clearer than they are (e - f), closes the
    hollows a little, and turns the form away from the lamp. */
@@ -170,12 +170,6 @@ float cloth(vec2 p,float t,float hh){float a,id=z.y,kd=floor(id/64.),h1=hs(id,3.
  /* one stroke follows the edge and closes it; the cords of lace are left bare and have none */if(kd==10.)a*=.45;else a=max(a,smoothstep(.86,.66,sure)*(white?.75:smoothstep(.10,.45,t)));
  /* what lies in front, on the side of the lamp, throws a hard thin shadow */if(z.w>-1e4){float dn=texelFetch(F,q+ivec2(round(vec2(side,-.8)*.26*ppm/fine)),0).w;a=max(a,.93*smoothstep(.035,.075,dn-f.w)*step(-9.,dn));/* and a wider one, hatched */dn=texelFetch(F,q+ivec2(round(vec2(side,-.95)*1.05*ppm/fine)),0).w;float sw=smoothstep(.04,.10,dn-f.w)*step(-9.,dn);if(sw>0.)a=also(a,burin((p.x*side+p.y*.7)/.36,1.22/.36,p.x-p.y,(white?.42:.66)*sw,.05,98.));}
  return a;}
-/* The net on a face, in the measures of the head and wrapped round it, so that it turns with him: x round the head, v up it. One calm set for the whole face: arcs that lie over brow and nose and fall away over temple and cheek to the jaw, a little steeper on
-   the side in the shade, and turn round under the mouth to go about the chin. Nose and lips do not bend them. The second set comes the other way, V-wise about a line beside the nose; the third stands upright. No ring closes anywhere, nothing turns
-   shorter than 5 mm but round the eyes. */
-vec3 net(vec3 R){float x=atan(R.x,max(R.z-.42,.05)),v=R.y,c=1.-cos(clamp(x,-1.7,1.7)),xe=abs(x)-.31,ye=v-7.20,lid=-.46*xe*xe*clamp(ye/.10,-1.,1.)*exp(-(xe*xe/.055+ye*ye/.040));
- float rows=v+.78*tanh((v-6.60)/.42)*c-(.10+.16*exp(-pow((v-6.9)/.45,2.)))*x*side+lid,y=x-.34*side;
- return vec3(-rows*mmdm/pf.x,(-v*.74+.64*sqrt(y*y+.07)-.18*c)*mmdm/pf.y,(x*.95*side-v*.22)*mmdm/pf.y);}
 /* THE RUFF is drawn, not traced: a disc of linen seen from a little above, pressed into so many pipes. Its rim is a row of figure-eight loops, the upper ones open towards us, the lower ones hanging between them, each with lines that follow it,
    dark in the throat and bare on its nose; on the disc long strokes run out from the neck, two to four for each pleat, every one to its own length. ruff: middle and half widths, mm; ruffH: how tall the pipes stand in front, ruffN: how many go round. */
 uniform vec4 ruff;uniform float ruffH,ruffN;
@@ -202,8 +196,14 @@ void main(){vec2 p=gl_FragCoord.xy/ppm;bool inn=true;float edge=min(min(p.x-box.
  here(gl_FragCoord.xy/fine);float t=t4.x,a=0.;
  // ---- the nets, asked for outside every branch, so that the card can tell how close their lines lie
  vec2 e=p-C;float X=dot(e,rt),Y=dot(e,up),hh=(f.w>-9.?f.w:0.)*mmdm;int ke=distance(p,eye[0].xy)<distance(p,eye[1].xy)?0:1;vec2 ee=p-eye[ke].xy;vec2 uv=gl_FragCoord.xy/S;
- /* the place in the head, without nose and lips: smoothed over 3 mm */vec4 Rb=textureLod(egg,uv,0.);vec3 N=net(Rb.w>.02?Rb.xyz/Rb.w:R0);vec2 w1=way(N.x),w2=way(N.y),w3=way(N.z);float across=square_(w1,w2),sO=dot(p,vec2(w1.y,-w1.x)/max(length(w1),1e-4));
  float kb=(1.+.6*hidden)*mix(.62,-.58,smoothstep(Yc,Yb,Y)),phB=(-Y+kb*bulge(X,Rw))/pf.x,phB2=(-Y*.80+.60*X*side+kb*.6*bulge(X,Rw))/pf.y,gB=per(phB),gB2=per(phB2);
+ // The chin turns away from the cutter. A net of coordinates on the
+ // surface folds back there, closing into rings. Lay the two main sets
+ // over the turned oval on the plate and keep the crossing at a slant.
+ vec4 Rb=textureLod(egg,uv,0.);
+ vec3 N=vec3(phB,phB2,(.95*X*side-.22*Y)/pf.y);
+ vec2 w1=way(N.x),w2=way(N.y),w3=way(N.z);
+ float across=square_(w1,w2),sO=X;
  vec2 nk=p-neckAt;float phK=(nk.y+.55*bulge(nk.x,Rw*1.25))/pf.x,phK2=(nk.y*.55-.84*nk.x*side)/pf.y,phK3=.5*(phK+phK2)/* through every second mesh of the other two: a third set of its own direction beats with them in broad bands */,gK=per(phK),gK2=per(phK2),gK3=per(phK3);
  if(!inn){a=frame==4?(edge<-.12?0.:also(line(edge,.16),line(edge-1.3,.11))):frame==3?line(outside(p,oval.xy,oval.zw)-.06,.13):stone(p);o=vec4(a);return;}
  int zone=int(z.x+.5);float on=0.,col=0.;if(ruffed>.5){if(!((zone==1||zone==2||zone>4)&&jawOf(R0)>-.01&&(R0.z>.5||R0.y>6.62)||zone==3||zone==4&&p.y<ruff.y&&(int(z.y)>>6==9||int(z.y)>>6==11)))col=collar(p,on);if(on<.5&&z.y==342.)zone=0;}
@@ -405,7 +405,7 @@ SI.media.engraving=(B,spec)=>P.work(()=>{const{w,h,ctx}=B,o=spec.medium||{},year
  // ---- 1. see
  const nz=P.table(hash(seed,2),64),zt=P.tmp(w,h,'rgba16f'),f0=P.tmp(w,h,'rgba32f'),l0=P.tmp(w,h,'rgba16f'),browY=(at(.32,7.28)[1]-.3)*ppm;G.pass(LOOK,{to:[zt,f0,l0],in:M,set:{browY,turned,lamp:key}})
  const f1=P.tmp(w,h,'rgba32f'),l1=P.tmp(w,h,'rgba16f'),F=P.tmp(w,h,'rgba32f'),L=P.tmp(w,h,'rgba16f'),sg=.15*ppm;G.pass(SMOOTH,{to:[f1,l1],in:{Z:zt,F:f0,L:l0},set:{d:[1,0],s:sg}});G.pass(SMOOTH,{to:[F,L],in:{Z:zt,F:f1,L:l1},set:{d:[0,1],s:sg}});P.give(f1,l1,f0,l0)
- const q4=P.tmp(Math.ceil(w/4),Math.ceil(h/4),'rgba32f');G.pass(FEW,{to:q4,in:{Z:zt,F,L}});const b1=P.blur(q4,1.2*ppm/4,{fmt:'rgba32f',linear:true}),b2=P.blur(q4,3.5*ppm/4,{fmt:'rgba32f',linear:true}),b3=P.blur(q4,9*ppm/4,{fmt:'rgba32f',linear:true}),g4=P.tmp(Math.ceil(w/4),Math.ceil(h/4),'rgba32f');G.pass(EGG,{to:g4,in:{Z:zt,rest:M.rest}});const egg=P.blur(g4,3*ppm/4,{fmt:'rgba32f',linear:true})
+ const q4=P.tmp(Math.ceil(w/4),Math.ceil(h/4),'rgba32f');G.pass(FEW,{to:q4,in:{Z:zt,F,L}});const b1=P.blur(q4,1.2*ppm/4,{fmt:'rgba32f',linear:true}),b2=P.blur(q4,3.5*ppm/4,{fmt:'rgba32f',linear:true}),b3=P.blur(q4,9*ppm/4,{fmt:'rgba32f',linear:true}),g4=P.tmp(Math.ceil(w/4),Math.ceil(h/4),'rgba32f');G.pass(EGG,{to:g4,in:{Z:zt}});const egg=P.blur(g4,3*ppm/4,{fmt:'rgba32f',linear:true})
  // own colour of the skin and of the hair
  const lumOf=c=>.2126*c[0]+.7152*c[1]+.0722*c[2],mean=P.stats(L,{code:'uniform sampler2D Z;vec2 value(ivec2 q){vec4 z=texelFetch(Z,q,0);return vec2(log2(texelFetch(t,q,0).w+.004),z.x==1.&&(z.w>5.75||'+(hidden?'true':'false')+')?1.:0.);}',in:{Z:zt}}),sl=lumOf(SI.linear(spec.skin?.col||'#d8a98e')),skinL=116*Math.cbrt(sl)-16,dark=hidden?0:clamp((64-skinL)/27)/* how much of a tone of its own the skin has */,hc=lumOf(SI.linear(spec.hair?.col||'#6b4a30')),grey=clamp((spec.hair?.grey||0)+(spec.hair?.powder?+(spec.hair.powder===true?.85:spec.hair.powder):0)),hd=mix(clamp(1-Math.pow(hc/.60,.85)),.0,grey)
  const rf=ruffOf(B,mm,chin,year),ruffed=rf?1:0,wt=P.map(w,h,RAW,{in:{Z:zt,F,L,b1,b2,b3,rest:M.rest,mean},set:{lamp:key,hidden,mmdm,ruffed,rouge:(q=>.62*q.amount*q.dark)(SI.study.rouge(ctx)),kind_:1-.5*smooth(70,92,age)/* very old faces are all bone: an engraver is kind to them */,hollow:(1-.35*smooth(70,92,age))*mix(.62,1.12,smooth(20,65,age))*(ctx.female?.78:1)*(ctx.child?.8:1)}})

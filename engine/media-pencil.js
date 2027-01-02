@@ -264,6 +264,33 @@ SI.pots.of.pencil=spec=>{const o=spec.medium||{},c=o.col||(/^#/.test(o.paper||''
 function sheetOf(spec,s,mm,r){const o=spec.medium||{},year=spec.year||1840,age=smooth(1990,1850,year),a=r(),b=r(),L=year>1935?LEAF.young:a<.10?LEAF.tinted:LEAF.old,col=o.col||(o.paper?.[0]==='#'?o.paper:PAPERS[o.paper]||L[b*L.length|0]);r();
  const on=!s.wide&&o.edge!==false&&(o.edge||r()<.5),m=()=>mix(1.6,4.6,r()),cut=[m(),m(),m(),m()],k=()=>(r()-.5)*.007;
  const few=mix(3,10,r())/(mm*mm*1.25/100);return{weave:r()<.4?mix(.04,.10,r()):0,ruled:r()<.09,paper:{sown:true,col,cloud:.007,felt:.010,edge:mix(.016,.036,age*r()),hairs:[.35,.8,.05,'#8f7d5c',.3],specks:[few*mix(.4,1,age),.36,.28,['#8a6438','#7d5f42','#96703a'][r()*3|0],.46]},set:{mounted:on?1:0,cut,skew:[k(),k(),k(),k()],worn:[mix(.3,1.1,r()),r()*4|0,mix(.8,3.2,r()),mix(.3,.9,r())],mount:SI.linear(CARDS[r()*4|0])},on,cut}}
+// Keep paper showing across the upper teeth, as one light shape.
+// Let a little more graphite lie under the upper lip and at the ends.
+function smileTone(B,S,N,nw){
+ const row=S.face.mouth?.teeth
+ if(!row)return
+ const gap=SI.mouthGap(B)
+ if(!gap)return
+ // The ring goes along the upper edge and back along the lower.
+ const start=row[0],end=row[row.length/2-2],span=end-start
+ if(span<3)return
+ // The tone plan is at half resolution. Sample all four points so
+ // the tips of the teeth and a narrow opening fade into a stroke.
+ for(let y=gap.y0&~1;y<gap.y1;y+=2)for(let x=gap.x0&~1;x<=gap.x1;x+=2){
+  const q=(y>>1)*nw+(x>>1),ink=N[q]
+  const side=smooth(.19,.50,Math.abs((x-start)/span-.5))
+  let tone=0
+  for(let j=y;j<=y+1;j++)for(let i=x;i<=x+1;i++){
+   const kind=gap.at(i,j)
+   if(kind===1){
+    const shade=smooth(3,0,j-gap.top[i-gap.x0])
+    tone+=ink*(.38+.21*shade+.38*side)
+   }else if(kind===0)tone+=Math.max(ink,185+42*side)
+   else tone+=ink
+  }
+  N[q]=tone*.25
+ }
+}
 const draw=(B,spec)=>SI.px.work(()=>{const D=SI.drawing,K=SI.kit,X=SI.px,G=SI.gpu,o=spec.medium||{},s=D.look(B,spec,{shade:1}),{w,h,F,Z}=s,sd=s.seed,rs=random(sd^0x5E77),/* two sitters who share a seed share neither the sheet nor the sitting: these go also by the year and by who it is */leaf=s.leaf=(sd^Math.imul((spec.year||0)*2+(s.B.ctx.female?1:0)+1,0x9E3779B1))>>>0
  /* The sheet is as wide as the head asks for: from the hair to the chin 58 to 80 mm, as on the drawings that were measured. */const mm1=+o.mm||clamp(1024*mix(66,84,rs())/F*(s.wide?1:w/1024),168,300),mm=mm1*(s.wide?w/1024:1),ppm=s.ppm=w/mm
  const M={...HANDS[SI.paperLab.handOf(spec)||'sketch']};{/* one sitting is not like another: how far he follows the coat down, how much of the ground he fills */const e=random(leaf^0x3C1);M.focus=[clamp(M.focus[0]+(e()<.4?.55*e():.08*e())),M.focus[1],M.focus[2]*mix(.9,1.3,e())]}D.finish(s,M.ends(random((leaf^0x4E1)>>>0)));const even=mix(...M.even,random(leaf^0x18)())
@@ -275,6 +302,7 @@ const draw=(B,spec)=>SI.px.work(()=>{const D=SI.drawing,K=SI.kit,X=SI.px,G=SI.gp
  const P0=dry?{N:new Uint8Array(nw*nh),nw,nh}:planned(s,S,M,{nw,nh,ppm,A,tone,scene,hairK,r:random(sd^0x13),ra:random(leaf^0x1A7),asked:spec.medium?.angle,skinA:spec.medium?.angle!=null?clamp(+spec.medium.angle+.30,.15,1.5):mix(.92,1.15,random(sd^0x99)()),jn:SI.noise2((sd^0x77)>>>0,64)})
  /* what is dark in a feather, in beads, in a border, and a black on the skin, are filled in; a rim and a quill are drawn, a red is half a tone */if(!veiled&&!dry){const N=P0.N,own=SI.study.lay.told(S);if(own)for(let y=0,i=0;y<nh;y++)for(let x=0;x<nw;x++,i++){const p=(Math.min(own.h-1,y)*own.w+Math.min(own.w-1,x))*4,a=own.a[p],b=own.a[p+1],c=own.a[p+2],d=own.a[p+3];if(a|b|c|d)N[i]=Math.max(N[i]*(1-.4*c/255),(.80*a)*ends(x*2,y*2),.36*b*ends(x*2,y*2),.45*d*ends(x*2,y*2))}SI.skinArt?.on?.(s.B)&&SI.skinArt.stamp(s.B,(q,ink,mid)=>{const x=q%w,y=q/w|0;if((x|y)&1)return;const i=(y>>1)*nw+(x>>1),v=Math.max(.80*ink,.42*mid)*255*ends(x,y);if(v>N[i])N[i]=v},{broad:true})}
  /* a ring of hair is not a hole in the paper: between its strands it is dark */if(!veiled&&!dry)knots(s,P0.N,nw,nh,ppm)
+ if(!dry&&!veiled)smileTone(B,S,P0.N,nw)
  // 2 the tone: a little soft lead first, then the strokes
  const slant=o.asked??mix(.52,.86,random(sd^0xBEEF)()),P=new K.Powder(w,h,T),L=new K.List(PTS),H=hand(L,ppm),t=new Tone(L,s,P0,ppm),hands=new Uint8Array(256);for(const q of Object.values(S.hand))hands[q.id]=1
  if(!dry){tones(t,s,S,M,{RUB,even,slant,veiled,ppm,hands,P0,r:random(sd^0x21)})

@@ -21,5 +21,15 @@ test('a grey card comes out where the curve says, white stays white, and more li
 test('a picture gets a black and a white, but a grey day stays a grey day',()=>{const hazy=Array.from({length:4000},(_,i)=>.03+.5*i/4000),[b,w]=PH.ends(hazy,1);assert.ok(b>.02&&b<.05,`black ${b}`);assert.ok(w>.55&&w<.75,`white ${w}`);
  const full=PH.ends(Array.from({length:4000},(_,i)=>i/4000),1);assert.ok(full[0]<.02&&full[1]>.98);const mist=PH.ends(Array.from({length:4000},()=>.4),1);assert.ok(mist[0]<=.06&&mist[1]>=.70,'mist is not torn apart');assert.deepEqual(PH.ends([0,0,0],1),[0,1]);assert.deepEqual(PH.ends(hazy,0),[0,1])})
 test('every way of taking the picture has him whole: no hat cut off, no lens in his face',()=>{const L=require('../lib/index.cjs'),spec=L.plan({place:'Stockholm',year:2020,sex:'F',age:38,seed:4}).spec,b=SI.posed(SI.build(spec),spec),up=b.ctx.topY-PH.eyesOf(b).mid[1]
- for(const id of['camera','phone'])for(const style of PH.digitalStyles[id]){const s={...spec,medium:{id,style}},{shot}=PH.digitalShot(s,b,820,1025),l=PH.lens(shot,820,1025);assert.ok(shot.dist>3&&shot.dist<60,`${id} ${style}: ${shot.dist} dm`);assert.ok(l.tall(shot.dist)*(shot.at?.[1]??.4)>up,`${id} ${style}: ${up} dm over the eyes`);assert.ok(PH.lights[shot.light]&&PH.backs[shot.back],`${id} ${style}: ${shot.light}, ${shot.back}`)}})
+ for(const id of['camera','phone'])for(const style of PH.digitalStyles[id]){const s={...spec,medium:{id,style}},{shot}=PH.digitalShot(s,b,820,1025),l=PH.lens(shot,820,1025);assert.ok(shot.dist>3&&shot.dist<60,`${id} ${style}: ${shot.dist} dm`);assert.ok(l.tall(shot.dist)*(shot.at?.[1]??.4)>up,`${id} ${style}: ${up} dm over the eyes`);
+  if(id==='camera'&&style==='headshot'){
+   const lights=PH.lightOf(shot.light),back=PH.backOf(shot.back,shot)
+   assert.equal(lights.em.length,6)
+   const [key,,,bottom,,left]=lights.em
+   near(Math.atan2(key.at[0],key.at[2])*180/Math.PI,-4.5,.01)
+   assert.ok(bottom.at[1]<0&&left.at[0]<0&&bottom.unseen&&left.unseen,'both fill lamps stay out of the catchlights')
+   assert.ok(lights.em.every(e=>e.amount>0&&e.at.length===3&&e.at.every(Number.isFinite)&&e.size.length===2&&e.size.every(x=>x>0)))
+   assert.equal(back.wall.kind,'paper')
+   assert.ok(back.wall.lit.amount>0&&back.wall.dist>0)
+  }else assert.ok(PH.lights[shot.light]&&PH.backs[shot.back],`${id} ${style}: ${shot.light}, ${shot.back}`)}})
 test('a light that hides the face puts nothing in front of him',()=>{const L=require('../lib/index.cjs'),spec={...L.plan({place:'Oslo',year:2015,sex:'M',age:50,seed:2}).spec,light:{id:'shroud'},medium:{id:'camera'}},s=SI.faceless(spec),b=SI.posed(SI.build(s),s),{shot}=PH.digitalShot(s,b,820,1025),C=PH.stand(shot,PH.eyesOf(b).mid,820,1025,[.5,.4]),R=PH.rig(PH.lightOf(shot.light),C,PH.eyesOf(b).mid),lum=c=>.2126*c[0]+.7152*c[1]+.0722*c[2],E=PH.eyesOf(b).mid;assert.ok(lum(PH.card(R,E,[0,0,1]))<.06,'light on his face '+lum(PH.card(R,E,[0,0,1])))})

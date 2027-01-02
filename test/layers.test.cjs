@@ -1,0 +1,22 @@
+/* Every outer piece over every neck that can lie under it, in node, without a browser: a coat, shawl or mail shirt reads the cloth below it to lie on it, and a roll neck, a wing collar or a bare shoulder gives it another rim to find. Nothing may fail, lose a point or leave an empty garment.
+   Each under-piece is put on once, with every kind of neck and collar it has, and the outer pieces are laid on that same body in turn, every second one on this neck and the others on the next, from one neck to the next with another of its openings, with its own measures and with the largest or smallest by turns. Two or three minutes in four processes; PART=1/4 does a quarter in one, ALL=1 lays every outer piece on every piece with every neck it has (an hour, in parts), ONLY=outer_cardigan,chest_knit these pieces. */
+const test=require('node:test'),assert=require('node:assert/strict'),S=require('../tools/still.cjs').engine(),{plain}=require('../tools/body-form.cjs'),{optionsOf}=require('../lib/parts.cjs')
+const ids=Object.keys(S.wear).filter(k=>typeof S.wear[k]==='function'),[k,n]=(process.env.PART||'1/1').split('/').map(Number),only=process.env.ONLY?.split(','),pick=L=>only?.some(o=>L.includes(o))?L.filter(o=>only.includes(o)):L
+// What an opening is made of: words and switches that choose its kind, and measures that set how deep and high it is.
+const KIND=/^(neck|collar|front|shape|hood|closure|how|open|worn_open|make|cut|kind)$/,MEASURE=/^(neck|collar|slit|gap|open|height|side|neck_edge|collar_band)_cm$/
+const ways=(id,kinds)=>{const O=optionsOf('pieces',id),sizes=O.filter(o=>o.kind==='range'&&MEASURE.test(o.key)),out=[{}]
+ for(const w of O)if(kinds.test(w.key))for(const v of w.kind==='choice'?w.values:w.kind==='switch'?[true,false]:[])out.push({[w.key]:v?.id??v})
+ return out.map((o,i)=>[o,Object.fromEntries(sizes.map(s=>[s.key,i%2?s.hi:s.lo]))])}
+// Below: every word for a neck or collar once, and some pieces as they come; with ALL=1 every piece with every neck it has.
+const all=pick(ids.filter(i=>/^chest_/.test(i))).flatMap(id=>ways(id,/^(neck|collar)$/).map(([o,m],i)=>({id,...o,...(i%3===1?m:{})}))),had=new Map,most=process.env.ALL?99:1,UNDER=all.filter(u=>{const w=u.neck||u.collar||'as it comes '+(process.env.ALL?u.id:u.id.length%4);const n=had.get(w)||0;had.set(w,n+1);return n<most})
+const OUTERS=pick(ids.filter(i=>/^outer_/.test(i))),OUTER=OUTERS.map(id=>ways(id,KIND))
+const WHO=[{female:1,age:30},{female:0,age:45},{female:0,age:24,shapes:{}}],say=o=>Object.entries(o).map(([k,v])=>k==='id'?v:k+' '+v).join(' ')
+const wrong=(made)=>{const L=[made?.meshes||made].flat(9).filter(m=>m?.p);if(!L.some(m=>m.idx?.length))return'nothing is left of it';for(const m of L){for(let i=0;i<m.p.length;i++)if(!Number.isFinite(m.p[i]))return'a point of '+(m.mat?.kind||'it')+' has no place';for(let i=0;i<m.idx.length;i++)if(m.idx[i]*3>=m.p.length)return'a face without a point'}}
+if(!process.env.LAYERS_JSON)test('the pieces are found',()=>{if(!only)assert.ok(UNDER.length>20&&OUTER.length>45,[UNDER.length,OUTER.length].join())})
+const lay=()=>{const bad=[];let laid=0;UNDER.forEach((u,i)=>{if(i%n!==k-1)return;let ctx;try{ctx=S.build(S.faceless(plain([u],{year:u.id==='chest_tunic'?1100:1950,seed:i+1,...WHO[i%WHO.length]}))).ctx}catch(e){bad.push(say(u)+': '+e.message);return}
+ OUTER.forEach((L,j)=>{if(!process.env.ALL&&!only&&(i+j)%2)return;const[way,size]=L[(i+j)%L.length],id=OUTERS[j],o={id,slot:'outer',...way,...[{},size][(i+(i/L.length|0))%2]};try{const c=S.aside(ctx,{solid:ctx.solid.clone()}),w=wrong(S.wear[o.id](c,o));laid++;if(w)bad.push(`${say(o)} over ${say(u)}: ${w}`)}catch(e){bad.push(`${say(o)} over ${say(u)}: ${e.message}`)}})})
+ return{laid,bad}}
+// Without PART four processes share the work.
+const ran=()=>new Promise((yes,no)=>{let left=4;const sum={laid:0,bad:[]};for(let p=1;p<=4;p++)require('node:child_process').execFile(process.execPath,[__filename],{env:{...process.env,PART:p+'/4',LAYERS_JSON:'1',NODE_TEST_CONTEXT:''},maxBuffer:1<<26},(e,out)=>{const l=out.split('\n').find(l=>l.startsWith('LAYERS '));if(!l)return no(e||Error(out.slice(-400)));const r=JSON.parse(l.slice(7));sum.laid+=r.laid;sum.bad.push(...r.bad);if(!--left)yes(sum)})})
+if(process.env.LAYERS_JSON)console.log('LAYERS '+JSON.stringify(lay()))
+else test('every outer piece lies on every neck below it',async t=>{const{laid,bad}=process.env.PART||only?lay():await ran();t.diagnostic(laid+' layers laid');assert.ok(laid>0);assert.deepEqual(bad,[])})

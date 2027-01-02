@@ -32,3 +32,31 @@ test('sown once: another pose of the same sitter only stands the hairs up',()=>{
 test('grey: the head first, the body years later',()=>{const o=(grey,col='#1a1512')=>({bare:'chest',hands:{as:'hang'},frame:{cut:'half'},hair:{style:'plain',col:'#20160f',grey},skin:{chestHair:.6,bodyHair:.6,col}}),white=q=>{let n=0,all=0;for(const h of hairs(q).L)for(let i=0;i<h.col.length;i+=4){all++;if(h.col[i+1]>.12)n++}return n/all};assert.ok(white(o(.2))<.02);const half=white(o(.6)),full=white(o(1));assert.ok(half>.05&&half<.5&&full>half&&full<.95,`${half} ${full}`)})
 test('hair on arms and hands of a woman: none at 0, a man\'s at the end, light down between',()=>{const she_={female:1,wear,attested:she,bare:'chest',hands:{as:'hang'},frame:{cut:'half'}},ink=(o,v)=>{let n=0,w=0;for(const h of hairs({...o,skin:{chestHair:0,...v==null?{}:{bodyHair:v}}}).L){n+=h.col.length/4;for(let i=3;i<h.P.length;i+=4)w=Math.max(w,h.P[i])}return{n,w}},none=ink(she_,0),own=ink(she_),much=ink(she_,1),man=ink({bare:'chest',hands:{as:'hang'},frame:{cut:'half'}},1);assert.equal(none.n,0);assert.ok(own.n>0&&own.w<.0003,'down '+own.w);assert.ok(much.n>man.n*.5&&much.w>man.w*.8,`${much.n} ${much.w} against ${man.n} ${man.w}`)})
 test('nothing by real chance',()=>{for(const f of['skin-base.js','skin-down.js'])assert.ok(!/Math\.random|Date\.now|performance\.now/.test(fs.readFileSync(path.join(__dirname,'../engine',f),'utf8')),f)})
+
+test('fine down follows the cheek and neck and stays out of hidden portraits',()=>{
+ const n=32,p=[],idx=[],normal=[]
+ for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){
+  p.push(.4+.3*j/n,5.5+1.6*i/n,.82);normal.push(0,0,1)
+  const k=i*(n+1)+j
+  if(i*j)idx.push(k-n-2,k-n-1,k,k-n-2,k,k-1)
+ }
+ const meshes=[{mat:{kind:'skin'},n:normal,p,idx,rest:p}]
+ const down=(faceDown,id='window',age=34)=>SI.dermis.faceDown({ctx:{spec:{light:{id},skin:{faceDown}},age,rnd:()=>SI.random(31)},meshes})
+ assert.deepEqual(down(0),[])
+ assert.deepEqual(down(1,'shroud'),[])
+ assert.deepEqual(down(1,'window',7),[])
+ const a=down(.5)
+ assert.ok(a[0].P.length>0&&a[0].P.every(Number.isFinite))
+ assert.ok(down(1)[0].P.length>a[0].P.length)
+ assert.deepEqual(a,down(.5))
+})
+
+test('the neck mesh and the camera share fold positions and respect omitted folds',()=>{
+ const draw=(folds_mm,fold_depth=1)=>ctx({age:69,neck:{folds_mm,fold_depth,fold_slope:.09}})
+ const places=[20,0,45],a=draw(places),none=draw([0,0,0]),flat=draw(places,0)
+ assert.deepEqual(a.throatFolds,[.20,0,.45])
+ assert.equal(a.throatSlope,.09)
+ assert.deepEqual(none.fig.p,flat.fig.p)
+ assert.ok(a.fig.p.some((x,i)=>x!==flat.fig.p[i]))
+ assert.deepEqual(places,[20,0,45])
+})

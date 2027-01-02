@@ -3,6 +3,7 @@
      kind     lock | plait | twist | wound | ringlet | curl (the flat curl before the ear) | strings (shell or bone tubes on strings) | raised (the forelock drawn up and back: pompadour) | knot
      place    temples | ears (before them) | behind_ears | forelock | brow | crown | crown_side | nape | back; side both | left | right; n on each side
      length_cm, thick_cm, end_cm, wave 0..1, falls front | back | side
+     strands  for a see-through lock. bow_mm, curl_mm (radius), turns, phase_deg
      wrap     none | brass | silver | thread | cloth | fur | bone | beads, from..to 0..1 of its length;  end loose | tie | beads | shell | tassel | knob | curl
      more     [{...}]  further locks with the same settings, each with what differs
    h_crest           shaved head with a ridge of straight hair: width_cm, height_cm, ridge_from (brow 0 .. crown 1), ridge_to (.. nape 2), sides_mm, lock_cm, lock_place, lock_wrap, tint (red paint in the parting)
@@ -21,12 +22,34 @@ function bonded(ctx,P,{r=.022,tube=.24,col='#e2d8c2',bead='#1f3f7a',round=.026,n
 function over(S,P,r,hold=2){if(!S?.has)return P;let Q=P.map((p,i)=>i<hold?p:S.clear(p,r*.45));for(let n=0;n<4;n++){const o=Q;Q=o.map((p,i)=>i<1||i===o.length-1?p:mul(add(add(o[i-1],o[i+1]),p,2),.25))}return Q}
 const ROOT={temples:(s,u)=>[[s*(.67+.05*u),7.58-.16*u,.93-.13*u],[s*.55,-.55,.5]],ears:(s,u)=>[[s*(.81+.005*u),7.36-.10*u,.66-.05*u],[s*.35,-1,.18]],behind_ears:(s,u)=>[[s*(.80-.06*Math.abs(u)),7.08-.12*u,-.02-.16*u],[s*.4,-1,.10]],forelock:(s,u)=>[[u*.16+.0*s,7.98,1.20],[u*.1,.10,1]],brow:(s,u)=>[[u*.42,7.96-.06*u*u,1.22-.10*u*u],[u*.2,-.05,1]],crown:(s,u)=>[[u*.14,8.42,-.18],[u*.2,.6,-.8]],crown_side:(s,u)=>[[s*(.40+.1*u),8.28,-.05],[s*.9,.35,-.1]],nape:(s,u)=>[[u*.30,6.86,-.70+.1*u*u],[u*.2,-.8,-.6]],back:(s,u)=>[[u*.40,7.6,-.95+.2*u*u],[u*.3,-.5,-.8]]}
 /* One lock. S: the outside of the hair (SI.jewels.hairFace). Returns nothing, puts into w and out */
-function lock(ctx,w,S,o,s,u,k,out){if(o.cloth?.col&&!o.wrapCol||o.trim?.col&&!o.beadCol||o.metal?.col&&!o.wrapCol)o={...o,wrapCol:o.wrapCol||(/brass|silver|gold|copper/.test(o.wrap||'')?o.metal?.col:o.cloth?.col),wrapCol2:o.wrapCol2||o.cloth?.col2,beadCol:o.beadCol||o.trim?.col};const D=K0(),HD=w.HD,z=HD.S,f=ctx.fig,C=f.chest,r=w.r,place=o.place||'temples',mid=/^(forelock|brow|crown|nape|back)$/.test(place),kind=o.kind||'lock',L=cm(o.length_cm,20),R=cm(o.thick_cm,kind==='strings'?.5:1.2)*.5*z,R1=cm(o.end_cm??(o.thick_cm??1.2)*(kind==='strings'?1:.55),1)*.5*z,wv=o.wave??w.wave,falls=o.falls||(/^(crown|nape|back)$/.test(place)?'back':'front'),[p0,d0]=ROOT[place](s,u),q=f.near(p0),id=11+k%5
+function lock(ctx,w,S,o,s,u,k,out){if(o.cloth?.col&&!o.wrapCol||o.trim?.col&&!o.beadCol||o.metal?.col&&!o.wrapCol)o={...o,wrapCol:o.wrapCol||(/brass|silver|gold|copper/.test(o.wrap||'')?o.metal?.col:o.cloth?.col),wrapCol2:o.wrapCol2||o.cloth?.col2,beadCol:o.beadCol||o.trim?.col};const D=K0(),HD=w.HD,z=HD.S,f=ctx.fig,C=f.chest,r=w.r,place=o.place||'temples',mid=/^(forelock|brow|crown|nape|back)$/.test(place),kind=o.kind||'lock',L=cm(o.length_cm,20),R=cm(o.thick_cm,kind==='strings'?.5:1.2)*.5*z,R1=cm(o.end_cm??(o.thick_cm??1.2)*(kind==='strings'?1:.55),1)*.5*z,wv=o.wave??w.wave,falls=o.falls||(/^(crown|nape|back)$/.test(place)?'back':'front'),[p0,d0]=ROOT[place](s,u),id=11+k%5
+ let q=f.near(p0)
+ if(o.back_mm||o.up_mm||o.x_mm){
+  const local=HD.local(q.at)
+  local[0]+=clamp(+o.x_mm||0,-80,80)/100
+  local[1]+=clamp(+o.up_mm||0,-50,50)/100
+  local[2]-=clamp(+o.back_mm||0,-50,60)/100
+  const d=unit(local)
+  q={at:HD.world(...d,HD.skin(...d)),n:HD.dir(...d)}
+ }
  if(ctx.covers.length&&ctx.covered(add(q.at,q.n,.01))>-.01&&!/^(ears|temples|behind_ears|nape)$/.test(place))return
  let from=add(q.at,q.n,R*.5);if(ctx.covers.length)for(let i=0;i<14&&ctx.covered(from)>-.015;i++)from=add(add(from,[0,-1,0],.05*z),q.n,.012*z);if(S?.has&&!o.under)from=S.clear(from,R*.4,q.n);const dir=unit(HD.dir(...d0))
  let P;const taper=t=>mix(R,R1,Math.pow(t,1.1))
  if(kind==='raised'){/* the hair above the brow, stiffened with grease or clay, combed up and laid back */const hi=cm(o.high_cm,3.6),wd=cm(o.wide_cm,9)*.5*z,a=(y,zz,x=0)=>HD.world(...unit([x,y,zz]),HD.skin(...unit([x,y,zz])));const b=w.at(0,0,0);const F=HD.F,U=HD.U,base=f.near([0,7.97,1.21]).at,top=f.near([0,8.44,.30]).at,line=[add(base,F,.015*z),add(add(base,U,hi*.45*z),F,(.10+.10*hi)*z),add(add(base,U,(hi*.98+.10)*z),F,-.02*z),add(add(top,U,hi*.62*z),F,.18*z),add(add(top,U,.10*z),F,-.30*z)],pt=SI.resample(line,30),nv=40,nu=22;const surf=(u1,v1)=>{const x=(v1*2-1),e=Math.pow(1-Math.pow(Math.abs(x),2.6),.5),i=u1*29,j=Math.min(28,i|0),c=lerp(pt[j],pt[j+1],i-j),fl=f.near([x*.52,7.95-.10*x*x,1.20-.22*x*x]).at,k1=smooth(0,.25,u1);const c2=add(add(c,HD.R,x*wd*mix(1.0,.72,u1)),U,-(1-e)*hi*.55*z*Math.sin(Math.min(1,u1*1.2)*PI)-.06*x*x*z);const l=HD.local(c2),rr=len(l),dd=l.map(v=>v/rr),sk=HD.over(...dd)+.03*z,e2=e*(1-smooth(.72,1,u1)*.85);return lerp(add(fl,HD.F,.012),HD.world(...dd,Math.max(sk,mix(sk,rr,e2))),k1)};D.sheet(w,surf,{nu,nv,n:5200,tone:-.6,lines:1.4,tooth:.03,tip:.6,fly:.16,deep:.03,width:.0021,rough:.012,id:11,drift:.03,gloss:.45,to:rr=>1-.22*rr()*rr(),mid:i=>w.at(0,.9,.2)});return}
- if(kind==='knot'){D.knot(w,add(q.at,q.n,R*.6),q.n,R*1.5,{turns:2.1,n:1500,id});if(o.wrap&&o.wrap!=='none')D.cord(w,add(q.at,q.n,R*.2),q.n,R*.9,{turns:3,col:o.wrapCol||'#8a2a22',cloth:'wool'});return}
+ if(kind==='knot'){
+  const flat=clamp(o.flat||0),a=clamp(o.angle_deg||0,-90,90)*PI/180
+  const upright=add(mul(HD.U,Math.cos(a)),HD.F,Math.sin(a))
+  D.knot(w,add(q.at,q.n,R*mix(.6,.32,flat)),q.n,R*1.5,{turns:2.1,n:1500,id,wide:clamp(o.aspect??1,.5,2),upright,rise:.5*(1-flat),thick:mix(.42,.30,flat)})
+  if(o.pin_mm>0){
+   const tilt=clamp(o.pin_angle_deg||0,-90,90)*PI/180,half=clamp(o.pin_mm,0,65)*.005
+   const up=unit(cross(q.n,Math.abs(dot(q.n,HD.F))>.88?HD.R:HD.F))
+   const axis=add(mul(cross(up,q.n),Math.cos(tilt)),up,(dot(up,HD.U)<0?-1:1)*Math.sin(tilt))
+   const at=add(q.at,q.n,R*mix(1.70,.73,flat)),a=add(at,axis,-half),b=add(at,axis,half)
+   // One arm lies along the roll. The return goes into the hair.
+   const mat=ctx.fabric('metal',{col:o.metal?.col||'#c5c6c7',id:33})
+   out.meshes.push(SI.tube([a,b,add(add(b,axis,.007),q.n,-.009),add(b,q.n,-.018),add(a,q.n,-.035)],.0055,{sides:8,mat}))
+  }
+  if(o.wrap&&o.wrap!=='none')D.cord(w,add(q.at,q.n,R*.2),q.n,R*.9,{turns:3,col:o.wrapCol||'#8a2a22',cloth:'wool'});return}
  if(kind==='curl'){/* before the ear, lying on the cheek: down, then turned forwards and up in a hook */const g=(y,zz,x=.82)=>{const e=f.near([s*x,y,zz]);return add(e.at,e.n,R*.55)},sk=o.hook??1,Z=.70;const LL=L/z;const y0=7.36,hr=Math.min(.13,LL*.20)*sk;P=[g(y0,Z-.05),g(y0-LL*.25,Z-.035),g(y0-LL*.5,Z+.0,.80),g(y0-LL*.74,Z+.03,.79),g(y0-LL*.90,Z+.06+hr*.6,.77),g(y0-LL*.95,Z+.07+hr*1.6,.74),g(y0-LL*.88,Z+.07+hr*2.3,.72),g(y0-LL*.78,Z+.07+hr*2.1,.73),g(y0-LL*.76,Z+.07+hr*1.4,.74)];P=SI.resample(P,30);D.tube(w,P,t=>taper(t)*Math.pow(clamp(t*10+.2),.5),{side:w.dir(0,0,1),flat:[1,.55],n:1100,nu:56,nv:10,tip:.75,tone:.3,width:.0016,rough:.0022,deep:.008,fly:.03,id,to:rr=>1-.08*rr()});return}
  if(falls==='back'){P=D.hang(w,from,{len:L,gap:.02+R/z*.8,front:-1,dir:dir,keep:.6,drift:mul(C.right,s*(o.spread??.05)+u*.10)})}
  else if(falls==='side')P=D.hang(w,from,{len:L,gap:.03+R/z,front:.15,side:s,dir,keep:.5});
@@ -39,6 +62,142 @@ function lock(ctx,w,S,o,s,u,k,out){if(o.cloth?.col&&!o.wrapCol||o.trim?.col&&!o.
  else if(kind==='plait')D.plaited(w,P,t=>2*Rw(t),{out:()=>falls==='back'?mul(C.front,-1):C.front,n:Math.round(mix(500,2600,smooth(.03,.2,R))),pitch:o.pitch??1.5,id,lines:.8})
  else if(kind==='twist'){for(const g of[0,PI]){const F=frames(P,C.front),N=P.length-1,tw=long(P)/(R*5.2);D.tube(w,SI.resample(P,Math.min(110,Math.round(tw*9)+12)).map((p,i,A)=>{const t=i/(A.length-1),x=Math.min(N,Math.round(t*N)),an=g+t*tw*TAU;return add(add(p,F[x][1],Math.cos(an)*Rw(t)*.52),F[x][2],Math.sin(an)*Rw(t)*.52)}),t=>Rw(t)*.62,{n:Math.round(420+3000*R),nv:8,nu:Math.min(110,Math.round(tw*9)+12),id:id+(g?1:0),tone:g?.3:-.2,cover:Math.min(1,2/tw),tip:.4})}}
  else if(kind==='ringlet'){const tw=Math.max(2,long(P)/(R*2.4)),M=Math.min(150,Math.round(tw*12)),Q=SI.resample(P,M+1),F=frames(Q,C.front),lead=[];for(let i=0;i<=M;i++){const t=i/M,an=s*t*tw*TAU,v=taper(t)*.62*smooth(-.04,.10,t);lead.push(add(add(Q[i],F[i][1],Math.cos(an)*v),F[i][2],Math.sin(an)*v))}D.tube(w,lead,t=>taper(t)*.42*smooth(1.03,.9,t),{side:mul(C.front,1),carry:true,flat:[1.35,.8],n:Math.round(900+5200*R),nu:M,nv:9,cover:Math.min(1,2.4/tw),id,tip:.3,lines:.9})}
+ else if(kind==='lock'&&o.strands>0){
+  // Keep the lock transparent. Split each wide stroke into fine
+  // fibres. Sparse locks need more than two or three paths across
+  // their width. The fibres part and then cross again.
+  const bow=clamp(o.bow_mm||0,-10,28)*.01,curl=clamp(o.curl_mm||0,0,35)*.01
+  const turns=clamp(o.turns??1,-5,5),phase=clamp(o.phase_deg||0,-360,360)*PI/180
+  // The outside of a thick head of hair can stand well clear of
+  // the scalp. A loose lock grows from inside that surface.
+  const direction=[o.dx,o.dy,o.dz].map(x=>clamp(+x||0,-1,1)),straight=len(direction)>.001
+  const radial=unit(HD.local(q.at)),anchor=HD.world(...radial,HD.skin(...radial)-.065-R*.36)
+  const M=curl?Math.round(30+16*Math.abs(turns)):24
+  if(straight){
+   const d=HD.dir(...unit(direction))
+   P=Array.from({length:16},(_,i)=>add(q.at,d,L*i/15))
+  }
+  const tilt=clamp(o.curl_tilt_deg||0,-180,180)*PI/180
+  const drift=clamp(+o.drift_mm||0,-80,80)*.01,fan=clamp(+o.fan_mm||0,0,60)*.005
+  const path=SI.resample(P,M),side=HD.R,front=add(mul(HD.F,Math.cos(tilt)),HD.U,Math.sin(tilt))
+  // A broad section combed across the forehead follows the turn of
+  // the head. Single wisps can still stand out in their own direction.
+  const swept=straight&&place==='forelock'&&!ctx.covers.length?smooth(65,285,o.strands):0
+  const fringe=straight&&place==='brow'?smooth(65,300,o.strands)*smooth(.03,.12,R):0
+  const loop=place==='behind_ears'&&straight?smooth(.03,.09,curl)*smooth(1.05,.61,L)*smooth(.06,.018,R):0
+  const pts=path.map((p,i)=>{
+   const t=i/(M-1),angle=phase+TAU*turns*t
+   let v=add(add(p,q.n,Math.sin(t*PI)*bow),side,drift*t*t)
+   if(curl){
+    const r=curl*smooth(0,.19,t)
+    v=add(add(v,side,s*r*Math.cos(angle)),front,r*Math.sin(angle))
+   }
+   if(loop){
+    // A curl behind the lobe turns back in towards the nape.
+    const tuck=loop*smooth(.55,1,t)
+    v=add(v,side,s*curl*(.62*loop*Math.sin(t*PI)-.54*tuck))
+    v=add(v,HD.U,.56*curl*loop*smooth(.28,.65,t))
+   }
+   if(swept){
+    const a=HD.local(v),dir=unit(a)
+    const excess=Math.max(0,len(a)-HD.skin(...dir)-.122*z)
+    const bend=(excess-.065*(1-Math.exp(-excess/.065)))*swept*smooth(.28,.62,Math.abs(a[0]))*smooth(0,.27,t)
+    v=add(v,HD.dir(...dir),-bend)
+    v=add(v,HD.F,-.34*bend)
+   }
+   const gap=ctx.solid.at(...v)
+   if(gap<0)v=add(v,ctx.solid.out(...v),-gap)
+   return ctx.covers.length?v:lerp(anchor,v,smooth(0,straight?.06:.16,t*L))
+  })
+  const count=clamp(o.strands,3,2000)
+  const hair=SI.women.ropes(ctx,w.h,[{pts,r:t=>fan?mix(Rw(t),fan,smooth(.25,.78,t)):Rw(t)*(straight&&o.end_cm==null?smooth(1,.08,t):smooth(1.13,.62,t)),hairs:count+Math.min(count*2.6,28)*smooth(150,72,count),strand:true,ragged:straight?.22+.14*swept-.16*loop:.34,taper:.96,frizz:.06+.21*wv,twist:o.twist??.25}],{name:'stray'+k,width:.00041,K:Math.round(clamp(14+L*11+(curl?14*Math.abs(turns):0),20,84))})
+  const {P:shafts,K:steps}=hair,random=ctx.rnd('lock bend '+k)
+  const lift=Math.min(.088,L*.065,R*.90+.016)*(straight?.88:1)*(1-.68*loop)
+  Object.assign(hair.mat.hair,{thin:.86,fan:[.003,.009,.014,.12],wander:.012,swell:.00068})
+  for(let j=0;j<shafts.length;j+=4*steps){
+   const start=random()*TAU,rate=TAU*(.56+.83*random()),bow=lift*(.21+1.23*random()**2)
+   for(let i=1;i<steps;i++){
+    const t=i/(steps-1),a=j+i*4,arc=bow*smooth(0,.27,t)
+    const x=arc*.47*Math.sin(start+t*rate),z=arc*(.98*Math.cos(start+t*rate)+.55*Math.sin(t*5.2+start*.5))
+    for(let d=0;d<3;d++)shafts[a+d]+=side[d]*x+front[d]*z
+   }
+  }
+  if(fringe){
+   // Fingers divide a broad fringe into smaller locks. Keep
+   // adjacent hairs together through the first bend and let
+   // them drift apart where the fine ends fall over the brow.
+   const rnd=ctx.rnd('lock groups '+k)
+   const phase=TAU*rnd(),sign=rnd()<.5?1:-1
+   const wave=clamp(ctx.spec.hair?.wave??wv)
+   const reach=Math.min(.115,.82*R,L*.17)*fringe
+   for(let j=0;j<shafts.length;j+=4*steps){
+    const u=dot(sub(shafts.subarray(j,j+3),pts[0]),side)/R
+    const a=phase+u*(8+3*Math.sin(u*2+phase)),bend=reach*(.32+.68*wv)
+    const drift=reach*(.77*Math.sin(a)+.33*Math.sin(2.4*a)+sign*.56)
+    const period=TAU*(.56+.9*wave+.15*Math.cos(a))
+    const length=.92+.13*Math.sin(a+1)+.14*(rnd()-.5)
+    for(let i=1;i<steps;i++){
+     const t=i/(steps-1),j1=j+i*4
+     const w=smooth(.03,.56,t),swing=Math.sin(a+period*t)*bend
+     const dx=w*(drift*t+swing-.68*reach*direction[0]),dz=w*bend*Math.cos(a*.5+period*t)
+     for(let k=0;k<3;k++)shafts[j1+k]+=side[k]*dx+HD.F[k]*dz
+     shafts[j1+3]*=1-.96*smooth(length-.26,length,t)
+    }
+   }
+  }
+  if(curl&&wv>0){
+   // Share the first bend. Let the individual hairs turn through
+   // slightly different radii and angles as they leave the lock.
+   const {P:Q,K}=hair,rnd=ctx.rnd('lock curls '+k),variety=clamp(wv)
+   for(let j=0;j<Q.length;j+=4*K){
+    const phi=rnd()*TAU,drift=(rnd()-.5)*variety*(rnd()<.06?2.7:1)
+    for(let i=1;i<K;i++){
+     const a=j+4*i,t=i/(K-1),u=t*TAU*(Math.abs(turns)+.7)+phi
+     const w=drift*smooth(0,.40,t),r=curl*w*(.5+.47*Math.sin(u*.87))
+     const angle=phase+TAU*turns*t+w*Math.cos(u)
+     const x=s*r*Math.cos(angle),z=r*Math.sin(angle)
+     for(let d=0;d<3;d++)Q[a+d]+=side[d]*x+front[d]*z
+    }
+   }
+  }
+  // The cut opens out into smaller groups. Let some hairs end early
+  // and others cross the centre of the lock before they taper away.
+  const ends=ctx.rnd('lock ends '+k),width=Math.min(.052,R*.78+.005)*(1-.67*loop)
+  for(let j=0;j<shafts.length;j+=4*steps){
+   const angle=ends()*TAU,arc=width*ends()**1.5,tip=.37+.37*ends()
+   // Only a few of the stray temple hairs reach the lobe.
+   if(place==='temples'&&!straight){
+    const stop=.45+.55*Math.sin(angle)**2
+    for(let i=0;i<steps;i++){
+     const a=j+4*i,t=i/(steps-1)
+     shafts[a+3]*=.46*(1-smooth(stop*.54,stop,t))
+     // Fall in front of the ear before the first turn.
+     const push=smooth(.03,.29,t)*smooth(.91,.42,t)*Math.min(.11*z,.8*R)
+     for(let d=0;d<3;d++)shafts[a+d]+=HD.F[d]*push
+    }
+   }
+   for(let i=1;i<steps;i++){
+    const t=i/(steps-1),a=j+i*4
+    const u=arc*Math.sin(6*t+angle)*smooth(.09,.89,t)
+    for(let d=0;d<3;d++)shafts[a+d]+=u*(side[d]*Math.cos(angle)+front[d]*Math.sin(angle))
+    shafts[a+3]*=1-.78*smooth(tip,1,t)
+   }
+   // Ease the corners left by the skin clearance and coarse guides.
+   for(let pass=0;pass<2;pass++)for(let d=0;d<3;d++){
+    let last=shafts[j+d]
+    for(let i=1;i<steps-1;i++){
+     const a=j+i*4+d,v=shafts[a]
+     shafts[a]=.25*(last+2*v+shafts[a+4])
+     last=v
+    }
+   }
+  }
+  if(o.col){
+   const keep={col:o.col,lin:null,roots:null,tips:null,streaks:null}
+   SI.ink.done(hair,{...w.h,...keep},{shine:.14,keep})
+  }
+  hair.mat={...hair.mat,own:true,id:11};out.strands.push(hair)
+ }
  else D.tube(w,P,t=>Rw(t)*(1+.05*Math.sin(t*9+k)),{side:C.right,flat:[1.12,.82],n:Math.round((1500+7000*R)*Math.max(.7,L/2)),nu:Math.min(90,Math.round(L*22)+16),nv:14,twist:o.twist??.5,wave:[(.004+.035*wv)*z,.42],width:.0019,rough:Math.min(.006,R*.05),deep:.010,tip:.75,fly:.05,id,to:rr=>1-.14*rr(),lines:.8})
  const wr=wrap==='none'?null:/brass|silver|gold|copper|thread/.test(wrap)?wound(ctx,P,taper,wrap,{from:a,to:b,col:o.wrapCol,pitch:wrap==='thread'?.02:undefined}):wrap==='bone'?bonded(ctx,part(P,a,b),{r:R*1.1,round:R*.9,tube:cm(o.tube_cm,3),col:o.wrapCol||'#ddd2ba',bead:o.beadCol||'#8a2a22'}):SI.coily.windRound(ctx,{wrapCol:o.wrapCol,wrapCol2:o.wrapCol2,wrapCloth:o.wrapCloth},P,t=>2*taper(t)*1.02,wrap,{from:a,to:b})
  if(wr)Array.isArray(wr)?mt.push(...wr):wr.meshes?(mt.push(...wr.meshes),out.strands.push(...wr.strands)):mt.push(wr)

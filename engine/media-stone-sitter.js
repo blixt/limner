@@ -53,14 +53,42 @@ const taper=(w,root,tip,from)=>t=>w*(t<.22?mix(root,1,Math.sin(t/.22*PI/2)):t>fr
 /* the sitter's hair as the studio saw it, to ask of any place: is hair seen here, and how near */
 /* brows are hair of the number 4 and lashes of the number 5; a beard has the 4 too, but grows below the eyes */
 const lashOn=(B,brow)=>{const{w,part}=B;return i=>part[i]===5||(part[i]===4||part[i]===0)&&(i/w|0)<brow},isBrow=s=>/^(4|5|0|undefined)$/.test(String(s.mat.id))&&!s.ink&&!s.growth
-const eyeOn=(B,brow)=>{const{w,h,kind,depth}=B,lash=lashOn(B,brow),H=B.KIND.hair,F=B.KIND.fur,at=p=>{const[x,y]=B.project(p),X=x|0,Y=y|0;if(X<1||Y<1||X>w-2||Y>h-2)return-1;return Y*w+X};return{at,seen:(p,far=.22)=>{const i=at(p);return i>=0&&(kind[i]===H&&!lash(i)||kind[i]===F)&&depth[i]-p[2]<far}}}
+const eyeOn=(B,brow)=>{const{w,h,kind,depth}=B,lash=lashOn(B,brow),H=B.KIND.hair,F=B.KIND.fur,at=p=>{const[x,y]=B.project(p),X=x|0,Y=y|0;if(X<1||Y<1||X>w-2||Y>h-2)return-1;return Y*w+X};
+ // A lock needs neighbouring hairs to either side. Check across
+ // half a lock at several stations, including both ends.
+ const held=p=>{
+  const i=at(p),d=Math.max(1,Math.round(B.unit*.025))
+  if(i<0)return false
+  if(depth[i]>p[2]+.03)return true // buried in the mass
+  if(i%w<d||i%w>=w-d)return false
+  let n=0
+  for(const j of [i-d,i+d,i-w*d,i+w*d])if((kind[j]===H||kind[j]===F)&&Math.abs(depth[j]-p[2])<.17)n++
+  return n>=2
+ }
+ return{at,held,seen:(p,far=.22)=>{const i=at(p);return i>=0&&(kind[i]===H&&!lash(i)||kind[i]===F)&&depth[i]-p[2]<far}}}
 /* locks along the strands of one comb. Every place of the hair gets one that begins near it and one that ends there; long hair in broad locks, a crop in short ones, stubble in flicks */
 function locks(s,o){const{see,r,C,low,out}=o,k0=s.K,P=s.P,n=P.length/4/k0|0,at=(i,k)=>{const a=(i*k0+k)*4;return[P[a],P[a+1],P[a+2]]},some=[];for(let j=0;j<40;j++){const i=r()*n|0;let l=0;for(let k=1;k<k0;k++)l+=len(sub(at(i,k),at(i,k-1)));some.push(l)}some.sort((a,b)=>a-b);const L=some[20]||.3
- /* hair as short as a finger's breadth stands up from the skin: a chisel lays it down, each tuft the way it leans, else away from the whorl */const flat=L<.42&&!o.beard,Ln=flat?clamp(L*1.2,.13,.40):L
- const w=o.w||clamp(Ln*.17,.011,o.beard?.040:.056),h=w*(o.h||.60),cell=w*1.9,A=new Set(),Z=new Set(),key=p=>(Math.floor(p[0]/cell)+512)*1048576+(Math.floor(p[1]/cell)+512)*1024+Math.floor(p[2]/cell/1.6)+512,tries=Math.min(n*2,9000),most=o.most||1500,kk=t=>Math.round(t*(k0-1));let made=0
+ /* hair as short as a finger's breadth stands up from the skin: a chisel lays it down, each tuft the way it leans, else away from the whorl */const swept=s.clippedSides!=null,clipped=L<.42&&!o.beard,broad=clipped&&!swept,Ln=clipped?clamp(L*1.2,.13,.40):L
+ const w=o.w||clamp(Ln*.17,.011,o.beard?.040:broad?.056:.032),h=w*(o.h||((broad||o.beard)?.60:.50)),cell=w*1.9,A=new Set(),Z=new Set(),key=p=>(Math.floor(p[0]/cell)+512)*1048576+(Math.floor(p[1]/cell)+512)*1024+Math.floor(p[2]/cell/1.6)+512,tries=Math.min(n*2,9000),most=o.most||1500,kk=t=>Math.round(t*(k0-1));let made=0
  for(let t=0;t<tries&&made<most;t++){const i=r()*n|0,a=at(i,kk(.32)),e=at(i,kk(.88));if(e[1]<low&&a[1]<low)continue;const ka=key(a),ke=key(e);if(A.has(ka)&&Z.has(ke))continue;if(!see.seen(a)&&!see.seen(e)||o.skip?.(a,e)){continue}
-  /* a hair that stands off alone is no lock */if(see.at(e)<0||!see.seen(e,.6)&&!see.seen(at(i,kk(.7)),.6))continue;A.add(ka);Z.add(ke);made++;const lift=h*mix(-.55,.35,r()),pts=[],nor=[];for(let k=0;k<K;k++){const x=k/(K-1)*(k0-1),j=Math.min(k0-2,x|0),f=x-j,p=mixed(at(i,j),at(i,j+1),f);pts.push(p)}
-  if(flat){const tip=at(i,k0-1),n=unit(sub(tip,C)),d=sub(tip,at(i,0)),f=sub(tip,add(C,[0,1.0,-.25])),g=add(mul(unit(add(d,[0,1e-5,0])),.9),unit(add(f,[0,1e-5,0])),.55+.3*r()),t_=unit(sub(g,mul(n,dot(g,n)))),l=Ln*mix(.75,1.2,r()),b_=(r()-.5)*.5,sd=cross(n,t_);for(let k=0;k<K;k++){const x=k/(K-1)-.55,y=x*l;pts[k]=add(add(add(tip,t_,y),sd,b_*x*x*l*2),n,-y*y*.52+h*(.25*Math.sin((x+.55)*PI)-.35*(k<4?1-k/4:0)))}}
+  /* a hair that stands off alone is no lock */if(see.at(e)<0||!see.seen(e,.6)&&!see.seen(at(i,kk(.7)),.6))continue;
+  // A cropped nape and a long swept crown can share one comb. Lay the
+  // short stubble down with the chisel, follow the longer locks in full.
+  const flat=swept?len(sub(e,a))<.145:clipped
+  if(!o.beard&&!flat){
+   let hits=0
+   for(let j=0;j<=10;j++)if(see.seen(at(i,kk(j/10)),.12))hits++
+   if(hits<4)continue
+   let loose=0
+   for(let j=0;j<k0;j++){
+    const p=at(i,j)
+    if(see.held(p))loose=0
+    else if(++loose>=2)break
+   }
+   if(loose>=2)continue
+  }
+  A.add(ka);Z.add(ke);made++;const lift=h*mix(-.55,.35,r()),pts=[],nor=[];for(let k=0;k<K;k++){const x=k/(K-1)*(k0-1),j=Math.min(k0-2,x|0),f=x-j,p=mixed(at(i,j),at(i,j+1),f);pts.push(p)}
+  if(flat){const tip=at(i,k0-1),n=unit(sub(tip,C)),d=sub(tip,at(i,0)),f=sub(tip,add(C,[0,1.0,-.25])),g=add(mul(unit(add(d,[0,1e-5,0])),.9),unit(add(f,[0,1e-5,0])),.55+.3*r()),t_=unit(sub(g,mul(n,dot(g,n)))),l=(swept?clamp(len(d)*1.32,.16,.31):Ln)*mix(.75,1.2,r()),b_=(r()-.5)*.5,sd=cross(n,t_);for(let k=0;k<K;k++){const x=k/(K-1)-.55,y=x*l;pts[k]=add(add(add(tip,t_,y),sd,b_*x*x*l*2),n,-y*y*.52+h*(.25*Math.sin((x+.55)*PI)-.35*(k<4?1-k/4:0)))}}
   for(let k=0;k<K;k++){const T=unit(sub(pts[Math.min(K-1,k+1)],pts[Math.max(0,k-1)])),p=pts[k];/* away from the head, and where it hangs away from the neck */let v=[p[0]-C[0],(p[1]-C[1])*(p[1]<C[1]?.25:1),p[2]-C[2]+(p[1]<C[1]-1?.35:0)];v=unit(sub(v,mul(T,dot(v,T))));nor.push(v)}
   for(let k=0;k<K;k++)pts[k]=add(pts[k],nor[k],lift);out.push({P:pts,N:nor,w:taper(w*mix(.75,1.2,r()),o.beard?.8:.55,.20,.50),h:taper(h*mix(.8,1.2,r()),.5,.35,.6),kind:'lock',lines:w<.018?0:w<.03?1:2+(r()*2|0),deep:.34,skew:(r()-.5)*.5,twist:(r()-.5)*.3,zone:3,rough:1})}
  return made}
@@ -86,7 +114,9 @@ function brows(B,o){const{out,r,fig}=o,E=fig.eyes,up=E.map(e=>dot(add(e.c,fig.he
 const near=ropes=>{let R=0;for(const[P,W]of ropes)for(let k=0;k<P.length;k++)R=Math.max(R,W[k]*1.25+.02);const M=new Map(),c=v=>Math.floor(v/R)+512,key=(x,y,z)=>(x*1024+y)*1024+z;for(const[P,W]of ropes)P.forEach((q,k)=>{const i=key(c(q[0]),c(q[1]),c(q[2])),l=M.get(i),e=[q[0],q[1],q[2],W[k]*1.25+.02];l?l.push(e):M.set(i,[e])});
  return p=>{const x=c(p[0]),y=c(p[1]),z=c(p[2]);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(let k=-1;k<2;k++){const l=M.get(key(x+i,y+j,z+k));if(l)for(const q of l)if(hyp(q[0]-p[0],q[1]-p[1],q[2]-p[2])<q[3])return true}return false}}
 function hair(b,B,spec,o){const h=spec.hair||{},hc=o.C,see=eyeOn(B,o.brow),out=[],r=o.r,/* coils the maker of coily hair has wound, each a short spring; combed hair of the same head lies in locks */coily=(s,q)=>s.K===4&&!!s.ink&&tight(q),base={see,r,C:hc,low:o.low-.1,out,brow:o.brow},laid={}
- const sets=(B.built.strands||[]).filter(s=>s.P?.length&&/^(hair|fur)$/.test(s.mat?.kind)&&!isBrow(s));
+ // The short down and flyaways at a parting are not separate locks.
+ // Giving them the width of a chisel makes a crown of spikes.
+ const sets=(B.built.strands||[]).filter(s=>s.P?.length&&!s.mat?.hair?.vellus&&!s.followCut&&/^(hair|fur)$/.test(s.mat?.kind)&&!isBrow(s));
  const ropes=sets.flatMap(s=>wound(s,base)),inRope=ropes.length?near(ropes):null
  for(const s of sets){const beard=isBeard(s,o.fig),st=beard?spec.beard:h;if(s.mat.kind==='hair'&&coily(s,st)){if(!laid[beard]){laid[beard]=true;const cm=(h.length_cm??3),R=clamp(.047+.0038*cm,.047,.088),low_=mix(.45,1,smooth(.4,2.4,cm)),bR=clamp(.034+.003*(spec.beard?.length_cm??2),.034,.052),jaw=fig=>fig.near([0,6.95,1.4]).at[1],y0=jaw(o.fig);
     const line=B.project([o.fig.chin[0],y0,1])[1],side=x=>Math.abs(x-B.project([o.fig.head.centre?.[0]??o.fig.chin[0],y0,1])[0]);if(!beard)snails(B,{...base,R,flat:low_},(i,x,y)=>y<line||side(x)>.78*B.unit);else snails(B,{...base,R:bR},(i,x,y)=>y>=line&&side(x)<=.78*B.unit)}continue}

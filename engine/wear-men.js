@@ -27,7 +27,7 @@ const marks=ctx=>ctx.menMarks??=(()=>{const f=ctx.fig,C=f.chest,N=f.joints.neck,
  {const trunk=(x,y)=>y<6.3&&Math.abs(x)<=1.45+Math.max(0,y-4.6)*.3,c=SI.figureOf(ctx,trunk).coarse,wd=new Float32Array(60);for(let i=0;i<c.p.length;i+=3){const x=c.rest[i],y=c.rest[i+1];if(!trunk(x,y))continue;const q=loc([c.p[i],c.p[i+1],c.p[i+2]]),b=Math.round((m.pit[1]+.5-q[1])/.1);if(b>=0&&b<60)wd[b]=Math.max(wd[b],Math.abs(q[0]))}/* below the end of the trunk it goes on as it was there */{let q=59;while(q>0&&wd[q]<.6*Math.max(...wd))q--;wd.fill(wd[q],q+1)}for(let t=0;t<3;t++)for(let b=0;b<60;b++)wd[b]=Math.max(wd[b],(wd[Math.max(0,b-1)]+wd[Math.min(59,b+1)])/2);m.wide=y=>{const b=clamp((m.pit[1]+.5-y)/.1,0,58.99),i=b|0;return mix(wd[i],wd[i+1],b-i)}}
  // The lower end of every garment: just below the edge of the portrait sheet. The wide card shows less of the sitter, but it gets the
  // very same clothes: the line is taken from the portrait frame (compose.js: head 38.5% of the height, .155 above it), never from the card.
- const tall=f.height/.385,cam=ctx.camera;/* under tall headgear the picture is a longer one (compose.js, fitLook) */const usual=f.crown[1]-tall*(1-.155),low=SI.ask(()=>{const high=Math.max(0,...(ctx.spec.wear||[]).filter(w=>/^head_/.test(w.id)).map(w=>(+w.height_cm||0)+(+w.cap_h_cm||0)*.8+(+w.feather_cm||0)+(+w.plume_cm||0)*.6))*.1*m.k;return Math.min(usual,f.crown[1]+high-.925*(f.crown[1]+high-f.chin[1])/.50)});m.floor=Math.min(low,cam.tall<tall*.98?1e9:cam.at[1]-cam.tall/2)-.95*m.k;m.cuts=Math.min(m.floor,m.elbow[1]-.22*m.k)/* so far down sleeves are cut, past the elbow in any case: what they have there is drawn out to the wrist when he moves (pose.js) */;return m})()
+ const tall=f.height/.385,cam=ctx.camera;/* under tall headgear the picture is a longer one (compose.js, fitLook) */const usual=f.crown[1]-tall*(1-.155),low=SI.ask(()=>{const high=Math.max(0,...(ctx.spec.wear||[]).filter(w=>/^head_/.test(w.id)).map(w=>(+w.height_cm||0)+(+w.cap_h_cm||0)*.8+(+w.feather_cm||0)+(+w.plume_cm||0)*.6))*.1*m.k;return Math.min(usual,f.crown[1]+high-.925*(f.crown[1]+high-f.chin[1])/.50)});m.floor=Math.min(low,cam.tall<tall*.98?1e9:cam.at[1]-cam.tall/2)-.95*m.k;m.cuts=ctx.spec.stance?/* a whole figure (stance.js) is seen to the wrist */m.elbow[1]+unit(sub(m.elbow,m.shoulder))[1]*SI.forearm(ctx):Math.min(m.floor,m.elbow[1]-.22*m.k)/* so far down sleeves are cut, past the elbow in any case: what they have there is drawn out to the wrist when he moves (pose.js) */;return m})()
 
 /* ------------------------------------------------------------------ the form
    ease: how far the cloth stands off, dm. cover(x, v): false where this garment has no cloth, so that a cravat in the open front does not
@@ -117,14 +117,14 @@ const panel=(T,{x0,x1,v0=T.M.floor,top,lift=()=>0,mat,nu=44,nv=64,thick=.035,tur
  const m=sheet(T,pts,{mat,uv:(r,c)=>q[r][c]});return thick?thicken(m,thick):m}
 /* Where the sleeve is set in: x on the sitter's side at cloth length v, in front and (past the shoulder line vr) down the back, where the
    armhole is flatter. low: how much deeper than the armpit it reaches; q: how round the bottom is. */
-const armhole=(T,wide=0,midAt=1.53,low=0,under=false,round=.46)=>{const{M,s,k}=T,more=clamp((M.fold[0]-1.54*s)/(.14*s),0,1.4)/* on a stout body the chest reaches further out before the arm: the seam goes where the fold is, and its lower end lies under the arm */,va=M.under[1]-(.06+low+.16*more)*k,tip=Math.min(M.tip[0]+(under?-.04:.20)*s+(under?0:wide),2.06*s),vr=T.ridge(tip),q=(round+.16*more)*k,mid=s*midAt+.16*s*more,midB=Math.min(tip-.04*s,mid+.12*s),vb=Math.max(vr+.6*k,T.vBack(midB,va)),lim=under?1.36*s:99,low1=Math.min(lim,T.XM*.95);// under: a coat comes over it; then it ends before the arm, out of sight
+const armhole=(T,wide=0,midAt=1.53,low=0,under=false,round=.46)=>{const{M,s,k}=T,more=clamp((M.fold[0]-1.54*s)/(.14*s),0,1.4)/* on a stout body the chest reaches further out before the arm: the seam goes where the fold is, and its lower end lies under the arm */,va=M.under[1]-(.06+low+.16*more)*k,tip=Math.min(M.tip[0]+(under?-.04:.14)*s+(under?0:wide),2.06*s),vr=T.ridge(tip),q=(round+.16*more)*k,mid=s*midAt+.16*s*more,midB=Math.min(tip-.04*s,mid+.12*s),vb=Math.max(vr+.6*k,T.vBack(midB,va)),lim=under?1.36*s:99,low1=Math.min(lim,T.XM*.95);// under: a coat comes over it; then it ends before the arm, out of sight
  return Object.assign(v=>{const back=v>vr;if(back?v>vb:v<va)return under?low1:mix(Math.min(low1,T.XM*.84),low1,smooth(0,.5*k,back?v-vb:va-v));const t=back?clamp((vb-v)/(vb-vr)):clamp((v-va)/(vr-va)),m=back?midB:mid,x=m+(tip-m)*t**(back?1.8:2.4),b=clamp(back?(v-vb+q)/q:(va+q-v)/q);return Math.min(lim+(t>.5?(t-.5)*2*(tip-lim):0),x+(T.XM*.84-x)*(1-Math.sqrt(1-b*b)))},{va,vr,vb,tip,round:q})}
 
 /* A set-in sleeve: it starts exactly on the armhole seam, rolls over the shoulder (head: how full the sleeve head is) and falls as a tube
    round the arm. Extra length and width make real folds when the cloth is let fall (drape). */
 const sleeve=(T,ctx,side,hole,{ease=.10,head=.05,mat,wide=0,slack=.05,steps=26,bend=.35,seed=1,fine=true,thick=.03,rows=22,cols=22,lay=0,solid=ctx.solid}={})=>{
  const{M,s,k}=T,A2=cols,MC=A2*2,rnd=ctx.rnd('sleeve'+side+seed),flip=q=>[q[0]*side,q[1],q[2]],W=q=>M.world(flip(q))
- const seam=back=>{const end=back?hole.vb:hole.va,r=(back?-1:1)*hole.round*.92,cut=q=>{const v=q<.72?mix(hole.vr,end+r,q/.72):end+r*(1-Math.sin((q-.72)/.28*PI/2));return[hole(back?Math.max(v,hole.vr+1e-4):v),v]};return resample(range(48,q=>{const[x,v]=cut(q),e=T.at(side*(x-.02),v,-.022*k);return[...flip(e.p),...flip(e.n)]}),A2+1)},F=seam(false),K=seam(true),A=range(MC,(_,i)=>i===A2?lerp(F[A2],K[A2],.5):i<A2?F[i]:K[MC-i])
+ const seam=back=>{const end=back?hole.vb:hole.va,r=(back?-1:1)*hole.round*.92,cut=q=>{const v=q<.72?mix(hole.vr,end+r,q/.72):end+r*(1-Math.sin((q-.72)/.28*PI/2));return[hole(back?Math.max(v,hole.vr+1e-4):v),v]};return resample(range(48,q=>{const[x,v]=cut(q),e=T.at(side*(x-.05*s),v,-.032*k);return[...flip(e.p),...flip(e.n)]}),A2+1)},F=seam(false),K=seam(true),A=range(MC,(_,i)=>i===A2?lerp(F[A2],K[A2],.5):i<A2?F[i]:K[MC-i])
  const S0=M.shoulder,E=M.elbow,d=unit(sub(E,S0)),o=unit(sub([1,0,0],mul(d,d[0]))),f=[0,0,1],a0=S0[1]-M.under[1]+.16*k,/* to the lower edge of the picture, but no further than to the wrist */a1=Math.min((S0[1]-M.cuts)/-d[1],len(sub(E,S0))*2.0),J=Math.round(rows*clamp((a1-a0)/(3.9*k),1,1.4)),H=12
  // The arm with what it already wears, measured from its axis.
  const rad=range(J,t=>{const a=mix(a0,a1,t),c=add(S0,d,a);return range(MC,(_,i)=>{const q=i/MC*2*PI,w=add(mul(o,Math.cos(q)),f,Math.sin(q));let r=.12*s;for(;r<.95*s;r+=.035){const p=W(add(c,w,r));if(solid.at(...p)>0)break}return Math.min(r,s*mix(.95,.58,smooth(.1,-.8,Math.cos(q))))})})
@@ -276,7 +276,7 @@ const revers=(T,ctx,q)=>{const{k}=T,{N,g,over=0,lap=0,open=false,fall,stand,matF
  let LR=null;for(const sd of[1,-1]){if(shawl)break
   // The lapel. The under one stays flat where the other front lies on it.
   const H=g.G[1]-g.vb,E=bez(g.BP,add2(g.BP,refl(g),.30*H),g.peak?[g.T[0]-g.m[0]*.10*H-.02*k,g.T[1]-.36*H]:[g.T[0]-g.m[0]*.42*H+g.out[0]*.03,g.T[1]-g.m[1]*.42*H],g.T),rows=range(44,t0=>{const t=t0**1.25,v=mix(g.vb,g.G[1],t),R=[g.bx(v),v],low=lowAt(sd,R[0]),e=E(t),u=t**(g.peak?7:14),z=mix(.12,1,smooth(0,.13,t));return{R,E:e,h:0,z,fold:g.out,r:(.35+.65*smooth(0,.35,t))*RR*(.35+.65*low)*z,lift:liftAt(sd,R[0])+(low-1)*.03*k,line:t>.5?w=>{const b=lerp(R,e,w),a=g.edge(w);return[mix(b[0],a[0],u),mix(b[1],a[1],u)]}:null}})
-  if(sd>0)LR=rows;const lr=leaf(T,sd,rows,{edge:(suit?.075:.045)*k*thin,bulge:(suit?.055:.025)*k*thin,cols,press:sd<0&&!open?pressed2:null});out.push(thicken(uvFlat(T,sheet(T,sd>0?lr:lr.map(r=>[...r].reverse()),{mat:matF}),g,sd),.03*k*thin))}
+  if(sd>0)LR=rows;const lr=leaf(T,sd,rows,{edge:(suit?.043:.045)*k*thin,bulge:(suit?.035:.025)*k*thin,cols,press:sd<0&&!open?pressed2:null});out.push(thicken(uvFlat(T,sheet(T,sd>0?lr:lr.map(r=>[...r].reverse()),{mat:matF}),g,sd),.03*k*thin))}
  // The collar, in one piece from notch to notch round the neck. With a shawl it is one with the lapels.
  const W=q.W,nose=(g.peak?.42:.36)*k*(W/(.7*k))**.5*(q.nose||1),ang=g.peak?.80:1.22-g.slopeA*.6,C=[g.N[0]+Math.cos(ang)*nose,g.N[1]+Math.sin(ang)*nose],P=(t,w)=>{const v=mix(g.vb,N.vr,t);return[g.bx(v)+g.out[0]*w,v+g.out[1]*w,0]},ns=shawl?46:n0,wide=(t,w)=>{const p=P(t,w),lim=q.limit?q.limit(p[1]):9;return[Math.min(p[0],lim),p[1],0]}
 /* A suit collar (suit) has a stand of 2.5-3.5 cm that hugs the shirt collar; the leaf falls down close outside it, covers the seam and lies
@@ -286,7 +286,7 @@ const revers=(T,ctx,q)=>{const{k}=T,{N,g,over=0,lap=0,open=false,fall,stand,matF
  const halfOf=sd=>[...range(ns,(t,i)=>{const u=shawl?smooth(.45,1,t)*.55:t*.55,low=shawl?lowAt(sd,Rf[i][0]):1;return{R:Rf[i],E:Ef[i],t:u,r:shawl?(.35+.65*smooth(0,.3,t))*RR*(.35+.65*low):RR,lift:shawl?liftAt(sd,Rf[i][0])+(low-1)*.03*k:0,fold:unit([...lerp(g.out,[Ef[i][0]-Rf[i][0],Ef[i][1]-Rf[i][1]],smooth(0,.8,t)),0]),line:!shawl&&i<6?w=>{const wn=.62,a=w<wn?lerp(g.G,g.N,w/wn):lerp(g.N,C,(w-wn)/(1-wn)),b=lerp(Rf[i],Ef[i],w),z=(1-i/6)**1.5;return[mix(b[0],a[0],z),mix(b[1],a[1],z)]}:null}}),...range(n1,z=>{const q=(z*n1+1)/(n1+1),t=.55+.45*z,R=N.back(q),E=N.away(q,dAt(t));return{R,E,t,r:RR,fold:unit([E[0]-R[0],E[1]-R[1],0])}})].map(r=>({...r,h:hAt(r.t),D:[-.10*smooth(.3,.6,r.t),1,.05],up:smooth(.1,.55,r.t)}))
  const hl=halfOf(1),hr=halfOf(-1),a=ns+n1;
  if(suit){const at=(o,sd)=>({b:T.at(sd*o.R[0],o.R[1]).p,h:o.h,t:o.t}),ring=[...hl.map(o=>at(o,1)),...hr.map(o=>at(o,-1)).reverse().slice(1)],ft=fit(T,ctx,ring,{gap:.05*k,show:o=>mix(.13,.15,smooth(.5,1,o.t))*k,most:.26*k});hl.forEach((o,i)=>{o.F=ft[i].F;o.h=ft[i].h;o.p=mix(1.3,2.3,smooth(.06,.22,o.h))});hr.forEach((o,i)=>{const e=ft[Math.min(ft.length-1,ft.length-1-i)];o.F=e.F;o.h=e.h;o.p=hl[i].p})}
- const l=leaf(T,1,hl,{inner:3,edge:(suit?.075:.05)*k*thin,bulge:.02*k}),r=leaf(T,-1,hr,{inner:3,edge:(suit?.075:.05)*k*thin,bulge:.02*k,press:shawl&&!open?pressed2:null}),all=[...l,...r.reverse().slice(1)],sp=[ns-12,a-1,a,all.length-ns+11];even(all,sp,suit?3:6);if(!suit)clearRing(T,ctx.solid,all,.035*k,{a:shawl?20:0,b:shawl?all.length-20:all.length,free:9});even(all,sp,suit?1:3)
+ const l=leaf(T,1,hl,{inner:3,edge:(suit?.043:.05)*k*thin,bulge:.02*k}),r=leaf(T,-1,hr,{inner:3,edge:(suit?.043:.05)*k*thin,bulge:.02*k,press:shawl&&!open?pressed2:null}),all=[...l,...r.reverse().slice(1)],sp=[ns-12,a-1,a,all.length-ns+11];even(all,sp,suit?3:6);if(!suit)clearRing(T,ctx.solid,all,.035*k,{a:shawl?20:0,b:shawl?all.length-20:all.length,free:9});even(all,sp,suit?1:3)
  const col=sheet(T,all.map(q=>[...q].reverse()).reverse(),{mat:matL});out.push(thicken(col,.03*k*thin));return{meshes:out,LR}}
 
 const buttonStyle=(ctx,o,kind,cloth,hex,id=45)=>{const m=o.metal,metal=m&&(m.name||'brass'),cl=kind==='cloth',bone=kind==='bone',horn=kind==='horn'||(kind==='flat'&&!metal),mat=cl?ctx.fabric(cloth.name,{...cloth,id}):bone?ctx.fabric('bone',{...(m?.name==='bone'?m:{}),id}):horn?ctx.fabric('horn',{col:shade(hex,.7),id}):ctx.fabric(metal||'pewter',{...m,id});return{kind:kind==='flatmetal'||bone||horn?'flat':kind,holes:horn?4:bone?2:0,mat,thread:shade(hex,.6)}}
@@ -309,9 +309,9 @@ SI.wear.outer_lapel_coat=(ctx,o)=>{if(ctx.spec.stance&&!ctx.child)/* a whole fig
  // The lapel never runs into the sleeve.
  let W=num(o.lapel_cm,7)*cm,g;for(let i=0;i<14;i++){g=turnback(T,N,{close,over,W,notch:era.notch*k,slope:era.slope,step:Math.min(era.step*k,W*.55),kind});if(g.T[0]<hole(g.T[1])-.10*s)break;W*=.95}
  const stand=(o.collar_cm>6?.42:.30)*k*(y<1850?1.15:1),edgeX=v=>g.BP[0]+(open?.10*k*smooth(g.vb,g.vb-1.2*k,v):0),L=v=>v<g.vb?edgeX(v):v<N.vr?g.bx(v):N.x(v),front=fronts(T,ctx,{N,hole,edge:L,over,lap:open?0:lap,mat});solid.push(...front)
- /* no arm hangs in a sleeve without breaking it: at the bend of the elbow, below the armhole, and more in cloth that was worn every day for years than in a pressed suit */for(const sd of[1,-1])solid.push(sleeveFolds(T,ctx,sd,sleeve(T,ctx,sd,hole,{mat:fab(42),ease:(o.overcoat?.15:y>1922&&y<1946?.075/* cut close to the arm, built at the shoulder */:.11)*k,head:y>1824&&y<1846?.10:y<1890?.02:o.shoulder==='padded'?.045:.025}),{deep:y<1890?.040:y<1945?.032:.026,more:y<1890?5:3}))
+ /* no arm hangs in a sleeve without breaking it: at the bend of the elbow, below the armhole, and more in cloth that was worn every day for years than in a pressed suit */for(const sd of[1,-1])solid.push(sleeveFolds(T,ctx,sd,sleeve(T,ctx,sd,hole,{mat:fab(42),ease:(o.overcoat?.15:y>1922&&y<1946?.075/* cut close to the arm, built at the shoulder */:.11)*k,head:y>1824&&y<1846?.10:y<1890?.02:o.shoulder==='padded'?.045:.013}),{deep:y<1890?.040:y<1945?.032:.026,more:y<1890?5:3}))
  const suit=y>=1860&&!shawl,rv=revers(T,ctx,{kind,g,N,over,lap,open,fall,stand:suit?.30*k:stand,suit,W,matF:shawl&&o.velvet?matL:fab(44),matL,limit:v=>hole(v)-.10*s});solid.push(...rv.meshes);out.push(...solid)
- if(rv.LR&&y>1855&&!o.tunic){const c=lerp(g.G,g.T,.80);small.push(...buttonhole(T,c[0]-g.m[0]*.15*k,c[1]-g.m[1]*.15*k,.20*k,{col:shade(hex,.55),lift:.075*k,dir:Math.atan2(g.g[1],g.g[0])}))}
+ if(rv.LR&&y>1855&&!o.tunic){const c=lerp(g.G,g.T,.80);small.push(...buttonhole(T,c[0]-g.m[0]*.15*k,c[1]-g.m[1]*.15*k,.20*k,{col:shade(hex,.72),wide:.012*k,lift:.065*k,dir:Math.atan2(g.g[1],g.g[0])}))}
  // Buttons and holes.
  const bd=num(o.button_d,2)*cm/2,nb=num(o.buttons,3),bk=o.button_kind||(o.metal?(y<1845?'flatmetal':'dome'):y<1870?'cloth':'flat'),bt=buttonStyle(ctx,o,bk,cloth,hex,45),gap=(y<1850?.95:y<1900?.98:y<1935?1.02:1.10)*k*(nb>4?.85:1),th=shade(hex,.55)
  for(let i=0;i<Math.max(nb,rows===2?3:2)+2;i++){const v=g.vb-.10*k-i*gap;if(v<M.floor+.1||(i>=nb&&!(y<1900&&i<5)))break;const sep=rows===2?Math.abs(over)-.17*k+(early?.10*k*(v-g.vb):0):0
@@ -381,7 +381,7 @@ const fullSleeve=(T,ctx,sd,hole,{mat,deep=1,seed=3}={})=>{const{k,s}=T,small=mix
  return lined(offSkin(T,ctx.solid,{...m,p,n:null}),.012*k)}
 
 // Under a coat the sleeves of what is below are out of sight: leaving them out saves time, and nothing can poke through.
-const coated=ctx=>(ctx.spec.wear||[]).some(w=>/^outer_(early_coat|lapel_coat|tunic|long_gown|cardigan|casual)$/.test(w.id)&&w.sleeve!=='none'&&!w.sleeveless)
+const coated=ctx=>(ctx.spec.wear||[]).some(w=>/^outer_(early_coat|lapel_coat|tunic|long_gown|cardigan|casual|puffer|denim_jacket)$/.test(w.id)&&w.sleeve!=='none'&&!w.sleeveless)
 /* Under a robe with long close sleeves nothing is seen of the sleeves of the shirt: at a bent elbow they came through. */
 const robed=ctx=>(ctx.spec.wear||[]).some(w=>/^chest_robe_(side|cross)$/.test(w.id)&&/^(long|narrow)$/.test(w.sleeve||'long'))
 
@@ -429,19 +429,61 @@ const rolledUp=(T,ctx,sd,hole,{mat,old})=>{const{k,s,M}=T,r=ctx.rnd('rolled'+sd)
 SI.wear.chest_shirt=(ctx,o)=>{const M=marks(ctx),{k,s}=M,cm=.1*k,y=ctx.year,pl=o.placket||(y<1840?'slit':y<1915?'half':'full'),old=pl==='slit',cloth=o.cloth||o.linen||{name:old?'linen':'shirting',col:old?'#ddd4c0':'#e9e6de'},hex=SI.dyeCol(cloth.col||'#e4ddcc'),fab=(id,c=cloth)=>ctx.fabric(c.name,{...c,id}),mat=fab(21),G=num(o.gathers,old?.5:0),nz=ctx.noise3,rd=ctx.rnd('shirt'),stiff=pl==='starched_front'
  const oc=(ctx.spec.wear||[]).find(w=>w.id==='neck_turned_collar'),open=num(oc?.open_cm,0)*cm,n1=ctx.rnd('sh')()*50
  // Soft folds that run from the armhole down towards the front, different on each side.
- const pulls=[1,-1].flatMap(sd=>range(4,(t,i)=>[sd,(1.42-.10*i)*s,M.under[1]+(.80-.42*i+.2*(rd()-.5))*k,(.55+.35*rd()-.05*i)*s,M.under[1]-(.55+.55*i+.4*rd())*k,(.055+.03*rd())*k,(.020+.022*rd())])),drag=(x,v)=>{let h=0;const sg=x<0?-1:1,u=Math.abs(x);for(const[sd,a,b,c,d,w,amp]of pulls){if(sd!==sg)continue;const dx=c-a,dy=d-b,L=Math.hypot(dx,dy),t=((u-a)*dx+(v-b)*dy)/L/L;if(t<0||t>1)continue;const e=((u-a)*dy-(v-b)*dx)/L/w;if(Math.abs(e)<3)h+=amp*(Math.exp(-e*e)-.5*Math.exp(-((e-1.5)**2)))*smooth(0,.2,t)*smooth(1,.5,t)}return h}
+ const pulls=[1,-1].flatMap(sd=>range(2,(t,i)=>[sd,(1.52-.07*i)*s,M.under[1]+(.64-.46*i+.18*(rd()-.5))*k,(.36+.28*rd()+.38*i)*s,M.under[1]-(.32+.54*i+.3*rd())*k,(.105+.035*rd())*k,(.031+.014*rd())])),drag=(x,v)=>{let h=0;const sg=x<0?-1:1,u=Math.abs(x);for(const[sd,a,b,c,d,w,amp]of pulls){if(sd!==sg)continue;const dx=c-a,dy=d-b,L=Math.hypot(dx,dy),t=((u-a)*dx+(v-b)*dy)/L/L;if(t<0||t>1)continue;const e=((u-a)*dy-(v-b)*dx)/L/w;if(Math.abs(e)<3)h+=amp*(Math.exp(-e*e)-.5*Math.exp(-((e-1.5)**2)))*smooth(0,.2,t)*smooth(1,.5,t)}return h}
  const folds=(x,v)=>{const u=Math.abs(x),low=smooth(M.pit[1]-.2*k,M.pit[1]-1.6*k,v),h=(nz(x*2.1+n1,v*.75,2)-.5)*(old?.11:.085)*low+(nz(x*4.6+n1,v*1.4,5)-.5)*(old?.055:.034)+(old?0:drag(x,v));return(stiff?h*smooth(.55,1.1,u):h)*k}
- const T=dummy(ctx,{down:true,ease:(old?.09:.055)*k,fold:folds,hang:.7,taut:60}),drop=old?.34*k:.10*k,hole=armhole(T,drop,old?1.66:1.56,0,coated(ctx)),N=neckline(T,clearNeck(T,ctx,-.02),old?-.08*k:-.04*k),out=[],small=[],throat=[]
+ const T=dummy(ctx,{down:true,ease:(old?.09:.055)*k,fold:folds,hang:.7,taut:60}),drop=old?.34*k:-.015*k,hole=armhole(T,drop,old?1.66:1.56,0,coated(ctx)),N=neckline(T,clearNeck(T,ctx,-.02),old?-.08*k:-.04*k),out=[],small=[],throat=[]
  const slitV=old?num(o.slit_cm,16)*cm:open,vs=N.vp-Math.max(slitV,.02),wide=old?.09*k:open*.42,overlap=old?0:.10*k
  /* The collar of an open shirt is sewn to its fronts: both edges go up to where the collar ends, and on along its seam (wear-neck.js, neckOf), on a thick neck as on a thin one. */
  const F=oc&&open>.02&&!old&&SI.neck?(()=>{const R=SI.neck.neckOf(ctx),g=.08+Math.min(.42,open*.5),P=range(19,t=>{const a=mix(g,1.15,t),y=SI.neck.tab(R.seam,a),[x]=M.loc(R.at(a,R.wall(a,y,ctx.bare),y));const v=T.vAt(x,y)+.015*k;return[v,mix(x,Math.max(x,N.x(v)),smooth(.7,1.15,a))]}).filter((p,i,A)=>!i||p[0]>A[i-1][0]);return{...N,vp:P[0][0],x:v=>{let i=1;while(i<P.length&&P[i][0]<v)i++;return i<P.length?Math.min(Math.max(N.x(v),P[0][1]),mix(P[i-1][1],P[i][1],clamp((v-P[i-1][0])/(P[i][0]-P[i-1][0])))):N.x(v)}}})():N,w1=F===N?wide:F.x(F.vp)
  const L=v=>v>=F.vp?Math.max(F.x(v),w1):v>vs?w1*((v-vs)/(F.vp-vs))**.9-overlap*(1-smooth(0,.3,(v-vs)/(F.vp-vs))):-overlap
  // Gathers run down from the neck band and die out on the chest.
  const pleat=(x,v,sd)=>{if(!G)return 0;const nx=N.x(Math.min(v,N.vr)),d=Math.hypot(Math.max(0,x-nx),Math.max(0,N.vp-v)*(x<nx?1:0)),a=Math.exp(-((d/(.95*k))**1.4)),f=Math.sin(T.u(x)*52/k+3*nz(x*3,v*.7+sd*9,1))*.5+Math.sin(T.u(x)*31/k+4*nz(x*2,v*.6,6+sd));return G*.020*k*a*f}
- out.push(...fronts(T,ctx,{N:F,hole,edge:L,over:overlap,lap:old?.004:.018*k,mat,thick:.014*k,nu:G?84:46,lift:pleat}))
- if(!coated(ctx)&&!(old&&robed(ctx)))for(const sd of[1,-1]){if(o.sleeve==='rolled'&&SI.rolled(ctx.spec)){out.push(...rolledUp(T,ctx,sd,hole,{mat:fab(22),old}));continue}if(old){out.push(fullSleeve(T,ctx,sd,hole,{mat:fab(22)}));continue}let m=sleeve(T,ctx,sd,hole,{mat:fab(22),ease:(old?.20:.12)*k,wide:(old?.10:.03)*k,head:old?.10:.02,slack:old?.22:.12,steps:34,bend:.12,seed:3,thick:0});m=lined(sleeveFolds(T,ctx,sd,m,{deep:old?.050:.034,more:old?9:5}),.012*k);if(o.sleeve==='close')m.full=.70/* cut close: held up, it does not hang from the arm like a sack (wear-held-sleeves.js) */;out.push(m)}
- // The small gap between collar and shirt at the throat, behind the tie.
- if(oc&&!open&&!old)throat.push(sheet(T,range(7,t=>range(21,w=>T.at((w-.5)*1.1*k,N.vp-.06*k+t*.30*k,.004*k).p)),{mat}));
+ const panels=fronts(T,ctx,{N:F,hole,edge:L,over:overlap,lap:old?.004:.018*k,mat,thick:.014*k,nu:G?84:46,lift:pleat})
+ out.push(...panels)
+ if(!coated(ctx)&&!(old&&robed(ctx)))for(const sd of[1,-1]){if(o.sleeve==='rolled'&&SI.rolled(ctx.spec)){out.push(...rolledUp(T,ctx,sd,hole,{mat:fab(22),old}));continue}if(old){out.push(fullSleeve(T,ctx,sd,hole,{mat:fab(22)}));continue}let m=sleeve(T,ctx,sd,hole,{mat:fab(22),ease:.06*k,wide:.03*k,head:0,slack:.032,steps:34,bend:.17,seed:3,thick:0});m=lined(sleeveFolds(T,ctx,sd,m,{deep:old?.050:.025,more:old?9:3}),.012*k);if(o.sleeve==='close')m.full=.70/* cut close: held up, it does not hang from the arm like a sack (wear-held-sleeves.js) */;out.push(m)}
+ // The neck may lean well forward of the ridge of the shoulders.
+ // Join the actual cut edges of both panels to the collar seam.
+ if(oc){
+  const R=SI.neck.neckOf(ctx)
+  for(const sd of [1,-1]){
+   const [f,b]=panels.slice(sd>0?0:2),at=(m,j,i)=>{
+    const c=sd>0?i:m.cols-1-i,o=3*(j*m.cols+c)
+    return{p:Array.from(m.p.subarray(o,o+3)),v:m.uv[(o/3)*2+1]}
+   }
+   const edge=[]
+   for(let j=f.rows-1;j>=0;j--){
+    const q=at(f,j,0),p=q.p
+    if(sd*R.polar(p).a<.53||p[1]<M.pit[1]-.12*k)break
+    edge.unshift(q)
+   }
+   let c=0
+   while(c+1<b.cols&&sd*M.loc(at(b,0,c+1).p)[0]<=F.kx)c++
+   for(;c>=0;c--)edge.push(at(b,0,c))
+   if(edge.length<2)continue
+   const join=edge.map(({p})=>{
+    const a=R.polar(p).a,y=SI.neck.tab(R.seam,a)+.04*k
+    return R.at(a,R.wall(a,y,ctx.bare)+.02*k,y)
+   })
+   const rows=range(7,t=>edge.map(({p},i)=>lerp(p,join[i],t)))
+   // Continue the grain of the shirt over the shoulder.
+   const [piece]=SI.neck.cloth(R,rows,mat,0)
+   rows.forEach((row,j)=>row.forEach((p,i)=>{
+    const [x,,z]=M.loc(p),o=(j*row.length+i)*2
+    piece.uv[o]=T.u(x)
+    piece.uv[o+1]=edge[i].v+M.loc(edge[i].p)[2]-z
+   }))
+   small.push(piece)
+  }
+ }
+ // Carry the closed shirt front right under the stand. On a
+ // sloping chest a fixed length can end short of the collar.
+ if(oc&&!open&&!old){
+  const R=SI.neck.neckOf(ctx),join=range(21,w=>{
+   const x=(w-.5)*1.1*k,a=(w-.5)*1.7,y=SI.neck.tab(R.seam,a)+.06*k
+   return[T.at(x,N.vp-.06*k,.004*k).p,M.loc(R.at(a,R.wall(a,y,ctx.bare)+.02*k,y))]
+  })
+  throat.push(sheet(T,range(7,t=>join.map(([p,q])=>lerp(p,q,t))),{mat}))
+ }
  const thread=shade(hex,.80),line=(pts,w=.010,l=.010)=>tape(T,pts,w*k,{mat:{kind:'linen',col:SI.linear(thread),shine:0,rough:1,id:23},lift:l,dome:.002,cols:3}),bmat=ctx.fabric(y<1950?'mother-of-pearl':'plastic',{...(y<1950?{}:{col:shade(hex,1.3)}),id:24}),bt={kind:'flat',mat:bmat,holes:4,thread:hex}
  if(old){// the slit ends in a small worked bar; one thread button on the band belongs to the neck maker
   /* nothing round the neck but jewellery: then the shirt shows its own narrow band, into which it is gathered */if(!SI.ask(()=>(ctx.spec.wear||[]).some(w=>/^neck_/.test(w.id)&&!/bead|torc|breast|claws|garland|yoke|feather/.test(w.id))))out.push(stand(T,ctx,N,{h:.20*k,gap:wide,round:.05*k,lean:.02*k,off:.02*k,mat:fab(21),thick:.028*k}).mesh);
@@ -456,6 +498,10 @@ SI.wear.chest_shirt=(ctx,o)=>{const M=marks(ctx),{k,s}=M,cm=.1*k,y=ctx.year,pl=o
   const f=num(o.frill_cm,0)*cm,len2=1.9*k,rows2=range(9,t=>range(90,q=>{const v=N.vp-.05*k-q*len2,wv=Math.sin(q*len2*22/k+1.3*Math.sin(q*9)),x=t*f*(.95+.1*Math.sin(q*31));return T.at(.02*k+x+.25*x*wv*.2,v-.10*f*t,(.035+.05*t+.050*wv*t)*k).p})),lm=ctx.fabric('lawn',{col:hex,sheer:0,id:29});for(const sd of[1,-1]){const r3=rows2.map(r=>r.map(p=>[p[0]*sd,p[1],p[2]]));out.push(thicken(sheet(T,(sd>0?r3.map(r=>[...r].reverse()):r3).map(r=>r),{mat:lm}),.006))}}
  if(o.pocket){const x0=.62*s,x1=x0+1.12*k,v1=N.vp-1.28*k,v0=v1-1.28*k,l=.020*k;out.push(patch(T,1,[[x0,v0],[x1,v0],[x1,v1],[x0,v1]],{mat:fab(27),lift:l,thick:.012*k,nu:16,nv:14}));const q=.05*k;small.push(line([[x0+q,v1-.02],[x0+q,v0+q],[x1-q,v0+q],[x1-q,v1-.02]].flatMap((p,i,a)=>i?[lerp(a[i-1],p,.5),p]:[p]),.010,l+.006),line([[x0,v1-.20*k],[x1,v1-.20*k]],.010,l+.006))}
  return finish(ctx,[...out,...small,...throat],[...out,...throat])}
+
+// A modern button-front shirt has a lower undershirt beneath
+// its open neck. Keep the ordinary high shift on children.
+SI.wear.chest_shirt.neckline=(o,{year,age})=>age>=18&&year>=1900&&o.placket==='full'?5.21:undefined
 
 // A ruff, falling collar or bands go over this garment: its own collar must stay low.
 const covered=ctx=>(ctx.spec.wear||[]).some(w=>w.id==='neck_ruff'||w.id==='neck_falling_collar')?1:(ctx.spec.wear||[]).some(w=>w.id==='neck_clergy_tabs')?2:0

@@ -49,13 +49,33 @@ These hold on every hairdo above and in `world/pieces.cjs`, and are what a photo
 | `fringe_mm`, `fringe_wide`, `fringe_points`, `fringe_slant_mm` | a fringe whose edge lies so far above the middle of the eyes, instead of the one of the style |
 
 A beard by regions is `now-short-regions`: `lip`, `chin`, `jaw`, `cheek` and `throat` say how dense it grows, the same words with `_mm` how long and with `_grey` how much of it is white, `patchy` leaves bare places.
+Use `throat_down_mm` (0–44) for how far the stubble reaches down from the fold under the chin. Use `throat_back_mm` (0–30) to extend it towards the ear. The edge follows the jaw and thins towards the neck. For a close shave, `skin.shadow` accepts the same regional settings in photographs. Set `of` to the current `skin.stubble` to let the overall length follow later changes to that strength.
+
+## Fronts, partings and gathered hair
+
+Start at the roots. `line_mm` raises the hairline and `peak_mm` lowers its centre. On a short cut, `front_cm` sets the length available to brush up or forward. For a fringe, `fringe_mm` places the tips above the eyes. Vary their edge with `fringe_feather_mm`.
+
+The part runs from the forehead towards the crown. On tied hair, `part_slant_mm` moves its far end towards the sitter’s left for positive values. Keep some fine hairs crossing it with `part_fill`. A wide part limits those crossings.
+
+For gathered hair, follow the sweep over each ear to the elastic. `ear_fill_mm` brings hair down over the ear and `ear_tight` draws it closer to the scalp. On a loose bun, `bun_height_mm` positions the tie, `bun_drop_mm` lowers the loops and `bun_tail_cm` leaves a length of hair through the elastic.
 
 ## Hair that grows
 
 Loose hair and the short cuts of today are grown, not laid on: `SI.grown` (`engine/hair-grown.js`) plants strands over the scalp, denser in the middle and thin at the edge, leads each away from its root the way hair lies there (from the crown outward, from the parting to both sides, forward over the brow) and lets it hang by its own weight on the skull, the ears and the shoulders. So the hairline has single hairs in front of it, the parting shows skin of different width, and nothing is a cap. A cut says how long hair is where:
 
-- **Short** (`now-crew`, `now-crop`, `now-side-part`, `now-quiff`, `now-slick`, `now-undercut`): `length_cm` on top, `sides_mm` and `nape_mm`, `fade` (how the sides go over into the top), `part`, `volume`, `tidy`. Length grows little by little from the edge upward, as a barber cuts it; the small side of a side parting is cut like the sides.
-- **Loose** (`now-bob`, `now-lob`, `now-long`, `now-layers`, `now-shag`): `length_cm`, `layers`, `wave`, `part`, `fringe`, `volume`, `tidy`, `behind` the ears.
+- **Short cuts** (`now-crew`, `now-crop`, `now-pixie`, `now-side-part`, `now-quiff`, `now-slick`, `now-undercut`) take `length_cm` on top, `sides_mm` above the ears and `nape_mm` behind. The `fade` controls how they blend. Set `part`, `volume` and `tidy` for the comb.
+  - To round the turn from temple to crown, try 20–40 mm at the sides of a crop, quiff or side parting, up to 50 mm on a pixie cut. Long locks lift away from the head as they rise above the ear. A deep part keeps the smaller side close. Adjust `beside_mm` for clearance, then `flare_l_mm` and `flare_r_mm` for extra breadth at the upper corners. Under hats and on tightly curled cuts, a clipper fade stops at 25 mm.
+- **Loose** (`now-bob`, `now-lob`, `now-long`, `now-layers`, `now-shag`): `length_cm`, `layers`, `wave`, `part`, `fringe`, `volume`, `tidy`, `behind` the ears. On these grown cuts, curtains and brushed-back flow, set `split_mm` from −38 to 38 to place the part and `roll_l_mm`, `roll_r_mm` from 0 to 30 for the lift on the sitter’s left and right.
+  - For short and loose waves the comb bends a whole lock at once. Set `wave_diameter_mm` from 2 to 42 across a curl and `wave_pitch_mm` from 10 to 150 along its axis per turn. Leave both out for the usual curl of the cut and its `wave`. Very long locks take broader turns so that each bend has enough points. A close crop can carry only a small fraction of a turn.
+  - Set `wave_start_mm` from 0 to 75 for the straight length at the root, measured from the elastic on a ponytail. At 1, `clumping` gathers the tips together. At 0, the tips fan out. Set `curl_frizz` from 0 to 1 for the scatter of the individual hairs within a curl.
+  - These five settings also shape ponytail locks, finger coils and twist-outs. On tight curls made by the separate coily hair comb the cut keeps its own spring. For a loose wave try a diameter of 14 mm, a pitch of 80 mm, 12 mm of straight hair, `clumping: 0.65` and `curl_frizz: 0.3`.
+  - Set `lock_mm` from 4 to 14 for the spacing of the locks. `crossing` from 0 to 1 groups fine wisps and bends the hanging lengths across one another. Only the longer cuts divide over the shoulders.
+  - Vary the length from lock to lock with `tip_spread_mm` from 0 to 40. `flyaways` from 0 to 1 sets the number of fine stray hairs and `flyaway_mm` their reach from 1 to 55 mm. For an even cut try `crossing: 0, tip_spread_mm: 0, flyaways: 0` with straight hair and no layers.
+- **Tied hair**. Choose a part before setting its width. Try `part: 'left'` with `part_width_mm: 1.3` on a ponytail, loose bun or claw clip. Zero leaves the usual crossings from `part_fill`. A wider part (up to 6 mm) separates the roots and limits the crossings. Set `part_length_mm` from 0 to 155 to fade the part before it reaches the crown.
+  - For a diagonal sweep from a left part, try `brow_drop_r_mm: 35`. The right section comes down across the forehead before turning up over the ear. Set either `brow_drop_l_mm` or `brow_drop_r_mm` from 0 to 55. The roots and tie stay in place.
+- On a crop, quiff, pixie or side part, raise `front_feather` from 0 to 1 for finer points with skin between them. With `comb: 'up'` on a quiff, the front rises from the roots before it turns. The default follows `tidy`. Use `fringe_mm` for a separate, measured fringe.
+- **Uneven locks**. On grown cuts, finger coils and twist-outs, turn `lock_variety` up from 0 to 1 to vary lift, direction and size independently of the average curl. The default follows `tidy`.
+- **Above the ear**. `ear_under` sets the density from 0 to 1 of the fine hair by the ear. Under a tie these hairs bend back into the combed locks. On short cuts they follow the clippers down each side of the ear. `ear_clear_mm` leaves 0 to 12 mm of skin around the ear on short cuts. Under a tie the same setting thins the roots behind the ear over a rounded area, starting at 0 mm for full coverage. For hair drawn back, use `ear_fill_mm` from 0 to 20 for how far the sweep covers the ear, and `ear_tight` from 0 to 1 for how closely it follows the head.
 - No lock falls across an eye. `clear: 0` lets it.
 
 People of 2008 and later in everyday western dress wear many cuts: `TODAY` in `lib/world.cjs` lists them with the ages that wear them. A cut that was asked for, curls and historic hairdos stay as they are.

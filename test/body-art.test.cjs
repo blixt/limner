@@ -5,6 +5,20 @@ require('./turn.cjs')
 const SI=engine(),ART=SI.skinArt,all=B.all(),STAYS=/^(tattoo|scar|raised_scar)$/,LEAST={head:[-315,-300,315,175],neck:[-170,-60,170,190],trunk:[-200,-125,200,600],back:[-200,-125,200,600],arm:[-150,-76,150,462],leg:[-225,-150,225,660],hand:[-93,-14,93,203],palm:[-93,-14,93,203]}
 const who=(id,o={})=>{const d=all.find(d=>d.id===id);return L.plan({people:d.people[0],year:Math.round((d.from+Math.min(d.to,2026))/2),sex:/^(M|F)$/.test(d.sex)?d.sex:'M',age:Math.max(d.age[0],40),art:id,seed:'art',...o})}
 test('the data: nothing amiss, and the engine has the same',()=>{assert.deepEqual(D.wrong(),[]);assert.deepEqual(D.write({check:true}),[]);assert.ok(all.length>=6);assert.equal(ART.known().size,all.length)})
+test('powder beneath a painted bow conceals the outer lips in the skin tone',()=>{
+ for(const id of ['makeup_1925','makeup_1925_day']){
+  const paint=(col,colours)=>ART.shapes({seed:11,age:30,skin:{col},body_art:[{id,colours}]}).layers
+  for(const col of ['#86533d','#e4bc9b']){
+   const layers=paint(col),powder=layers.filter(l=>l.slot==='powder'),rim=powder.at(-1)
+   assert.equal(rim.hex,col)
+   assert.equal(rim.thin,0,'no stroke of ink or chalk round the paint')
+   assert.deepEqual(rim.col,SI.linear(col))
+   assert.ok(layers.findIndex(l=>l.slot==='lip')>layers.indexOf(rim))
+   if(id==='makeup_1925')assert.notEqual(powder[0].hex,col)
+  }
+  assert.equal(paint('#86533d',{powder:'#bc805f'}).filter(l=>l.slot==='powder').at(-1).hex,'#bc805f')
+ }
+})
 test('every design can be drawn, stays on its sheet, and comes out the same every time',()=>{const again=engine().skinArt;for(const d of all)for(let seed=1;seed<=(d.sets?12:3);seed++){const spec={seed,age:Math.max(18,d.age[0]),skin:{col:'#a47457'},body_art:[{id:d.id}]},S=ART.shapes(spec);assert.ok(S,d.id);for(const k in S.sheets){const[a,b,c,e]=LEAST[k.split(' ')[0]];for(const s of S.sheets[k])for(const p of s.dot?[s.dot]:s.line||s.area.flat())assert.ok(Number.isFinite(p[0]+p[1])&&p[0]>=a&&p[0]<=c&&p[1]>=b&&p[1]<=e,`${d.id}: ${k} ${p.slice(0,2).map(Math.round)} is off the sheet`)}assert.deepEqual(plain(again.shapes({...spec})),plain(S));for(const c of ART.colours(spec)[0].colours)assert.match(c.at,/^#[0-9a-f]{6}$/i)}})
 test('nothing of a design gets lost: there is room for every layer and sheet, and what is written later is not laid under what covers it',()=>{const inside=(R,x,y)=>{let c=false;for(const P of R)for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[e,f]=P[j];if(b>y!==f>y&&x<(e-a)*(y-b)/(f-b)+a)c=!c}return c},on=(s,x,y)=>s.area?inside(s.area,x,y):s.dot?Math.hypot(x-s.dot[0],y-s.dot[1])<s.dot[2]:s.line.some((p,i)=>{if(!i)return false;const q=s.line[i-1],a=p[0]-q[0],b=p[1]-q[1],t=Math.max(0,Math.min(1,((x-q[0])*a+(y-q[1])*b)/(a*a+b*b||1)));return Math.hypot(x-q[0]-a*t,y-q[1]-b*t)<s.w[i]/2})
  const at=s=>{if(s.dot)return[0,1,2,3,4].map(i=>[s.dot[0]+s.dot[2]*.8*Math.cos(i*1.257),s.dot[1]+s.dot[2]*.8*Math.sin(i*1.257)]);if(s.line)return s.line.filter((_,i)=>i%3===1);const r=s.area[0],o=[],[a,b,c,d]=[0,1].flatMap(k=>[Math.min(...r.map(p=>p[k])),Math.max(...r.map(p=>p[k]))]);for(let i=1;i<12;i++)for(let j=1;j<12;j++)o.push([a+(b-a)*i/12,c+(d-c)*j/12]);return o.filter(p=>inside(s.area,...p))}
@@ -39,6 +53,14 @@ test('in the picture',{skip:!!process.env.SKIP_DRAW,timeout:900000},async t=>{co
  await t.test('hidden in a light that hides the face, and on a child',async()=>{const S={...him,light:{id:'shroud'}},[a,b]=await draw([S,bare(S)]);assert.equal(a.h,b.h);const K={...L.plan({people:'ainu',year:1890,sex:'F',age:9,seed:'c',medium:'oil'}).spec},[c,d]=await draw([{...K,body_art:her.body_art},K]);assert.equal(c.h,d.h)})
  await t.test('another pose: it goes along',async()=>{const T={...him,pose:{turn:.7,yaw:.2}},[a,b]=await draw([T,bare(T)]);assert.ok(off(a,b)>12,'turned: '+off(a,b).toFixed(1));const r=await s.run(([spec])=>{const B=SI.sitter(spec,{built:SI.build(spec)}),out={n:0,off:0};for(const q of SI.skinArt.lines(B)){const P=q.area?q.area.flat():q.line||q.dot;for(let i=0;i<P.length-1;i+=8){out.n++;const x=Math.round(P[i]),y=Math.round(P[i+1]);let on=false;for(let j=-4;j<=4;j+=2)for(let k=-4;k<=4;k+=2)on||=B.kind[(y+j)*B.w+x+k]>0;if(!on)out.off++;if(q.dot)break}}return out},[T]);assert.ok(r.n>50&&r.off<r.n*.02,JSON.stringify(r))})
  await t.test('a colour of its own, worn, faint',async()=>{const red=c=>({...him,body_art:[{id:'kayapo_men',...c}]}),[a,b,c,d,z]=await draw([red({}),red({colours:{red:'#2f5a8a'}}),red({wear:1}),red({amount:.3}),bare(him)]);assert.ok(off(a,b,.02)>14,'blue for red: '+off(a,b,.02).toFixed(1));assert.ok(off(c,z)<off(a,z)&&off(d,z)<off(a,z))})
+ for(const medium of[{id:'camera',style:'window',passes:4},{id:'camera',style:'headshot',passes:4},{id:'bw_studio',passes:4},{id:'tintype',passes:4}])await t.test(medium.style||medium.id,async()=>{
+  const S={...him,medium},[a,b]=await draw([S,bare(S)])
+  assert.ok(off(a,b)>1,'the camera missed the paint on the face')
+ })
+ await t.test('the camera hides marks in a shrouded portrait',async()=>{
+  const S={...him,medium:{id:'camera',style:'headshot',passes:4},light:{id:'shroud'}},[a,b]=await draw([S,bare(S)])
+  assert.equal(a.h,b.h)
+ })
  for(const id of['oil','gouache','pastel','wash','pencil','charcoal','chalks','redchalk','crayon','engraving','etching','woodcut','lithograph','linocut','screenprint','vase','wall_egypt','codex','court_miniature','ukiyoe','silk_portrait','relief'])await t.test(id,async()=>{const S={...him,medium:{id,...(id==='relief'?{style:'stone'}/* white marble shows no paint */:{})}},[a,b]=await draw([S,bare(S)]),v=off(a,b);assert.ok(v>(id==='relief'?.5:id==='wall_egypt'?3:6),`${id}: changes the face by ${v.toFixed(1)} of 255 only`)})
  await t.test('in the live view of the editor',async()=>{const v=await s.run(([a,b])=>{const c=new OffscreenCanvas(256,320),v=SI.live.open(c),shot=spec=>{v.show(SI.build(spec),{w:256,h:320});v.settle();const o=new OffscreenCanvas(256,320),x=o.getContext('2d');x.drawImage(c,0,0);return x.getImageData(0,0,256,320).data},p=shot(a),q=shot(b),e=shot(b);v.close();let n=0,m=0;for(let i=0;i<p.length;i+=4){if(Math.abs(p[i]-q[i])+Math.abs(p[i+1]-q[i+1])+Math.abs(p[i+2]-q[i+2])>30)n++;if(q[i]!==e[i])m++}return{n,m}},[him,bare(him)]);assert.ok(v.n>150,v.n+' pixels');assert.equal(v.m,0)})})
 test('a design goes over elbow and wrist in one piece: the sheet of the arm has no jump at the bend, and hand and arm agree where their skins meet',()=>{const still=require('../tools/still.cjs'),SI=still.engine(),A=SI.skinArt,spec=SI.faceless(L.plan({people:'england',year:1910,sex:'M',age:35,work:'sea',chest:'bare',art:'sailor_1900',hands:'clasped',cut:'half',medium:'oil',seed:3}).spec),b=SI.posed(SI.build(spec),spec),arm=A.armOf(b),S=b.meshes.filter(m=>m.mat?.kind==='skin'&&m.rest),far=m=>Math.abs(m.rest[0])>40,at=(m,i,e)=>A.sheetOf(4,e,m.rest[i*3],m.rest[i*3+1],m.rest[i*3+2],arm);let n=0,pairs=0

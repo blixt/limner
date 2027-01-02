@@ -18,11 +18,22 @@ if(which!=='north'){
 ;(async()=>{const s=await L.open({pages:2}),t=Date.now(),bad=[];try{
  const styles=await s.run(()=>Object.keys(SI.hairstyles));for(const style of only?[]:styles)for(const[age,part]of[[9,false],[34,false],[34,.6]]){if(which&&(/^h_/.test(style)!==(which==='world')))continue;const b=face[/^w-/.test(style)?'f':'m'];for(const coil of/^h_/.test(style)?[0,.9]:[0])jobs.push({...b,year:1850,age,hair:{...b.hair,style,part,coil},note:`style ${style} at ${age}, parting ${part}, coil ${coil}`})}
  const list=jobs.filter(q=>!only||q.wear?.some(w=>only.includes(w.id))).filter((_,i)=>i%parts===part-1),n=list.length;await Promise.all([0,1].map(async()=>{let q;while(q=list.pop()){const e=await s.run(({note,...s})=>{const log=console.log,out=[];console.log=(...a)=>{if(/^missing/.test(a[0]))out.push(a.join(' '))};try{const b=SI.build(s)
-   // The tables that every sitter shares lie in the kernel's memory for good: nobody's clothes may write there, or everyone after them in this window is a little wrong.
-   const K=SI.kernel?.();if(K){const low=K.low()>>2,m=new Uint32Array(K.memory.buffer,0,low),sum=n=>{let h=0;for(let i=(K.base()+64>>2)+131072;i<n;i++)h=Math.imul(h^m[i],0x9e3779b1)+(h>>>15)|0;return h},was=self.pinned;if(was&&sum(was.low)!==was.sum)out.push('wrote over the shared tables');self.pinned={low,sum:sum(low)}}
+   // The tables that every sitter shares lie in the kernel's memory for good: nobody's clothes may write there, or everyone after them in this window is a little wrong. The benches between them (the fields asked last, body.js) are written anew by everybody.
+   const K=SI.kernel?.();if(K){const low=K.low()>>2,m=new Uint32Array(K.memory.buffer,0,low),sum=n=>{let h=0;const B=(K.benches||[]).map(b=>b.map(v=>v>>2));for(let i=(K.base()+64>>2)+131072;i<n;i++){const b=B.find(b=>b[0]===i);if(b){i=b[1]-1;continue}h=Math.imul(h^m[i],0x9e3779b1)+(h>>>15)|0}return h},was=self.pinned;if(was&&sum(was.low)!==was.sum)out.push('wrote over the shared tables');self.pinned={low,sum:sum(low)}}
    for(const m of b.meshes)for(let i=0;i<m.p.length;i++)if(!Number.isFinite(m.p[i])){const part=Object.entries(b.ctx.parts).find(([,o])=>(Array.isArray(o)?o:o.meshes||[]).flat().includes(m))?.[0]||m.mat?.kind;out.push('a point of '+part+' has no place');break}
    for(const q of b.strands)for(let i=0;i<q.P.length;i++)if(!Number.isFinite(q.P[i])){out.push('a hair has no place');break}
-   if(!b.ctx.shift?.p.length)out.push('no shift');const skin=b.meshes[0],bare=s.age>=18&&s.wear.some(w=>SI.wear[w.id]?.under?.(w,{year:s.year,age:s.age,female:s.female>.5}));let low=9;for(let i=0;i<skin.rest.length;i+=3)if(!bare||Math.abs(skin.rest[i])<1.2)low=Math.min(low,skin.rest[i+1]);if(low<4.2)out.push('skin reaches '+low.toFixed(2));return[...new Set(out)]}catch(e){return[e.message]}finally{console.log=log}},q).catch(e=>[e.message.split('\n')[0]])
+   if(!b.ctx.shift?.p.length)out.push('no shift');const skin=b.meshes[0],bare=s.age>=18&&s.wear.some(w=>SI.wear[w.id]?.under?.(w,{year:s.year,age:s.age,female:s.female>.5}));
+   // A child's short sleeves leave the arms on the same mesh as the head.
+   // In the rest pose they slope outwards. Still check the whole trunk, even at the waist.
+   const arms=s.age<18&&b.ctx.bareArms
+   let low=9
+   for(let i=0;i<skin.rest.length;i+=3){
+    const x=Math.abs(skin.rest[i]),y=skin.rest[i+1]
+    if(bare&&x>=1.2)continue
+    if(arms&&y<4.2&&x>1.3+.4*(4.2-y))continue
+    low=Math.min(low,y)
+   }
+   if(low<4.2)out.push('skin reaches '+low.toFixed(2));return[...new Set(out)]}catch(e){return[e.message]}finally{console.log=log}},q).catch(e=>[e.message.split('\n')[0]])
   if(e.length){bad.push(q.note+': '+e.join(', '));if(process.env.DUMP)fs.appendFileSync(process.env.DUMP,JSON.stringify(q)+'\n')}}}))
  const never=only?[]:which==='world'?Object.keys(W).filter(k=>!seen[k]&&!seen['hair:'+k]&&!seen['beard:'+k]):Object.keys(V).filter(k=>!seen[k]&&!/^(hair|beard)_/.test(k));console.log(`${n} sitters built, ${Object.keys(seen).length} different pieces and styles${never.length?', never chosen: '+never.join(' '):''}, ${Math.round((Date.now()-t)/1e3)} s`)
 }finally{await s.close()}bad.forEach(x=>console.log('  FAIL',x));assert.equal(bad.length,0,bad.length+' failed');console.log('  ok everything can be worn')})().catch(e=>{console.error(e.message.split('\n')[0]);process.exit(1)})

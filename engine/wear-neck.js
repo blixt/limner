@@ -94,8 +94,11 @@ function stand(N,{H,a0=0,a1=a0,ease=.05,top=.05,stiff=1,crush=0,rows=8,mat,t=.02
  // Starch keeps the ring nearly round, and wide enough for a finger.
  const hr=soften(round((a,i)=>Math.max(r1[i]+top,stiff>.5?lowR[i]-(.05+.05*Math.cos(a))*K*Hs[i]/.45:0)+.16*open*near(a)),stiff>.5?6:2)
  // One smooth surface, creases included: angle, share of the height, distance off it -> radius and height.
- const face=(a,v)=>{const h=tab(Hs,a);let y=tab(N.seam,a)+h*v,r=mix(tab(lowR,a),tab(hr,a),v);if(crush){const n=(rnd(a*3.1+seed,v*3.5+seed)-.5)+.6*(rnd(a*7+seed,v*6.1)-.5);r+=crush*n*.09;y+=crush*(rnd(a*2.3,seed)-.5)*.07*v}if(down){const d=down(a)*(1-v);if(d>.001){y-=d;r=Math.max(r,N.wall(a,y,solid)+ease*.5)}}if(stiff<.5)r=Math.max(r,N.wall(a,y,solid)+ease*.6);return[r,y]}
- const cols=columns(1.9*K),half=cols[cols.length-1],A=(c,v,side)=>{const e=mix(a0,a1,v),q=e+cols[c]/half*(Math.PI-e);return spin+(side>0?q:TAU-q)}
+ const face=(a,v)=>{const h=tab(Hs,a);let y=tab(N.seam,a)+h*v,r=mix(tab(lowR,a),tab(hr,a),v);if(crush){const n=(rnd(a*3.1+seed,v*3.5+seed)-.5)+.6*(rnd(a*7+seed,v*6.1)-.5);r+=crush*n*.09;y+=crush*(rnd(a*2.3,seed)-.5)*.07*v}if(down){const d=down(a)*(1-v);if(d>.001){y-=d;r=Math.max(r,N.wall(a,y,solid)+ease*.5)}}if(stiff<.5)r=Math.max(r,N.wall(a,y,solid)+ease*.6)
+  // The cut edge of a wing may reach the slope of the shoulder.
+  if(wing)r=Math.max(r,N.wall(a,y,ctx.bare)+.06*K)
+  return[r,y]}
+ const cols=columns(1.9*K,wing?.052*K:.16),half=cols[cols.length-1],A=(c,v,side)=>{const e=mix(a0,a1,v),q=e+cols[c]/half*(Math.PI-e);return spin+(side>0?q:TAU-q)}
  const list=[...cols.keys()].map(c=>[c,1]).concat([...cols.keys()].reverse().slice(1).map(c=>[c,-1]))
  const V=Array.from({length:rows},(_,i)=>i/(rows-1)),out=V.map(v=>list.map(([c,side])=>{const a=A(c,v,side),h=tab(Hs,a),cutAt=wing&&cols[c]<wing[0]?wing[1]*(1-cols[c]/wing[0]):0;let[r,y]=face(a,v*(1-cutAt/h))
    // round off the upper front corners of a plain stand
@@ -233,29 +236,68 @@ SI.wear.neck_turned_collar=(ctx,o)=>{
  const H=cm(clamp(num(o.height_cm,4),2,8)),pt=cm(clamp(num(o.point_cm,wall?(style==='wing'?2.2:0):5),0,12)),mat=linenOf(ctx,o,{starch}),shirt=ctx.parts?.chest_shirt,dressed=Object.keys(ctx.parts||{}).some(k=>/^chest_/.test(k)),old=!ctx.female&&ctx.year<1915,tie=(ctx.spec.wear||[]).some(w=>w.id==='neck_tie')
  const meshes=[],solid=[],put=p=>{meshes.push(p.thick);solid.push(p.thin)}
  const soft=clamp(1-starch*1.25),t=mix(.016,.024,starch),r=ctx.rnd('collar'),skew=(r()-.5)*.05*soft
- const info={style,H}
+ const info={style,H},strands=[]
  /* How far the throat is open. A shirt brings its own slit. Any other garment is open as far as its own neckline goes and no further; an old farmer's collar is closed with
     a button for the portrait, as was usual. */
  let open=cm(clamp(num(o.open_cm,0),0,14));const E=dressed&&!shirt?edgeOf(N,garments(ctx,/^neck_/,{shift:false})):null;if(open>.02&&!shirt){if(old)open=0;else{if(E)open=Math.min(open,Math.max(0,N.seam[0]-E.y[0]-.02*K))}}
  const upTo=ctx.female&&!!E&&open>.02&&open<.28*K;if(upTo)open=0;// the blouse itself is done up to the throat: then its collar is closed as well, edge to edge over the top button
+ const slit=shirt&&(ctx.spec.wear||[]).some(w=>w.id==='chest_shirt'&&(w.placket==='slit'||!w.placket&&ctx.year<1840))
  const button=(old||upTo)&&!shirt&&!tie&&!foldsOver(ctx)&&!wall&&num(o.open_cm,0)>.2
  if(wall){
   const st=stand(N,{H,a0:open>.02?.05+open*.4:-.05,a1:open>.02?.10+open*.9:pt>=.04?(tie?.012:.035):(starch>.7?.0:-.03),ease:.05,top:starch>.6?.06:.045,stiff:starch>.6?1:.4,crush:soft*.5,mat,t,corner:style==='stand'&&pt<.04?cm(starch>.7?.9:.5):0,rise:starch>.6?.10:0,rows:10,wing:pt>=.04?(style==='wing'?[pt*1.45,Math.min(pt*1.15,H*.62),.050*K]:[pt*1.5,Math.min(pt*1.2,H*.5),.035*K]):null})
-  put(st);st.extra.forEach(put);info.stand=st;put(yoke(N,st,{a0:open>.02?.05+open*.4:0,mat,solid:ctx.solid}))
+  put(st);st.extra.forEach(put);info.stand=st
+  // A closed shirt already reaches the stand on both sides.
+  if(!shirt||slit||open>.02)put(yoke(N,st,{a0:open>.02?.05+open*.4:0,mat,solid:ctx.solid}))
  }else{
   // The stand is lower than the fall is deep, so that the seam is covered behind.
   // worn under a jersey or a dress, the band goes inside its neck and only the leaves come out over it
-  const tk=dressed&&!shirt?tuckedIn(N):null,op=clamp(open/.6),sH=style==='flat_wide'?H*.55:H*(style==='stiff_fold'?.97:.88),vee=open>.02&&!shirt,g0=vee?.05+Math.min(.14,open*.35):open>.02?.08+Math.min(.42,open*.5):(tie||button?-.03:.015),g1=vee?g0+.08+Math.min(.22,open*.55):open>.02?g0+Math.min(.16,open*.3):(tie||button?.008:.02)
+  const blouse=ctx.year>=1900&&ctx.parts.chest_blouse&&soft>.45&&!tie,plain=ctx.year>=1900&&(shirt||blouse)
+  // A tie needs room under the fold, even at the sides.
+  const pointed=plain&&style!=='flat_wide',tailored=pointed&&!tie
+  const tk=dressed&&!shirt?tuckedIn(N):null,op=clamp(open/.6)
+  const sH=tailored?H:style==='flat_wide'?H*.55:H*(style==='stiff_fold'?.97:.88),vee=open>.02&&!shirt
+  const g0=vee?.05+Math.min(.14,open*.35):open>.02?.08+Math.min(.42,open*.5):(tailored&&shirt?-.065:tie||button?-.03:.015)
+  const g1=vee?g0+.08+Math.min(.22,open*.55):open>.02?g0+Math.min(.16,open*.3)-(style==='spread'&&ctx.year>=1950?.22*op:0):(tailored&&shirt?-.008:tie||button?.008:.02)
   const above=E?Math.max(...E.y.map((v,i)=>v-N.seam[i]))+.05*K:0,st=stand(N,{H:sH,tops:tk&&above>sH*.9?a=>Math.max(sH*(op?1-.35*op*Math.exp(-((a/.6)**2)):1),Math.min(tab(E.y,a)-tab(N.seam,a)+.055*K,tab(N.jaw,a)-tab(N.seam,a)-.05*K)):null,a0:g0,a1:g1,ease:.045,top:mix(.05,.07,starch),stiff:starch>.6?1:.3,crush:soft*.8,mat,t:t*.9,open:op,solid:foldsOver(ctx)?ctx.bare:tk?tk.solid:ctx.solid,rise:starch>.6?.10:0,dip:cm(style==='stiff_fold'?.1:.3),down:upTo?a=>clamp(tab(N.seam,a)-tab(E.y,a)+.05*K,0,.35*K):null})
   // The leaves part at the throat by about half the width of the knot, so that its upper corners lie under them.
   const lt=(ctx.spec.wear||[]).find(w=>w.id==='neck_tie'&&(w.kind||'long')==='long'),gT=lt&&open<.02?Math.max(g1,Math.asin(clamp(cm(clamp(num(lt.knot_cm,4),1.5,6))*.21/st.r(0),0,.4))):g1
-  const fl=fallOf(N,st,{phi:S.lean+Math.min(.22,open*.4)+skew,front:pt/Math.cos(S.lean),back:style==='flat_wide'?pt*.95:sH+cm(.7),a0:gT,flare:a=>S.flare+op*.9*Math.exp(-((Math.max(0,Math.abs(a)-g0)/.7)**2)),roll:S.roll*K+(tie?.022:0),look:mix(.10,.26,starch),wave:soft*.9,mat,t,inset:style==='soft_fold'&&ctx.year<1840?0:(starch>.6?.035:.05)*K,curl:soft,blend:.95*K,clear:(ctx.spec.wear||[]).some(w=>/knit|jersey/.test(w.id))?.045:0,exact:tk&&ctx.female?.020:0/* the seams on the shoulder of a dress stand up */})
+  // The shirt front already parts at the throat. A second full
+  // spread here would send both points behind the shoulder.
+  const spread=style==='spread'&&shirt&&ctx.year>=1950?op:0
+  // The dimension of a shirt point is taken along its cut edge.
+  // Leave about a centimetre of leaf beyond the stand at the nape.
+  const lean=mix(S.lean+Math.min(.22,open*.4),.16,spread)+skew-(blouse?.085:0)
+  const tip=Math.max(.10*K,pt*Math.cos(lean)*1.07),side=sH+cm(1.05),corner=Math.min(tip,side*(tie?.77:.60))
+  const cut=x=>mix(tip,corner,clamp(x/(.49*K)))+(side-corner)*smooth(.60*K,1.14*K,x)
+  const fl=fallOf(N,st,{
+   phi:lean,outline:pointed?cut:null,low:tailored?.06:blouse?.05:null,
+   front:pointed?tip:pt/Math.cos(S.lean)*(1-.12*spread)*(blouse?.95:1),back:pointed?side:style==='flat_wide'?pt*.95:sH+cm(.7),
+   a0:gT,flare:a=>S.flare+op*(.9-.55*spread)*Math.exp(-((Math.max(0,Math.abs(a)-g0)/.7)**2)),
+   roll:tailored?.017*K:S.roll*K+(tie?.022:0),look:blouse?.07:mix(.10,.26,starch),
+   wave:soft*(tailored?.38:blouse?.61:.9),mat,t:plain?.009*K:t,gap:plain?.016*K:.03,
+   inset:plain?.04*K:style==='soft_fold'&&ctx.year<1840?0:(starch>.6?.035:.05)*K,curl:soft*(blouse?.18:1-.65*spread),
+   blend:(.95+.25*spread)*K,clear:(ctx.spec.wear||[]).some(w=>/knit|jersey/.test(w.id))?.045:0,
+   exact:tk&&ctx.female?(blouse?.008:.020):0/* the seams on the shoulder of a dress stand up */})
   // the shirt front under it: only a man's old collar has no garment of its own for that
-  if(old&&!shirt&&!foldsOver(ctx))fillIn(N,{r:a=>st.rlow(a)-.004,y:a=>tab(N.seam,a)+.10*K},{mat,E:null,plain:false}).forEach(put);else if(!shirt||open<.02){// at the open throat of a shirt dress it is the dress itself that shows between the leaves, not the white of the collar
-   const own=ctx.female&&vee&&ctx.year>1915&&garments(ctx,/^(neck|outer)_/,{shift:false}).filter(m=>m.mat?.id!==22&&m.mat?.id!==21).sort((a,b)=>b.p.length-a.p.length)[0]?.mat;if(!upTo)put(yoke(N,st,{a0:g0,mat:own||mat,close:vee?open:0,tuck:tk,...(tie&&!shirt&&!ctx.female?{D:1.0,front:.9}:{})/* behind the tie the shirt goes on down into the pullover */}))}
-  put(st);put(fl);info.stand=st;info.fall=fl;info.gap=gT
-  if(button){const P=st.at(0,.45,.016),m=SI.button(P,N.fr,.050*K,.42,ctx.fabric(ctx.year>1870?'mother-of-pearl':'linen',{id:26,...(ctx.year>1870?{}:{col:o.cloth?.col||'#e4dccb'})}));put({thick:m,thin:m})}}
- ctx.collar=info;return{meshes,solid,info}}
+  // A collar over a jumper brings the front of the shirt with it.
+  // Let it continue below the point of the V before tucking it in.
+  const inset=!shirt&&open<.28*K&&(ctx.spec.wear||[]).some(w=>w.id==='chest_knit'&&w.neck==='V')
+  if(inset)fillIn(N,{r:a=>st.rlow(a)-.004,y:a=>tab(N.seam,a)+.10*K},{mat,E,plain:true}).forEach(put)
+  else if(old&&!shirt&&!foldsOver(ctx))fillIn(N,{r:a=>st.rlow(a)-.004,y:a=>tab(N.seam,a)+.10*K},{mat,E:null,plain:false}).forEach(put);else if(!shirt||open<.02){// at the open throat of a shirt dress it is the dress itself that shows between the leaves, not the white of the collar
+   const own=ctx.female&&vee&&ctx.year>1915&&garments(ctx,/^(neck|outer)_/,{shift:false}).filter(m=>m.mat?.id!==22&&m.mat?.id!==21).sort((a,b)=>b.p.length-a.p.length)[0]?.mat;if(!upTo&&(!shirt||slit||!tailored))put(yoke(N,st,{a0:g0,mat:own||mat,close:vee?open:0,tuck:tk,...(tie&&!shirt&&!ctx.female?{D:1.0,front:.9}:{})/* behind the tie the shirt goes on down into the pullover */}))}
+  put(st);put(fl)
+  if(plain&&pt>.08*K){const seam=SI.straight.collarStitch(fl.rows.slice(4),mat,K);if(seam)strands.push(seam)}
+  info.stand=st;info.fall=fl;info.gap=gT
+  // The shirt uses material 24 for both the buttons and the linen
+  // thread through them. Match the top button to the rest of the set.
+  const matching=tailored&&shirt&&open<.02&&(shirt.meshes||shirt).find(m=>m?.mat?.id===24&&m.mat.kind!=='linen')?.mat
+  if(button||matching){
+   const P=st.at(0,button?.45:.40,button?.016:.025)
+   const m=SI.button(P,N.fr,.050*K,matching?.22:.42,matching||ctx.fabric(ctx.year>1870?'mother-of-pearl':'linen',{id:26,...(ctx.year>1870?{}:{col:o.cloth?.col||'#e4dccb'})}))
+   put({thick:m,thin:m})
+  }
+ }
+ ctx.collar=info;return{meshes,solid,info,strands}}
 // Turned down over a neckerchief, it is put on after it.
 SI.wear.neck_turned_collar.layer=(o,ctx)=>o.outside?50:foldsOver(ctx)?36:30
 
@@ -494,25 +536,57 @@ function ribbonBow(ctx,o){const N=neckOf(ctx),K=N.K,r=ctx.rnd('throat bow'),nz=c
  const mat=ctx.fabric(silk?c.name:'taffeta',{...(silk?c:{}),name:undefined,col:silk&&c.col?c.col:['#26221f','#26221f','#27303f','#4f2329'][Math.floor(r()*4)],id:23}),w=.17*K,sd=r()*30,M=160,rows=Array.from({length:7},(_,i)=>{const v=i/6;return Array.from({length:M+1},(_,j)=>{const a=-Math.PI+j/M*TAU,y=tab(yE,a)-.012*K+w*v*mix(1,.72,Math.exp(-((wrap(a)/.3)**2))),h=y-tab(N.seam,a),q=st.face(a,clamp(h/Math.max(.05,st.H(a))))[0],rr=Math.max(q+.020,E&&v<.35?mix(tab(E.r,a)+.022,q+.02,v/.35):0);return N.at(a,rr+.016*Math.sin(Math.PI*v)+.012*K*(nz(a*5+sd,v*2.6)-.5)*Math.sin(Math.PI*clamp(v*.9+.05)),y)})}),[b,t]=cloth(N,rows,mat,.008);meshes.push(b);solid.push(t)
  const y0=tab(yE,0)+w*.36,rr=Math.max(st.face(0,.5)[0],E?E.r[0]:0)+.05*K,P=N.at(0,rr,y0),X=N.ri,Y=[0,1,0],Z=N.fr,s=.94+.16*r();meshes.push(...SI.caps.tails(ctx,P,X,Y,Z,mat,{long:(.40+.10*r())*K,wide:.155*K,neck:.085*K,k:K,name:'throat'}),...SI.caps.bow(ctx,add(P,Z,.022*K),X,Y,Z,mat,{size:.31*K*s,wide:.235*K*s,droop:.34,flat:.26,knot:.062*K,name:'throat'}))
  return{meshes,solid}}
+// A wool scarf goes over the shirt collar, even where the points
+// stand clear of the skin. Bridge the space between the collar and
+// the neck. For a loose knot the jacket is already on as well.
+function scarfBase(N,top,low,tied){
+ const {ctx,K}=N,rows=[]
+ for(let k=0;k<=8;k++){
+  const row=round((a,i)=>{
+   const y=N.seam[i]+mix(low(a),top[i],k/8)
+   const neck=N.wall(a,y,ctx.bare),dir=N.dir(a)
+   const p=N.at(a,neck,y)
+   let r=0
+   for(let h=.02*K;h<(tied?.48:.23)*K;h+=.024*K){
+    if(ctx.solid.at(p[0]+dir[0]*h,y,p[2]+dir[2]*h)<.02*K)r=h
+   }
+   return neck+r
+  })
+  const mean=soften(row,6)
+  rows.push(soften(row.map((r,i)=>Math.max(r,mean[i])),3))
+ }
+ return (a,v)=>{
+  const t=8*clamp(v),i=Math.min(7,Math.floor(t))
+  return mix(tab(rows[i],a),tab(rows[i+1],a),t-i)+.054*K
+ }
+}
 SI.wear.neck_cloth=(ctx,o)=>{
  if(throatBow(o,ctx))return ribbonBow(ctx,o)
+ const scarf=o.id==='neck_scarf'
  const N=neckOf(ctx),K=N.K,cm=v=>v*CM*K,y=ctx.year,turns=Math.round(clamp(num(o.turns,1),1,3)),Hc=Math.min(clamp(num(o.height_cm,5),2,12),foldsOver(ctx)?clamp(num(foldsOver(ctx).height_cm,4),2,8)*.80:12),H=cm(Hc),knots=['tucked','small_knot','bow','hanging','clasped_behind','twisted','loose'],knot=o.knot==='loose'&&o.lace&&ctx.year<1760?'hanging':knots.includes(o.knot)?o.knot:'small_knot',L=cm(clamp(num(o.ends_cm,knot==='hanging'?16:knot==='loose'?20:5),0,35)),pts=foldsOver(ctx)?0:cm(clamp(num(o.points_cm,0),0,5)),frl=cm(clamp(num(o.frill_cm,0),0,8)),lace=!!o.lace,r=ctx.rnd('neckcloth'),nz=ctx.noise,seed=r()*40,fold=foldsOver(ctx),meshes=[],solid=[],put=p=>{if(!p)return;meshes.push(p.thick);if(p.thin)solid.push(p.thin)};if(fold)N.before=ctx.solid.clone()
  const mat=clothOf(ctx,o,y>1790&&Hc>=7?'lawn':'linen',{col:'#e4dccb',...(y>1790&&Hc>=7&&!o.cloth?{sheer:0,shadow:true}:{})},23),linen=linenOf(ctx,o,{starch:y>1800?.6:.2,key:'linen',id:22}),stock=knot==='clasped_behind',tied=!stock&&knot!=='tucked'
  // shirt points standing against the jaw
  const ptsIn=pts>.02?points(N,{H,pts,mat:linen,y}):null;if(ptsIn)ptsIn.forEach(put)
  /* the closed shirt under it, or bare skin would show beside the knot */
- if(!fold&&!(ctx.collar&&ctx.collar.stand)){const shirt=(ctx.spec.wear||[]).find(w=>w.id==='chest_shirt'),own=shirt?.cloth?ctx.fabric(shirt.cloth.name||'linen',{...shirt.cloth,name:undefined,id:22}):linen/* of the same piece as the shirt that shows below it */,st=stand(N,{H:Math.min(H*(ptsIn?.5:.7),cm(4)),a0:-.02,a1:.02,ease:.02,top:.02,stiff:.3,crush:.5,mat:own,t:.012});put(yoke(N,st,{a0:0,mat:own,D:.62,front:.9,solid:ctx.solid,tuck:Object.keys(ctx.parts||{}).some(k=>/^(chest|outer)_/.test(k))?tuckedIn(N):null}));if(ptsIn)put(st)/* its band closes the last gap under the cloth */}
+ if(!scarf&&!fold&&!(ctx.collar&&ctx.collar.stand)){const shirt=(ctx.spec.wear||[]).find(w=>w.id==='chest_shirt'),own=shirt?.cloth?ctx.fabric(shirt.cloth.name||'linen',{...shirt.cloth,name:undefined,id:22}):linen/* of the same piece as the shirt that shows below it */,st=stand(N,{H:Math.min(H*(ptsIn?.5:.7),cm(4)),a0:-.02,a1:.02,ease:.02,top:.02,stiff:.3,crush:.5,mat:own,t:.012});put(yoke(N,st,{a0:0,mat:own,D:.62,front:.9,solid:ctx.solid,tuck:Object.keys(ctx.parts||{}).some(k=>/^(chest|outer)_/.test(k))?tuckedIn(N):null}));if(ptsIn)put(st)/* its band closes the last gap under the cloth */}
  if(frl>.02)jabot(N,{w:frl,L:cm(y<1800?17:14),y0:tab(N.seam,0)+cm(.8),mat:lace?ctx.fabric(o.trim?.name||'bobbin-lace',{col:o.trim?.col||'#e2dac8',id:22}):ctx.fabric('lawn',{col:o.linen?.col||'#e6e0d2',id:22,sheer:0,shadow:true}),lace}).forEach(put)
  // the wound part
- const folds=stock?Math.max(4,Math.round(Hc*1.15)):clamp(Math.round(Hc*.62+turns*.6),2,7),amp=(stock?.012:knot==='loose'?.075:.034+.012*(turns-1))*K*(fold?.6:1),thick=(stock?.028:fold?.035:.035+.022*turns)*K,yk=knot==='hanging'&&y<1760?.42:stock||knot==='tucked'?.45:knot==='loose'?.18:.40,narrow=stock?1:knot==='tucked'?.86:Hc>=7?.74:.62
- const top=soften(round(a=>Math.min(H*(stock?1:1+.05*Math.sin(a*2+seed)),Math.max(tab(N.jaw,a)-tab(N.seam,a)+(Hc>=7?.02:-.05)*K,H*.55))),3),low=a=>(stock?.0:-.02+.03*Math.sin(a*1.5+seed))*K-.20*K*smooth(.5,1.2,Math.abs(wrap(a)))/* at the sides and behind it goes well down inside the coat: no skin between them */
- const base=(()=>{const rows=[];for(let k=0;k<=6;k++)rows.push(soften(round((a,i)=>{const yy=N.seam[i]+low(a)+(top[i]-low(a))*k/6;const cs=ctx.collar?.stand,in_=cs&&!fold?(h=>h<cs.H(a)?cs.face(a,clamp(h/cs.H(a)))[0]+.022:0)(yy-N.seam[i]):0;return (fold?.075*K:0)+Math.max(in_,ptsIn?ptsIn.r(wrap(a),yy):0,Math.min(N.wall(a,yy+(k<3?.05*K:0)),N.wall(a,Math.max(yy,N.seam[i]+.20*K))+.055*K+(k<3?.14*K*smooth(.5,1.2,Math.abs(wrap(a))):0)))}),stock?7:5));return(a,v)=>{const q=clamp(v)*6,k=Math.min(5,Math.floor(q));return mix(tab(rows[k],a),tab(rows[k+1],a),q-k)+.012*K*smooth(.35,0,v)}})()
+ const folds=scarf?3:stock?Math.max(4,Math.round(Hc*1.15)):clamp(Math.round(Hc*.62+turns*.6),2,7),amp=(stock?.012:knot==='loose'?.075:.034+.012*(turns-1))*K*(fold?.6:1),thick=(stock?.028:fold?.035:.035+.022*turns)*K,yk=knot==='hanging'&&y<1760?.42:stock||knot==='tucked'?.45:knot==='loose'?.18:.40,narrow=stock?1:knot==='tucked'?.86:Hc>=7?.74:.62
+ const top=soften(round(a=>Math.min(H*(stock?1:1+.05*Math.sin(a*2+seed)),Math.max(tab(N.jaw,a)-tab(N.seam,a)+(Hc>=7?.02:-.05)*K,H*.55))),3),low=a=>scarf?(-.18-.056*Math.cos(2*a+seed))*K:(stock?.0:-.02+.03*Math.sin(a*1.5+seed))*K-.20*K*smooth(.5,1.2,Math.abs(wrap(a)))/* at the sides and behind it goes well down inside the coat: no skin between them */
+ const base=scarf?scarfBase(N,top,low,tied):(()=>{const rows=[];for(let k=0;k<=6;k++)rows.push(soften(round((a,i)=>{const yy=N.seam[i]+low(a)+(top[i]-low(a))*k/6;const cs=ctx.collar?.stand,in_=cs&&!fold?(h=>h<cs.H(a)?cs.face(a,clamp(h/cs.H(a)))[0]+.022:0)(yy-N.seam[i]):0;return (fold?.075*K:0)+Math.max(in_,ptsIn?ptsIn.r(wrap(a),yy):0,Math.min(N.wall(a,yy+(k<3?.05*K:0)),N.wall(a,Math.max(yy,N.seam[i]+.20*K))+.055*K+(k<3?.14*K*smooth(.5,1.2,Math.abs(wrap(a))):0)))}),stock?7:5));return(a,v)=>{const q=clamp(v)*6,k=Math.min(5,Math.floor(q));return mix(tab(rows[k],a),tab(rows[k+1],a),q-k)+.012*K*smooth(.35,0,v)}})()
  const face=(a,v)=>{const aa=Math.abs(wrap(a)),nr=mix(narrow,1,smooth(.05,1.0,aa)),q=yk+(v-yk)*nr,h=tab(top,a),b=low(a),yy=tab(N.seam,a)+mix(b,h,q);return[base(a,q),yy]}
- const crease=(a,v)=>{const aa=Math.abs(wrap(a)),drift=(nz(a*1.15+seed,2.2+v*.9)-.5)*2.4*(stock?.10:1)+(nz(a*3.3+seed,7.7+v*2)-.5)*.8*(stock?.1:1)+(stock?0:.22*Math.sin(a+seed)),p=v*folds+drift,live=stock?1:.25+1.35*nz(a*1.9+seed,p*.9+.5),e=Math.sin(Math.PI*clamp(v*.96+.02));let h=amp*live*(Math.pow(Math.abs(Math.sin(Math.PI*p)),stock?.7:.55)-.45);if(!stock)h+=amp*.35*(nz(a*9+seed,v*9)-.5)+amp*.9*Math.exp(-((aa/.35)**2))*(tied?.6:0);return h+thick*(.35+.65*Math.pow(e,stock?.35:.5))}
+ const crease=(a,v)=>{const aa=Math.abs(wrap(a)),drift=(nz(a*1.15+seed,2.2+v*.9)-.5)*2.4*(stock?.10:1)+(nz(a*3.3+seed,7.7+v*2)-.5)*.8*(stock?.1:1)+(stock?0:.22*Math.sin(a+seed)),p=v*folds+drift,live=stock?1:.25+1.35*nz(a*1.9+seed,p*.9+.5),e=Math.sin(Math.PI*clamp(v*.96+.02));let h=amp*live*(Math.pow(Math.abs(Math.sin(Math.PI*p)),stock?.7:.55)-.45);if(!stock)h+=amp*.35*(nz(a*9+seed,v*9)-.5)+amp*.9*Math.exp(-((aa/.35)**2))*(tied?.6:0);if(scarf&&!tied){
+   const u=v-.51-.28*Math.sin(a+seed)
+   h+=.074*K*Math.exp(-((u/.17)**2))-.018*K*Math.exp(-(((u-.20)/.07)**2))
+  }
+  return h+thick*(.35+.65*Math.pow(e,stock?.35:.5))}
  /* The collar of a coat that stands round it holds it in: how far out there is room, by angle and height (it would come through the collar in patches). */
- const held=(()=>{const rim=N.rimOf();if(!rim.r.some(r=>r>0))return null;const L=8,lo=-.20*K,hi=.7*K,G=Array.from({length:L+1},(_,q)=>Array.from({length:NA},(_,i)=>{const a=wrap(i/NA*TAU);if(!rim.r[i]||Math.abs(a)<.45)return 9;const y=N.seam[i]+mix(lo,hi,q/L);if(y>rim.top[i]+.02*K)return 9;const b=N.wall(a,y,ctx.bare);for(let d=.02;d<.42*K;d+=.02){const p=N.at(a,b+d,y);if(ctx.solid.at(p[0],p[1],p[2])<.012&&ctx.bare.at(p[0],p[1],p[2])>.03)return Math.max(b+.05*K,b+d-.03*K)}return 9}));const least=G.map((row,q)=>row.map((_,i)=>{let m=9;for(let g=-1;g<=1;g++)for(let e=-2;e<=2;e++){const v=G[clamp(q+g,0,L)][(i+e+NA)%NA];if(v<m)m=v}return m}));return(a,y,i=Math.round((a+TAU)/TAU*NA)%NA)=>least[clamp(Math.round((y-N.seam[i]-lo)/(hi-lo)*L),0,L)][i]})()
+ const held=!scarf&&(()=>{const rim=N.rimOf();if(!rim.r.some(r=>r>0))return null;const L=8,lo=-.20*K,hi=.7*K,G=Array.from({length:L+1},(_,q)=>Array.from({length:NA},(_,i)=>{const a=wrap(i/NA*TAU);if(!rim.r[i]||Math.abs(a)<.45)return 9;const y=N.seam[i]+mix(lo,hi,q/L);if(y>rim.top[i]+.02*K)return 9;const b=N.wall(a,y,ctx.bare);for(let d=.02;d<.42*K;d+=.02){const p=N.at(a,b+d,y);if(ctx.solid.at(p[0],p[1],p[2])<.012&&ctx.bare.at(p[0],p[1],p[2])>.03)return Math.max(b+.05*K,b+d-.03*K)}return 9}));const least=G.map((row,q)=>row.map((_,i)=>{let m=9;for(let g=-1;g<=1;g++)for(let e=-2;e<=2;e++){const v=G[clamp(q+g,0,L)][(i+e+NA)%NA];if(v<m)m=v}return m}));return(a,y,i=Math.round((a+TAU)/TAU*NA)%NA)=>least[clamp(Math.round((y-N.seam[i]-lo)/(hi-lo)*L),0,L)][i]})()
  const M=200,R=stock?44:46,rows=[];for(let i=0;i<=R;i++){const v=i/R;rows.push(Array.from({length:M+1},(_,j)=>{const a=-Math.PI+j/M*TAU,[rr,yy]=face(a,v),roll=v<.06?-(1-v/.06):v>.94?(v-.94)/.06:0;const r1=rr+.012+crease(a,v)-Math.abs(roll)*thick*.55;return N.at(a,held&&yy<N.seam[Math.round((a+TAU)/TAU*NA)%NA]+.75*K?Math.min(r1,held(a,yy)):r1,yy)}))}
  {const[a,b]=cloth(N,rows,mat,0);put({thick:a,thin:b});
+  // A loose knot sits outside the coat. Flatten its collar and
+  // any loose hood fabric caught beneath the first turn.
+  if(scarf&&tied)SI.tuckUnder?.(ctx,[b],.086*K)
   // the inner side, so that the upper edge is a fold and not a cut
   const inn=[];for(let i=0;i<=3;i++)inn.push(rows[R].map((p,j)=>{const a=-Math.PI+j/M*TAU,q=N.polar(p);return N.at(a,Math.max(q.r-thick*.5*i/3-.004*i,N.wall(a,q.y-.05*K*i,ctx.bare)+.006),q.y-(i?.012+.045*K*(i-1):-.004))}));const[c]=cloth(N,inn,mat,0,{keep:true});meshes.push(turnOver(c))}
  // knots
@@ -527,7 +601,7 @@ SI.wear.neck_cloth=(ctx,o)=>{
   put({thick:q,thin:q})}
  if(knot==='twisted'){const l=Math.max(L,1.2*K),P=Array.from({length:40},(_,i)=>{const f=i/39,x=.05*K+Math.sin(f*1.9)*.30*K*f,yy=-kh*.4-l*f;return[x,B.y+yy]}),RL=relief(N);{let Z=P.map(([x,yy],i)=>Math.max(RL.at(x-.06,yy),RL.at(x,yy),RL.at(x+.06,yy))+(.066+.045*Math.pow(i/39,3))*K);Z[0]=Math.max(Z[0],B.r+z);for(let t=0;t<30;t++)Z=Z.map((v,i)=>i<1||i>38?v:Math.max(v,(Z[i-1]+Z[i+1])/2));for(let t=0;t<4;t++)Z=Z.map((v,i)=>i<1||i>38?v:(Z[i-1]+2*v+Z[i+1])/4);P.forEach(([x,yy],i)=>{P[i]=add(add([N.c[0],yy,N.c[2]],N.ri,x),N.fr,Z[i])})}const rows2=P.map((p,i)=>{const t=unit(sub(P[Math.min(39,i+1)],P[Math.max(0,i-1)])),u=unit(sub(N.ri,mul(t,dot(N.ri,t)))),w=cross(t,u),f=i/39,R=(.060+.05*Math.pow(f,3))*K;return Array.from({length:30},(_,j)=>{const q=j/30*TAU,k=R*(1+.30*Math.cos(q*2+f*19)+.05*Math.cos(q*5-f*9));return add(add(p,u,Math.cos(q)*k),w,Math.sin(q)*k*.8)})}),g=volumeOut(grid(rows2,{closed:true,mat}));put({thick:g,thin:g});const q=barrel(seed,kw*.9,kh*.8,.075*K,.2);put({thick:q,thin:q})}
  if(knot==='loose'){const q=barrel(seed,kw*1.5,kh*1.4,.13*K,.35);for(const s of[-1,1])put(end(s,s*(.10+r()*.12),Math.max(L,.8*K)*(s>0?1:.85),kw*1.0,.42*K,{tip:'square',under:s<0}));put({thick:q,thin:q})}
- if(knot==='tucked'){// the last turn comes round, crosses the front and goes down inside the clothes
+ if(knot==='tucked'&&!scarf){// the last turn comes round, crosses the front and goes down inside the clothes
   const s=r()<.5?1:-1,rows3=[];for(let i=0;i<=14;i++){const v=i/14;rows3.push(Array.from({length:61},(_,j)=>{const f=j/60,a=s*mix(1.35,-.42,f),dip=smooth(.25,1,f),q=clamp(mix(v,v*.42-.10,dip)+.02,-.1,1),[rr,yy]=face(a,Math.max(0,q)),lift=thick*1.0+.014+.020*K*Math.sin(Math.PI*v)*(1-dip*.5)+amp*.6*Math.sin(v*9+f*3+seed)*(1-.4*dip)-.09*K*smooth(.78,1,f)-.06*K*smooth(.08,0,f);return N.at(a,rr+lift+crease(a,clamp(q))*.35,yy-(q<0?-q*H:0)-.05*K*dip)}))}const[a,b]=cloth(N,rows3,mat,.012);put({thick:a,thin:b})
   if(!o.plainFront&&y<1800&&!frl){const l=.75*K,[c,d]=strip(N,B,{path:f=>[s*-.05*K,-.05*K-l*f],width:f=>mix(.10*K,.20*K,smooth(0,.7,f)),L:l,z0:z*.4,lift:.030,pleat:.035*K,folds:3.5,mat,t:.010,seed,tip:'square',flutter:.02});if(!(ctx.spec.wear||[]).some(w=>w.id==='chest_waistcoat'&&!(num(w.top_cm,1)>5)))put({thick:c,thin:d})}}
  ctx.collar={...(ctx.collar||{}),cloth:{H,top,face}};return{meshes,solid,info:{H,knot}}}

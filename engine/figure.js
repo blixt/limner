@@ -45,6 +45,8 @@ const bell=d=>Math.exp(-d*d),off3=(p,c,rx,ry=rx,rz=rx)=>Math.hypot((p[0]-c[0])/r
 // 1 on the arm as it stands out in the modelling pose, 0 on the trunk; 1 at the shoulder's tip, 0 at the neck.
 const armOf=(x,y)=>smooth(0,.40,x-1.38-Math.max(0,4.6-y)*.62),tipOf=x=>smooth(.32,1.62,x),earOf=(x,y,z)=>smooth(.675,.735,x)*smooth(6.76,6.84,y)*smooth(7.42,7.34,y)*smooth(.26,.34,z)*smooth(.74,.62,z)
 const blunt=(y,z)=>smooth(6.38,6.22,y)*smooth(.95,1.2,z)/* the chin itself keeps its breadth when the jaw beside it narrows */
+/* What the base figure lacks beside people as they stand (the outlines of 100 photographed from the front, Face Research Lab London Set, CC BY 4.0; the army's callipers say the same: eyes 190 mm over the tips of the shoulders): a man's neck is 15 mm shorter and the muscle from nape to shoulder rises beside it, a woman's neck is broader. */
+const stands=(age,fem)=>{const g=smooth(13,20,age),m=g*(1-fem),f=g*fem;return[['neck-scale-vert-decr',.5*m],['neck-strong',.95*m],['neck-scale-horiz-incr',.40*f]].filter(q=>q[1]>.01)}
 const MADE={
  // Trunk. Wide: the shoulder blades and arms move out, the waist less.
  'shoulder-width':(x,y)=>{const a=armOf(x,y);return[.35*Math.max(a,tipOf(x)*mix(.40,1,smooth(2.8,4.7,y))*smooth(6.05,5.70,y)),0,0]},
@@ -131,12 +133,13 @@ const MADE={
  // The cheeks as they rise in a smile.
  'cheek-smile':(x,y,z)=>{const w=bell(off3([x,y,z],[.40,6.93,1.25],.16,.13,.35));return[.018*w,.045*w,.050*w]},
  // The ring muscle of the eye pushes the cheek up against the lower lid: what tells a smile that is meant from one that is made.
+ 'lower-lid-rise':(x,y,z)=>{const w=bell(off3([x,y,z],[.325,7.105,1.34],.155,.083,.32));return[0,.021*w,.009*w]},
  'cheek-raise':(x,y,z)=>{const w=bell(off3([x,y,z],[.37,7.05,1.28],.20,.105,.35))*smooth(7.27,7.15,y);return[.004*w,.060*w,.034*w]}}
-const SIDED=new Set(['jaw-width','jaw-angle','ear-close','ear-lobe-long','ear-lobe-joined','ear-tubercle','ear-lumps','ear-gone','ear-fold','face-droop','cheek-smile','cheek-raise','mouth-lift']),ONEWAY=new Set(['nose-crook','nose-lean'])/* + to the sitter's left */
+const SIDED=new Set(['jaw-width','jaw-angle','ear-close','ear-lobe-long','ear-lobe-joined','ear-tubercle','ear-lumps','ear-gone','ear-fold','face-droop','cheek-smile','cheek-raise','lower-lid-rise','mouth-lift','x-lip-lift']),ONEWAY=new Set(['nose-crook','nose-lean'])/* + to the sitter's left */
 /* Part of a shape of the kit: [its name, how much of it at a place].
    The lip alone goes up, off the teeth, as in a smile; the kit's own shape lifts the wings of the nose still more than the lip, and that is a snarl. */
 const PART={'x-lip-lift':['x-mouth-elevation',(x,y)=>mix(.10,1,smooth(6.85,6.665,y))*(1-.22*bell(x/.075))]}
-const MORE=()=>SI.flesh?.MADE||{}/* figure-body.js has the trunk's own */,made_=n=>MADE[n]||MORE()[n]||PART[n],madeIx=new Map(),made=name=>{const side=/^[lr]-/.test(name)&&SIDED.has(name.slice(2))?name[0]:'',id=side?name.slice(2):name,f=made_(id);if(!f)return null;let t=madeIx.get(name);if(t)return t;const ix=[],d=[];if(PART[id]){const[from,w]=PART[id],[jx,e]=target(from);for(let k=0;k<jx.length;k++){const i=jx[k]*3,v=w(Math.abs(rest0[i]),rest0[i+1],rest0[i+2]);ix.push(jx[k]);d.push(e[k*3]*v,e[k*3+1]*v,e[k*3+2]*v)}madeIx.set(name,t=[ix,d]);return t}for(let i=0;i<H.vertices;i++){const x=rest0[i*3],s=x<0?-1:1;if(side&&(side==='l')!==(x>0))continue;const v=f(Math.abs(x),rest0[i*3+1],rest0[i*3+2]);if(Math.abs(v[0])+Math.abs(v[1])+Math.abs(v[2])<2e-5)continue;ix.push(i);d.push(v[0]*1000*(ONEWAY.has(id)?1:s),v[1]*1000,v[2]*1000)}madeIx.set(name,t=[ix,d]);return t}
+const MORE=()=>SI.flesh?.MADE||{}/* figure-body.js has the trunk's own */,made_=n=>MADE[n]||MORE()[n]||PART[n],madeIx=new Map(),made=name=>{const side=/^[lr]-/.test(name)&&SIDED.has(name.slice(2))?name[0]:'',id=side?name.slice(2):name,f=made_(id);if(!f)return null;let t=madeIx.get(name);if(t)return t;const ix=[],d=[];if(PART[id]){const[from,w]=PART[id],[jx,e]=target(from);for(let k=0;k<jx.length;k++){const i=jx[k]*3;if(side&&(side==='l')!==(rest0[i]>0))continue;const v=w(Math.abs(rest0[i]),rest0[i+1],rest0[i+2]);ix.push(jx[k]);d.push(e[k*3]*v,e[k*3+1]*v,e[k*3+2]*v)}madeIx.set(name,t=[ix,d]);return t}for(let i=0;i<H.vertices;i++){const x=rest0[i*3],s=x<0?-1:1;if(side&&(side==='l')!==(x>0))continue;const v=f(Math.abs(x),rest0[i*3+1],rest0[i*3+2]);if(Math.abs(v[0])+Math.abs(v[1])+Math.abs(v[2])<2e-5)continue;ix.push(i);d.push(v[0]*1000*(ONEWAY.has(id)?1:s),v[1]*1000,v[2]*1000)}madeIx.set(name,t=[ix,d]);return t}
 const known=n=>H.targets[n]||made_(n)||/^[lr]-/.test(n)&&SIDED.has(n.slice(2))
 /* spec: {female 0..1, age years, weight 0..1 (.5 average; -.1 and 1.3 are the ends of world/shapes.cjs), muscle 0..1, shapes:{'nose-hump-incr':.4,'mouth-angles':-.3 (signed: -decr/down/in/backward/concave/compress, +incr/up/out/forward/convex)}, 
           bones:[a,b,c] shares of MakeHuman's three base heads (default the third), bust -1..1 (grown women: the even curve of the dress, smaller or fuller),
@@ -153,8 +156,174 @@ let mids;const mouthPoints=()=>mids??=[[0,6.612,1.55]/* the lower edge of the up
    upper and the lower lip for one whole shape, on a head 225 mm high. */
 const LIPS={'mouth-trans-forward':[9.4,9.1],'mouth-trans-backward':[-6.5,-6.4],'mouth-upperlip-volume-incr':[1.6,0],'mouth-upperlip-volume-decr':[-2.4,0],'mouth-lowerlip-volume-incr':[0,3.2],'mouth-lowerlip-volume-decr':[0,-1.9],'mouth-upperlip-height-decr':[.8,0],'mouth-lowerlip-height-incr':[0,1.1],'chin-prognathism-incr':[-2.8,2.1],'chin-prognathism-decr':[2.7,-2],'chin-prominent-incr':[-4.3,-7.1],'chin-prominent-decr':[3.1,5],'chin-height-incr':[-1.3,-2.2],'chin-height-decr':[.8,1.3],'nose-scale-depth-incr':[-4.6,-2.5],'nose-scale-depth-decr':[6.6,3.5],'nose-volume-decr':[-4.2,-2.3],'nose-volume-incr':[-2.3,-1.3],'mouth-trans-up':[-1.3,-1],'mouth-trans-down':[2.3,2.1],'nose-point-down':[-6.5,-3.6],'mouth-scale-depth-incr':[2.6,1.6],'mouth-scale-depth-decr':[-3.9,-1.7]}
 function lipped(list){let u=0,l=0;for(const[n,w]of list){const c=LIPS[n],q=Math.min(w,.5)/* more than half of one shape is somebody's wish, not chance: that part is given whole */;if(c){u+=c[0]*q;l+=c[1]*q}}const du=(u>1?1+(u-1)*.35:u<-2.5?-2.5+(u+2.5)*.5:u)-u,dl=(l>0?l*.45:l<-2.5?-2.5+(l+2.5)*.5:l)-l,b=Math.max(-.2,Math.min(.35,(du-dl)/2.8)),t=((du+4.3*b)+(dl+7.1*b))/2;return Math.abs(t)+Math.abs(b)<.02?list:[...list,...(Math.abs(b)>.01?[[b>0?'chin-prominent-incr':'chin-prominent-decr',Math.abs(b)]]:[]),...(Math.abs(t)>.05?[t<0?['mouth-trans-backward',-t/6.45]:['mouth-trans-forward',t/9.25]]:[])]}
+// Growth in born.js is relative to the grown head. On the finished
+// net the cheekbones still span about 8 mm more than zy-zy and the
+// jaw about 10 mm more than go-go in the children's tables. The
+// nasion sits high, making n-sn 6–7 mm long. Work in the standard
+// head so that the ear, the neck and the collar follow the same bend.
+function childhood(P,R,a,fem){
+ const child=smooth(18,13.3,a),small=smooth(13,3,a),baby=smooth(8,3,a)
+ const teen=smooth(6,12,a)*smooth(18,13,a)
+ const cheek=mix(.062,.075,fem),jaw=mix(.086,.098,fem)
+ for(let i=0;i<R.length;i+=3){
+  const u=Math.abs(R[i]),y=R[i+1],z=R[i+2]
+  if(y<5.35||u>1.16)continue
+  const head=smooth(5.35,6.45,y+.27*(z-.4))*smooth(1.16,.85,u)
+  const lower=smooth(7.43,6.40,y),front=smooth(.08,.94,z)
+  const wide=mix(cheek,jaw,lower)*smooth(7.76,7.26,y)
+  const side=smooth(.14,.55,u)+.18*smooth(.55,.14,u)
+  const neck=smooth(.82,.43,z)*smooth(6.98,6.35,y)
+  P[i]*=1-child*head*side*mix(wide,.039,neck)
+  // Leave the eyes where they are on the skull. The bridge
+  // starts lower and the nose base, lips and chin stand higher.
+  const root=bell((y-7.40)/.15)*smooth(.19,.035,u)*smooth(1.12,1.43,z)
+  const dome=smooth(7.40,8.35,y)
+  const chin=smooth(6.61,6.19,y)*smooth(.63,1.30,z)
+  const rise=.037+.014*small+.053*lower*front+.019*chin-.025*root+mix(.15,.089,fem)*dome
+  P[i+1]+=child*head*rise
+  P[i+2]+=child*head*front*(.037*bell((y-7.90)/.37)-.024*bell((y-6.32)/.21))
+  // A continuous curve from the lower cheek to the lips. The
+  // growth surface already supplies most of the fat pad.
+  if(small){
+   const side=bell((y-6.73)/.28)*bell((u-.39)/.22)*front
+   const middle=bell((y-6.62)/.25)*bell(u/.215)*front
+   // A soft cheek runs out over the sides of the lower jaw.
+   // Taper only the front of the chin, keeping the jaw angles
+   // and the spacing of the eyes where the growth table put them.
+   const apple=bell((y-6.94)/.213)*bell((u-.39)/.218)*front
+   const taper=bell((y-6.36)/.19)*bell((u-.32)/.21)*smooth(.92,1.35,z)
+   const lips=bell((y-6.608)/.14)*smooth(.39,.20,u)*smooth(1.09,1.32,z)
+   const tip=bell((y-6.97)/.14)*smooth(.19,.035,u)*smooth(1.3,1.51,z)
+   P[i]+=small*(.014*apple*smooth(.16,.39,u)*Math.sign(R[i])-.095*taper*P[i]-.050*lips*P[i])
+   P[i+1]+=small*(.027*taper+.016*chin-.019*tip-.17*Math.max(0,y-6.608)*lips)
+   P[i+2]+=small*(.020*middle-.021*side+.024*apple-.017*tip)
+  }
+  if(teen){
+   // The lower corners of the chin fill out later than the
+   // jaw behind them. Soften the turn below the mouth.
+   const pad=bell((y-6.31-.60*u*u)/.205)*smooth(.82,1.35,z)*smooth(.55,.32,u)
+   P[i]-=teen*pad*.083*P[i]
+   P[i+1]+=teen*pad*(.025+.021*smooth(.09,.24,u))
+   P[i+2]-=teen*pad*.015
+  }
+  if(baby){
+   // The fat pads sit low, beside the corners of the mouth. The
+   // bridge is shallow and the neck still lies between the shoulders.
+   const pad=bell((y-6.76)/.247)*bell((u-.39)/.194)*front
+   const brow=bell((y-7.85)/.32)*front
+   const bridge=bell((y-7.21)/.25)*bell(u/.121)*front
+   P[i]+=baby*Math.sign(R[i])*(.007*pad*smooth(.12,.38,u)+.026*brow*smooth(.18,.59,u))
+   P[i+1]+=baby*head*(-.108-.005*pad+.034*dome)
+   P[i+2]+=baby*(.009*pad+.040*brow-.023*bridge)
+  }
+ }
+}
+// Signed outward distances on the sitter's left and right, every
+// 12 mm from 4 to 100 mm below the eyes on the standard head. A cubic
+// B-spline keeps both slope and curvature continuous through the knots.
+// The rounded cheek travels with the edge. Leave the ear itself in place.
+function outline(P,R,settings){
+ if(!settings)return
+ const curve=v=>Array.isArray(v)?Array.from({length:9},(_,i)=>clamp(+v[i]||0,-8,8)):null
+ const l=curve(settings.l_mm),r=curve(settings.r_mm)
+ if(!l&&!r)return
+ for(let i=0;i<R.length;i+=3){
+  const x=R[i],u=Math.abs(x),z=R[i+2],h=(7.284-R[i+1])*100
+  const p=x<0?r:l
+  if(!p||h<=-28||h>=119||u<.12||z<.26||u>1)continue
+  const t=clamp((h-4)/12,0,8),j=Math.floor(t),a=t-j,b=1-a
+  const d=(b*b*b*p[Math.max(0,j-1)]+(4-6*a*a+3*a*a*a)*p[j]+
+    (4-6*b*b+3*b*b*b)*p[Math.min(8,j+1)]+a*a*a*p[Math.min(8,j+2)])/6
+  const side=smooth(.12,.59-.19*smooth(62,107,h),u)
+  const ear=smooth(.62,.735,u)*smooth(.725,.55,z)*smooth(53,38,h)
+  const jaw=smooth(.26+.32*smooth(44,88,h),.78+.23*smooth(44,88,h),z)
+  const move=.01*d*side*jaw*(1-ear)*smooth(-28,4,h)*smooth(119,96,h)
+  P[i]+=Math.sign(x)*move
+  P[i+2]+=.46*move*smooth(.70,1.30,z)*smooth(.16,.42,u)
+ }
+}
+// Blend out the scan seam above the tail of the brow and the ridge
+// where the cheek joins the side of the jaw. A short edge must move
+// just as much as its longer neighbour. Weight by inverse length.
+// Every second pass goes back out: the seam goes, but the corner of
+// the forehead keeps its breadth instead of shrinking like a film.
+const arcs=new WeakMap()
+function roundSkin(P,R,F){
+ let rows=arcs.get(R)
+ if(!rows){
+  const ring=new Map()
+  for(let i=0;i<R.length;i+=3){
+   const x=Math.abs(R[i]),y=R[i+1],z=R[i+2]
+   if(x<.19||x>.80||z<.60||y<6.35||y>8.35)continue
+   const temple=smooth(.26,.46,x)*smooth(7.31,7.51,y)*smooth(8.35,7.98,y)*smooth(.69,.99,z)
+   const cheek=smooth(.23,.41,x)*smooth(6.38,6.65,y)*smooth(7.23,7.04,y)*smooth(.63,.98,z)
+   const w=Math.max(.66*temple,.72*cheek)
+   if(w>.001)ring.set(i,{i,w,list:new Set()})
+  }
+  for(let j=0;j<F.length;j+=4)for(let k=0;k<4;k++){
+   const a=F[j+k],b=F[j+(k+1)%4]
+   if(a>=65535||b>=65535)continue
+   ring.get(3*a)?.list.add(3*b);ring.get(3*b)?.list.add(3*a)
+  }
+  rows=Array.from(ring.values()).filter(r=>r.list.size>=3)
+  for(const r of rows)r.list=Array.from(r.list)
+  arcs.set(R,rows)
+ }
+ const D=new Float32Array(rows.length*3)
+ for(let pass=0;pass<28;pass++){
+  let h=0
+  for(const {i,w,list} of rows){
+   let a=0,b=0,c=0,s=0
+   for(const j of list){
+    const x=P[j]-P[i],y=P[j+1]-P[i+1],z=P[j+2]-P[i+2],k=1/Math.sqrt(x*x+y*y+z*z+1e-8)
+    a+=x*k;b+=y*k;c+=z*k;s+=k
+   }
+   const g=(pass&1?-1.04:1)*w/s;D[h++]=a*g;D[h++]=b*g;D[h++]=c*g
+  }
+  h=0
+  for(const {i} of rows)for(let k=0;k<3;k++)P[i+k]+=D[h++]
+ }
+}
+// The trapezius is covered by a continuous layer of flesh. Blend
+// across it on the coarse rings, leaving the throat and jaw free.
+const napes=new WeakMap()
+function softenNeck(P,R,faces,strength,short){
+ let rows=napes.get(R)
+ if(!rows){
+  const ring=new Map()
+  for(let i=0;i<R.length;i+=3){
+   const x=Math.abs(R[i]),y=R[i+1],z=R[i+2]
+   if(y<5.04||y>6.58||z>1.08||x>1.09)continue
+   const w=smooth(.14,.37,x)*smooth(1.09,.70,x)*smooth(5.48,5.86,y)*smooth(6.58,6.26,y)*smooth(.85,.53,z)
+   // The rows below the throat bunch up when the head is carried
+   // forward on a short neck. Spread the bend down to the chest.
+   const base=smooth(5.04,5.46,y)*smooth(6.10,5.76,y)*smooth(.05,.46,z)*smooth(1.08,.82,z)*smooth(.90,.50,x)
+   if(w>.01||base>.01)ring.set(i,{i,w,base,list:new Set()})
+  }
+  for(let j=0;j<faces.length;j+=4)for(let k=0;k<4;k++){
+   const a=faces[j+k],b=faces[j+(k+1)%4]
+   if(a>=65535||b>=65535)continue
+   ring.get(3*a)?.list.add(3*b);ring.get(3*b)?.list.add(3*a)
+  }
+  rows=Array.from(ring.values()).filter(r=>r.list.size>=3)
+  napes.set(R,rows)
+ }
+ const Q=new Float32Array(rows.length*3)
+ for(let t=0;t<(short?10:5);t++){
+  let j=0
+  for(const {i,w,base,list} of rows)for(let k=0;k<3;k++){
+   let x=0
+   for(const a of list)x+=P[a+k]
+   Q[j++]=mix(P[i+k],x/list.size,Math.max(t<5?w*strength:0,base*short*.72))
+  }
+  j=0
+  for(const {i} of rows)for(let k=0;k<3;k++)P[i+k]=Q[j++]
+ }
+}
 let grownHead=null/* the head of the last sitter at twenty-five, before what the years do to it (in make) */
-function make(s){const bare=!s.limbs&&!!SI.bareChest?.(s)/* the trunk keeps its own form then: compose.js decides */,K=(bare||s.limbs/* made once more with its whole net, for the arms under short sleeves: bare.js */)&&lowKit(),R0=K?K.rest:rest0;let P=R0.slice();const put=(name,w,low=w)=>{if(Math.abs(w)<1e-3&&Math.abs(low)<1e-3)return;if(K){const t=lowShape(w<0&&made_(name+'<')?name+'<':name),v=low/1000;if(t){const[ix,d]=t;for(let i=0;i<ix.length;i++){const o=ix[i]*3;P[o]+=d[i*3]*v;P[o+1]+=d[i*3+1]*v;P[o+2]+=d[i*3+2]*v}}}const t=target(name)||made(w<0&&made_(name+'<')?name+'<':name);if(!t)return;const[ix,d]=t;const even=low===w;w/=1000;if(!even){for(let i=0;i<ix.length;i++){const o=ix[i]*3,v=mix(low/1000,w,smooth(5.5,5.95,rest0[o+1]));P[o]+=d[i*3]*v;P[o+1]+=d[i*3+1]*v;P[o+2]+=d[i*3+2]*v}return}for(let i=0;i<ix.length;i++){const o=ix[i]*3;P[o]+=d[i*3]*w;P[o+1]+=d[i*3+1]*w;P[o+2]+=d[i*3+2]*w}}
+function make(s){const bare=!s.limbs&&!!SI.bareChest?.(s)/* the trunk keeps its own form then: compose.js decides */,K=(bare||s.limbs/* made once more with its whole net, for the arms under short sleeves: bare.js */)&&lowKit(),R0=K?K.rest:rest0;let P=R0.slice();const put=(name,w,low=w)=>{if(Math.abs(w)<1e-3&&Math.abs(low)<1e-3)return
+ if(name==='neck-larynx'&&(s.neck?.larynx_mm||s.neck?.larynx_down_mm||s.neck?.larynx_out_mm))return
+ if(K){const t=lowShape(w<0&&made_(name+'<')?name+'<':name),v=low/1000;if(t){const[ix,d]=t;for(let i=0;i<ix.length;i++){const o=ix[i]*3;P[o]+=d[i*3]*v;P[o+1]+=d[i*3+1]*v;P[o+2]+=d[i*3+2]*v}}}const t=target(name)||made(w<0&&made_(name+'<')?name+'<':name);if(!t)return;const[ix,d]=t;const even=low===w;w/=1000;if(!even){for(let i=0;i<ix.length;i++){const o=ix[i]*3,v=mix(low/1000,w,smooth(5.5,5.95,rest0[o+1]));P[o]+=d[i*3]*v;P[o+1]+=d[i*3+1]*v;P[o+2]+=d[i*3+2]*v}return}for(let i=0;i<ix.length;i++){const o=ix[i]*3;P[o]+=d[i*3]*w;P[o+1]+=d[i*3+1]*w;P[o+2]+=d[i*3+2]*w}}
  // The three base heads of MakeHuman under their own names there. People are mixtures: bones [a, b, c] are shares of its African, Asian and European head, and the 472 single shapes make the person.
  const m3=(s.bones||[0,0,1]).map(v=>Math.max(0,v)),mt=m3[0]+m3[1]+m3[2],bones=[['african',mt?m3[0]/mt:0],['asian',mt?m3[1]/mt:0],['caucasian',mt?m3[2]/mt:1]].filter(b=>b[1]>.004);
  const agesOf=a=>a<10?(k=>[['baby',1-k],['child',k]])(Math.pow(clamp((a-1)/9),.8)/* the first years do the most: at four a face has more than half of what a child of ten has beyond a baby */):a<25?[['child',(25-a)/15],['young',(a-10)/15]]:[['young',clamp((90-a)/65)],['old',clamp((a-25)/65)]],a=s.age,fem=clamp(s.female??.5),build=(ages,fem,muscle,weight)=>{
@@ -166,19 +335,193 @@ function make(s){const bare=!s.limbs&&!!SI.bareChest?.(s)/* the trunk keeps its 
  /* So broad, thick and long as people of this weight, strength and age are (figure-body.js), before anything that is this person's own. */
  const joint=(P,n)=>{const ids=who.joints[n],c=[0,0,0];for(const i of ids)for(let k=0;k<3;k++)c[k]+=P[i*3+k]/ids.length;return c},net={faces:K?K.faces:faces0,long:!!K,body:H.body,joint},who={spec:s,bare,fem:bare?+her:fem,age:a,weight:s.weight??.5,muscle:s.muscle??.5,body:H.body,armOf,/* the points round every joint */joints:{...Object.fromEntries(Object.keys(H.helpers).filter(k=>k.startsWith('joint-')).map(k=>[k.slice(6),H.helpers[k]])),...(K?K.joints:{})}};const{stature}=SI.flesh.fit(P,R0,who,net);const neck=SI.flesh.neckOf(P,R0,net),tips=SI.flesh.sides(P,R0,net);for(const[n,w]of SI.flesh.years(who))put(n,w)
  /* Expressions come last, so that the teeth know how far lip and chin were moved: mouth {lip, chin: [up, forward] in dm}. */
- const real=SI.born?.grows(s),said=o=>real?SI.born.typical(o,s,a,fem)/* without what everybody has: born.js */:o,own=said(s.shapes),all=shapes(SI.head?SI.head.usual(own,a,fem)/* the ordinary head of that age: figure-head.js */:own),mine=lipped(her?all.filter(q=>!/breast/.test(q[0])):all),mid=mouthPoints();let lift=mid.map(()=>[0,0]);if(SI.born?.moods?.(s))for(let i=0;i<mine.length;i++){/* what a face does comes last, from measured faces (born.js), and is no part of who he is */const[n,w]=mine[i];if(SI.born.mood(n)){(who.moods??=[]).push([n,w]);mine.splice(i--,1)}}const near=!real?[]/* what is said of the parts of the face beyond what everybody has; the ordinary head is the measured one */:lipped(shapes(said(SI.born.unyear(s.shapes,a,fem)))).filter(q=>SI.born.zone(q[0])&&!SI.born.mood(q[0]));if(real&&mt){if(m3[0]/mt>.02)near.push(['lips-full',m3[0]/mt]);near.push(['mouth-narrow',.4+.6*m3[1]/mt])}let big=null,plain=null;if(real){for(const[n,w]of mine)if(!SI.born.zone(n))put(n,w);plain=P.slice()}/* the words for the parts of the face come after the rest: born.js hears them one by one */for(const[n,w]of real?near:mine){if(!/^(x-(mouth|nose|lip)|[lr]-mouth|cheek-(smile|raise))/.test(n)){put(n,w);continue}const b=mid.map(i=>[P[i*3+1],P[i*3+2]]);put(n,w);lift=lift.map((v,k)=>[v[0]+P[mid[k]*3+1]-b[k][0],v[1]+P[mid[k]*3+2]-b[k][1]])}
+ const real=SI.born?.grows(s),said=o=>real?SI.born.typical(o,s,a,fem)/* without what everybody has: born.js */:o,own=said(s.shapes),all=shapes(SI.head?SI.head.usual(own,a,fem)/* the ordinary head of that age: figure-head.js */:own),mine=lipped(her?all.filter(q=>!/breast/.test(q[0])):all),mid=mouthPoints();let lift=mid.map(()=>[0,0]);if(SI.born?.moods?.(s))for(let i=0;i<mine.length;i++){/* what a face does comes last, from measured faces (born.js), and is no part of who he is */const[n,w]=mine[i];if(SI.born.mood(n)){(who.moods??=[]).push([n,w]);mine.splice(i--,1)}}const near=!real?[]/* what is said of the parts of the face beyond what everybody has; the ordinary head is the measured one */:lipped(shapes(said(SI.born.unyear(s.shapes,a,fem)))).filter(q=>SI.born.zone(q[0])&&!SI.born.mood(q[0]));if(real&&mt){if(m3[0]/mt>.02)near.push(['lips-full',m3[0]/mt]);near.push(['mouth-narrow',.4+.6*m3[1]/mt])}let big=null,plain=null;if(real){for(const[n,w]of[...stands(a,bare?+her:fem),...mine])if(!SI.born.zone(n))put(n,w);plain=P.slice()}/* the words for the parts of the face come after the rest: born.js hears them one by one */for(const[n,w]of real?near:mine){if(!/^(x-(mouth|nose|lip)|[lr]-mouth|cheek-(smile|raise))/.test(n)){put(n,w);continue}const b=mid.map(i=>[P[i*3+1],P[i*3+2]]);put(n,w);lift=lift.map((v,k)=>[v[0]+P[mid[k]*3+1]-b[k][0],v[1]+P[mid[k]*3+2]-b[k][1]])}
  SI.flesh.throat(P,R0,net,neck);SI.flesh.carried(P,R0,net,tips);SI.flesh.armpit(P,R0,net,stature);
  /* Under clothes the trunk is the sitter's own made plain, so that nothing of the skin can show through; the sleeves of a shirt turned up do not change that. */
  const clad=!bare||!!SI.rolled?.(s);if(clad)SI.flesh.cloth(P,R0,who,net,a>=18&&s.bust?(s.bust>0?1:.7)*clamp(s.bust,-1,1):0);
  /* Further shapes of flesh and bone, each in a file of its own (figure-*.js): f(P, R0, who) moves the points P of the coarse net, R0 is where they lie on the standard figure in the modelling pose; dm, before the arms come down. */
  if(SI.forms)for(const f of SI.forms)f(P,R0,who,net);{if(real){SI.flesh.throat(plain,R0,net,neck);SI.head?.form(plain,R0,who,net);big=plain;if(a!==25){/* who is younger: the grown head he will have (up to twenty-five the kit's own heads are part child); who is older: the head he had at twenty-five. Made with the same words, and kept while they are the same; what the years do to it is said by born.js */
-  const young=said(SI.born.unyear(s.shapes,a,fem)),list=lipped(shapes(SI.head?SI.head.usual(young,25,fem):young)).filter(q=>!SI.born.mood(q[0])&&!SI.born.zone(q[0])).map(([n,w])=>a>25?[n,w*SI.born.stays(n)]:[n,w]).filter(q=>q[1]),key=JSON.stringify([!!K,R0.length,fem,s.muscle,s.weight,s.bones,s.height,s.eyes?.size,list]);
+  const young=said(SI.born.unyear(s.shapes,a,fem)),list=lipped([...stands(a,bare?+her:fem),...shapes(SI.head?SI.head.usual(young,25,fem):young)]).filter(q=>!SI.born.mood(q[0])&&!SI.born.zone(q[0])).map(([n,w])=>a>25?[n,w*SI.born.stays(n)]:[n,w]).filter(q=>q[1]),key=JSON.stringify([!!K,R0.length,fem,s.muscle,s.weight,s.bones,s.height,s.eyes?.size,list]);
   if(grownHead?.key!==key){const own=P;P=R0.slice();build(agesOf(25),fem,s.muscle??.5,s.weight??.5);for(const[n,w]of list)put(n,w);const head=P;P=own;SI.head?.form(head,R0,{...who,age:25},net);grownHead={key,P:head}}big=grownHead.P}}
  const go=SI.born?.head(P,R0,who,mid,big||P,near,plain||P);if(go)lift=lift.map((v,k)=>[v[0]+go[k][0],v[1]+go[k][1]])}/* the head as people have them: born.js */SI.flesh.laid(P,R0);
+ // Front outlines in the London Set, aligned at the eyes. Through
+ // the upper neck the missing half width peaks at 9 mm for women
+ // and 4 for men. Lower the slope at the shoulder by about half
+ // the excess width there, following the slope of the trapezius.
+ // Work before the neck turns so that collars follow it too.
+ if(real){
+  if(a<18)childhood(P,R0,a,fem)
+  const grown=smooth(7,19,a),shoulder=mix(.104,.151,fem)*grown
+  // The trapezius falls into a shallow hollow inside the end of the
+  // collarbone. The shoulder cap lifts the seam, then turns down
+  // onto the arm. Keep the joint and the breadth of the arm in place.
+  const flesh=smooth(.23,.88,s.weight??.5),power=smooth(.48,.92,s.muscle??.5)
+  const square=smooth(.23,-.27,s.shapes?.['shoulder-slope']??0)
+  const hollow=grown*(.079-.034*flesh-.031*power)*(1-.31*square)
+  const cap=grown*(.096-.040*flesh+.019*power)*(1-.42*square)
+  const nape=grown*mix(.055,.007,fem)+.01*clamp(+s.neck?.nape_mm||0,-8,22)
+  // The fat over the buccinator rounds the cheek below the arch.
+  // Leave the hollow softer on younger faces and those with more fat.
+  const adultCheek=smooth(14,19,a)
+  const cushion=adultCheek*(1-.45*smooth(41,76,a))*(1-.35*smooth(.42,.17,s.weight??.5))
+  const muscle=.01*clamp(+s.jaw?.masseter_mm||0,-4,12)
+  const fold=.01*clamp(+s.neck?.crease_mm||0,0,9)
+  for(let i=0;i<R0.length;i+=3){
+   const x=R0[i],y=R0[i+1],z=R0[i+2],u=Math.abs(x)
+   if(y>4.95&&y<6.12&&u>.44&&u<2.53){
+    const ridge=smooth(4.95,5.55,y)*smooth(6.12,5.79,y)*smooth(.90,.23,Math.abs(z))
+    const tip=smooth(1.02,1.83,u)*smooth(2.53,1.90,u)
+    P[i+1]+=ridge*(cap*tip-hollow*bell((u-1.06)/.39)*smooth(.44,.76,u))
+   }
+   if(y<4.62||y>7.66||u>2.14)continue
+   // Keep the continuous surface from the bridge to the cheek.
+   // Fade the added brow and cheek relief together over roughly 2 cm.
+   const middle=1-SI.born.midFace(u,y)
+   if(y>7.23&&u<.44&&z>1.12){
+    const ridge=bell((y-7.432-.11*u)/.096)*bell((u-.173)/.161)
+    P[i+2]+=grown*middle*mix(.023,.014,fem)*ridge*smooth(1.12,1.34,z)
+   }
+   // Add a millimetre of height above the mouth and lose one
+   // below it. Keep the line where the lips meet in place.
+   if(y>6.32&&y<6.82&&u<.26&&z>1.20){
+    const top=y>6.608,h=Math.abs(y-6.608),to=top?.085:.109
+    const k=smooth(.008,to,h)*smooth(top?.205:.280,to,h)
+    P[i+1]+=grown*(top?.0085:.011)*k*smooth(.26,.12,u)*smooth(1.20,1.37,z)
+   }
+   // The nape fills the hollow just below the skull. A short
+   // neck may crease between the skull and this pad.
+   if(y>5.50&&y<7.16&&u<.52&&z<.28){
+    const band=smooth(.52,.16,u)*smooth(.28,-.04,z)
+    const cushion=bell((y-6.605)/.364)*smooth(5.50,5.86,y)*smooth(7.16,6.80,y)
+    const crease=bell((y-6.610-.33*x*x)/.071)
+    P[i+2]-=band*(nape*cushion-fold*crease)
+   }
+   // The hollow outside the eye continues past the meeting of the
+   // lids. Leave their inner ends and the centre of the ball alone.
+   if(y>7.03&&z>.78&&u>.30&&u<.74){
+    const socket=bell((y-7.315)/.137)*bell((u-.479)/.113)*smooth(.86,1.13,z)*smooth(.30,.39,u)
+    P[i+2]-=.019*grown*socket
+   }
+   // In the London profiles the chin turns about three degrees
+   // per millimetre below its foremost point. Round the pad in both
+   // directions and separate it from the roll of the lower lip.
+   if(y>6.03&&y<6.56&&z>1.17&&u<.46){
+    const t=y-.56*x*x
+    const pad=mix(.011,.026,fem)*bell((t-6.312)/.115)*bell(u/.186)
+    const hollow=.012*bell((t-6.413)/.055)*bell(u/.181)
+    const rim=mix(.001,.010,fem)*bell((t-6.203)/.073)*bell(u/.272)
+    // In profile the point falls about 5 mm before turning
+    // through the next 5 mm of the underside. Carry more
+    // volume on the front and less on its lower corner.
+    const roll=.014*bell((t-6.302)/.100)-.010*bell((t-6.205)/.054)
+    P[i+2]+=grown*smooth(1.17,1.42,z)*(pad-hollow-rim+smooth(14,20,a)*roll*bell(u/.226))
+   }
+   // The apple of the cheek stands two centimetres under the eye.
+   // Continue its curve out over the cheekbone.
+   if(y>6.60&&y<7.32&&u>.08&&u<.76&&z>.70){
+    const cheek=bell((y-7.048-.22*(u-.32))/.188)*bell((u-.35)/.213)
+    const k=grown*middle*mix(.018,.029,fem)*cheek*smooth(.70,1.20,z)*smooth(.08,.22,u)*smooth(7.31,7.19,y)
+    P[i+2]+=k;P[i]+=Math.sign(x)*k*(u-.26)*2
+   }
+   // The inner cheek sweeps back under the eye. A cheek that
+   // comes forward again here hides the wing in profile.
+   if(a>13&&u>.11&&u<.82&&y>6.42&&y<7.35&&z>.63){
+    const t=smooth(.11,.41,u)*smooth(.82,.51,u)*smooth(.63,1.12,z)
+    const v=smooth(6.42,6.93,y)*smooth(7.35,7.07,y)
+    P[i+2]-=.048*t*v*smooth(13,18,a)
+   }
+   // The underside of the jaw turns up to meet the throat. The
+   // outline in profile hangs 3 to 11 mm low at this bend.
+   if(y>5.64&&y<6.55&&z>.49&&z<1.38&&u<.53){
+    const k=grown*bell((y-6.135-.7*x*x)/.246)*bell((z+.94*x*x-.855)/.253)*smooth(.53,.19,u)
+    P[i+1]+=mix(.067,.054,fem)*k
+    P[i+2]-=.010*k
+   }
+   // Keep the fullness high on the cheekbone. Let the individual
+   // outline and build set the width beside the mouth and jaw.
+   if(y>6.30&&y<7.36&&u>.15&&z>.25){
+    const arch=bell((y-6.986)/.212)*smooth(6.30,6.52,y)*smooth(7.36,7.15,y)
+    const side=smooth(.15,.60,u)*smooth(.25,.68,z)*smooth(1.47,1.04,z)
+    P[i]+=Math.sign(x)*grown*arch*side*mix(.030,.042,fem)
+    P[i+2]+=grown*bell((y-6.89)/.235)*bell((u-.45)/.208)*smooth(.15,.32,u)*smooth(.65,1.18,z)*smooth(6.30,6.54,y)*smooth(7.36,7.09,y)*mix(.030,.039,fem)
+   }
+   // Carry the cheekbone into the hollow in a continuous arc.
+   // A narrow bend here leaves a ridge on either side of the face.
+   if(u>.19&&z>.52&&y>6.31&&y<7.32){
+    const roll=smooth(.31,.72,u)*smooth(.52,1.02,z)
+    const pad=cushion*bell((y-6.756-.50*(u-.43))/.302)*bell((u-.424)/.241)
+      *smooth(.19,.39,u)*smooth(.55,1.05,z)*smooth(6.31,6.52,y)*smooth(7.32,7.04,y)
+    // Continue the pad to the side over the front of the masseter.
+    const arc=bell((y-6.645+.28*(z-.83))/.217)*smooth(.41,.59,u)
+      *smooth(.52,.77,z)*smooth(1.31,1.02,z)*smooth(6.31,6.47,y)
+    P[i]+=Math.sign(x)*(.036*pad+adultCheek*mix(.031,.020,fem)*arc)
+    P[i+2]+=.059*pad
+    P[i+2]-=(.034*grown-.016*adultCheek)*roll*smooth(6.35,6.85,y)*smooth(7.32,7.03,y)
+   }
+   if(y>7.06||u<.05)continue
+   // The masseter runs down from the cheek arch to the angle
+   // of the jaw. Give it room behind the taper towards the chin.
+   if(muscle&&y>6.18){
+    const side=smooth(.41,.55,u)*smooth(.33,.59,z)*smooth(1.16,.83,z)*smooth(.72,.65,u)
+    const ramus=bell((y-6.664+.23*(z-.72))/.249)*side*smooth(7.06,6.91,y)*smooth(6.18,6.38,y)
+    P[i]+=Math.sign(x)*grown*muscle*ramus
+    P[i+1]-=grown*.33*muscle*ramus
+   }
+   const outer=smooth(.15,.43,u)*smooth(.84,.59,u)
+   const neck=outer*smooth(.85,.45,z)*smooth(5.88,6.33,y)*smooth(6.70,6.37,y)
+   // The side of a slender neck is nearly vertical for another
+   // three centimetres below the jaw, then meets the trapezius.
+   const slim=fem*smooth(.66,.27,s.weight??.5)
+   const column=outer*smooth(.90,.53,z)*bell((y-5.988)/.188)
+   const wide=mix(.040,.079+.021*slim,fem)*neck-.074*slim*column
+   P[i]+=Math.sign(x)*grown*wide
+   const slope=smooth(.41,.78,u)*smooth(2.12,1.19,u)*smooth(4.62,5.50,y)*smooth(6.20,5.80,y)*smooth(.80,.35,z)
+   // The inner slope turns into the shoulder over 6–8 cm. Keep the
+   // trapezius high near the neck and let it flatten at the deltoid.
+   const rise=mix(.029*bell((u-.75)/.27)-.017*bell((u-1.42)/.30),.068*bell((u-.96)/.36),fem)
+   P[i+1]-=slope*(mix(.074*grown,shoulder,smooth(.62,.95,u))-grown*rise)
+  }
+  const short=smooth(.08,.85,-(s.shapes?.['neck-scale-vert']||0)+.34*(s.shapes?.['neck-forward']||0))
+  roundSkin(P,R0,net.faces)
+  if(grown)softenNeck(P,R0,net.faces,grown*mix(.24,.62,fem),short*grown)
+  // From the mouth down to the chin the breadth falls about a
+  // centimetre. The neck stays narrow another 3 cm below that,
+  // then turns out towards the shoulders. Leave the collar alone.
+  const adult=smooth(14,20,a)
+  const breadth=clamp(+s.neck?.column_mm||0,-8,8)*.01
+  if(adult)for(let i=0;i<R0.length;i+=3){
+   const x=R0[i],y=R0[i+1],z=R0[i+2],u=Math.abs(x)
+   if(y<5.24||y>6.70||u>1.10)continue
+   const outer=smooth(.15,.43,u)*smooth(1.10,.66,u)*smooth(.90,.47,z)
+   const top=smooth(6.65,6.18,y),base=smooth(5.24,5.75,y)
+   const flare=smooth(6.08,5.68,y)
+   const inward=.014+.052*flare-breadth+.015*(1-fem)*bell((y-5.89)/.20)
+   // As the neck narrows, carry the pull up behind the jaw.
+   // Below the angle the muscle slopes in, then out to the clavicle.
+   const notch=Math.min(0,breadth)*smooth(5.73,6.17,y)*smooth(6.78,6.35,y)*smooth(.80,.44,z)
+   P[i]-=Math.sign(x)*adult*outer*base*(top*inward-.86*notch)
+  }
+ }
+ outline(P,R0,s.outline)
+ // The upper cartilage can flare out while the lobe stays against
+ // the cheek. Measure from the edge and leave its root in place.
+ if(s.ears){
+  SI.ears?.place?.(s.ears,R0,P)
+  for(let i=0;i<R0.length;i+=3){
+   const x=R0[i],y=R0[i+1],z=R0[i+2],u=Math.abs(x)
+   if(y<6.70||y>7.43||u<.68||z<.26||z>.74)continue
+   const e=s.ears,side=x<0?e.r:e.l
+   const upper=clamp(+(side?.upper_mm??e.upper_mm)||0,-8,14)
+   const lobe=clamp(+(side?.lobe_mm??e.lobe_mm)||0,-8,12)
+   const flap=upper*smooth(7.005,7.245,y)*smooth(.694,.846,u)
+   const low=lobe*smooth(7.09,6.905,y)*smooth(.68,.796,u)
+   P[i]+=.01*Math.sign(x)*(flap+low)*earOf(u,y,z)
+  }
+ }
  const nude=K?K.pick(P):null/* as the base figure stands, arms held out: from here the bones move him (skeleton.js) */;
  const J=Object.fromEntries(Object.keys(H.helpers).filter(k=>k.startsWith('joint-')).map(k=>[k.slice(6),joint(P,k.slice(6))])),held=K&&Object.fromEntries(['l-shoulder','l-elbow','r-shoulder','r-elbow'].map(k=>[k,J[k]]))/* where the joints of the clothes are in that pose */
  // Arms come down from the modelling pose; shoulders settle with them.
- const given=s.pose||{},pose={turn:given.turn??0,yaw:given.yaw??0,pitch:given.pitch??0,roll:given.roll??0,arms:given.arms??.60}/* the other words belong to pose.js: they move the finished sitter, and nothing is made again for them */
+ const given=s.pose||{},pose={turn:given.turn??0,yaw:given.yaw??0,pitch:(given.pitch??0)-mix(.105,.065,clamp(s.female??(s.sex==='F'?1:0)))/* the net hangs its head: laid on the scanned heads by its face, it is bowed 6 degrees in men and 3.7 in women, and people who look straight ahead are not */,roll:given.roll??0,arms:given.arms??(s.stance ? .45 : .60)}/* the other words belong to pose.js: they move the finished sitter, and nothing is made again for them */
  // The base figure holds its elbow a little bent, and that pushed a shelf into every sleeve that was laid round it as a straight tube. Here the arm hangs straight: whoever sits with bent arms bends them in pose.js, clothes and all.
  const fore=(x,y)=>(Math.abs(x)-1.68)*.636-(y-5.25)*.772,even=Object.fromEntries([['l',1],['r',-1]].map(([side,sg])=>{const S=J[side+'-shoulder'],E=J[side+'-elbow'],c=[0,0,0];let n=0;for(let i=0;i<H.body;i++){const x=rest0[i*3]*sg,y=rest0[i*3+1];if(x<2.9)continue;const t=fore(x,y);if(t<2.75||t>3.3)continue;for(let k=0;k<3;k++)c[k]+=P[i*3+k];n++}if(!n)return[side,null];const a=unit(sub(mul(c,1/n),E)),b=unit(sub(E,S)),k=cross(a,b),l=len(k);return[side,l<1e-3?null:{E,axis:mul(k,1/l),by:Math.atan2(l,dot(a,b))}]})),straight=(q,x,y)=>{const e=even[x>0?'l':'r'];if(!e||Math.abs(x)<2||y<1.2/* a leg */)return q;const w=smooth(1.80,2.70,fore(x,y));return w>0?rotate(q,e.axis,e.by*w,e.E):q}
  /* How far a point goes along with the arm says its place on the standard body: however broad a chest is, it stays where it is. */
@@ -205,5 +548,5 @@ function make(s){const bare=!s.limbs&&!!SI.bareChest?.(s)/* the trunk keeps its 
  f.near=q=>{const b=placeOf(q);return{at:[p[b],p[b+1],p[b+2]],n:[n[b],n[b+1],n[b+2]],i:b/3}}
  let top=-1e9,low=1e9;for(let i=0;i<p.length;i+=3){if(restFine[i+1]<6)continue;const h=p[i]*headAxes.up[0]+p[i+1]*headAxes.up[1]+p[i+2]*headAxes.up[2];if(h>top){top=h;f.crown=[p[i],p[i+1],p[i+2]]}}f.chin=f.near([0,6.14,1.50]).at
  f.height=len(sub(f.crown,f.chin));return f}
-SI.figure={rest0:()=>rest0,shape:(n,w)=>target(n)||made(w<0&&made_(n+'<')?n+'<':n),load,make,refine,apply,bones:()=>({rig:H.rig,hand:H.hand,born:H.born,buffer:BUF[0],from:BUF[1],body:H.body,vertices:H.vertices,cage:low?low.cage.rest.length/3:0})/* skeleton.js */,follows,turned:(seat,q,w)=>sway(seat,nod(seat,q,w)),names:()=>[...Object.keys(H.targets),...[...Object.keys(MADE),...Object.keys(MORE())].filter(n=>!n.endsWith('<'))],sided:n=>!!H.targets['l-'+n]||PAIRS.some(([a])=>H.targets['l-'+n+'-'+a])||SIDED.has(n),knows:n=>{try{shapes({[n]:1});return true}catch{return false}},restOf:()=>restFine,ear:earOf,balls:()=>['l','r'].map(k=>[H.helpers[`helper-${k}-eye`],Object.keys(H.helpers).filter(n=>n.includes(`-${k}-`)&&/eye|lid/.test(n)).flatMap(n=>H.helpers[n])])/* the points of the two eyes, and all that goes with an eye: the hinges of the lids, the lashes */,get points(){return H.body},/* and so many of its points belong to the net refined once */get mid(){return restMid.length/3},facesOf:()=>trisFine/* its triangles; the first points of both are those of the coarse net */}
+SI.figure={rest0:()=>rest0,quads:()=>faces0/* of that net, four points each */,shape:(n,w)=>target(n)||made(w<0&&made_(n+'<')?n+'<':n),load,make,refine,apply,bones:()=>({rig:H.rig,hand:H.hand,born:H.born,buffer:BUF[0],from:BUF[1],body:H.body,vertices:H.vertices,cage:low?low.cage.rest.length/3:0})/* skeleton.js */,follows,turned:(seat,q,w)=>sway(seat,nod(seat,q,w)),names:()=>[...Object.keys(H.targets),...[...Object.keys(MADE),...Object.keys(MORE())].filter(n=>!n.endsWith('<'))],sided:n=>!!H.targets['l-'+n]||PAIRS.some(([a])=>H.targets['l-'+n+'-'+a])||SIDED.has(n),knows:n=>{try{shapes({[n]:1});return true}catch{return false}},restOf:()=>restFine,ear:earOf,balls:()=>['l','r'].map(k=>[H.helpers[`helper-${k}-eye`],Object.keys(H.helpers).filter(n=>n.includes(`-${k}-`)&&/eye|lid/.test(n)).flatMap(n=>H.helpers[n])])/* the points of the two eyes, and all that goes with an eye: the hinges of the lids, the lashes */,get points(){return H.body},/* and so many of its points belong to the net refined once */get mid(){return restMid.length/3},facesOf:()=>trisFine/* its triangles; the first points of both are those of the coarse net */}
 }

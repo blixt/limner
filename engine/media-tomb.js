@@ -18,7 +18,7 @@ const POTS={egypt:{white:'gypsum',more:[['huntite',-2600,200],['orpiment',-1990]
  /* Khorsabad and its neighbours: red earth, Egyptian blue, black and white on plaster. Mari is described with green too; what it was made of is not known, malachite stands for it */mesopotamia:{white:'gypsum',more:[['egyptian_blue',-2600],['egyptian_blue_fine',-2600],['malachite',-1800]]}}
 const yearOf=spec=>{const y=spec.year??-1350;return y>400?-1350:Math.max(y,-3200)}
 SI.pots.of.wall_egypt=spec=>{const S=POTS[spec.medium?.style]||POTS.egypt,y=yearOf(spec),w=S.white,had=S.more.filter(([,a,b=9999])=>y>=a&&y<=b).map(q=>q[0]),pots=[w,'soot','yellow_ochre','red_ochre','haematite',...had],R='red_ochre',Y='yellow_ochre',K='soot',mix=[[w,Y,R,K],[w,'haematite'],[R,Y,K],['haematite',K]];for(const p of had)if(p!=='huntite')mix.push([w,p]);if(had.includes('egyptian_blue'))mix.push(['egyptian_blue',Y,w],['egyptian_blue',K,w]);if(had.includes('madder'))mix.push(['madder','egyptian_blue',w]);
- return SI.pots.chest({pots,mix,flesh:[[w,Y,R,K]],year:y,ground:'#cfc0a0',steps:12})}
+ return SI.pots.chest({pots,mix,washes:[['egyptian_blue',K]],flesh:[[w,Y,R,K],[w,R,'haematite',K],['haematite',Y,R,K]],year:y,ground:'#cfc0a0',steps:12})}
 /* a sheet of colour: two drawings, what is painted and which way the brush went. pots: the chest, out of which every colour that is asked for comes; known: a colour that was mixed already (his skin) */
 class Wall{dye(c){if(!this.pots||c[0]!=='#')return c;const T=this.known;let q=T.get(c);if(!q)T.set(c,q=this.pots.near(SI.support.lab(hex(c)),{light:1.1}).hex);return q}
  constructor(w,h,pots,known=[]){this.pots=pots;this.known=new Map(known.map(c=>[c,c]));const c=()=>new OffscreenCanvas(w,h).getContext('2d',{willReadFrequently:true});this.x=c();this.d=c();this.w=w;this.h=h;this.x.lineCap=this.x.lineJoin='round';this.M=(a,b)=>[a,b];this.S=100}
@@ -145,7 +145,7 @@ const LINEN=/^(linen|linen-pleated|muslin-fine)$/,WIG=/^(tripartite|enveloping|s
 function fits(spec){const m=spec.medium||{},W=spec.wear||[],h=spec.hair||{},fem=(spec.female??0)>.5,b=spec.body||{},art=(spec.body_art||[]).map(a=>a.id||a),sk=spec.skin||{},is=(id,n)=>W.filter(w=>w.id===id).length===n,plain=w=>w&&LINEN.test(w.cloth?.name||'')&&w.cloth.col&&!w.cloth.col2&&!w.cloth.map&&!w.pattern&&!w.motif&&(!w.trim||LINEN.test(w.trim.name||'')&&!w.trim.col2)
  if(!/^(seated|kneeling|standing)$/.test(m.figure||'')||m.style&&m.style!=='egypt'||m.view)return false
  if(!(spec.age>=18)||(b.age??18)<18||Math.abs((b.weight??.5)-.45)>.24||spec.hands||spec.held||spec.beard||spec.glasses||(spec.with||[]).some(v=>!/^(arm)?chair$|^table$/.test(v)))return false
- if((sk.marks||[]).length||(sk.scars||[]).length||sk.vitiligo||sk.patches||(sk.freckles||0)>.25||spec.pierced||spec.makeup&&Object.values(spec.makeup).some(v=>v&&(v.amount??1)>.05))return false
+ if((sk.marks||[]).some(a=>!SI.east.slight(a))||(sk.scars||[]).length||sk.vitiligo||sk.patches||(sk.freckles||0)>.6||spec.pierced||spec.makeup&&Object.values(spec.makeup).some(v=>v&&(v.amount??1)>.05))return false
  if(!art.some(a=>/^egypt_kohl_/.test(a))||art.some(a=>!/^egypt_(kohl_new|kohl_old|malachite|red_lips)$/.test(a)))return false
  if(!(h.style==='h_wig_egypt'&&WIG.test(h.form||'')&&(h.band||'none')==='none'&&(!fem||h.form!=='short_round')||h.style==='h_shaved'&&(h.left||'none')==='none'&&!fem))return false
  if(W.some(w=>!/^(waist_wrap|chest_wrap|neck_bead_collar)$/.test(w.id))||!is('neck_bead_collar',0)&&!is('neck_bead_collar',1)||W.some(w=>w.id==='neck_bead_collar'&&!broad(w,spec)))return false

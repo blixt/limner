@@ -28,8 +28,30 @@ const wreath=(kind,{gap=.34,back=7.40,w=.40})=>q=>{const S=q.S,C=belt(q,{gap,bac
  const lc=num(q.o.fringe_cm,16)*.1;ends(q,C,stuffOf(q,'trim','linen',living?'#e8dfca':'#a9343a',41),{long:lc,w0:.09,w1:.11,knot:.08});t.done()}
 put('laurel',4,wreath('laurel',{gap:.62,back:7.32,w:.36})/* a finger above the hairline: the locks over the brow stay free */);put('oak',5,wreath('oak',{gap:.42,back:7.36,w:.36}));put('gold_leaves',3,wreath('lozenge',{gap:.34,back:7.42,w:.24}))
 /* ================================================================== bands of kings */
+// A loose fringe can fall back over the cloth after the roots
+// have been pressed. Draw each lock under the band, letting it
+// rise again on either side. Use the actual seat at both hems.
+function bindLocks(ctx,C){
+ if(!ctx.spec.hair)return
+ const {s,w,S}=C
+ ;(ctx.inHair??=[]).unshift(({strands})=>{
+  for(const {P} of strands||[]){
+   if(!P)continue
+   for(let i=0;i<P.length;i+=4){
+    const [x,y,z]=s.local([P[i],P[i+1],P[i+2]]),h=y/S
+    const off=Math.max(-h,h-w)
+    if(off>.26)continue
+    const r=hyp(x,z)
+    if(r<.25*S)continue
+    const a=Math.atan2(x,z),v=clamp(h,0,w)
+    const b=s.local(C.P(a,v,-.014)),d=r-hyp(b[0],b[2])
+    if(d>0){const k=1-d*smooth(.26,.045,off)/r;P.set(s.world(x*k,y,z*k),i)}
+   }
+  }
+ })
+}
 /* The white band of the Hellenistic kings and, narrower, of others after them: behind the hair over the brow, down over the ears to the nape, two ends. */
-put('royal_band',1.8,q=>{const w=clamp(num(q.o.height_cm,1.8),1,5)*.1,C=belt(q,{gap:num(q.o.gap_cm,8.6)*.1,back:6.98,w}),P0=C.P,over=clamp(num(q.o.over_cm,0),0,2)*.1/* how far it lies out over thick locks, so that none falls across it */;C.P=(a,y,e=0)=>P0(a,y,e+over);const m=stuffOf(q,'cloth','linen','#f1ece0'),gold=q.o.metal||q.o.trim?.col?{...stuffOf(q,'trim','braid','#c9ad62',41)}:null;q.M.push(...strip(C,m,{th:.035,wave:.004}));if(gold)for(const y of[.012,w-.012])q.M.push(rod(range(130,i=>C.P(i/130*TAU-PI,y,.036)),.010*q.S,gold,{sides:6,closed:true}));ends(q,C,m,{long:num(q.o.fringe_cm,25)*.1,w0:w*.72,w1:w*.95,fringe:.15,fringeCol:col(q.o,'cloth','#f1ece0'),knot:.11})})
+put('royal_band',1.8,q=>{const w=clamp(num(q.o.height_cm,1.8),1,5)*.1,C=belt(q,{gap:num(q.o.gap_cm,8.6)*.1,back:6.98,w}),P0=C.P,over=clamp(num(q.o.over_cm,0),0,2)*.1/* how far it lies out over thick locks, so that none falls across it */;C.P=(a,y,e=0)=>P0(a,y,e+over);bindLocks(q.ctx,C);const m=stuffOf(q,'cloth','linen','#f1ece0'),gold=q.o.metal||q.o.trim?.col?{...stuffOf(q,'trim','braid','#c9ad62',41)}:null;q.M.push(...strip(C,m,{th:.035,wave:.004}));if(gold)for(const y of[.012,w-.012])q.M.push(rod(range(130,i=>C.P(i/130*TAU-PI,y,.036)),.010*q.S,gold,{sides:6,closed:true}));ends(q,C,m,{long:num(q.o.fringe_cm,25)*.1,w0:w*.72,w1:w*.95,fringe:.15,fringeCol:col(q.o,'cloth','#f1ece0'),knot:.11})})
 /* Two rows of pearls on a soft band, gold between, a jewel over the brow with three pearls on it. */
 put('pearls',2.8,q=>{const S=q.S,w=clamp(num(q.o.height_cm,2.8),2,4.5)*.1,C=belt(q,{gap:.62,back:7.0,w}),t=tray(q),r0=w*.205,m=stuffOf(q,'cloth','silk','#5a2350');q.M.push(...strip(C,m,{th:.03}));for(const y of[w*.24,w*.76]){const n=Math.floor(TAU*(C.mean/S+.02)/(r0*2.06));for(let i=0;i<n;i++){const a=(i+.5)/n*TAU;if(Math.abs(Math.sin(a/2))*C.mean/S*2<.16)continue;t.pearl(bandF(C,a),0,y,r0,{e:.035})}}
  q.M.push(rod(range(140,i=>C.P(i/140*TAU-PI,w*.5,.05)),.014*S,q.gold,{sides:6,closed:true}));for(const y of[0,w])q.M.push(rod(range(140,i=>C.P(i/140*TAU-PI,y,.03)),.012*S,q.gold,{sides:6,closed:true}));

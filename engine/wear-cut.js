@@ -44,7 +44,7 @@ const drawn=P=>{const{neck,N,k,y0,yb}=P,s=P.strap*CM*k,her=1,top=[]
   const fr=x=>P.straps==='none'?Math.min(4.60,Math.max(y0,4.42))-(neck==='sweetheart'?.24*Math.exp(-((x/.20)**2))-.10*Math.exp(-(((x-.78)/.42)**2)):.03*Math.exp(-((x/.3)**2)))-(x>.95?(Math.min(4.60,Math.max(y0,4.42))-yu)*smooth(.95,1.45,x):0):x<x0?inner(x,Math.min(y0,yp-.02)):yp-(yp-yu)*(halter?(x-x0)/(1.46-x0):Math.pow(smooth(x0,1.44,x),.8)),bk=x=>{const b=Math.min(yb,4.62);return mix(b,Math.min(yu,b+.35),smooth(.5,1.4,x))},slant=(x,z)=>/* over one shoulder: a straight line from the pit of one arm to the side of the neck */{const u=x;return mix(4.38,5.72,smooth(-1.38,1.10,u))};
   f=one?q=>Math.min((slant(q[0],q[2])-q[1])*.86,1.16-q[0]+1.6*Math.max(0,4.9-q[1])):q=>{const x=Math.abs(q[0]),w=smooth(-.05,.35,q[2]);return(mix(bk(x),fr(x),w)-q[1])*.9}}
  else{/* a neck line that runs round the neck, and armholes where there are no sleeves */
-  const none=P.sleeve==='none',xa=P.back==='racer'?1.02:clamp(1.24-.10*(s<.5?1:0),.7,1.3),xs=Math.max(neck==='boat'?1.0:.62,none?Math.min(N[1]+P.wide,xa-s):N[1]+P.wide),yr=5.62,p=N[2]
+  const none=P.sleeve==='none',xa=P.back==='racer'?1.02:clamp(1.24-.10*(s<.5?1:0),.7,1.3),xs=Math.max(neck==='boat'?1.0:.62,none?Math.min(N[1]+P.wide,xa-s):N[1]+P.wide),yr=5.62,p=none&&neck==='scoop'&&!P.body?1.64:N[2]
   const hole=(y0,p,xs)=>q=>{const x=Math.abs(q[0]),y=q[1],r=Math.max(.25,yr-y0);if(y>=yr)return(xs-x)/xs;let g=1-(x/xs)**p-((yr-y)/r)**p;if(neck==='sweetheart'&&p===3)g+=.34*Math.exp(-((x/.20)**2))*smooth(y0+.5,y0,y)-.0;return g/p};
   const F=hole(y0-(neck==='sweetheart'?.0:0),p,xs),B=hole(P.back==='open'?4.2:yb,P.back==='racer'?1.6:2.2,xs),opening=line(q=>mix(B(q),F(q),smooth(-.16,.20,q[2])))
   const racer=P.back==='racer',yu=4.40-(P.fit<.35?.35:0),side=line(q=>{const x=Math.abs(q[0]),y=q[1],t=clamp((y-yu)/(5.5-yu)),w=smooth(-.16,.20,q[2]),a=xa+(1.62-xa)*Math.pow(1-t,2.1),b=racer?mix(.36+1.26*Math.pow(1-clamp((y-yu)/.75),1.5),xa,smooth(5.0,5.62,y)):a;return y<yu?.6:mix(b,a,w)-x})
@@ -54,23 +54,35 @@ const hemOf=P=>LONG[P.length]
 /* leg line of briefs and one-piece suits: how high the cloth ends over every place across */
 const legs=leg=>{const yh=mix(.25,1.42,leg),y0=-.60,F=t=>mix(t,t*t*(3-2*t),.35)**mix(1.15,.9,leg),B=t=>t**mix(3.2,1.8,leg);return q=>{const t=clamp((Math.abs(q[0])-.26)/1.40),w=smooth(-.75,.55,q[2]);return(q[1]-y0-(yh-y0)*mix(B(t),F(t),w))*.75}}
 /* 0..1 and more: how much of the body the cloth hides here; chest.js leaves the skin out where it is well under the cloth. */
-const hides=(spec,net=null)=>{const w=(spec.wear||[]).find(w=>w.id==='chest_top');if(!w){const k=(spec.wear||[]).find(w=>/^chest_(knit|sweatshirt)$/.test(w.id));if(!k)return null;const L=SI.waist?.swimming(spec)||SI.waist?.closed,hem=knitHem(k),sl=k.sleeveless?-1:knitSleeve(k),deep=/V|zip|collar/.test(k.neck||'')?5.2-clamp(num(k.neck_cm,9),2,30)*CM:5.05;return(x,y,z)=>{const a=armOf([x,y,z]);return a>0?down([x,y,z])<sl-.45:y<5.05&&y>hem+.55&&(x>.8||y<deep)||!!L&&L(x,y,z)}}const P=plan(w,{age:spec.age,female:spec.female}),f=pattern(P,net).f,hem=P.body?null:hemOf(P),L=P.body?legs(P.leg):null,sl=P.sleeve==='none'?0:SLEEVE[P.sleeve]*(w.sleeve_cm?clamp(num(w.sleeve_cm,12),3,60)*CM/SLEEVE[P.sleeve]:1),ins=q=>{let d=f(q);const a=armOf(q);if(a>0)d=P.sleeve==='none'?-1:Math.min(d,sl-down(q));return Math.min(d,L?L(q):q[1]-hem)};const deep=.17+.42*(1-smooth(.35,.75,P.fit))/* a loose neck stands off, and one looks further down into it */;/* and into the armhole of a loose one */const pit=P.sleeve==='none'&&P.fit<.75?.55:deep;return(x,y,z)=>Math.min(ins([x,y,z]),ins([-x,y,z]))>(Math.abs(x)>.85&&y>3.0?pit:z>.2&&y>3.2?deep:.17)}
+const hides=(spec,net=null)=>{const w=(spec.wear||[]).find(w=>w.id==='chest_top');if(!w){const k=(spec.wear||[]).find(w=>/^chest_(knit|sweatshirt)$/.test(w.id));if(!k){
+ // A turned-up shirt sleeve still covers the shoulder and upper
+ // arm. Leave a generous length of skin inside the roll at the elbow.
+ if(!(spec.wear||[]).some(w=>w.id==='chest_shirt'&&w.sleeve==='rolled'))return null
+ return(x,y,z)=>x>1.17&&y>3.7&&down([x,y,z])<1.6||spec.female>.5&&x<1.12&&y<4.62
+ }
+ const L=SI.waist?.swimming(spec)||SI.waist?.closed,hem=knitHem(k),sl=k.sleeveless?-1:knitSleeve(k),deep=/V|zip|collar/.test(k.neck||'')?5.2-clamp(num(k.neck_cm,9),2,30)*CM:5.05;return(x,y,z)=>{const a=armOf([x,y,z]);return a>0?down([x,y,z])<sl-.45:y<5.05&&y>hem+.55&&(x>.8||y<deep)||!!L&&L(x,y,z)}}const P=plan(w,{age:spec.age,female:spec.female}),f=pattern(P,net).f,hem=P.body?null:hemOf(P),L=P.body?legs(P.leg):null,sl=P.sleeve==='none'?0:SLEEVE[P.sleeve]*(w.sleeve_cm?clamp(num(w.sleeve_cm,12),3,60)*CM/SLEEVE[P.sleeve]:1),ins=q=>{let d=f(q);const a=armOf(q);if(a>0)d=P.sleeve==='none'?-1:Math.min(d,sl-down(q));return Math.min(d,L?L(q):q[1]-hem)};const deep=Math.max(P.sleeve==='none'&&!P.body&&P.cups==='none'?.62:0,.17+.42*(1-smooth(.35,.75,P.fit)))/* a loose neck stands off, and one looks further down into it */;/* and into the armhole of a loose one */const pit=P.sleeve==='none'&&P.fit<.75?.55:deep;return(x,y,z)=>Math.min(ins([x,y,z]),ins([-x,y,z]))>(Math.abs(x)>.85&&y>3.0?pit:z>.2&&y>3.2?deep:.17)}
 /* ------------------------------------------------------------------ sewing */
 /* Every open edge of a mesh: made even, and the curve handed back. */
 const seams=(m,soft=2)=>T().rims(m).filter(c=>c.length>9).map(c=>Object.assign(T().trimmed(m,c,{soft}),{chain:c}))
 /* A band of ribbing goes on where the cloth ends, on the body beside it. */
-const ribbed=(ctx,E,o,K)=>{const h=num(o.edge_cm,1.6)*CM*K,rib=T().ribbing(ctx,{gauge_st_cm:12,cloth:o.cloth,trim:o.trim},{n:1,id:25});return[T().sweep(ctx,T().table(ctx,E,{h,cols:Math.max(72,Math.round(E.length_/.055)),want:(q,n,k,s,t)=>T().beyond(q,n,t),gap:()=>.012,step:h/4,evenly:5}),T().LIP(.014*K),{rib,face:p=>{const J=ctx.fig.joints.neck,C=ctx.fig.chest,v=sub(p,J);return unit([v[0]-C.front[0]*.1,Math.max(-.2,v[1]*.2),v[2]-C.front[2]*.1])}})]}
+const ribbed=(ctx,E,o,K)=>{
+ const scoop=o.neck==='scoop'&&(!o.sleeve||o.sleeve==='none')&&!o.body&&(o.strap_cm??4.5)>=2.5&&E.rest?.some(q=>Math.abs(q[0])<.32&&q[1]>3.6)
+ if(o.cloth.name==='jersey'&&!o.trim?.name&&['scoop','V','crew'].includes(o.neck)&&(o.sleeve==='short'||scoop)){
+  const mat=ctx.fabric('jersey',{...o.cloth,...o.trim,id:25})
+  return [T().binding(ctx,E,clamp(num(o.edge_cm,1.6),.8,5)*CM*K,K,mat,o.neck==='V')]
+ }
+ const h=num(o.edge_cm,1.6)*CM*K,rib=T().ribbing(ctx,{gauge_st_cm:12,cloth:o.cloth,trim:o.trim},{n:1,id:25});return[T().sweep(ctx,T().table(ctx,E,{h,cols:Math.max(72,Math.round(E.length_/.055)),want:(q,n,k,s,t)=>T().beyond(q,n,t),gap:()=>.012,step:h/4,evenly:5}),T().LIP(.014*K),{rib,face:p=>{const J=ctx.fig.joints.neck,C=ctx.fig.chest,v=sub(p,J);return unit([v[0]-C.front[0]*.1,Math.max(-.2,v[1]*.2),v[2]-C.front[2]*.1])}})]}
 /* Lay an edge in: a narrow binding, a ribbed band, lace. It is folded over the edge and lies on the cloth, along the cloth's own slope, so it needs to know nothing of the body: m: the cloth, c: the points of its edge (T().rims), E: the curve they were laid on. */
-const edged=(ctx,m,c,kind,mat,o,K)=>{if(!c||kind==='plain')return[];const lace=kind==='lace',h=(lace?2.2:kind==='rib'?num(o.edge_cm,1.6):Math.min(1.2,num(o.edge_cm,.6)))*CM*K,rib=kind==='rib'?T().ribbing(ctx,{gauge_st_cm:12,cloth:o.cloth,trim:o.trim},{n:1,id:25}):null,n0=m.n||SI.meshNormals(m),P0=c.map(i=>at3(m.p,i)),N0=c.map(i=>at3(n0,i)),closed=c.closed!==false,L=[0],n=P0.length;for(let i=1;i<=(closed?n:n-1);i++)L.push(L[i-1]+len(sub(P0[i%n],P0[i-1])));const all=L[L.length-1],period=rib?.period||.055,per=rib?6:1,count=Math.max(16,Math.round(all/period)),C=count*per,at=(A,s)=>{let lo=0,hi=L.length-1;while(hi-lo>1){const q=(lo+hi)>>1;if(L[q]<=s)lo=q;else hi=q}return lerp(A[lo%n],A[(lo+1)%n],clamp((s-L[lo])/((L[lo+1]-L[lo])||1)))}
+const edged=(ctx,m,c,kind,mat,o,K,rolled=false)=>{if(!c||kind==='plain')return[];const lace=kind==='lace',h=(lace?2.2:kind==='rib'?num(o.edge_cm,1.6):Math.min(1.2,num(o.edge_cm,.6)))*CM*K,rib=kind==='rib'?T().ribbing(ctx,{gauge_st_cm:12,cloth:o.cloth,trim:o.trim},{n:1,id:25}):null,n0=m.n||SI.meshNormals(m),P0=c.map(i=>at3(m.p,i)),N0=c.map(i=>at3(n0,i)),closed=c.closed!==false,L=[0],n=P0.length;for(let i=1;i<=(closed?n:n-1);i++)L.push(L[i-1]+len(sub(P0[i%n],P0[i-1])));const all=L[L.length-1],period=rib?.period||.055,per=rib?6:1,count=Math.max(16,Math.round(all/period)),C=count*per,at=(A,s)=>{let lo=0,hi=L.length-1;while(hi-lo>1){const q=(lo+hi)>>1;if(L[q]<=s)lo=q;else hi=q}return lerp(A[lo%n],A[(lo+1)%n],clamp((s-L[lo])/((L[lo+1]-L[lo])||1)))}
  let P=range(C,i=>at(P0,i/C*all)),N=range(C,i=>unit(at(N0,i/C*all)));const wrap=i=>closed?(i+C)%C:clamp(i,0,C-1),soft=(A,k)=>{for(let t=0;t<k;t++)A=A.map((v,i)=>v.map((x,e)=>.5*x+.25*(A[wrap(i-1)][e]+A[wrap(i+1)][e])));return A};N=soft(N,Math.round(.12/(all/C))).map(unit);
- let I=soft(range(C,i=>{const t=unit(sub(P[wrap(i+2)],P[wrap(i-2)]));return cross(N[i],t)}),Math.round(.10/(all/C))).map((v,i)=>unit(sub(v,mul(N[i],dot(v,N[i])))));const th=(lace?.008:rib?.018:.016)*K,g=.010,/* a section: how far in on the cloth, how far off it */sec=[[.35,-.014],[0,-.016],[-.05,-.004],[-.05,g+th*.4],[0,g+th*.85],[.2,g+th],[.5,g+th*1.05],[.8,g+th],[.96,g+th*.95],[1,g+th*.55],[.98,-.006]]/* its far side stands on the cloth like a seam, or it would sink in here and there */;
+ let I=soft(range(C,i=>{const t=unit(sub(P[wrap(i+2)],P[wrap(i-2)]));return cross(N[i],t)}),Math.round(.10/(all/C))).map((v,i)=>unit(sub(v,mul(N[i],dot(v,N[i])))));const th=(rolled?.010:lace?.008:rib?.018:.016)*K,g=rolled?.004:.010,/* a section: how far in on the cloth, how far off it */sec=rolled?[[.22,-.014],[0,-.013],[-.045,-.007],[-.04,.006],[0,.015],[.15,.020],[.4,.017],[.76,.013],[.94,.008],[1,.003],[1,-.005]]:[[.35,-.014],[0,-.016],[-.05,-.004],[-.05,g+th*.4],[0,g+th*.85],[.2,g+th],[.5,g+th*1.05],[.8,g+th],[.96,g+th*.95],[1,g+th*.55],[.98,-.006]]/* its far side stands on the cloth like a seam, or it would sink in here and there */;
  /* the band goes down with the cloth under it where that bends away */const grid=new Map(),S=.12,key=(x,y,z)=>(x+512)*1048576+(y+512)*1024+z+512;for(let i=0;i<m.p.length/3;i++){const k=key(Math.floor(m.p[i*3]/S),Math.floor(m.p[i*3+1]/S),Math.floor(m.p[i*3+2]/S));let l=grid.get(k);if(!l)grid.set(k,l=[]);l.push(i)}const drop=(q,u)=>{let d=9,b=-1;const a=q.map(v=>Math.floor(v/S));for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++)for(const i of grid.get(key(a[0]+x,a[1]+y,a[2]+z))||[]){const e=(m.p[i*3]-q[0])**2+(m.p[i*3+1]-q[1])**2+(m.p[i*3+2]-q[2])**2;if(e<d){d=e;b=i}}if(b<0)return 0;const w=at3(n0,b);return clamp(dot(sub(at3(m.p,b),q),w)/Math.max(.4,dot(w,u)),-.05,.05)};let D=h>.05*K?range(C,i=>i%per?null:drop(add(P[i],I[i],h),N[i])):null;if(D){D=D.map((v,i)=>v??mix(D[i-i%per],D[wrap(i-i%per+per)]??0,(i%per)/per));for(let t=0;t<8;t++)D=D.map((v,i)=>.5*v+.25*(D[wrap(i-1)]+D[wrap(i+1)]))}
  const wave=i=>{const p=(i%per)/per;return p<.70?Math.sin(p/.70*Math.PI)**.6:-.55*Math.sin((p-.70)/.30*Math.PI)},rows=sec.map(([u,v])=>range(C,i=>add(add(P[i],I[i],u*h),N[i],v+(D?D[i]*u*u:0)+(rib&&v>g?rib.rise*wave(i):0)))),b=SI.grid(rows,{closed,mat:rib?.mat||mat}),W=b.cols;for(let r=0;r<b.rows;r++)for(let i=0;i<W;i++){const e=(r*W+i)*2;b.uv[e]=i/C*count*period;b.uv[e+1]=sec[r][0]*h}
  const nn=SI.meshNormals(b);let s=0;for(let i=0;i<C;i++)s+=dot(at3(nn,6*W+i),N[i]);if(s<0)for(let i=0;i<b.idx.length;i+=3){const t=b.idx[i+1];b.idx[i+1]=b.idx[i+2];b.idx[i+2]=t}b.n=null;return[b]}
 /* Where a place of the standard body lies on this one: between the points of the net next to it, so that a line of places gives a smooth line. From z .55 on it is looked at from the front, below -.3 from behind, between the two over the shoulder. */
 const placed=(ctx,q)=>{const F=SI.figureOf(ctx),R=F.rest,p=F.p,side=q[2]>.55?1:q[2]<-.3?-1:0,near=[];let far=9;for(let i=0;i<R.length;i+=3){const y=R[i+1]-q[1];if(y>.4||y<-.4)continue;const x=R[i]-q[0];if(x>.4||x<-.4)continue;const z=R[i+2];if(side>0&&z<.2||side<0&&z>.1)continue;const d=x*x+y*y+(side?0:(z-q[2])*(z-q[2]));if(d<far){near.push([d,i]);if(near.length>5){near.sort((a,b)=>a[0]-b[0]);near.length=5;far=near[4][0]}}}if(!near.length)return ctx.fig.near(q).at;let w=0;const o=[0,0,0];for(const[d,i]of near){const k=1/(d+2e-4);w+=k;for(let c=0;c<3;c++)o[c]+=p[i+c]*k}return o.map(v=>v/w)}
 /* A ribbon along places of the standard body. */
-const ribbon=(ctx,pts,cm,mat,{closed=false,thick=.018,smoothing=5,n=null}={})=>{const S=SI.straps,L=resample(pts,n||Math.max(26,pts.length*6),closed),P=S.even(L.map(q=>placed(ctx,q)),smoothing,closed),r=S.band(ctx,P,cm*CM*SI.casualTools.size(ctx),mat,{thick,gap:.006,closed,stiff:4,edge:.8}).mesh;r.lies='skin';return r}
+const ribbon=(ctx,pts,cm,mat,{closed=false,thick=.018,smoothing=5,n=null,solid=ctx.solid}={})=>{const S=SI.straps,L=resample(pts,n||Math.max(26,pts.length*6),closed),P=S.even(L.map(q=>placed(ctx,q)),smoothing,closed),r=S.band(ctx,P,cm*CM*SI.casualTools.size(ctx),mat,{thick,solid,gap:.006,closed,stiff:4,edge:.8}).mesh;r.lies='skin';return r}
 /* The body itself, once more, as cloth: the place on the standard body says where it is cut. net: the whole body where hands and hips are seen. */
 /* How far a tight cloth stands off where it goes over the band of trousers or a skirt. */
 const overBand=ctx=>{const s=ctx.spec,w=(s.wear||[]).find(w=>/^waist_/.test(w.id));if(w?.id==='waist_swim')return null;const t=!w||w.id==='waist_trousers',c=t&&(SI.trousers?.LEG[w?.cut]||SI.trousers?.LEG.straight),yb=t?-.55+(clamp(num(w?.rise_cm,c?.rise??28),18,40)-6.5)*CM+.19:w.id==='waist_sewn_skirt'?clamp(num(w.high,1.75),.9,2.75)+.25:num(w.high,1.6)+.25,gap=t?.105:.15;return(x,y)=>Math.abs(x)<2?gap*smooth(yb+.55,yb+.05,y):0}
@@ -115,6 +127,8 @@ const hung=(ctx,L,m,{girth=1,sleeve=.1,t1=2,folds=1,K=1})=>{const R=L.rest,P=L.p
   depth=j=>2*1.45/n*Math.sqrt(clamp(left[j],0,.32))*folds
  const flat=T=>{const o=new Float32Array(NY*A);T.forEach((t,j)=>o.set(t,j*A));return o};falls(p,Q,Float64Array.from(arm.flat(2)),Float64Array.from(cz),flat(G),flat(B),flat(press),Float64Array.from(range(NY,depth)),A,NY,DY,Y0,TAU,N,sleeve,t1,n,ph,seed)
  m.n=null;return m}
+/* A long sleeve is cut narrower from the elbow down: at the wrist a finger fits in. */
+const taper=(L,m,K)=>{const R=m.rest,p=m.p,F=SI.bare.foot(L,R);for(let i=0;i<R.length;i+=3){const q=[R[i],R[i+1],R[i+2]];if(armOf(q)<=0)continue;const w=smooth(2.2,3.8,down(q));if(!w)continue;let d=0;for(let e=0;e<3;e++)d+=(p[i+e]-F.p[i+e])*F.n[i+e];const s=(Math.min(d,.075*K)-d)*w*.85;if(s<0)for(let e=0;e<3;e++)p[i+e]+=F.n[i+e]*s}m.n=null;return m}
 /* Over the band of trousers or a skirt everything on the trunk stays outside it. */
 const past=(ctx,L,m,least=.03)=>{const over=overBand(ctx);if(!over)return m;const R=m.rest,p=m.p,F=SI.bare.foot(L,R),N=p.length/3,K=new Float32Array(N);let any=false;for(let i=0;i<N;i++){const q=[R[i*3],R[i*3+1],R[i*3+2]];if(armOf(q)>0)continue;const o=over(q[0],q[1]);if(o<=0)continue;let d=0;for(let e=0;e<3;e++)d+=(p[i*3+e]-F.p[i*3+e])*F.n[i*3+e];const w=o+least-d;if(w>0&&Math.hypot(p[i*3]-F.p[i*3],p[i*3+1]-F.p[i*3+1],p[i*3+2]-F.p[i*3+2])<o+least+.06/* what hangs away from him, below the seat, is outside already */){K[i]=w;any=true}}if(any){if(ctx.spec.stance){/* and the cloth round about goes along, so that it makes no step */const x=m.idx,K0=K.slice();for(let t=0;t<40;t++){const s=new Float32Array(N),n=new Float32Array(N);for(let a=0;a<x.length;a+=3){const u=x[a],v=x[a+1],w=x[a+2],q=K[u]+K[v]+K[w];s[u]+=q;s[v]+=q;s[w]+=q;n[u]+=3;n[v]+=3;n[w]+=3}for(let i=0;i<N;i++)if(n[i])K[i]=Math.max(K0[i],s[i]/n[i])}}for(let i=0;i<N;i++)for(let e=0;e<3;e++)p[i*3+e]+=F.n[i*3+e]*K[i];m.n=null}return m}
 /* Beside its upper edge, where one sees under it, the cloth is nowhere below the skin at the same place: there it is laid on it again. f: the pattern, how far the edge is. */
@@ -124,7 +138,7 @@ const sewn=(ctx,L,m,o,{hem,K})=>{const strands=[],n=m.n||SI.meshNormals(m),col=T
   /* two rows, a finger above the edge: the way up runs along the arm */const t0=q.reduce((s,v)=>s+down(v),0)/q.length,side=Math.sign(q[0][0]),mean=t=>{const c=[0,0,0,0];for(let i=0;i<L.rest.length;i+=3){const v=[L.rest[i],L.rest[i+1],L.rest[i+2]];if(v[0]*side>0&&armOf(v)>0&&Math.abs(down(v)-t)<.22){for(let e=0;e<3;e++)c[e]+=L.p[i+e];c[3]++}}return c.slice(0,3).map(v=>v/(c[3]||1))},up=cuff?unit(sub(mean(t0-.7),mean(t0))):[0,1,0];for(const h of[.16,.22]){const Q=E.map(v=>{const r=unit(sub(sub(v,mid),mul(up,dot(sub(v,mid),up))));return add(add(v,up,h*K),r,.010*K)});strands.push(Object.assign(T().stitches(ctx,[...Q,Q[0]],{col,every:.045,lift:.006}),{on:cuff?'arm':'trunk'}))}}return strands}
 /* Whoever is seen whole (spec.stance) has a hem that is level all round: cut as he stands, not on the pattern, where the seat makes it climb. m reaches lower than it shall; hem: where on the pattern it ends in front. */
 const level=(m,hem)=>{const R=m.rest,p=m.p;let s=0,c=0;for(let i=0;i<R.length;i+=3)if(R[i+2]>0&&Math.abs(R[i+1]-hem)<.06&&armOf([R[i],R[i+1],R[i+2]])<=0){s+=p[i+1];c++}const y=c?s/c:-9;return SI.cut(m,(q,i)=>armOf(q)>0?9:p[i*3+1]-y)}
-SI.tops={hung,level,past:(ctx,L,m)=>ctx.spec.stance?past(ctx,L,m):lay(ctx,past(ctx,L,m),.045),sewn,banded,knitHem,knitSleeve,armOf,down,bound,edged,onSkin,plan,pattern,hides,legs,NECK,SLEEVE,LONG}
+SI.tops={hung,level,taper,past:(ctx,L,m)=>ctx.spec.stance?past(ctx,L,m):lay(ctx,past(ctx,L,m),.045),sewn,banded,knitHem,knitSleeve,armOf,down,bound,edged,onSkin,plan,pattern,hides,legs,NECK,SLEEVE,LONG}
 SI.tops.wrists=(ctx,L,m,K)=>{/* sleeves go on over the wrist */const n=m.n||SI.meshNormals(m),dirs={},way=k=>dirs[k]??=(()=>{const c=[[0,0,0,0],[0,0,0,0]],R=L.rest,p=L.p;for(let i=0;i<R.length;i+=3){if((R[i]>0)!==(k>0))continue;const q=[R[i],R[i+1],R[i+2]];if(armOf(q)<=0)continue;const d=down(q),j=Math.abs(d-2.6)<.2?0:Math.abs(d-3.9)<.2?1:-1;if(j<0)continue;for(let e=0;e<3;e++)c[j][e]+=p[i+e];c[j][3]++}return SI.unit(SI.sub(c[1].slice(0,3).map(v=>v/c[1][3]),c[0].slice(0,3).map(v=>v/c[0][3])))})();for(let i=0;i<m.p.length/3;i++){const q=[m.rest[i*3],m.rest[i*3+1],m.rest[i*3+2]];if(armOf(q)<=0)continue;const w=smooth(3.2,3.95,down(q));if(!w)continue;const f=way(Math.sign(q[0]));for(let e=0;e<3;e++)m.p[i*3+e]+=f[e]*.34*w*K+n[i*3+e]*.02*w*K}m.n=null;return m}
 SI.wear.chest_top=(ctx,o)=>{o={...o,cloth:{name:'jersey',col:'#e8e4da',...(o.cloth||{})}};const P=plan(o,{age:ctx.age,scale:ctx.scale,female:ctx.female?1:0});
  if(P.young)return SI.wear.chest_tshirt(ctx,{fit:P.fit,cloth:o.cloth,trim:o.trim,picture:o.picture,text:o.text,print:o.print,sleeve:o.sleeve});
@@ -136,14 +150,120 @@ SI.wear.chest_top=(ctx,o)=>{o={...o,cloth:{name:'jersey',col:'#e8e4da',...(o.clo
  else{m=T().bodice(ctx,{mat,ease:mix(.12,.035,P.fit)*K,room:L?0:mix(.24,.0,P.fit)*K,folds:mix(1.35,.7,P.fit)*K,soft:num(o.drape,.12),low:hem,net:L,plumb:L?{girth:mix(1.9,.2,P.fit/.75)*K,sleeve:mix(.16,.04,P.fit/.75)*K,t1:sl||2,folds:.8,K}:null});m=SI.cut(m,q=>Math.min(f(q),arms(q),L&&armOf(q)>0?9:q[1]-hem))}
  /* which way an arm runs, from one place on it to another */const dirs={},along=(k,a,b)=>dirs[k+a+b]??=(()=>{const c=[[0,0,0,0],[0,0,0,0]],R=L?L.rest:m.rest,p=L?L.p:m.p;for(let i=0;i<R.length;i+=3){if((R[i]>0)!==(k==='l'))continue;const q=[R[i],R[i+1],R[i+2]];if(armOf(q)<=0)continue;const d=down(q),j=Math.abs(d-a)<.2?0:Math.abs(d-b)<.2?1:-1;if(j<0)continue;for(let e=0;e<3;e++)c[j][e]+=p[i+e];c[j][3]++}return c[0][3]&&c[1][3]?SI.unit(SI.sub(c[1].slice(0,3).map(v=>v/c[1][3]),c[0].slice(0,3).map(v=>v/c[0][3]))):[0,-1,0]})();
  if(L&&P.sleeve==='long'&&!o.sleeve_cm){/* it goes on over the wrist */const n=m.n||SI.meshNormals(m);for(let i=0;i<m.p.length/3;i++){const q=[m.rest[i*3],m.rest[i*3+1],m.rest[i*3+2]];if(armOf(q)<=0)continue;const w=smooth(3.3,4.12,down(q));if(!w)continue;const k=q[0]>0?'l':'r',f=along(k,2.6,3.9);for(let e=0;e<3;e++)m.p[i*3+e]+=f[e]*.24*w*K+n[i*3+e]*.03*w*K}m.n=null}
- m.mat=mat;const E=seams(m,5);if(!P.body&&P.cups==='none'){if(L){past(ctx,L,m);clear(L,m,.024,f)}lay(ctx,m,.040);if(L)clear(L,m,.02,f)}/* faint pulls where a tight cloth is stretched */
+ const scoop=P.neck==='scoop'&&P.sleeve==='short'&&P.cups==='none'&&!P.body
+ if(scoop)T().roundScoop(ctx,m,K,.30)
+ m.mat=mat;const E=scoop?null:seams(m,5);if(!P.body&&P.cups==='none'){if(L){past(ctx,L,m);clear(L,m,.024,f)}lay(ctx,m,.040);if(L)clear(L,m,.02,f)}/* faint pulls where a tight cloth is stretched */
+ // The armhole hugs the shoulder. Draw in the cloth beside it as
+ // well as the cut line, then turn the binding on the finished edge.
+ const armhole=e=>P.sleeve==='none'&&!P.ribbon&&e.rest?.every(q=>Math.abs(q[0])>.65)&&e.rest.some(q=>q[1]>5.2)
+ const edges=E||seams(m,12)
+ if(!swim&&sl&&P.edge==='bind'){
+  // Lay the band back against the shoulder before binding
+  // the edge. Leave the centre and the point of a V alone.
+  const S=ctx.bare
+  for(const e of edges)if(e.rest.some(q=>q[1]>5.2&&Math.abs(q[0])<1.46)){
+   const original=e.chain.map(j=>at3(m.p,j))
+   T().trimmed(m,e.chain,{soft:10})
+   e.chain.forEach((j,i)=>{
+    const w=smooth(.23,.56,Math.abs(m.rest[3*j]))*smooth(4.87,5.48,m.rest[3*j+1])
+    if(!w){m.p.set(original[i],3*j);return}
+    const p=at3(m.p,j),q=add(p,S.out(...p),clamp(.024*K-S.at(...p),-.14,0))
+    m.p.set(lerp(original[i],q,w),3*j)
+   })
+  }
+ }
+ if(!swim&&edges.some(armhole)){
+  const S=ctx.bare
+  for(let i=0;i<m.p.length;i+=3){
+   const q=at3(m.rest,i/3),w=smooth(.82,1.15,Math.abs(q[0]))*smooth(4.18,4.78,q[1])
+   if(!w)continue
+   const p=at3(m.p,i/3),d=S.at(...p)
+   m.p.set(add(p,S.out(...p),clamp(.027*K-d,-.13,.032)*w),i)
+  }
+  const soft=SI.relax({...m,p:m.p.slice()},9)
+  for(let i=0;i<m.p.length;i+=3){
+   const w=smooth(.82,1.16,Math.abs(m.rest[i]))*smooth(4.09,4.55,m.rest[i+1])
+   for(let j=i;j<i+3;j++)m.p[j]=mix(m.p[j],soft.p[j],w)
+  }
+  for(const e of edges)if(armhole(e))T().trimmed(m,e.chain,{soft:14})
+  // At the shoulder the strap turns with the body. The shell
+  // smooths over the corner, so bring the outer edge down again.
+  for(let i=0;i<m.p.length;i+=3){
+   const w=smooth(5.18,5.55,m.rest[i+1])*smooth(.78,1.10,Math.abs(m.rest[i]))
+   if(!w)continue
+   const p=at3(m.p,i/3),n=S.out(...p)
+   m.p.set(add(p,n,w*clamp(.014*K-S.at(...p),-.14,0)),i)
+  }
+  lay(ctx,m,.013)
+ }
+ // The straps carry a loose camisole. Find the four join points
+ // on the actual cut edge, before laying the binding over it.
+ const joins=[]
+ if(P.ribbon&&!swim&&P.strap>0&&P.straps!=='one'){
+  for(const s of [-1,1])for(const front of [true,false]){
+   if(!front&&P.straps==='halter')continue
+   const x=front?(P.straps==='halter'?.46:.84+P.wide*.4):P.back==='racer'?.14:P.straps==='crossed'?.62:.80
+   let at=-1,near=Infinity
+   for(const e of edges)for(const i of e.chain){
+    const q=at3(m.rest,i)
+    if(q[1]<3.2||(front?q[2]<.25:q[2]>-.08))continue
+    const d=Math.abs((plumbed?plumbed(q):q)[0]-s*x)+.7*Math.abs(f(q))
+    if(d<near){near=d;at=i}
+   }
+   if(at<0)continue
+   const q=at3(m.rest,at),target=placed(ctx,q),lift=clamp(target[1]-m.p[at*3+1],0,.56*K)
+   joins.push({s,front,at,q,lift})
+  }
+  for(let i=0;i<m.rest.length;i+=3){
+   const x=m.rest[i],y=m.rest[i+1],z=m.rest[i+2]
+   let lift=0
+   for(const j of joins){
+    const w=smooth(2.65,j.q[1]-.20,y)*smooth(1.63,.24,Math.abs(x-j.q[0]))*smooth(-.2,.35,j.front?z:-z)
+    lift=Math.max(lift,j.lift*w)
+   }
+   m.p[i+1]+=lift
+  }
+  lay(ctx,m,.032)
+  if(L)clear(L,m,.022,f)
+  for(const e of edges)if(e.rest.some(q=>q[1]>3.8))T().trimmed(m,e.chain,{soft:4})
+ }
  T().onto(ctx,m);const M=SI.clothUV(ctx,m);if(!own)T().covers(ctx,M);meshes.push(T().finish(ctx,M,{thick:swim?.016:.02}))
- for(const e of E)if(e){const low=e.rest?e.rest.reduce((s,q)=>s+q[1],0)/e.rest.length<hem+.25&&!P.body:false;const cuff=e.rest?e.rest.every(q=>Math.abs(q[0])>1.7):false;if((low||cuff)&&(P.edge==='rib'||P.edge==='plain')&&P.length!=='bust'||low&&P.length!=='bust'&&P.length!=='crop'){/* turned up and sewn */if(cuff&&L){const k=e.rest[0][0]>0?'l':'r',d=e.rest.reduce((s,q)=>s+down(q),0)/e.rest.length,v=along(k,Math.max(.3,d-.6),Math.max(.9,d-.1)),mid=e.reduce((s,q)=>SI.add(s,q,1/e.length),[0,0,0]);strands.push(Object.assign(T().stitches(ctx,(Q=>[...Q,Q[0]])(e.map(q=>{const r=SI.unit(SI.sub(q,mid));return add(add(q,v,-.13*K),r,.012*K)})),{col:T().shade(SI.dyeCol?.(o.cloth.col)||o.cloth.col,.72),every:.05,lift:.008}),{on:'arm'}));continue}const S=ctx.solid,Q=e.map(q=>{const n=S.out(...q);return add(q,[0,cuff?.12:.14,0],K)}).map(q=>{const d=S.at(...q),n=S.out(...q);return add(q,n,.006-d)});strands.push(T().stitches(ctx,[...Q,Q[0]],{col:T().shade(SI.dyeCol?.(o.cloth.col)||o.cloth.col,.72),every:.05,lift:.008}));continue}meshes.push(...(P.edge==='rib'&&!cuff?ribbed(ctx,e,o,K):edged(ctx,m,e.chain,cuff&&P.edge==='rib'?'bind':P.edge,two,o,K)))}
+ for(const e of edges)if(e){const low=e.rest?e.rest.reduce((s,q)=>s+q[1],0)/e.rest.length<hem+.25&&!P.body:false;const cuff=e.rest?e.rest.every(q=>Math.abs(q[0])>1.7):false;if((low||cuff)&&(P.edge==='rib'||P.edge==='plain')&&P.length!=='bust'||low&&P.length!=='bust'&&P.length!=='crop'){/* turned up and sewn */if(cuff&&L){const k=e.rest[0][0]>0?'l':'r',d=e.rest.reduce((s,q)=>s+down(q),0)/e.rest.length,v=along(k,Math.max(.3,d-.6),Math.max(.9,d-.1)),mid=e.reduce((s,q)=>SI.add(s,q,1/e.length),[0,0,0]);strands.push(Object.assign(T().stitches(ctx,(Q=>[...Q,Q[0]])(e.map(q=>{const r=SI.unit(SI.sub(q,mid));return add(add(q,v,-.13*K),r,.012*K)})),{col:T().shade(SI.dyeCol?.(o.cloth.col)||o.cloth.col,.72),every:.05,lift:.008}),{on:'arm'}));continue}const S=ctx.solid,Q=e.map(q=>{const n=S.out(...q);return add(q,[0,cuff?.12:.14,0],K)}).map(q=>{const d=S.at(...q),n=S.out(...q);return add(q,n,.006-d)});strands.push(T().stitches(ctx,[...Q,Q[0]],{col:T().shade(SI.dyeCol?.(o.cloth.col)||o.cloth.col,.72),every:.05,lift:.008}));continue}if(armhole(e)&&P.edge==='rib'&&o.cloth.name==='jersey'&&!o.trim?.name){
+  meshes.push(...edged(ctx,m,e.chain,'bind',{...two,id:25},{...o,edge_cm:num(o.edge_cm,1.1)},K,true));continue
+ }
+ meshes.push(...(P.edge==='rib'&&!cuff?ribbed(ctx,e,o,K):edged(ctx,m,e.chain,cuff&&P.edge==='rib'?'bind':P.edge,two,o,K,joins.length>0&&P.edge==='bind')))}
+ if(scoop&&P.fit<.8&&o.cloth.name==='jersey'){
+  const neck=edges.find(e=>e.rest.some(q=>q[1]>5.3&&Math.abs(q[0])<1.46))
+  if(neck)T().fall(ctx,o,K,neck,meshes,strands,meshes[0],M,1.65-1.6*P.fit,1)
+ }
+ // Keep the side in pattern coordinates. On a turned torso both
+ // ends can be on the same side of the image.
+ const ribbons=new Map(),attach=(s,r)=>{ribbons.set(s,r);meshes.push(r)}
  /* ribbons over the shoulders, round the neck or across the back */
  if(P.ribbon&&P.strap>0){const w=P.strap,y=x=>{/* where the upper edge lies in front of and behind the shoulder */let a=5.6;while(a>3&&f(true_([x,a,.9]))<0)a-=.02;let b=5.6;while(b>3&&f(true_([x,b,-.75]))<0)b-=.02;return[a,b]},x0=P.straps==='halter'?(P.cups==='triangle'?.84:.46):clamp(P.cups==='none'?.84+P.wide*.4+/* its inner edge is that of the corner */w*CM*P.k*.42:.90,.6,1.1),[ya,yb]=y(x0)
   if(P.straps==='one'){/* cut in one */}
-  else for(const s of[1,-1]){if(P.straps==='halter')meshes.push(ribbon(ctx,[[s*x0,ya-.10,1.2],[s*mix(x0,.60,.5),mix(ya,5.45,.6),1.0],[s*.60,5.60,.50],[s*.60,5.84,.20],[s*.44,5.97,-.05],[0,6.02,-.26]],w,two,{smoothing:16}));
-   else{const cross=P.straps==='crossed'?-1:1,xb=P.back==='racer'?.14:cross<0?.62:.80;meshes.push(ribbon(ctx,resample([[s*x0,ya-.12,1.2],[s*x0,(ya+5.4)/2,1.0],[s*mix(x0,.84,.7),5.56,.40],[s*.84,5.67,.02],[s*mix(x0,xb*cross,.35),5.20,-.62],[s*mix(x0,xb*cross,.7),4.80,-.80],[s*xb*cross,yb-.10,-.80]],40).map(true_),w,two,{smoothing:40,n:60}))}}}
+  else for(const s of[1,-1]){if(P.straps==='halter')attach(s,ribbon(ctx,[[s*x0,ya-.10,1.2],[s*mix(x0,.60,.5),mix(ya,5.45,.6),1.0],[s*.60,5.60,.50],[s*.60,5.84,.20],[s*.44,5.97,-.05],[0,6.02,-.26]],w,two,{smoothing:16,solid:joins.length?ctx.bare:ctx.solid}));
+   else{const cross=P.straps==='crossed'?-1:1,xb=P.back==='racer'?.14:cross<0?.62:.80;attach(s,ribbon(ctx,resample([[s*x0,ya-.12,1.2],[s*x0,(ya+5.4)/2,1.0],[s*mix(x0,.84,.7),5.56,.40],[s*.84,5.67,.02],[s*mix(x0,xb*cross,.35),5.20,-.62],[s*mix(x0,xb*cross,.7),4.80,-.80],[s*xb*cross,yb-.10,-.80]],40).map(true_),w,two,{smoothing:40,n:60,solid:joins.length?ctx.bare:ctx.solid}))}}}
+ // Carry the ends into the seam allowance, following the finished
+ // cloth rather than stopping at the corresponding point on skin.
+ for(const j of joins){
+  const at=at3(m.p,j.at),side=j.front||P.straps!=='crossed'?j.s:-j.s
+  const r=ribbons.get(side)
+  if(!r)continue
+  const row=j.front?0:r.rows-1,mid=lerp(at3(r.p,row*r.cols+3),at3(r.p,row*r.cols+4),.5)
+  const shift=sub(add(add(at,[0,-.052*K,0]),C.front,(j.front?1:-1)*.012*K),mid)
+  // Spread the pull along the ribbon. Keep its width across the
+  // centre line and take up slack between the seam and the shoulder.
+  const span=Math.min(15,Math.floor(r.rows/3))
+  for(let c=0;c<r.cols;c++){
+   const idx=i=>(row+(j.front?i:-i))*r.cols+c
+   const points=range(span+1,i=>at3(r.p,idx(i)))
+   points[0]=add(points[0],shift)
+   const run=SI.straps.even(points,90,false)
+   for(let i=0;i<span;i++)r.p.set(run[i],3*idx(i))
+  }
+  r.n=null
+ }
  if(P.cups==='triangle'){/* the cord that holds the cups, round the back */const ring=range(90,i=>{const a=i/90*TAU,b=Math.cos(a);return ctx.round(a,3.47+.05*smooth(.2,-1,b),.0)});meshes.push(SI.straps.band(ctx,SI.straps.even(ring.map(q=>q.at),6,true),Math.max(.45,P.strap)*CM*K,two,{thick:.02,gap:.012,closed:true,stiff:8}).mesh)}
  if(o.picture&&SI.straps.printed)meshes.push(...SI.straps.printed(ctx,o,[meshes[0]],{y:4.25}));const all=meshes.filter(q=>q?.idx?.length);if(own&&L){const skin=all.length?{p:L.p,rest:L.rest}:null,cloth={p:m.p,rest:m.rest};for(const q of all){if(q.rest&&q.rest.length===q.p.length)q.close=true;else bound(q,q.lies==='skin'?skin:cloth)}for(const s of strands)bound(s,cloth,4)}return{meshes:all,strands}}
 SI.wear.chest_top.layer=20

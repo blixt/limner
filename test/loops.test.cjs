@@ -9,3 +9,5 @@ test('loops of the makers',async t=>{const calls={},off=[];for(const[name,f]of O
  await t.test('a knitted jacket over a shirt',()=>{off.length=0;const s=pool.find(s=>s.name.startsWith('Uppsala 1948 F33'));SI.build(SI.faceless({...s,wear:[{id:'chest_shirt'},{id:'outer_cardigan',neck:'V'}]}));assert.deepEqual(off.slice(0,6),[])})
  for(const[k,n]of Object.entries(calls))assert.ok(n,k+' was never called')})
 test('a loop without room for it runs in JavaScript',()=>{const Q=SI.quick(1),get=Q.get,a=Float32Array.from([1,2,3]),b=Float32Array.of(1,1,1),f=SI.sew.blend;Q.get=()=>{throw Error('no room')};try{f(a,b,2,1)}finally{Q.get=get}assert.deepEqual([...a],[3,5,7])})
+/* A named hair rule or a loop that was edited is still drawn by its old version until it is compiled again. */
+test('the compiled loops are those of this engine',()=>{const r=require('node:child_process').spawnSync(process.execPath,[require('node:path').join(__dirname,'../tools/build-kernel.cjs'),'--check'],{encoding:'utf8'});assert.equal(r.status,0,r.stdout+r.stderr)})

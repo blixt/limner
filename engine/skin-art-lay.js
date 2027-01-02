@@ -145,7 +145,7 @@ const SIGNS=n=>LAYERS(n)+`uniform float sign_[${MOST}],thin_[${MOST}],rim_;unifo
  /* for a chalk that can shade: a welt has a lit side and a dark one, and is no white line */if(lit_!=vec2(0)&&raise_[l]!=0.){float s=-dot(vec2(layer(q+ivec2(1,0),l)-layer(q-ivec2(1,0),l),layer(q+ivec2(0,1),l)-layer(q-ivec2(0,1),l)),lit_)*sign(raise_[l])*min(1.,amt_[l]);v=mix(v,vec3(0,0,1),.40*smoothstep(.05,.30,s));v=mix(v,vec3(1,0,0),.85*smoothstep(.05,.30,-s));continue;}
  float c=full(layer(q,l),raise_[l])*smoothstep(0.,.45,amt_[l]);if(c<.004)continue;c=smoothstep(.2,.8,c);v=mix(v,sign_[l]>.8?/* a dark that was laid on lightly is a grey, not a black */amt_[l]<.9?vec3(smoothstep(.55,.9,amt_[l]),1,0):vec3(1,0,0):sign_[l]>.4?vec3(0,1,0):sign_[l]>.2?vec3(0,.28,0):vec3(0,0,1),c*thin_[l]);}return v;}
 vec4 at(ivec2 q){vec3 v=say(q);float e=0.;if(rim_>0.){ivec2 S=textureSize(m_,0)-1;for(int i=0;i<8;i++){float t=float(i)*.7854;e=max(e,say(clamp(q+ivec2(vec2(cos(t),sin(t))*rim_+.5),ivec2(0),S)).r);}}return vec4(v,e*(1.-v.r));}`
-const pigment=(L,base)=>{const lum=c=>.3*c[0]+.59*c[1]+.11*c[2],b=lum(base);if(!L.col)return b<.16?-1:1;const v=lum(L.col);return v>Math.max(.34,b*1.35)?-1:v<.055||v<b*.22?1:/* a cloud of rouge is a breath of tone in black and white, no dark patch */L.make==='cosmetic'&&L.soft>2.5?.3:.5}
+const pigment=(L,base)=>{if(L.conceal)return 0;const lum=c=>.3*c[0]+.59*c[1]+.11*c[2],b=lum(base);if(!L.col)return b<.16?-1:1;const v=lum(L.col);return v>Math.max(.34,b*1.35)?-1:v<.055||v<b*.22?1:/* a cloud of rouge is a breath of tone in black and white, no dark patch */L.make==='cosmetic'&&L.soft>2.5?.3:.5}
 ART.mid=B=>{const S=ART.shapes(B.ctx.spec),b=SI.linear(B.ctx.spec.skin?.col||'#d8a98e'),l=S?.layers.find(l=>/^0?\.[35]$/.test(pigment(l,b)));return l?.hex?[1,3,5].map(i=>parseInt(l.hex.slice(i,i+2),16)/255):null}
 /* stamp(B, f, o): f(i, ink, between, paper, rim) for every pixel of skin that wears something. o {rim: px} */
 ART.stamp=(B,f,o={})=>{if(!on(B))return false;const P=SI.px,{w,h}=B,a=P.work(()=>{const T=stuff(B,{signs:true,wob:.7,...o});return SI.gpu.read(T.signs)}),K=B.kind;for(let i=0,q=0,n=w*h;i<n;i++,q+=4)if(K[i]===1&&(a[q]||a[q+1]||a[q+2]||a[q+3]))f(i,a[q]/255,a[q+1]/255,a[q+2]/255,a[q+3]/255);return true}
@@ -172,26 +172,78 @@ function lay(B,pic,o={}){if(!on(B))return pic;const P=SI.px,G=SI.gpu,{w,h}=B;/* 
  const near=!face?out:P.map(w,h,`uniform sampler2D done_,src,alb,nor;uniform int hair_;uniform float far,low;uniform vec3 e0,e1;bool lash(vec2 p,vec3 e){p-=e.xy;return abs(p.x)<2.6*e.z&&abs(p.y)<1.7*e.z;}vec4 at(ivec2 q){vec4 p=texelFetch(done_,q,0);int g=int(texelFetch(nor,q,0).w+.5);if(float(q.y)>low||int(texelFetch(alb,q,0).w+.5)!=hair_||g!=4&&!((g==0||g==5)&&(lash(vec2(q),e0)||lash(vec2(q),e1))))return p;ivec2 S=textureSize(done_,0)-1;vec3 s=vec3(0);float n=0.;for(int j=0;j<12;j++){float t=float(j)*.5236;for(int i=1;i<9;i++){ivec2 c=clamp(q+ivec2(round(vec2(cos(t),sin(t))*far*float(i))),ivec2(0),S);if(int(texelFetch(alb,c,0).w+.5)!=1)continue;vec4 a=texelFetch(src,c,0);if(a.a<.5)break;float g=1./float(i);s+=g*texelFetch(done_,c,0).rgb/max(a.rgb,vec3(.02));n+=g;break;}}return n<=0.?p:vec4(clamp(p.rgb*s/n,vec3(0),vec3(1)*max(p.a,.02)),p.a);}`,{in:{done_:out,src,alb:T.M.alb,nor:T.M.nor},set:{hair_:B.KIND.hair,low,e0:eye[0],e1:eye[1],far:Math.max(1,.0035*h)},fmt:tex?'rgba16f':'rgba32f'})
  /* where a painted face meets the hair a point is one or the other: there the paint thins out over three points, or it ends in teeth */const all=!fields?near:P.map(w,h,`uniform sampler2D done_,src,alb;uniform int hair_;int of(ivec2 q){return int(texelFetch(alb,q,0).w+.5);}vec4 at(ivec2 q){vec4 p=texelFetch(done_,q,0),b=texelFetch(src,q,0);int k=of(q);if(k!=1&&k!=hair_||b.a<.02)return p;ivec2 S=textureSize(done_,0)-1;vec3 s=vec3(0),w0=s,w1=s;float n=0.,ns=0.;bool edge=false;for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){ivec2 c=clamp(q+ivec2(i,j),ivec2(0),S);int m=of(c);if(m!=1&&m!=hair_)continue;edge=edge||m!=k;float g=float((2-abs(i))*(2-abs(j)));s+=g*texelFetch(done_,c,0).rgb/max(texelFetch(src,c,0).rgb,vec3(.02));n+=g;if(m==1){w0+=g*texelFetch(src,c,0).rgb;w1+=g*texelFetch(done_,c,0).rgb;ns+=g;}}if(!edge)return p;if(k==hair_&&ns>0.&&lum(w1)>1.15*lum(w0)){/* a thin hair on a white coat: as much of the hair as was painted there, and white between, never the brown of the bare skin */float z=lum(b.rgb)/max(1e-4,lum(w0/ns));return vec4(min(mix(b.rgb*.30,w1/ns,smoothstep(.62,1.05,z)),vec3(p.a)),p.a);}return vec4(min(max(b.rgb,vec3(.02))*s/n,vec3(p.a)),p.a);}`,{in:{done_:near,src,alb:T.M.alb},set:{hair_:B.KIND.hair},fmt:tex?'rgba16f':'rgba32f'})
  if(tex){/* o.fin: how far the drawing is carried out there (x, 0..1): where it runs out into the paper, what lies on the skin does too */P.map(w,h,o.fin?'vec4 at(ivec2 q){return mix(texelFetch(s,q,0),texelFetch(t,q,0),smoothstep(.02,.45,texelFetch(f,q,0).x));}':'vec4 at(ivec2 q){return texelFetch(t,q,0);}',{to:pic,in:{t:all,...(o.fin?{s:src,f:o.fin}:{})}});return pic}const v=G.read(all),m=o.mask,ok=m&&(m.call?m:i=>m[i]),was=B.kind;for(let i=0,q=0,p=0;i<n;i++,q+=4,p+=deep){if(was[i]!==1&&!(fields&&was[i]===B.KIND.hair)&&!(face&&was[i]===B.KIND.hair&&i<low*w&&(B.part[i]===4||(!B.part[i]||B.part[i]===5)&&lash(i%w,i/w|0)))||ok&&!ok(i))continue;pic[p]=v[q]*top;pic[p+1]=v[q+1]*top;pic[p+2]=v[q+2]*top}return pic})}
-/* ---------------------------------------------------------------- in the live view */
+/* ---------------------------------------------------------------- in the live view and the camera */
 /* There the skin is painted while it is drawn, before the light falls on it: the same shapes and the same pigments, told shorter. Beads and clay stand up by their normals. */
 const ALIVE=n=>`uniform sampler2D p0${n>1?',p1,p2':''};uniform int L_;uniform float make_[${MOST}],raise_[${MOST}],wear_[${MOST}],amt_[${MOST}],coat_[${MOST}];uniform vec3 col_[${MOST}];uniform vec3 base;
 ${WHERE}
 float h2_(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float n2_(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);return mix(mix(h2_(i),h2_(i+vec2(1,0)),f.x),mix(h2_(i+vec2(0,1)),h2_(i+1.),f.x),f.y);}
+// A sheet packs three masks in one texture. Read each soft
+// edge at its own scale, so rouge can feather out beside a
+// sharp brow pencil. Never read finer than the projected pixel.
+uniform float spread_[${MOST}];
+vec3 brushed(sampler2D t,int l,vec2 v,vec2 gx,vec2 gy,float footprint){
+ vec3 c=textureGrad(t,v,gx,gy).rgb;
+ for(int k=0;k<3;k++){
+  float width=spread_[l+k];
+  if(width>footprint)c[k]=textureLod(t,v,log2(width))[k];
+ }
+ return c;
+}
 void layers(vec3 R,vec3 X,vec3 Y,out vec3 A,out vec3 B,out vec3 C,out vec3 at){A=B=C=at=vec3(0);vec2 S=vec2(textureSize(p0,0));for(int i=0;i<n_;i++){int kd=int(what_[i].x);vec2 m=sheetMm(kd,what_[i].y,R);vec4 bx=box_[i];if(m.y<-9e3||m.x<bx.x||m.y<bx.y||m.x>bx.z||m.y>bx.w)continue;
-  vec2 dx=sheetMm(kd,what_[i].y,R+X)-m,dy=sheetMm(kd,what_[i].y,R+Y)-m;if(length(dx)>14.)dx=vec2(1,0);if(length(dy)>14.)dy=vec2(0,1);float d=spot_[i].z/(bx.z-bx.x);vec2 v=((m-bx.xy)*d+spot_[i].xy)/S,gx=dx*d/S,gy=dy*d/S;A=max(A,textureGrad(p0,v,gx,gy).rgb);${n>1?'B=max(B,textureGrad(p1,v,gx,gy).rgb);C=max(C,textureGrad(p2,v,gx,gy).rgb);':''}at=vec3(m,float(kd)+1.);}}
+  vec2 dx=sheetMm(kd,what_[i].y,R+X)-m,dy=sheetMm(kd,what_[i].y,R+Y)-m;if(length(dx)>14.)dx=vec2(1,0);if(length(dy)>14.)dy=vec2(0,1);float d=spot_[i].z/(bx.z-bx.x);vec2 v=((m-bx.xy)*d+spot_[i].xy)/S,gx=dx*d/S,gy=dy*d/S;float foot=max(1.,d*max(length(dx),length(dy)));
+  A=max(A,brushed(p0,0,v,gx,gy,foot));
+  ${n>1?'B=max(B,brushed(p1,3,v,gx,gy,foot));C=max(C,brushed(p2,6,v,gx,gy,foot));':''}at=vec3(m,float(kd)+1.);}}
 float of_(int l,vec3 A,vec3 B,vec3 C){return l<3?A[l]:l<6?B[l-3]:C[l-6];}
 float high(vec3 R,vec3 X,vec3 Y){vec3 A,B,C,m;layers(R,X,Y,A,B,C,m);float h=0.;for(int l=0;l<L_;l++)h+=of_(l,A,B,C)*amt_[l]*(raise_[l]+(int(make_[l])==6?.16+.14*n2_(m.xy*.55):0.));return h*.01;}
-void design(vec3 R,vec3 X,vec3 Y,vec3 dx,vec3 dy,inout vec3 a,inout float sh,inout float rr,inout vec3 n){vec3 A,B,C,m;layers(R,X,Y,A,B,C,m);if(m.z<.5||dot(A+B+C,vec3(1))<.004)return;vec2 p=m.xy+m.z*37.;float slow=n2_(p*.055)*.62+n2_(p*.17+11.)*.38,fine=n2_(p*1.35+23.);bool up=false;${COAT}
+float design(vec3 R,vec3 X,vec3 Y,vec3 dx,vec3 dy,inout vec3 a,inout float sh,inout float rr,inout vec3 n){vec3 A,B,C,m;layers(R,X,Y,A,B,C,m);if(m.z<.5||dot(A+B+C,vec3(1))<.004)return 0.;float cover=0.;vec2 p=m.xy+m.z*37.;float slow=n2_(p*.055)*.62+n2_(p*.17+11.)*.38,fine=n2_(p*1.35+23.);bool up=false;${COAT}
  for(int l=0;l<L_;l++){float c0=of_(l,A,B,C),c=(raise_[l]==0.?c0:smoothstep(.03,.40,c0))*min(1.,amt_[l]);${ONCE}if(c<.004)continue;int k=int(make_[l]);float w=wear_[l],worn=w*smoothstep(.66-.45*w,.96-.35*w,slow+.12*(fine-.5));vec3 D=col_[l],t=clamp(D/base,vec3(0),vec3(1.7));up=up||raise_[l]!=0.||k==6;
   if(k==0){vec3 d=mix(D,vec3(.050,.082,.080)+.35*D,.62*w);t=min(clamp(d/base,vec3(0),vec3(1)),vec3(.62,.70,.76));t=mix(t,mix(vec3(1.0,1.01,.91),vec3(.66,.95,1.28),smoothstep(.24,.50,base.g))*dot(t*base,vec3(.3,.59,.11))/max(vec3(.004),base),mix(.85,.45,smoothstep(.24,.50,base.g))*step(dot(D,vec3(.3,.59,.11)),.12));a*=mix(vec3(1),t,c*mix(.985,.86,w));}
   else if(k==1){if(D.r<0.)t=mix(vec3(.62,.58,.60),vec3(1.30,1.26,1.28),smoothstep(.02,.12,base.g));a*=mix(vec3(1),max(t,vec3(.35)),c*mix(.95,.75,w));}
   else if(k==2){if(D.r<0.)t=mix(vec3(1.16,1.12,1.10),vec3(1.05,.97,.96),smoothstep(.02,.14,base.g));a*=mix(vec3(1),max(t,vec3(.35)),D.r<0.?c0:c);sh=min(1.,sh+.25*c);}
   else if(k==3){t=min(clamp(D/base,vec3(0),vec3(1)),vec3(.80,.86,.92));a*=mix(vec3(1),mix(t,sqrt(t),.5*worn),c*.985*(1.-.85*worn));}
-  else{float th=(k==4?.80:.97)*(1.-.92*worn);if(k==5)th-=.06+.22*w*(1.-slow);a=mix(a,D*(k==6?.93+.12*slow:1.),c*th);if(k==5)sh=min(1.,sh+.16*c);if(k==6){sh*=1.-c;rr=mix(rr,.95,c);}}}
- if(up){float h=high(R,X,Y),bx=high(R+X,X,Y)-h,by=high(R+Y,X,Y)-h;vec3 r1=cross(dy,n),r2=cross(n,dx);float d=dot(dx,r1);vec3 g=sign(d)*(bx*r1+by*r2);n=normalize(abs(d)*n-g);}}
+  else{
+   // Kohl and lipstick are put on more thickly than rouge.
+   // Powder fills the pores, oil paint catches the lamp and
+   // clay has a matt surface with relief of its own.
+   float th=k==4?mix(.97,.80,smoothstep(.02,.16,dot(D,vec3(.3,.59,.11)))):.97;
+   if(k==4)th=mix(th,.985,clamp((amt_[l]-1.)*5.,0.,1.));
+   if(k==5)th-=.06+.22*w*(1.-slow);
+   float coat=c*th*(1.-.92*worn);
+   a=mix(a,D*(k==6?.93+.12*slow:1.),coat);
+   cover=mix(cover,1.,coat*coat);
+   if(k==5)sh=min(1.,sh+.16*coat);
+   else{sh*=1.-coat;rr=mix(rr,k==6?.95:.63,coat);}
+  }
+ }
+ if(cover>0.)n=normalize(mix(n,normalize(dot(N,n)<0.?-N:N),.65*cover));
+ if(up){float h=high(R,X,Y),bx=high(R+X,X,Y)-h,by=high(R+Y,X,Y)-h;vec3 r1=cross(dy,n),r2=cross(n,dx);float d=dot(dx,r1);vec3 g=sign(d)*(bx*r1+by*r2);n=normalize(abs(d)*n-g);}
+ return cover;
+}
 `,mesh=[1,2].map(n=>{let made;return code=>made??=code.replace(/dermis\(R,[^;]*;/,'vec3 X_=dFdx(R),Y_=-dFdy(R);$&design(R,X_,Y_,dx,dy,a,sh,rr,n);').replace('void surface()',ALIVE(n)+'void surface()')})
-const lively=new WeakMap();ART.alive=(S,b)=>{const spec=b?.ctx?.spec,D=spec?.body_art&&ART.shapes(spec);if(!D)return null;const{gl,gpu}=S;let L=lively.get(gpu);if(!L||L.D!==D||L.A!==atlas(D,false,b.ctx.fig)){if(L)gpu.free(L.pics);const A=atlas(D,false,b.ctx.fig);lively.set(gpu,L={D,A,pics:A.pics.map(c=>gpu.from(c,{linear:true,mips:true}))})}const A=L.A,q=S.shader('mesh',mesh[A.pics.length>1?1:0]);gl.useProgram(q.p)
- L.pics.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE2+i);gl.bindTexture(gl.TEXTURE_2D,t.t)});for(const[i,k]of['p0','p1','p2'].entries())if(q.u[k])gl.uniform1i(q.u[k],2+Math.min(i,L.pics.length-1));gpu.use(q,{set:{...spots(A),arm_:armOf(b),...pigments(D,A),base:SI.linear(spec.skin?.col||'#d8a98e')}});return q}
+const lively=new WeakMap()
+ART.alive=(S,b,camera)=>{
+ const spec=b?.ctx?.spec,D=spec?.body_art&&ART.shapes(spec)
+ if(!D||b.ctx.hidden||SI.lightOf(spec).hide)return null
+ const{gl,gpu}=S,A=atlas(D,false,b.ctx.fig)
+ let L=lively.get(gpu)
+ if(!L){
+  L={}
+  lively.set(gpu,L)
+  gpu.resting(()=>{if(L.pics)gpu.free(L.pics);L.pics=L.A=L.set=null})
+ }
+ if(L.A!==A){
+  if(L.pics)gpu.free(L.pics)
+  const spread_=new Float32Array(MOST)
+  D.layers.slice(0,A.N).forEach((l,i)=>{spread_[i]=A.k*(l.soft||0)})
+  const pics=A.pics.map(c=>gpu.from(c,{linear:true,mips:true}))
+  Object.assign(L,{A,pics,set:{...spots(A),...pigments(D,A),spread_}})
+ }
+ const n=A.pics.length>1?2:1,q=camera?camera(n,ALIVE):S.shader('mesh',mesh[n-1])
+ gl.useProgram(q.p)
+ L.pics.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE2+i);gl.bindTexture(gl.TEXTURE_2D,t.t)})
+ for(const[i,k]of['p0','p1','p2'].entries())if(q.u[k])gl.uniform1i(q.u[k],2+Math.min(i,L.pics.length-1))
+ return gpu.use(q,{set:{...L.set,arm_:armOf(b),base:SI.linear(spec.skin?.col||'#d8a98e')}})
+}
 /* ---------------------------------------------------------------- in line */
 /* How light the skin is with the design beside without it, linear: a texture. For a maker who measures tones on the card. o.rgb: in colour. */
 const ratio=(B,o={})=>{const P=SI.px,T=stuff(B,o);if(!T)return null;const t=P.map(B.w,B.h,`uniform sampler2D a,b;uniform vec3 base;uniform float rgb_;vec4 at(ivec2 q){vec4 A=texelFetch(a,q,0),C=texelFetch(b,q,0);vec3 v=A.rgb*(1.-A.a)+C.rgb/base+C.a*(rgb_>0.?.12:min(.12,.9*lum(base)))/max(.05,lum(base))/* in one chalk no shine is lighter than the lights of the skin */;/* in one tone a red on the skin is as light as the skin and would be gone: a draughtsman sees it dark, as the old plates did */vec3 ortho=vec3(.13,.62,.25);return vec4(rgb_>0.?v:vec3(min(lum(v*base)/lum(base),dot(v*base,ortho)/dot(base,ortho))),1);}`,{in:{a:T.a,b:T.b},set:{base:T.base,rgb_:o.rgb?1:0}});P.give(T.a,T.b);return t}
@@ -216,7 +268,7 @@ ART.seen=seen
 function strokes(B,hand,{thin=THIN}={}){if(!on(B))return;/* hand.in(x, y) 0..1: how far the maker works a place out. Where he leaves the sheet open the lines stop, one sooner than the next */if(hand.in){const{in:f,line,pale,dot}=hand,r=random(((B.ctx.seed||1)^0x5D1)>>>0),runs=go=>(P,W,k,s)=>{const t=.25+.45*r();let p=[],v=[];const put=()=>{if(v.length>1)go(p,v,k,s);p=[];v=[]};for(let i=0;i<W.length;i++)if(f(P[i*2],P[i*2+1])>t){p.push(P[i*2],P[i*2+1]);v.push(W[i])}else put();put()};hand={...hand,line:runs(line),pale:pale&&runs(pale),dot:(x,y,...a)=>{if(f(x,y)>.5)dot(x,y,...a)}}}
  /* a graver has no tone deeper than its closest lines: what is black on the skin is filled with them, hand.solid px apart, a red more openly */if(hand.solid){const{w,h}=B,A=new Float32Array(w*h),g=hand.solid;let x0=w,x1=0,y0=h,y1=0;ART.stamp(B,(i,d,m)=>{if(d<.3&&m<.55/* a thin coat over a whole face is no field to fill */)return;A[i]=d>=m?1:-1;const x=i%w,y=i/w|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y},{broad:true});
   if(x1>x0)for(const[v,gap,a,b]of[[1,g,.30,.66],[-1,g*1.9,-.42,.42]]){const c=Math.cos(a),s=Math.sin(a),R=hyp(x1-x0,y1-y0)/2+2,mx=(x0+x1)/2,my=(y0+y1)/2,r=random(((B.ctx.seed||1)^0x71C)>>>0);for(let t=-R;t<R;t+=gap*(.92+.16*r())){let P=[],W=[];const put=()=>{if(W.length>1)hand.line(P,W,1);P=[];W=[]};for(let u=-R;u<R;u+=2){const x=mx+c*u-s*t,y=my+s*u+c*t+.8*Math.sin(u*.05+t);if(x>=0&&y>=0&&x<w&&y<h&&A[(y|0)*w+(x|0)]===v){P.push(x,y);W.push(gap*b*(.9+.2*r()))}else put()}put()}}}
-const k=B.unit/100,base=SI.linear(B.ctx.spec.skin?.col||'#d8a98e'),lum=c=>.3*c[0]+.59*c[1]+.11*c[2],bl=lum(base);for(const s0 of seen(B)){const s=hand.half?{...s0,...(s0.w?{w:s0.w.map(v=>v*.5)}:{})}:s0,u=hand.half?.5:1,c=s.col?lum(SI.linear(s.col)):bl*(s.make==='scar'?.6:1),pale=c>bl*1.25,firm=clamp((.55+.5*(1-Math.min(1,c/bl)))*s.amount*(1-.35*s.wear));if(s.line){const m=s.w.reduce((a,b)=>a+b,0)/s.w.length;if(m>thin*k*u)continue;if(s.raise>0){if(hand.relief)continue;/* the shaded side of a welt */const l=SI.unit(SI.lightOf(B.ctx.spec).key)[0]<0?1:-1,P=s.line.map((v,i)=>v+(i&1?.3:l*.35)*m/u);hand.line(P,s.w.map(v=>v*.5),.9);if(hand.pale)hand.pale(s.line,s.w.map(v=>v*.5),.6);continue}if(pale){if(hand.pale)hand.pale(s.line,s.w,firm,s)}else hand.line(s.line,s.w,firm,s)}
+const k=B.unit/100,base=SI.linear(B.ctx.spec.skin?.col||'#d8a98e'),lum=c=>.3*c[0]+.59*c[1]+.11*c[2],bl=lum(base),layers=ART.shapes(B.ctx.spec).layers;for(const s0 of seen(B)){if(layers[s0.l].conceal)continue;const s=hand.half?{...s0,...(s0.w?{w:s0.w.map(v=>v*.5)}:{})}:s0,u=hand.half?.5:1,c=s.col?lum(SI.linear(s.col)):bl*(s.make==='scar'?.6:1),pale=c>bl*1.25,firm=clamp((.55+.5*(1-Math.min(1,c/bl)))*s.amount*(1-.35*s.wear));if(s.line){const m=s.w.reduce((a,b)=>a+b,0)/s.w.length;if(m>thin*k*u)continue;if(s.raise>0){if(hand.relief)continue;/* the shaded side of a welt */const l=SI.unit(SI.lightOf(B.ctx.spec).key)[0]<0?1:-1,P=s.line.map((v,i)=>v+(i&1?.3:l*.35)*m/u);hand.line(P,s.w.map(v=>v*.5),.9);if(hand.pale)hand.pale(s.line,s.w.map(v=>v*.5),.6);continue}if(pale){if(hand.pale)hand.pale(s.line,s.w,firm,s)}else hand.line(s.line,s.w,firm,s)}
   else if(s.dot){const[x,y,r]=s.dot;if(s.raise>0){if(hand.relief)continue;const l=SI.unit(SI.lightOf(B.ctx.spec).key)[0]<0?1:-1,P=[],W=[];for(let i=0;i<=6;i++){const a=(i/6-.5)*PI*1.15+(l>0?.35:PI-.35);P.push(x+Math.cos(a)*r*.86,y+Math.sin(a)*r*.86);W.push(r*u*.5*Math.sin(PI*(i+.5)/7))}hand.line(P,W,.95);if(hand.pale&&r>1.4)hand.pale([x-l*r*.3,y-r*.3,x-l*r*.1,y-r*.4],[r*.5,r*.4],.7)}else if(r<thin*k*.6){if(!pale)hand.dot(x,y,r,firm,2,s);else if(hand.pale)hand.pale([x-r*.4,y,x+r*.4,y],[r*1.8,r*1.8],firm,s)}}}}
 /* ---------------------------------------------------------------- for carvers */
 function height(B){if(!on(B))return null;if(B.artHigh)return B.artHigh;const P=SI.px,a=P.work(()=>{const t=stuff(B,{high:true}).high;return SI.gpu.read(t)}),{w,h}=B;return B.artHigh={map:a,at:(x,y)=>a[clamp(y|0,0,h-1)*w+clamp(x|0,0,w-1)]}}

@@ -40,3 +40,37 @@ test('planner: the women of the evidence, in their years and not after',()=>{con
 test('a woman who turns up her sleeves bares her arms and nothing else; nobody under eighteen does',()=>{const shirt=(o={})=>[{id:'chest_shirt',placket:'slit',sleeve:'rolled',cloth:{name:'linen',col:'#e9e3d4'},...o}],her=o=>man({female:1,wear:shirt(),hands:'clasped',...o})
  assert.equal(SI.rolled(her({})),true);assert.equal(SI.rolled(her({age:18})),true);for(const age of[3,12,17,17.9])assert.equal(SI.rolled(her({age})),false,'nobody of '+age);assert.equal(SI.rolled(her({body:{age:16}})),false);assert.equal(SI.rolled(her({wear:[{id:'chest_tshirt',sleeve:'short'}]})),true,'a T-shirt is worn on the body itself, and the arms are hers');assert.equal(SI.rolled(her({wear:[...shirt(),{id:'outer_robe_open',sleeve:'long'}]})),false,'not under a coat')
  for(const age of[25,60]){const b=SI.build(her({age})),t=b.ctx.trunk,R=t.rest;let arms=0,n=R.length;for(const i of t.idx)n=Math.min(n,i);for(const i of t.idx){const x=Math.abs(R[i*3]),y=R[i*3+1];assert.ok(x>1.0||y>4.5,`there is no skin under the shirt: ${x.toFixed(2)},${y.toFixed(2)}`);if(x>2.4&&y<3.6)arms++}assert.ok(arms>300,'the forearms are there: '+arms);assert.ok(b.ctx.shift?.p.length||Object.keys(b.ctx.parts).some(k=>/^waist_/.test(k)),'a skirt goes on below')}})
+test('rolled shirt sleeves cover both shoulders and leave the forearms free',()=>{
+ const {skin,trunk}=SI.build(man({hands:'clasped',wear:[{id:'chest_shirt',placket:'half',sleeve:'rolled'}]})).ctx
+ const arms=new Set()
+ for(const {rest:R} of [skin,trunk])for(let i=0;i<R.length;i+=3){
+  const x=Math.abs(R[i]),y=R[i+1]
+  assert.ok(x<1.45||y<4.6,'the shirt covers the shoulder')
+  if(x>2.7&&y<3.4)arms.add(Math.sign(R[i]))
+ }
+ assert.equal(arms.size,2)
+})
+test('short sleeves leave both arms free and the same high neckline on children',()=>{
+ for(const age of [7,16]){
+  const build=sleeve=>SI.build(man({age,wear:[{id:'chest_shirt',sleeve,cloth:{name:'linen',col:'#e9e3d4'}}]}))
+  const lowest=(b,short)=>{
+   assert.equal(b.ctx.bareArms,short)
+   assert.ok(b.ctx.shift.p.length)
+   const R=b.ctx.skin.rest
+   let throat=Infinity,left=0,right=0
+   for(const i of b.ctx.skin.idx){
+    const x=R[3*i],y=R[3*i+1]
+    if(Math.abs(x)<1.2)throat=Math.min(throat,y)
+    if(y>=4.2)continue
+    assert.ok(short&&Math.abs(x)>1.3+.4*(4.2-y),'only the arms below the collar')
+    if(x<0)left++
+    else right++
+   }
+   assert.equal(left>0,short)
+   assert.equal(right>0,short)
+   assert.ok(throat>5&&throat<5.6)
+   return throat
+  }
+  assert.ok(Math.abs(lowest(build('short'),true)-lowest(build('long'),false))<.001)
+ }
+})

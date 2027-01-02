@@ -25,7 +25,7 @@ U.notInBook=s=>{const h=s.hair||{},k=s.skin||{},m=s.makeup||{},b=s.body?.bones,W
  if(!kind(h,s.female>.5,s.year))return'hair';if((h.curl||0)>.3||h.ribbon||h.streak)return'hair';if(s.beard&&(s.beard.length??1)>0&&s.beard.style!=='none')return'beard';
  if(s.bare)return'bare';if(!W.some(w=>w.id==='chest_robe_cross'))return'robe';const seen=/half|thigh|lap/.test(s.frame?.cut||'');for(const w of W){if(/^(legs|feet)_/.test(w.id)&&!seen)continue;if(!WEAR[w.id]?.(w,s)||W.filter(v=>v.id===w.id&&v.kind===w.kind).length>1)return w.id}
  if(s.hands&&(s.hands.as||s.hands)!=='none')return'hands';if(s.seat&&(s.seat.id||s.seat)!=='none')return'seat';
- if((s.body_art||[]).some(a=>a.id!=='brows_shaved'/* the brow is left out */))return'painted or tattooed';if((k.marks||[]).some(q=>!/^(mole|beauty)$/.test(q.kind||'mole'))||['patches','pits','acne','spots','veins'].some(q=>k[q]>.1))return'marks on the skin';if(some(m.lids)||some(m.liner))return'painted eyes';return''}
+ if((s.body_art||[]).some(a=>a.id!=='brows_shaved'/* the brow is left out */))return'painted or tattooed';if((k.marks||[]).some(q=>!SI.east.slight(q))||['patches','pits','acne','spots','veins'].some(q=>k[q]>.1))return'marks on the skin';if(some(m.lids)||some(m.liner))return'painted eyes';return''}
 U.asked=s=>typeof s.medium?.pose==='string'&&(/^(stand|look|floor)$/.test(s.medium.pose)||Object.hasOwn(U.POSE,s.medium.pose))
 U.inBook=s=>U.asked(s)&&!U.notInBook(s)
 }

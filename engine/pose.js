@@ -388,7 +388,26 @@ const settle=(p,G,far,{end,W,arm,back,size,ruff,k,unit:U})=>{const u=unit(sub(ba
 /* Where the shortest part of what he wears ends in front: the picture stops above it. (The shift below goes on, but nobody is to see that.) */
 const hem=(meshes,fig)=>{const O=mul(add(fig.joints['l-shoulder'],fig.joints['r-shoulder']),.5),C=fig.chest,low=[1e9,1e9,1e9,1e9,1e9];for(let j=2;j<meshes.length;j++){const m=meshes[j],p=m.p;if(!p||m.onHead||p.length<3000||m.mat?.kind==='skin'||m.mat?.kind==='eye')continue;for(let i=0;i<p.length;i+=9){const x=p[i]-O[0],z=p[i+2]-O[2];if(x*C.front[0]+z*C.front[2]<.35)continue;const k=Math.round((x*C.right[0]+z*C.right[2])/.25)+2;if(k>=0&&k<5&&p[i+1]<low[k])low[k]=p[i+1]}}const l=low.filter(v=>v<O[1]-1);return l.length?Math.max(...l):-1e9}
 /* Down to the hands the picture may go past the end of a jacket or a bodice. There the shift is skirt or trousers: the cloth of the outermost sleeve. */
-const below=(meshes,y,w)=>{const m=meshes[1],cloth=meshes.reduce((a,c,i)=>i>1&&c.p&&c.p.length>9000&&!c.onHead&&/wool|linen|silk|velvet|leather/.test(c.mat?.kind)&&c.mat.id!==9?c.mat:a,null);if(!m?.idx||!cloth)return;const up=[],down=[];for(let i=0;i<m.idx.length;i+=3){const a=m.idx[i],b=m.idx[i+1],c=m.idx[i+2];(m.p[a*3+1]<y&&m.p[b*3+1]<y&&m.p[c*3+1]<y&&!(w&&Math.abs(w[a])>.8)/* his arms stay in it */?down:up).push(a,b,c)}if(!down.length)return;meshes[1]={...m,idx:Uint32Array.from(up)};meshes.push({...m,idx:Uint32Array.from(down),mat:{...cloth,...(m.uv?{}:{map:null,bump:null})}})}
+const below=(meshes,y,w)=>{const m=meshes[1],cloth=meshes.reduce((a,c,i)=>i>1&&c.p&&c.p.length>9000&&!c.onHead&&/wool|linen|silk|velvet|leather/.test(c.mat?.kind)&&c.mat.id!==9?c.mat:a,null);if(!m?.idx||!cloth)return;
+ // A side view can restore triangles hidden under an open coat.
+ // Split that uncut mesh at the same hem, or the lower panel gets
+ // restored all the way up to the throat in the coat's colour.
+ const split=I=>{
+  const up=[],down=[]
+  for(let i=0;i<I.length;i+=3){
+   const a=I[i],b=I[i+1],c=I[i+2]
+   const low=m.p[a*3+1]<y&&m.p[b*3+1]<y&&m.p[c*3+1]<y&&!(w&&Math.abs(w[a])>.8)
+   if(low)down.push(a,b,c)
+   else up.push(a,b,c)
+  }
+  return {up:Uint32Array.from(up),down:Uint32Array.from(down)}
+ }
+ const cut=split(m.idx)
+ if(!cut.down.length)return
+ const full=m.whole?.length?split(m.whole):null
+ meshes[1]={...m,idx:cut.up,whole:full?.up}
+ meshes.push({...m,idx:cut.down,whole:full?.down,mat:{...cloth,...(m.uv?{}:{map:null,bump:null})}})
+}
 /* The middle of what stands below the chin, between half a head and a head and three quarters under it. */
 const middle=(meshes,fig)=>{const y1=fig.chin[1]-.5*fig.height,y0=fig.chin[1]-1.75*fig.height;let a=1e9,b=-1e9;for(const m of meshes){const p=m.p;if(!p||p.length<900)continue;for(let i=0;i<p.length;i+=21)if(p[i+1]<y1&&p[i+1]>y0){if(p[i]<a)a=p[i];if(p[i]>b)b=p[i]}}return a<b?(a+b)/2:null}
 SI.pose={words,plan,armAt,LONG,sharesOf:(f,m)=>sharesOf(f,m),lockShares:(f,s,b)=>lockShares(f,s,b)}

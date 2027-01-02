@@ -45,6 +45,6 @@
  {"id":"harlem","name":"Harlem, 1935","ask":{"place":"Harlem","year":1935,"sex":"M","age":30,"medium":"linocut","seed":"harlem 1"}},
  {"id":"palmyra","name":"Palmyra, 180","ask":{"place":"Palmyra","year":180,"sex":"F","age":30,"rank":"elite","medium":"relief","seed":"palmyra 2"}},
  {"id":"zanzibar","name":"Zanzibar, 1880","ask":{"place":"Zanzibar","year":1880,"sex":"M","age":50,"rank":"elite","medium":"wash","seed":"zanzibar 1"}},
- {"id":"tokyo","name":"Tokyo, today","ask":{"place":"Tokyo","year":2024,"sex":"F","age":24,"medium":"gouache","seed":"tokyo 1"}},
+ {"id":"tokyo","name":"Tokyo, today","ask":{"place":"Tokyo","year":2024,"sex":"F","age":24,"medium":"gouache","seed":"tokyo 8"}},
  {"id":"inka","name":"Sapa Inka, 1500","ask":{"place":"Sapa Inka","year":1500,"sex":"M","age":46,"medium":"oil","seed":"sapa inka 1"}}
 ]

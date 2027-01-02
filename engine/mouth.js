@@ -11,35 +11,112 @@ const {clamp,mix,smooth,add,mul,dot,linear}=SI,gauss=d=>Math.exp(-d*d)
 const FILED={points:[11,12,13,21,22,23,31,32,41,42],notch:[11,12,21,22],double:[11,21],corner:[11,12,21,22],flat:[11,12,13,21,22,23],furrows:[11,12,21,22]},INLAY={jade:['#4f8f6a',1],turquoise:['#3f9f9a',.8],pyrite:['#8a7436',1.4],hematite:['#23242a',1.5],gold:['#c9a04a',1.6]}
 const UP=[[.086,.104],[.066,.090],[.078,.102],[.070,.084],[.068,.080],[.100,.074],[.098,.070]],LOW=[[.054,.088],[.059,.090],[.068,.100],[.070,.086],[.070,.080],[.105,.074],[.100,.070]]
 /* How far the lips stand apart, 0..1, in the measure of x-mouth-open: the jaw opens them, and with closed teeth so do the muscle that lifts the upper lip and the one that draws the lower lip down. */
-SI.lipsApart=spec=>{const S=spec.body?.shapes||{},v=k=>Math.max(0,+S[k]||0);return clamp(Math.max(v('x-mouth-open'),.26*Math.max(v('x-mouth-elevation'),v('x-lip-lift'))+.22*v('x-mouth-depression-retraction')))}
+SI.lipsApart=spec=>{const S=spec.body?.shapes||{},v=k=>Math.max(0,+S[k]||0);return clamp(Math.max(v('x-mouth-open'),.26*Math.max(v('x-mouth-elevation'),v('x-lip-lift')+(v('l-x-lip-lift')+v('r-x-lip-lift'))/2)+.22*v('x-mouth-depression-retraction')))}
 SI.mouthOpen=spec=>Math.max(SI.lipsApart(spec),SI.pierced?.mouth?.(spec)||0)
+const incisorShow=(ctx,T,child)=>(T.show_mm!=null?clamp(+T.show_mm||0,-3,8):child?2.6:clamp(mix(1.9,3.4,clamp(+(ctx.spec.female??ctx.female)))+.05*(38-ctx.age),0,4.4))/100
+// The lower lip follows the incisal line while the teeth are almost
+// together. Release it for speech, a dropped jaw or a deliberate
+// display of the lower teeth. Work in head space, before projection.
+SI.followIncisors=(ctx,s)=>{
+ const {fig,spec}=ctx,H=fig.head,M=fig.mouth,P=fig.p,Q=spec.body?.shapes||{}
+ const pull=Q['x-mouth-corner-puller']||0
+ if(pull<=.15||fig.modelled||SI.pierced?.mouth?.(spec)>0)return
+ const active=smooth(.15,.32,pull)*smooth(.075,.21,SI.lipsApart(spec))*smooth(.24,.12,Q['x-mouth-open']||0)*smooth(1,.8,Q['x-mouth-depression-retraction']||0)
+ if(!active)return
+ const {up:rim,lo,list}=s.lips,C=fig.coarse.p,j=M.at*3
+ const cut=dot(C.subarray(j,j+3),H.up)+.016-M.lip[0]-incisorShow(ctx,spec.teeth||{},ctx.age<12)+.006
+ const lip=lo.slice(8,13).reduce((a,i)=>a+dot(P.subarray(i*3,i*3+3),H.up),0)/5
+ // An over-raised lip can cover the crowns and expose only gum.
+ // Let the lower lip settle across the cutting edges in either direction.
+ const shift=active*clamp(cut-lip+.003,-.018,.091)
+ // At a high pull the upper lip can clear even the necks of the
+ // teeth. Let it drape over the gum, especially beside the canines.
+ const lifted=Math.min(0,shift)*.72+Math.max(0,shift-.025)*.69
+ const high=rim.slice(8,13).reduce((a,i)=>a+dot(P.subarray(i*3,i*3+3),H.up),0)/5
+ const tall=spec.teeth?.tall_mm!=null?clamp(+spec.teeth.tall_mm||10.3,7,13)*.01:.103*(spec.teeth?.size??1)
+ const drape=active*clamp(high+lifted-cut-.83*tall,0,.052)
+ // At each side take the upper lip to the corner in a single arc.
+ // The teeth should still be seen over the outer lower lip.
+ const corners=[0,20].map(k=>{
+  const i=lo[k]*3,j=rim[k]*3
+  const tip=(dot(P.subarray(i,i+3),H.up)+dot(P.subarray(j,j+3),H.up))*.5
+  return active*clamp(cut+.097-tip,.017,.036)*smooth(.28,.62,pull)
+ })
+ const arc=rim.map((i,k)=>{
+  const t=Math.abs(k-10)/10
+  const side=rim[k<10?0:20]
+  const end=dot(P.subarray(side*3,side*3+3),H.up)
+  const target=mix(high+lifted-drape,end,t*t)
+  const current=dot(P.subarray(i*3,i*3+3),H.up)+(lifted-drape)*smooth(.255,.18,.25*t)
+  return active*smooth(.28,.65,t)*clamp(target-current,-.032,.023)
+ })
+ for(let k=0;k<list.length;k+=2){
+  const upper=list[k+1]>=0
+  const i=3*list[k],x=Math.abs(fig.rest[i]),y=fig.rest[i+1]
+  // The cutting edges form a shallow cup. Let the cheeks carry
+  // both ends up together, and taper the opening over the canines.
+  const side=smooth(.03,.241,x)
+  const corner=corners[fig.rest[i]>0?1:0]*side*smooth(.296,.21,x)
+  const cup=active*(.003+.045*side-.013*gauss((x-.146)/.052))
+  // Draw the upper lip almost straight across the incisors.
+  // Both lips meet in the corners.
+  const bow=active*(-.003*gauss(x/.105)+.003*gauss((x-.137)/.058))
+  const q=clamp(10+40*fig.rest[i],0,19.999),j=Math.floor(q)
+  const turn=.65*mix(arc[j],arc[j+1],q-j)-.011*active*gauss((x-.169)/.056)
+  const w=smooth(.255,.18,x)
+  const up=upper?((lifted-drape)*w+turn+.76*corner+bow)*smooth(6.75,6.65,y)
+                 :((shift+cup)*w+.48*turn+corner)*smooth(6.48,6.57,y)
+  for(let c=0;c<3;c++)P[i+c]+=H.up[c]*up
+ }
+}
 SI.mouthInside=(ctx,s)=>{const open=SI.mouthOpen(ctx.spec);if(open<.02||SI.lightOf(ctx.spec).hide)return[];const{fig}=ctx,hand=fig.modelled??1/* 0: a measured head, whose lips meet where that point is */,M=fig.mouth,H=fig.head,T=ctx.spec.teeth||{},r=ctx.rnd('teeth'),child=ctx.age<12,size=(T.size??1)*mix(.80,1,smooth(4,13,ctx.age)),worn=T.worn??clamp(.10+.55*smooth(20,75,ctx.age))
  const lip=ctx.pierced?.lipAt||(C=>add([C[M.at*3],C[M.at*3+1],C[M.at*3+2]],add(mul(H.up,mix(.016,-.019,hand)),mul(H.front,-.004))))(fig.coarse.p)/* not the drawn edge of the lip, which a smile draws into a bow */,l=SI.unit(SI.sub(fig.eyes[0].c,fig.eyes[1].c)),k=clamp(SI.len(SI.sub(fig.eyes[0].c,fig.eyes[1].c))/.616,.8,1.2),at=(o,x,y,z)=>add(add(add(o,H.right,x),H.up,y),H.front,z)
  /* Where the edges of the front teeth stand: under the lip as it hangs at rest, a lip's thickness behind it; a smile lifts the lip and leaves the teeth where they are. How much of them shows at rest: 3.4 mm in women and 1.9 mm in men, half a millimetre less with every ten years (R. G. Vig and G. C. Brundo, "The kinetics of anterior tooth display", Journal of Prosthetic Dentistry 39, 1978, 502 to 504). */
- const show=(T.show_mm!=null?clamp(+T.show_mm||0,-3,8):child?2.6:clamp(mix(1.9,3.4,clamp(+(ctx.spec.female??ctx.female)))+.05*(38-ctx.age),0,4.4))/100,TALL=T.tall_mm!=null?clamp(+T.tall_mm||10.3,7,13)/10.3:0,WIDE=T.wide_mm!=null?clamp(+T.wide_mm||8.6,6.5,11)/8.6:0
- const skull=at(lip,0,-M.lip[0]-show,-M.lip[1]-.080+.045*(T.forward||0)),jaw=at(skull,0,.95*M.chin[0]+.030+Math.max(0,show-.046),.5*M.chin[1]-.036)
- const ivory=linear('#e2d6bd').map((v,i)=>v*mix(1,[.86,.74,.50][i],worn)),out=[],gone=new Set(T.missing||[]),gold=new Set(T.gold||[])
+ const show=incisorShow(ctx,T,child),TALL=T.tall_mm!=null?clamp(+T.tall_mm||10.3,7,13)/10.3:0,WIDE=T.wide_mm!=null?clamp(+T.wide_mm||8.6,6.5,11)/8.6:0
+ // Pulling the lower lip down can move the skin of the chin
+ // several millimetres with the teeth still in contact. Only the
+ // jaw hinge separates the two rows in a smile.
+ const shapes=ctx.spec.body?.shapes||{},smile=smooth(.15,.31,shapes['x-mouth-corner-puller']||0)
+ const hinge=clamp(shapes['x-mouth-open']||0)
+ const skull=at(lip,0,-M.lip[0]-show,-M.lip[1]-.090+.045*(T.forward||0)),jaw=at(skull,0,
+  mix(.95*M.chin[0]+.030,.037-.175*hinge,smile)+Math.max(0,show-.046),
+  mix(.5*M.chin[1]-.036,-.032-.095*hinge,smile))
+ // Enamel faces the studio lights. Its rim transmits more light
+ // than its centre, and the back teeth turn away from the lamps.
+ const enamel=linear('#e6dfce')
+ const ivory=linear('#e2d9c4').map((v,i)=>mix(v,enamel[i],smile)*mix(1,[.89,.81,.62][i],worn)),out=[],gone=new Set(T.missing||[]),gold=new Set(T.gold||[])
  // What people do to their teeth. Filed: how the cutting edge runs, x from -1 to 1 across the tooth: the share of its height that is gone there.
  const grown=ctx.spec.age>=18&&ctx.age>=18,black=grown?clamp(+T.black||0):0,deep=.18+.42*clamp(T.filed_deep??.5),filed=grown&&T.filed?new Set(T.filed_teeth?.length?T.filed_teeth:FILED[T.filed]||FILED.points):null,even=grown&&(T.filed==='points'||black>.6)?.75:0/* a filed row was made even, and lacquer closes the joints */,cutOf={points:x=>.98*deep*Math.abs(x)**1.05,notch:x=>deep*1.15*Math.max(0,1-Math.abs(x)/.52),double:x=>deep*.9*Math.max(0,1-Math.abs(Math.abs(x)-.42)/.24),corner:(x,s)=>deep*smooth(-.10,.12,x*s),flat:()=>.10+deep*.45}[T.filed],set=grown&&T.inlay?new Set(T.inlaid?.length?T.inlaid:[11,21,12,22,13,23]):null,inlay=set&&(INLAY[T.inlay]||(/^#[0-9a-f]{6}$/i.test(T.inlay)?[T.inlay,.9]:null))
  const dyed=c=>{if(!black)return c;const a=linear('#4b3728'),b=linear('#130e0d');return c.map((v,i)=>mix(mix(v,a[i],smooth(0,.38,black)),b[i],smooth(.30,.80,black)))}
  /* The row stands behind this sitter's own lips and cheeks: where a narrow face leaves less room than the arch asks for, it goes back, so that no tooth comes through. */
  const lanesOf=(Y,strict)=>Y.flatMap(y=>[1,-1].map(s=>Array.from({length:16},(_,i)=>{const x=i*.04,q=fig.near([s*x,y,1.56-1.15*x*x]);return strict&&Math.abs(fig.rest[q.i*3]-s*x)+Math.abs(fig.rest[q.i*3+1]-y)>.03?null/* that place lies inside the mouth */:q.at}).filter(Boolean))),lanes=hand<.5?null:lanesOf([6.30,6.36,6.42,6.48,6.54,6.58,6.64,6.69,6.74,6.80])
  const room=(o,y0,y1,upper)=>{const B=new Float64Array(28).fill(9);for(const L of lanes||lanesOf(upper?[6.69,6.73,6.77,6.81]:[6.40,6.45,6.50],true)){let p=null;for(const at of L){const v=SI.sub(at,o),q=[Math.abs(dot(v,H.right)),dot(v,H.up),dot(v,H.front)];if(p&&q[0]>p[0])for(let j=Math.ceil(p[0]/.02);j<28&&j*.02<=q[0];j++){const t=(j*.02-p[0])/(q[0]-p[0]),y=mix(p[1],q[1],t);if(y>=y0&&y<=y1)B[j]=Math.min(B[j],mix(p[2],q[2],t))}p=q}}for(let j=26;j>=0;j--)if(B[j]>8)B[j]=B[j+1];return x=>{const q=Math.min(26.99,x/.02),j=q|0;return mix(B[j],B[j+1],q-j)}}
- const row=(o,list,upper)=>{const necks=[],W=.276*k,D=mix(.545,.37,hand)*k/* the arch of the measured head: 31 mm to the side at its outside and 54 deep */,dir=upper?1:-1,bend=(()=>{/* half an ellipse, 53 mm broad at the molars, unrolled: how far along it each angle lies. (The teeth were once set out by how far they stand from the middle, and where the row turns back there was a hole before every one.) */const A=W*(upper?.99:.90),T=[0];for(let i=1;i<=60;i++){const a=(i-.5)/60*Math.PI*.55;T.push(T[i-1]+Math.hypot(A*Math.cos(a),D*Math.sin(a))*Math.PI*.55/60)}return{A,T}})(),arch=u=>{/* u: length along the row from the middle; the angle is the way the tooth faces */const{A,T}=bend;let i=1;while(i<60&&T[i]<u)i++;const t=(i-1+clamp((u-T[i-1])/(T[i]-T[i-1]),0,2))/60*Math.PI*.55;return[Math.sin(t)*A,-D*(1-Math.cos(t)),Math.atan2(D*Math.sin(t),A*Math.cos(t))]},wall=upper?room(o,lanes?-.005:-.02,lanes?.10:.20,true):room(o,lanes?-.10:-.22,.005,false),push=c=>{let v=0;for(const d of[-.045,-.02,0,.02,.045]){const[x,z,a]=arch(Math.abs(c)+d*k);v=Math.max(v,z+.041*k*Math.cos(a)-wall(Math.abs(x+.041*k*Math.sin(a)))+.012)}return v*smooth(.02,.12,Math.abs(c))}
-  for(const side of[1,-1]){let u=(upper?.5*.075*(T.gap||0):0);list.forEach(([w0,h0],n)=>{const id=(upper?(side>0?20:10):(side>0?30:40))+n+1,w=mix(w0,n<3?(upper?.077:.060):w0,even)*(WIDE||size)*k,h=mix(h0,n<3?(upper?.098:.088):h0,even)*((upper?TALL:Math.min(TALL,1.04)/* the chin has no more room */)||size*mix(1,.72,worn*(n<3?1:.6)))*k,step=w-.025*k*(arch(u+w)[2]-arch(u)[2])/* they touch in front, where one sees them: behind that the row is shorter by what it turns */,c=u+step/2;u+=step+.0015+.030*(T.spaced||0);const j=()=>(r()-.5)*2*(.05*(1-even)+(T.crooked||0)),tilt=j()*.16,twist=j()*.38,out1=j()*.026,down=j()*.018-dir*(even?0:[0,.007,.001,.008,.011,.013,.015][n]*k)/* the row is a bow: the second tooth ends a little above the first, and behind the eye tooth all of them climb */;necks.push({c:side*c,w:w+.0025,h:h-dir*down,gone:gone.has(id)});if(gone.has(id))return
-   const[x,z0_,a]=arch(c),z=z0_-push(c),turn=side*a*1.0+twist,ct=Math.cos(turn),st=Math.sin(turn),cut=filed?.has(id)?cutOf:null,w_=r()*2-1/* no tooth is quite as warm as the next, but they are of one colour */,rows=[],V=9,U=cut?30:16,point=n===2&&T.filed!=='flat'?.22*(1-even):0;for(let i=0;i<=V;i++){const v=i/V,narrow=mix(1,mix(.84,.97,even),smooth(.30,1,v))*(1-.035*(1-smooth(0,.30,v)))/* they touch a third of the way up */*mix(i===0?.80:i===1?.955:1,1,cut?0:even),thick=(i===0?.30:i===1?.7:1)*mix(.55,1.05,v);rows.push(Array.from({length:U},(_,q)=>{const b=q/U*2*Math.PI,cb=Math.cos(b),sb=Math.sin(b),X=Math.sign(cb)*Math.pow(Math.abs(cb),cut?.62:.76)*w*.5*narrow,Z=Math.sign(sb)*Math.pow(Math.abs(sb),cut?.8:.92)*.034*k*thick+(sb>0?.010*Math.sin(Math.PI*Math.min(1,v+.15)):0),Y=dir*((cut?(q=>q+v*(1-q))(Math.min(.86,Math.max(0,cut(X/(w*.5*narrow),side)))):v)*h+(i===0?.006:0)+(cut&&T.filed==='points'?0:point)*Math.abs(X)*(1-v))-dir*0;return at(o,side*x+X*ct+Z*st+tilt*v*h*side,Y-down,z+Z*ct-X*st+out1)}))}
+ const row=(o,list,upper)=>{const necks=[],W=mix(.318,.276,hand)*k,D=mix(.411,.37,hand)*k/* a wider curve keeps the lateral incisors facing the light */,dir=upper?1:-1,bend=(()=>{/* half an ellipse, 53 mm broad at the molars, unrolled: how far along it each angle lies. (The teeth were once set out by how far they stand from the middle, and where the row turns back there was a hole before every one.) */const A=W*(upper?.99:.90),T=[0];for(let i=1;i<=60;i++){const a=(i-.5)/60*Math.PI*.55;T.push(T[i-1]+Math.hypot(A*Math.cos(a),D*Math.sin(a))*Math.PI*.55/60)}return{A,T}})(),arch=u=>{/* u: length along the row from the middle; the angle is the way the tooth faces */const{A,T}=bend;let i=1;while(i<60&&T[i]<u)i++;const t=(i-1+clamp((u-T[i-1])/(T[i]-T[i-1]),0,2))/60*Math.PI*.55;return[Math.sin(t)*A,-D*(1-Math.cos(t)),Math.atan2(D*Math.sin(t),A*Math.cos(t))]},wall=upper?room(o,lanes?-.005:-.02,lanes?.10:.20,true):room(o,lanes?-.10:-.22,.005,false),push=c=>{let v=0;for(const d of[-.045,-.02,0,.02,.045]){const[x,z,a]=arch(Math.abs(c)+d*k);v=Math.max(v,z+.041*k*Math.cos(a)-wall(Math.abs(x+.041*k*Math.sin(a)))+.012)}return v*smooth(.02,.12,Math.abs(c))*mix(.23,1,Math.max(hand,1-smile,smooth(.225,.335,Math.abs(c))))}
+  for(const side of[1,-1]){let u=(upper?.5*.075*(T.gap||0):0);list.forEach(([w0,h0],n)=>{const id=(upper?(side>0?20:10):(side>0?30:40))+n+1,w=mix(w0,n<3?(upper?.077:.060):w0,even)*(WIDE||size)*k,h=mix(h0,n<3?(upper?.098:.088):h0,even)*((upper?TALL:Math.min(TALL,1.04)/* the chin has no more room */)||size*mix(1,.72,worn*(n<3?1:.6)))*k,step=w-.029*k*(arch(u+w)[2]-arch(u)[2])/* they touch in front, where one sees them: behind that the row is shorter by what it turns */,c=u+step/2;u+=step+.0015+.030*(T.spaced||0);const j=()=>(r()-.5)*2*(.05*(1-even)+(T.crooked||0)),tilt=j()*.16,twist=j()*.38,out1=j()*.026,down=j()*.018-dir*(even?0:(upper?[0,.007,.006,.010,.015,.020,.025]:[0,.007,.001,.008,.011,.013,.015])[n]*k)/* the row is a bow: the second tooth ends a little above the first, and behind the eye tooth all of them climb */;necks.push({c:side*c,w:w+.0025,h:h-dir*down,gone:gone.has(id)});if(gone.has(id))return
+   const[x,z0_,a]=arch(c),z=z0_-push(c),turn=side*a*1.0+twist,ct=Math.cos(turn),st=Math.sin(turn),cut=filed?.has(id)?cutOf:null,w_=r()*2-1/* no tooth is quite as warm as the next, but they are of one colour */,rows=[],V=9,U=cut?30:16,point=n===2&&T.filed!=='flat'?.22*(1-even):0;for(let i=0;i<=V;i++){const v=i/V,narrow=mix(1,mix(.91,.97,even),smooth(.30,1,v))*(1-.035*(1-smooth(0,.30,v)))/* they touch a third of the way up */*mix(i===0?.89:i===1?.985:1,1,cut?0:even),thick=(i===0?.30:i===1?.7:1)*mix(.55,1.05,v);rows.push(Array.from({length:U},(_,q)=>{const b=q/U*2*Math.PI,cb=Math.cos(b),sb=Math.sin(b),X=Math.sign(cb)*Math.pow(Math.abs(cb),cut?.62:.63)*w*.5*narrow,Z=Math.sign(sb)*Math.pow(Math.abs(sb),cut?.8:.69)*.034*k*thick+(sb>0?.010*Math.sin(Math.PI*Math.min(1,v+.15)):0),Y=dir*((cut?(q=>q+v*(1-q))(Math.min(.86,Math.max(0,cut(X/(w*.5*narrow),side)))):v)*h+(i===0?.006:0)+(cut&&T.filed==='points'?0:point)*Math.abs(X)*(1-v))-dir*0;return at(o,side*x+X*ct+Z*st+tilt*v*h*side,Y-down,z+Z*ct-X*st+out1)}))}
    // Triangles must face outwards whichever way the row runs.
    const m=SI.grid(upper?rows:rows.reverse(),{closed:true,mat:{kind:gold.has(id)?'metal':'skin',col:gold.has(id)?linear('#c9a04a'):dyed((l=>ivory.map((v,q)=>v*l*[1,1-.012*w_,1-.05*w_][q]))(mix(1,.93,r())*mix(1,.72,smooth(1.5,5,n)))),shine:gold.has(id)?1:mix(1.1,1.5,black),rough:mix(.24,.14,black),id:1}});if(!black&&!gold.has(id))m.tooth={rows:V+1,upper,yellow:n===2?.35:.12+.05*n};out.push(m)
    if(T.filed==='furrows'&&filed?.has(id)&&upper)for(let q=0,m=1+Math.round(3*clamp(T.filed_deep??.5));q<m;q++){/* a groove as fine as the edge of the file, level, right across the face of a sound tooth, and a little darker than it */const v0=.66-q*.15,Q=[];for(let i=0;i<=8;i++){const b=(1-(.08+.84*i/8))*Math.PI;Q.push([0,.018,.040,.058].map((d,e)=>{const v=v0-.058+d,nr=mix(1,.80,Math.pow(v,1.2)),X=Math.sign(Math.cos(b))*Math.pow(Math.abs(Math.cos(b)),.62)*w*.5*nr,Z=Math.pow(Math.sin(b),.8)*.034*k*mix(.55,1.05,v)+.010*Math.sin(Math.PI*Math.min(1,v+.15))+(e%3?.0018:.0006);return at(o,side*x+X*ct+Z*st+tilt*v*h*side,v*h-down,z+Z*ct-X*st+out1)}))}out.push(SI.grid(Q,{mat:{kind:'skin',col:dyed(linear('#97795a')),shine:.35,rough:.5,id:1}}))}
    if(inlay&&set.has(id)){/* a small round stone let into the face of the tooth */const R=Math.min(w,h)*.235,v=.52,col=linear(inlay[0]),Q=[];for(const[q,e]of[[0,.010],[.55,.009],[.9,.005],[1,-.004]])Q.push(Array.from({length:14},(_,j)=>{const b=j/14*2*Math.PI,X=Math.cos(b)*R*q,Z=.034*k*mix(.55,1.05,v)+.010+e;return at(o,side*x+X*ct+Z*st+tilt*v*h*side,dir*v*h+Math.sin(b)*R*q-down,z+Z*ct-X*st+out1)}));out.push(SI.grid(Q,{closed:true,mat:{kind:'skin',col,shine:inlay[1],rough:.16,id:1}}))}})}
   /* Gums: they close round the neck of every tooth in an arch of its own and reach down between two of them; over a gap they have grown flat. */
-  const sock=necks.sort((p,q)=>p.c-q.c),line=c=>{let i=0;while(i<sock.length-1&&c>sock[i].c+sock[i].w/2+.002)i++;const n=sock[i],t=(c-n.c)/(n.w/2),m=sock[i+Math.sign(t)]||n,j=.58*Math.min(n.h,m.h);return mix(n.gone?j*1.05:.93*n.h,j,Math.min(1,Math.abs(t))**2.9)},/* between two teeth the gum lies back, in the joint and not over it */back=c=>{let i=0;while(i<sock.length-1&&c>sock[i].c+sock[i].w/2+.002)i++;return sock[i].gone?0:Math.min(1,Math.abs(c-sock[i].c)/(sock[i].w/2))**4},end=Math.min(.52*k,sock.at(-1).c),N=168
+  const sock=necks.sort((p,q)=>p.c-q.c),line=c=>{let i=0;while(i<sock.length-1&&c>sock[i].c+sock[i].w/2+.002)i++;const n=sock[i],t=(c-n.c)/(n.w/2),m=sock[i+Math.sign(t)]||n,j=.78*Math.min(n.h,m.h);return mix(n.gone?j*1.05:.99*n.h,j,Math.min(1,Math.abs(t))**2.9)},/* between two teeth the gum lies back, in the joint and not over it */back=c=>{let i=0;while(i<sock.length-1&&c>sock[i].c+sock[i].w/2+.002)i++;return sock[i].gone?0:Math.min(1,Math.abs(c-sock[i].c)/(sock[i].w/2))**4},end=Math.min(.52*k,sock.at(-1).c),N=168
   const G=[];for(let i=0;i<=7;i++){const v=i/7;G.push(Array.from({length:N+1},(_,q)=>{const c=mix(-end,end,q/N),[x,z0_,a]=arch(Math.abs(c)),z=z0_-push(c),Z=(v===0?.024:upper?mix(.041,.047,Math.sin(Math.min(1,v*2)*1.57))-.030*smooth(.15,1,v):.037-.125*smooth(.03,.70,v)/* the hollow over the chin lies close in front of it */)*k-.016*k*back(c)*(1-smooth(.25,.7,v));return at(o,Math.sign(c)*(x+Z*Math.sin(a)),dir*(line(c)+(v<.2?v*.06:.012+(v-.2)*(upper?.19:.12))*k),z+Z*Math.cos(a))}))}out.push(SI.grid(upper?G:G.reverse(),{mat:{kind:'skin',col:linear('#b0665f'),shine:.7,rough:.34,id:1}}))}
  row(skull,UP,true);row(jaw,LOW,false)
  {const t=[];for(let i=0;i<=12;i++){const v=i/12;t.push(Array.from({length:18},(_,q)=>{const b=q/18*2*Math.PI,R=Math.sin(Math.max(.02,Math.min(1,v*1.02))*Math.PI*.5+(v>.98?.0:0))*(v<.02?.05:1);return at(jaw,Math.cos(b)*.185*k*R,-.030+Math.sin(b)*(.075-.022*gauss(Math.cos(b)/.22)*(Math.sin(b)>0?1:0))*R+.05*v/* it lies in the floor of the mouth, a little higher than the lower teeth, with a furrow along the middle */,-.075-v*.50)}))}out.push(SI.grid(t,{closed:true,mat:{kind:'skin',col:linear('#a9524e'),shine:.9,rough:.38,id:1}}))}
+ // The lip overhang casts more shade on a barely exposed row.
+ const overhang=smile*(1-smooth(.09,.18,SI.lipsApart(ctx.spec)))
  // Lips and cheeks throw their shade over what lies further back.
- for(const m of out){const n=m.p.length/3,c=new Float32Array(n*3).fill(1);for(let i=0;i<n;i++){const d=dot(SI.sub([m.p[i*3],m.p[i*3+1],m.p[i*3+2]],skull),H.front),e=mix(.24,1,smooth(-.30,-.01,d));for(let q=0;q<3;q++)c[i*3+q]=e*(q?mix(.90,1,e):1)}
-  /* A tooth is not one white: glassy and a little blue at its edge, yellow towards the gum, an eye tooth most of all, and dark where it turns to its neighbour. */if(m.tooth){const{rows,upper,yellow}=m.tooth,W=n/rows;for(let i=0;i<n;i++){const j=Math.floor(i/W),v=(upper?j:rows-1-j)/(rows-1),a=Math.abs(Math.cos((i%W)/W*2*Math.PI)),y=smooth(.25,1,v)*.55+yellow,t=smooth(.30,0,v)*.16,s=1-.42*a**5;c[i*3]*=s*(1-t)*1.12/* the studio treats a tooth as skin, and red light wanders furthest in it: from so small a thing it would be gone, and leave it green */;c[i*3+1]*=s*(1-.14*y-.88*t)*.985*mix(.94,1,s);c[i*3+2]*=s*(1.13-.24*y-.55*t)*mix(.90,1,s)}}m.c=c}
+ for(const m of out){
+  const n=m.p.length/3,c=new Float32Array(n*3).fill(1)
+  for(let i=0;i<n;i++){
+   const p=SI.sub([m.p[i*3],m.p[i*3+1],m.p[i*3+2]],skull)
+   const d=dot(p,H.front),x=Math.abs(dot(p,H.right))
+   // The cheek screens the lateral teeth even when they face the
+   // lamp. Grade the shade across the row, including between teeth.
+   const e=mix(.35,1,smooth(-.37,-.052,d))*(1-.74*smile*smooth(.065,.236,x))*(1-.26*overhang)
+   for(let q=0;q<3;q++)c[i*3+q]=e*(q?mix(.90,1,e):1)
+  }
+  /* A tooth is not one white: glassy and a little blue at its edge, yellow towards the gum, an eye tooth most of all, and dark where it turns to its neighbour. */if(m.tooth){const{rows,upper,yellow}=m.tooth,W=n/rows;for(let i=0;i<n;i++){const j=Math.floor(i/W),v=(upper?j:rows-1-j)/(rows-1),a=Math.abs(Math.cos((i%W)/W*2*Math.PI)),y=smooth(.25,1,v)*.48+yellow,t=smooth(.30,0,v)*(.21-.09*smile),s=(upper?1:1-.23*smile)*(1-(.42-.32*smile)*a**5);c[i*3]*=s*(1-t)*(1.047+.108*y)/* the studio treats a tooth as skin, and red light wanders furthest in it: from so small a thing it would be gone, and leave it green */;c[i*3+1]*=s*(1-.065*y-.93*t)*.995*mix(.94,1,s);c[i*3+2]*=s*(1.085-.19*y-.61*t)*mix(.90,1,s)}}m.c=c}
  return out}
 /* What shows between the lips of an open mouth, for media that draw the mouth themselves. SI.mouthGap(B) -> null, or {x0, x1, y0, y1: px; top, low: its edges column by column; at(x, y): -1 outside, 0 the dark, 1 a tooth, 2 gold, 3 gum, 4 a blackened tooth, 5 a stone in a tooth}.
    SI.mouthLay(B, pic, {k, col}): painted flat over a picture whose own mouth was closed, a texture or an array as in SI.marks.lay. */

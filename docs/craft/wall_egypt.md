@@ -23,7 +23,7 @@ What there was to paint with and how fine it was. What was looked at and who is 
 - `mesopotamia` has red iron earth, Egyptian blue, black and white, as the painted walls of Khorsabad [4] [5], with yellow ochre added from us so that skin can be mixed. The paintings of Mari are described with green besides blue [9]; what the green was made of is not known to us, so malachite stands for it, from 1800 BC. No list of pigments was found for Til Barsip.
 - Violet was not there before madder. A violet coat is haematite; a light blue one is Egyptian blue ground fine, which is paler and greyer than coarse grains [7] [8], with white; coarse blue in yellowish gypsum came out as turquoise.
 - Whoever sits here from after the last of these walls gets the pots of the eighteenth dynasty.
-- All that somebody wears is dealt out at once, at most eight colours and white. Skin is stirred from white, both ochres and soot until it is his.
+- All that somebody wears is dealt out at once, at most eight colours and white. Skin is stirred from white, both ochres and soot until it is his. Where Egyptian blue is available, a wash of it over soot keeps a dark blue coat distinct from black.
 - The wall itself is mud yellow to the grey white of gypsum. Another ground that is asked for is washed over it, never darker than such a wall.
 
 ## How fine

@@ -16,7 +16,7 @@ SI.pots.add({
  naples_yellow_lime:{name:'Naples yellow',hex:'#e4c983',from:1630},chromium_oxide_lime:{name:'chromium oxide green',hex:'#61774f',from:1840},cerulean_lime:{name:'cerulean_lime blue',hex:'#4c86a6',from:1860},cadmium_red_lime:{name:'cadmium red',hex:'#b8352b',from:1910},
  gold_on_wax:{name:'gold leaf',hex:'#c89b46',metal:true}})
 /* each colour is made lighter with the white and deeper with the black; what else was rubbed together stands by itself */
-const shades=(white,black,ids)=>ids.map(id=>[white,id,black]),EARTHS=['yellow_ochre','red_ochre','haematite'],/* skin and hair: white, ochre, a red and black in one dish, as Cennini has his verdaccio */bodies=(white,black,more=[])=>[[white,'yellow_ochre','red_ochre',black],[white,'yellow_ochre','haematite',black],...more.map(p=>[white,'yellow_ochre',p,black])]
+const shades=(white,black,ids)=>ids.map(id=>[white,id,black]),EARTHS=['yellow_ochre','red_ochre','haematite'],/* skin and hair: white, ochre, a red and black in one dish, as Cennini has his verdaccio */bodies=(white,black,more=[])=>[[white,'yellow_ochre','red_ochre',black],[white,'yellow_ochre','haematite',black],[white,'red_ochre','haematite',black],...more.map(p=>[white,'yellow_ochre',p,black])]
 const WALLS={
  /* Crete and the Cyclades: earths, lime, black, and two blues, one made and one dug; purple of shellfish here and there on Thera. No green has been told for certain */
  aegean:()=>({year:-1600,most:6,pots:['lime',...EARTHS,'jarosite','egyptian_blue','glaucophane','murex','charcoal'],mix:[...shades('lime','charcoal',[...EARTHS,'egyptian_blue','glaucophane','murex']),['lime','yellow_ochre','red_ochre'],['red_ochre','yellow_ochre','charcoal'],['egyptian_blue','glaucophane','charcoal']],ground:'#d8ccb2'}),

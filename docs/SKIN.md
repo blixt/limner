@@ -1,6 +1,6 @@
 # Skin
 
-What the studio's skin is made of, before any technique: the numbers, where they are from, and how each is laid. The code is `engine/skin-base.js` (surface and light) and `engine/skin-down.js` (hair on the body); `engine/face.js`, `chest.js` and `hand.js` give every point its base colour as before. No photograph was used: everything on the skin is arithmetic from the numbers below. (The form of the head under it is measured: `docs/GROWTH.md`.)
+What the studio's skin is made of, before any technique: the numbers, where they are from, and how each is laid. The code is `engine/skin-base.js` (surface and light) and `engine/skin-down.js` (hair on the body); `engine/face.js`, `chest.js` and `hand.js` give every point its base colour as before. No photograph is in the library: the regional colours, grain and gloss are averages measured on portraits (Colour, below), the rest is arithmetic from the numbers below. (The form of the head under it is measured: `docs/GROWTH.md`.)
 
 Two rules hold it together. **The mean stays**: over cheek, brow, throat and arm the colour is `spec.skin.col` within some 3 in a hundred, as it was; the maps only wander round it (what clothes cover is as light, but a little less red: Colour). **It fades by itself**: relief and spots have their true size in millimetres, and where a pixel is larger than they are nothing is left of them but their mean.
 
@@ -9,6 +9,21 @@ Crafts that average (oil, panel, miniature, encaustic, fresco, pastel, chalks, c
 A face that is withheld (`light.hide`) has no spots either.
 
 ## Colour
+
+The resting head carries a smooth map of broad colour differences. It moves with the skin as an expression changes. In `engine/skin.js` each region changes the red–green and yellow–blue components of CIELAB while keeping luminance fixed. A single limit on the three channels keeps their proportions when a strong adjustment would exhaust one pigment. The map fades out at the throat, the lips and inside the nostrils.
+
+The measurements come from three views of 88 adults of the [Face Research Lab London Set](https://doi.org/10.6084/m9.figshare.5047666) by Lisa DeBruine and Benedict Jones ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Each sitter's median colour difference was removed first. Within each region the direction of greatest variation gives one control in standard deviations, from −2.5 to 2.5. The eight controls in `skin` are `foreheadTint`, `socketTint`, `underEyeTint`, `noseTint`, `cheekTint`, `mouthTint`, `jawTint` and `earTint`. Zero gives the average for the skin tone and sex. The measurements cover ages 18 through 54. The same adult keeps these variations across media and into later life. After 54 the planner holds the underlying complexion at the last measured age. Skin ageing continues on top of it.
+
+Other settings work by place too. `foreheadTone`, `outerForeheadTone`, `noseTone`, `cheekTone` and `chinTone` make a region darker or lighter. `chestTone` and `chestRed` do so for the throat and upper chest. `faceTan` is how much the face, ears and neck tan, with less colour under the jaw and none below the collar, and `fields` is a map of soft shifts of colour. In photographs the settings that end in `Grain` and `Shine` change texture and gloss by place. [Settings](SETTINGS.md) lists them all.
+
+In photographs, `skin.fineGrain` varies the fine relief and pigment across the face. `skin.oilBreakup` changes the variation in gloss within each area, and `skin.throatGrain` varies the texture under the chin. All three take −1 to 1 with 0 as the starting point. The planner draws them together and keeps them through adult life. `skin.faceDown` controls the sparse hairs projecting from the jaw and neck on a scale of 0 to 1, starting at 0.5. Zero removes them.
+
+**Around the eyes.** In photographs, `skin.lidDetail` controls the thin wash of colour and sheen between the lashes and the fold, and the cooler hollow under the lower lid. It follows the lids as they move. Start at 1. At 0 the socket and under-eye tints remain. At 2 the detail is strongest.
+
+**Pigment and flush.** Use `skin.mottle` from −1 to 1 to quiet or strengthen broad patches on the cheeks, chin and forehead. Leave it at 0 for the usual variation. Pore size stays the same. A flush spreads from the small vessels across the cheek, with touches on the nose and chin. Its position and strength vary with the sitter.
+
+The regional adjustments come from measuring ten areas on 88 frontal portraits. Differences of Gaussian smoothings cover scales of 0.3 to 10 mm at 3.28 pixels per mm. At the smallest scale one pixel includes many small features, so contrast there measures grain in the image. A bright patch can include both surface reflection and the light on the underlying form.
+
 | What | Numbers | From |
 |---|---|---|
 | Pigment and blood change a colour each in its own way: the logarithm of red, green and blue falls by (.62, 1.12, 1.70) per step of pigment on fair skin, (.85, 1.07, 1.20) on very dark; by (.22, 1.32, 1.15) and (.60, 1.40, 1.30) per step of blood. So a flush is red on fair skin and deep and warm on dark | `tools/skin-optics.cjs` works it out for six skins | two layers after Jacques 2013 (melanin, scattering of the dermis), diffuse reflectance of Jensen et al. 2001, haemoglobin spectra collected by S. Prahl (omlc.org), eyes after Wyman et al. 2013 |

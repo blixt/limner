@@ -4,7 +4,7 @@ The head of every sitter is a measured one. This says where the numbers are from
 
 ## Grown heads
 
-The mean head, the hundred ways in which heads differ and what a face does (forty-odd expressions) are those of the [ICT Face Model Light](https://github.com/ICT-VGL/ICT-FaceKit) of the University of Southern California, Institute for Creative Technologies ([MIT licence](../licences/ICT-FaceKit.txt)): statistics over many scanned people, no single person. `tools/born/reg.py` lays the library's own net on that mean head (rims of lids, lips and nostrils on theirs, the rest along the surface), `tools/born/ear.py` does the ears, and `carry.py` brings the hundred ways and the expressions over.
+The mean head, the hundred ways in which heads differ and what a face does (forty-odd expressions) are those of the [ICT Face Model Light](https://github.com/ICT-VGL/ICT-FaceKit) of the University of Southern California, Institute for Creative Technologies ([MIT licence](../licences/ICT-FaceKit.txt)): statistics over many scanned people, no single person. `tools/born/reg.py` lays the library's own net on that mean head (rims of lids, lips and nostrils on theirs, the rest along the surface), `tools/born/ear.py` joins the ears to it, and `carry.py` brings the hundred ways and the expressions over. The form of the ear itself is a mean and sixteen ways of differing, computed from 110 scanned ears of 55 people ([HUTUBS](https://doi.org/10.14279/depositonce-8487), TU Berlin) and lined up with the curves that D. Fantini and others drew on ears ([2024](https://doi.org/10.5281/zenodo.12698286)), both CC BY 4.0: `tools/ears/README.md`.
 
 Two things are set right:
 
@@ -25,9 +25,22 @@ What is chance keeps out of this: of the directions in which the sexes and peopl
 
 ## Children
 
+The planner carries a smaller share of the same person's [joint face
+draw](FACES.md) through childhood. The breadths and heights below guide
+the mean shape. The growth surface already gives a child full cheeks,
+so the final adjustment leaves only a small pad beside the mouth.
+Check the turn as well as the front. The mouth corner should still
+be visible past the curve of the cheek.
+
 A child is made as the grown person it will be, and that head is taken back to its age: the mean head of girls and of boys at 1, 2, 3, 4, 6, 8, 10, 12, 14, 16 and 18 years. Each is a smooth warp of the grown mean head that brings 55 measures (widths, heights, depths, eyes, nose, mouth, ears) to their published values (`tools/born/growth.json`). What is somebody's own shrinks with the face.
 
 Measures between points say nothing about what lies between them: cheeks came out 3 to 6 mm too hollow and the corners of the chin too far forward, which made girls of ten look like women. So every age is then led to the average face of its age and sex (Matthews and others 2021) at 192 places (`kids` in `tools/born/places.json`, made by `tools/born/places.py`). What is left between ours and theirs is half a millimetre on average, at 3, 8, 14, 18 and 25 years. The head of somebody under twenty-five goes the last steps of that way: at eighteen a face is not quite grown.
+
+The finished head needs a further check. Growth ratios applied to a broad adult jaw still give a broad jaw. On the assembled head the cheekbones were about 8 mm too far apart, the jaw corners 10 mm too far apart and the nose 6–7 mm too long. `childhood` in `engine/figure.js` adjusts the breadth of the lower face and neck, lowers the root of the nose and shortens the face below the eyes. It leaves the eyeballs close to adult size. The adjustment fades out by eighteen. The fuller cheeks, rounder forehead, flatter bridge and short neck of early childhood fade out by eight.
+
+In the youngest faces the front of the chin tapers while the jaw corners keep their measured spacing. The cheek rounds into the skin below the eye. The iris fills more of the opening. The planner scales the reach of a smile to the smaller mouth until age fifteen. A chosen expression still uses the supplied settings.
+
+`node --test test/growth.test.cjs` checks both sexes at 3, 6, 9, 12 and 15 on the finished mesh. It measures cheekbone breadth (zy–zy), jaw breadth (go–go) and nose height (n–sn) against the tables. Shoulder joint spacing is the distance between the centres of rotation. The bony tips of the shoulders are farther apart and the outer edges of the deltoids farther still. The camera uses the child's own rib height to frame the shoulders. Cloth folds follow the shoulder span and stay in place when the child is raised in the scene.
 
 Sources:
 
@@ -49,6 +62,45 @@ Sources:
 ## Older people
 
 From twenty-five on, 36 places of the head move by millimetres read off studies that measured people of different ages, or the same people again; between the places the skin follows smoothly. `YEARS` in `engine/born.js` holds them, at 45, 65 and 85 years, for women and for men: the chin and the mouth come down, the lips grow thin and long, the upper lid sinks and the outer end of the brow a little with it, the nose comes down and forward, jowls come forward of the jaw, ears grow, temples and cheek bones come out. The words of the plan about ageing (`age-jowl`, `age-sunken`, ...) set the pace of their part.
+
+For adults drawn by the planner, `lib/age.cjs` changes the soft tissue
+between those landmarks. It interpolates at 20, 35, 50, 65 and 85 years.
+A shared shift of up to six years changes the pace for each person.
+Lids and cheeks can change a few years apart. Full cheeks lose less
+volume. The lower lid becomes more prominent, the upper lid covers
+more of the eye, the visible lip thins and the lower cheek settles.
+The inner brow can rise as the tail falls. Some people lose brow
+density or grey faster than others. The tip of the nose and the earlobe
+can descend a little further along their existing paths. The planner
+brings out existing patches of colour gradually from the late twenties.
+Through middle age, heavier lids, a softening jaw and the fold beside
+the nose appear before pronounced cheek hollows and deep lines.
+Explicit choices take
+precedence. Children, supplied heads and inherited faces bypass this
+step. See [Drawing a face](FACES.md).
+
+On older women the planner eases the brow ridge back, keeps the brow
+from descending twice, and reduces the bulge under the lower lid.
+The temples hollow more on a lean face. The jaw tapers below the
+cheekbones while the lower cheek can still settle. These are choices
+about the visible form, including how much bone shows through the soft
+tissue. The measurements in the portrait set do not reach those ages.
+
+We compared the 102 frontal portraits in the [Face Research Lab London
+Set](https://doi.org/10.6084/m9.figshare.5047666) by Lisa DeBruine and
+Benedict Jones (CC BY 4.0). Of the 100 with ages, only eight were 40 or
+older. Adjusting for sex and cheek lightness, each decade corresponded
+to about 0.5 mm less visible upper lip, 0.8 mm less lower lip and 0.6 mm
+more space between nose and lip. The fold beside the nose gained contrast,
+the cheek became less even and the lower face was relatively broader.
+The photos gave no clear age trend for brow height, eyelid contrast,
+hairline or greying. These are differences between sitters in this set.
+They cannot predict how one face will age or establish separate curves
+for each complexion.
+
+For later life we used Ramaut and colleagues on lip length, Darcy on the
+lower lid, Wysong on soft tissue and Asaad on brow height, listed below.
+The amounts on the sliders are artistic choices informed by those studies.
 
 Sources:
 

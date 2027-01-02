@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),S=require('
 const WHO={woman:{seed:3,year:1900,age:30,female:1,body:{weight:.5,muscle:.5,shapes:{}}},man:{seed:4,year:1900,age:30,female:0,body:{weight:.5,muscle:.5,shapes:{}}},child:{seed:5,year:1900,age:7,female:0,body:{weight:.5,muscle:.5,shapes:{}}},old:{seed:6,year:1900,age:74,female:1,body:{weight:.5,muscle:.5,shapes:{}}}}
 const all=S.groups.flatMap(g=>g.controls),text=JSON.stringify
 test('every slider has a name, two ends and limits; every starting point keeps to them',()=>{assert.equal(new Set(all.map(k=>k.id)).size,all.length);assert.ok(all.length>=150)
- for(const k of all){assert.ok(k.name&&S.control(k.id)===k,k.id);if(k.kind)continue;assert.ok(k.lo<k.hi&&k.at>=k.lo&&k.at<=k.hi,k.id);assert.ok(k.ends?.length===2,k.id);assert.ok(k.set||k.path,k.id);if(k.young)assert.ok(k.young[0]>=k.lo&&k.young[1]<=k.hi&&k.at>=k.young[0]&&k.at<=k.young[1],k.id)}
+ for(const k of all){assert.ok(k.name&&S.control(k.id)===k,k.id);if(k.kind)continue;const start=k.free&&k.at==null?k.unset:k.at;assert.ok(Number.isFinite(start)&&k.lo<k.hi&&start>=k.lo&&start<=k.hi,k.id);assert.ok(k.ends?.length===2,k.id);assert.ok(k.set||k.path,k.id);if(k.young)assert.ok(k.young[0]>=k.lo&&k.young[1]<=k.hi&&k.at>=k.young[0]&&k.at<=k.young[1],k.id)}
  const least={nose:20,ears:14,eyes:16,mouth:14,jaw:12,forehead:10,head:12,neck:10,cheeks:5,build:20};for(const g of S.groups){assert.ok(g.presets.length>=(least[g.id]||1),g.id);assert.equal(new Set(g.presets.map(p=>p.id)).size,g.presets.length,g.id);for(const p of g.presets)for(const[id,v]of Object.entries(p.values)){const k=S.control(id);if(typeof v==='number')assert.ok(v>=k.lo&&v<=k.hi,g.id+'/'+p.id+' '+id)}}})
 test('the figure knows every shape the catalogue uses',()=>{const F=clay.engine().figure;for(const k of all)for(const key of[...Object.keys(k.set||{}),...Object.keys(k.also||{})])for(const one of key.includes('*')?['left','right'].map(s=>key.replace('*',s)):[key]){const m=one.match(/^(.*)-([a-z]+)\/([a-z]+)$/);for(const n of m?[m[1]+'-'+m[2],m[1]+'-'+m[3]]:[one])assert.ok(F.knows(n),k.id+': '+n)}})
 test('what is set can be read again, on both sides and on one',()=>{for(const[who,spec]of Object.entries(WHO))for(const k of all){const L=S.limits(k.id,spec);if(!L||k.kind||k.tone!=null)continue;for(const v of[L.lo,L.hi]){const s=S.apply(spec,{[k.id]:v}),got=S.read(s)[k.id]??L.at;assert.ok(Math.abs(got-v)<2e-3,`${who} ${k.id}: ${v} came back as ${got}`);assert.equal(text(spec.body.shapes),'{}','the given spec is left alone')
@@ -27,3 +27,46 @@ test('the face is finished with every kind of word, without a broken number',()=
  for(const s of more.slice(1)){const r=clay.sitter({...s,skin:{col:'#8a5a3c',...s.skin}});for(const k of['p','n','c'])assert.ok(r.skin[k].every(Number.isFinite),k);for(const m of r.meshes)assert.ok(m.p.every(Number.isFinite))}
  // Teeth only when the mouth is open, and never under a light that hides the face.
  const open=S.preset(WHO.woman,'expression/speaking'),n=s=>clay.sitter({skin:{col:'#d8a98e'},...s}).meshes.length;assert.ok(n(open)>n(WHO.woman)+20)})
+test('a raised sill stays on its side and the throat pad leaves the chin in place',()=>{
+ const a=clay.sitter(WHO.woman).fig
+ const b=clay.sitter(S.apply(WHO.woman,{'nose/sill@l':3,'jaw/pad':14,'mouth/seam':2})).fig
+ // Find each point in the unposed head and measure along its own vertical.
+ const rise=(x,y,z)=>{
+  let d=Infinity,j=-1
+  for(let k=0;k<a.rest.length;k+=3){
+   const r=(a.rest[k]-x)**2+(a.rest[k+1]-y)**2+(a.rest[k+2]-z)**2
+   if(r<d){d=r;j=k}
+  }
+  return 100*a.head.up.reduce((t,v,k)=>t+v*(b.p[j+k]-a.p[j+k]),0)
+ }
+ assert.ok(Math.abs(rise(.09,6.85,1.55)-3)<.1)
+ assert.ok(Math.abs(rise(-.09,6.85,1.55))<.01)
+ assert.ok(Math.abs(rise(0,6.17,.98)+14)<.1)
+ assert.ok(Math.abs(rise(0,6.22,1.45))<.01)
+ assert.ok(Math.abs(rise(0,6.608,1.44)-2)<.1)
+})
+
+test('a level edge and a vertical cleft can be shaped together',()=>{
+ const f=clay.sitter(S.apply(WHO.man,{'jaw/cleft-depth':3,'jaw/flat':44})).fig
+ const low=Array(9).fill(Infinity),peak=[-Infinity,-Infinity],R=f.rest,P=f.p
+ for(let j=0;j<P.length;j+=3){
+  if(R[j+1]<5.96||R[j+1]>6.52||R[j+2]+1.23*R[j]*R[j]<1.17||Math.abs(R[j])>.46)continue
+  const i=Math.round(Math.abs(P[j])/.025),x=Math.abs(R[j])
+  if(i<low.length)low[i]=Math.min(low[i],P[j+1])
+  if(Math.abs(R[j+1]-6.292)<.023){
+   if(x<.006)peak[0]=Math.max(peak[0],P[j+2])
+   if(x>.04&&x<.075)peak[1]=Math.max(peak[1],P[j+2])
+  }
+ }
+ assert.ok(Math.max(...low)-Math.min(...low)<.015)
+ assert.ok(peak[1]-peak[0]>.014&&peak[1]-peak[0]<.05)
+})
+test('both corners and one corner add up, whichever is named first',()=>{const S=require('../world/shapes.cjs'),who={age:30,female:0,body:{}},c=o=>{const r=S.read(S.add(who,o));return[r['expression/corner@l'],r['expression/corner@r']]};assert.deepEqual(c({'expression/corner@l':.2,'expression/corner':.1}),[.3,.1]);assert.deepEqual(c({'expression/corner':.1,'expression/corner@l':.2}),[.3,.1])})
+
+test('automatic throat measurements differ from a smooth throat',()=>{
+ const s=WHO.man,out=S.apply(s,{'neck/larynx-out':0,'neck/larynx-down':1})
+ assert.equal(S.read(s)['neck/larynx-out'],undefined)
+ assert.equal(S.read(out)['neck/larynx-out'],0)
+ assert.equal(out.neck.larynx_down_mm,12)
+ assert.equal(S.read(out)['neck/larynx-down'],12)
+})

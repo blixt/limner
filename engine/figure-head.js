@@ -29,7 +29,7 @@ const FIELDS={
  corner:(x,y,z,n)=>out(n,.030*at(x,y,z,[.545,6.52,.73],[.12,.10,.12])),
  behind:(x,y,z,n)=>{const q=along([[.655,6.80,.60],[.555,6.62,.57],[.500,6.46,.60]],x,y,z);return out(n,-.040*bell(q.d/.075))},
  /* the line of the jaw: above it a face looks aside, below it down. The skin is drawn out to the edge and in under it. */
- edge:(x,y,z,n)=>{const q=along(EDGE,x,y,z),e=smooth(1.02,.86,q.t)*smooth(-.02,.10,q.t+.04),o=.018*bell((q.up-.035)/.060)*bell(q.d/.10)*e,i=-.046*bell(Math.hypot((q.up+.10)/.085,q.d/.17))*(q.up<0?1:0)*e;return[n[0]*(o+i),n[1]*(o+i)+.030*bell((q.up+.05)/.07)*bell(q.d/.11)*e,n[2]*(o+i)]},
+ edge:(x,y,z,n)=>{const q=along(EDGE,x,y,z),e=smooth(1.02,.86,q.t)*smooth(-.02,.10,q.t+.04),o=.014*bell((q.up-.039)/.091)*bell(q.d/.14)*e,i=-.037*bell(Math.hypot((q.up+.114)/.107,q.d/.20))*smooth(.048,-.070,q.up)*e;return[n[0]*(o+i),n[1]*(o+i)+.021*bell((q.up+.055)/.105)*bell(q.d/.14)*e,n[2]*(o+i)]},
  /* Seen from below a jaw is a bow, not a wedge: the tape from ear to ear round the chin is 324 mm in men and 308 in women (ANSUR II), and 24 to 32 less on the kit's head, whose mouth and chin stand out before the cheeks like a muzzle. */
  bow:(x,y,z,n)=>{const w=at(x,y,z,[.40,6.39,1.18],[.19,y>6.39?.21:.24,.25])*smooth(.14,.38,x),l=Math.hypot(n[0],n[2])||1;return[.105*w*Math.max(.55,n[0]/l),0,.105*w*Math.max(.25,n[2]/l)]},
  chin:(x,y,z,n)=>{const w=at(x,y,z,[.26,6.25,1.30],[.13,.09,.16]);return[.034*w,-.006*w,.008*w]}/* two small knobs of bone, one on each side: no chin runs to a point */,
@@ -37,7 +37,12 @@ const FIELDS={
  beside:(x,y,z,n)=>out(n,.030*at(x,y,z,[.245,6.415,1.33],[.080,.105,.13])),
  /* flesh between the bones */
  tear:(x,y,z,n)=>out(n,-.013*bell(along(TEAR,x,y,z).d/.034)),
- fold:(x,y,z,n)=>{const q=along(FOLD,x,y,z),e=smooth(0,.12,q.t)*smooth(1,.70,q.t);const side=x-mix(.180,.340,q.t);return out(n,e*(-.013*bell(q.d/.034)+.014*bell((side-.075)/.065)*bell(q.d/.13)))},
+ fold:(x,y,z,n)=>{const q=along(FOLD,x,y,z),e=smooth(0,.12,q.t)*smooth(1,.70,q.t)
+  // The cheek pad rolls over the fold. Use height for its centre
+  // so its slope stays continuous as the groove changes direction.
+  const t=clamp((6.975-y)/.38),side=x-(.185+t*(.255-.084*t))
+  const pad=bell((side-.097)/.098)*bell((z-1.355+.13*t)/.215)*smooth(7.045,6.87,y)*smooth(6.50,6.72,y)
+  return out(n,.027*pad-.008*e*bell(q.d/.046))},
  knot:(x,y,z,n)=>out(n,.010*at(x,y,z,[.325,6.585,1.33],[.048,.060,.08])),
  /* the kit's small child has a crease behind the outer corner of the eye, as if it cried */
  smile:(x,y,z,n)=>out(n,.016*bell(along([[.490,7.235,1.19],[.560,7.185,1.09],[.620,7.140,.98]],x,y,z).d/.036)),
@@ -47,7 +52,7 @@ const FIELDS={
  side:(x,y,z,n)=>{const w=at(x,y,z,[.64,6.76,.80],[.22,.36,.30])*smooth(.36,.52,x);return[.062*w,0,.010*w]},
  jowl:(x,y,z,n)=>{const w=at(x,y,z,[.42,6.42,1.08],[.18,.13,.24]);return[.050*w,-.062*w,.034*w]},
  sub:(x,y,z,n)=>{const w=bell(Math.hypot(x/.44,(y-6.03)/.23,(z-1.00)/.38));return[.10*x*w,-.120*w,.095*w]},
- below:(x,y,z,n)=>{const q=along(EDGE,x,y,z),w=bell(Math.hypot((q.up+.12)/.12,q.d/.22))*(q.up<.03?1:0)*smooth(1.0,.85,q.t);return[.085*w,-.075*w,.030*w]},
+ below:(x,y,z,n)=>{const q=along(EDGE,x,y,z),w=bell(Math.hypot((q.up+.12)/.12,q.d/.22))*smooth(.10,-.04,q.up)*smooth(1.0,.85,q.t);return[.085*w,-.075*w,.030*w]},
  /* The kit's ear is 53 mm long and lies 16 mm off the head; a grown man's is 63 and 22. It grows from where it is joined on, and turns out about that line. */
  ear:(x,y,z)=>{const w=SI.figure.ear(x,y,z),o=Math.max(0,x-.69);return[(.42*o*mix(.25,1,smooth(6.78,6.98,y))/* the lobe hangs, it does not stand off */+.10*Math.max(0,.60-z)*smooth(.68,.80,x))*w,.14*(y-6.93)*w,.10*(z-.60)*w]},
  round:(x,y,z,n)=>out(n,.022*at(x,y,z,[.32,7.10,1.38],[.17,.10,.2])+.030*at(x,y,z,[.62,7.52,1.02],[.16,.24,.28])+.018*at(x,y,z,[0,6.30,1.46],[.26,.12,.2]))}

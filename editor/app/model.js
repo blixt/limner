@@ -1,5 +1,7 @@
 /* Everything that can be changed, as data: sections hold groups, groups hold controls. A control knows how to read its value from a spec and how to make a new spec with another value; the page only draws what stands here.
    control {id, name, kind:'range'|'choice'|'switch'|'colour', lo, hi, at, step, ends:[a,b], unit, values:[{id,name}], pair, on, get(spec,side), set(spec,value,side)} */
+const {photograph}=require('../../lib/made.cjs')
+const photo=s=>!s.medium||photograph(s.medium.id??s.medium)
 const shapes=require('limner:shapes'),{at,put}=require('./store.js'),COL=require('./colour.js'),PAL=require('./palette.js'),CLOTHS=require('./cloths.js'),rules=require('./rules.js'),FIG=require('./figure.js')
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),round=(v,n=1e4)=>Math.round(v*n)/n,words=s=>{s=String(s).replace(/_/g,' ');return s?s[0].toUpperCase()+s.slice(1):s}
 /* Where a value lies on its slider, 0..1, and back. Straight from end to end, unless one half has more to give: then the middle lies elsewhere (shapes.cjs, mid). */
@@ -8,6 +10,22 @@ const bent=c=>c.mid&&typeof c.at==='number'&&c.at>c.lo&&c.at<c.hi,lies=(c,v)=>{i
 const AREAS=[['people','People','people',[['start','People']]],['body','Body','body',[['body','Figure'],['skin','Skin']]],['face','Face','head',[['head','Head'],['eyes','Eyes'],['nose','Nose'],['mouth','Mouth'],['ears','Ears'],['face','Look']]],['hair','Hair','hair',[['hair','Hair'],['beard','Beard'],['brows','Brows']]],['dress','Dress','clothes',[['clothes','Clothes'],['headwear','Headwear'],['jewels','Jewellery'],['bodyart','Body art']]],['style','Style','medium',[['medium','Technique'],['light','Light'],['background','Background'],['frame','Frame']]]].map(([id,name,icon,list])=>({id,name,icon,sections:list.map(x=>x[0]),list})),SECTIONS=AREAS.flatMap(a=>a.list.map(([id,name])=>({id,name,icon:{headwear:'hat',jewels:'jewel',start:'people',bodyart:'skin'}[id]||id,area:a.id})))
 /* ---- values that lie at one place of the spec ---- */
 const P=(id,name,path,o)=>({id,name,kind:'range',lo:0,hi:1,at:0,step:.01,...o,get:s=>{const v=at(s,path);return v??(typeof o?.at==='function'?o.at(s):o&&'at'in o?o.at:0)},set:(s,v)=>put(s,path,typeof v==='number'?round(v):v),path})
+/* The free hairline gives absolute root positions. When a slider
+   moves, carry the corresponding part of each measured arc with it.
+   The last rays meet the sideburn and stay where they were. */
+const rootControl=c=>({...c,soft:.3,when:s=>!!s.hair,set:(s,v)=>{
+ const key=c.path[1],move=((v??c.at)-c.get(s))*(key==='high'?36:key==='temples'?34:1)
+ let next=c.set(s,v)
+ for(const side of ['l','r']){
+  const name='roots_'+side+'_mm',arc=s.hair?.[name]
+  if(!Array.isArray(arc)||arc.length!==10)continue
+  const w=key==='line_mm'||key==='high'?[1,1,1,1,.85,.58,.3,.1,0,0]:
+   key==='peak_mm'?[-1,-.38,-.04,0,0,0,0,0,0,0]:
+   key==='temples'||key==='corner_'+side+'_mm'?[0,.05,.38,.9,1,.68,.26,.05,0,0]:null
+  if(w)next=put(next,['hair',name],arc.map((x,i)=>round(clamp(x+w[i]*move,35,130))))
+ }
+ return next
+}})
 const colour=(id,name,path,on,fallback)=>P(id,name,path,{kind:'colour',on,at:fallback})
 /* ---- the shapes of head and body, from the shape team's catalogue ---- */
 const seen=new WeakMap(),values=spec=>{let v=seen.get(spec);if(!v)seen.set(spec,v=shapes.read(spec));return v}
@@ -19,8 +37,8 @@ const bring=(c,path,first,amount=false)=>{const there=s=>typeof first==='number'
 const BRINGS={'makeup/lids-amount':[['makeup','lids','col'],'#7a5f58',true],'makeup/lids-high':[['makeup','lids','col'],'#7a5f58'],'makeup/liner':[['makeup','liner','amount'],.6],'makeup/liner-wing':[['makeup','liner','amount'],.6],'makeup/powder':[['makeup','powder','amount'],.6],'makeup/cheeks-amount':[['makeup','cheeks','col'],'#c56a62',true],'makeup/cheeks-place':[['makeup','cheeks','col'],'#c56a62'],'makeup/lips-amount':[['lips','col'],'#b5645c',true],'makeup/lips-small':[['lips','col'],'#b5645c'],'skin/freckle-size':[['skin','freckles'],.45],'skin/freckle-place':[['skin','freckles'],.45],'skin/patches-even':[['skin','patches'],.45]}
 /* The one thing that is not for choosing: the breast of a woman whose chest is bare. It follows her weight, her strength and her age; no word is lost about it. The third base head is what is left of the other two: alone it is all there is. */
 const BREAST=/\/[a-z-]*(bust|breast)/,bound=(id,s)=>BREAST.test(id)&&rules.herDress(s),ALONE={'head/base-c':s=>at(s,['body','bones',0])>0||at(s,['body','bones',1])>0}
-const shapeControl=c=>{const real=FIG.real(c.id),kind=c.kind||'range',path=pathOf(c),span=c.hi-c.lo,limits=s=>shapes.limits?shapes.limits(c.id,s):c;const k={...c,...FIG.words[c.id],kind,path,shape:true,...(real?{real,unit:real.unit}:{}),step:c.step||(span>8?1:.01),limits,when:s=>!!limits(s)&&!bound(c.id,s)&&(!ALONE[c.id]||ALONE[c.id](s)),...(kind==='choice'?{values:c.values.map(v=>Array.isArray(v)?{id:v[0],name:v[1]}:typeof v==='object'?v:{id:v,name:words(v)})}:{}),...(kind==='colour'?{on:c.on||(ON.find(([r])=>r.test(c.id))||[,'cloth'])[1],label:c.name,at:c.at??null,none:c.path==='skin.col'?null:'None'}:{}),
- get:(s,side)=>{const v=values(s);return(side?v[c.id+'@'+side]:undefined)??v[c.id]??(side?undefined:v[c.id+'@l'])??(kind==='range'?limits(s)?.at??c.at??0:c.at??null)},uneven:s=>{const v=values(s);return v[c.id+'@l']!=null||v[c.id+'@r']!=null},
+const shapeControl=c=>{const real=FIG.real(c.id),kind=c.kind||'range',path=pathOf(c),span=c.hi-c.lo,limits=s=>shapes.limits?shapes.limits(c.id,s):c;const k={...c,...(!c.unit&&/_(mm|deg)$/.test(c.path)?{unit:/_deg$/.test(c.path)?'°':'mm'}:{})/* a number in mm is shown in mm, not as a share of its way */,...FIG.words[c.id],kind,path,shape:true,...(real?{real,unit:real.unit}:{}),step:c.step||(span>8?1:.01),limits,when:s=>(!c.photo||photo(s))&&!!limits(s)&&!bound(c.id,s)&&(!ALONE[c.id]||ALONE[c.id](s)),...(kind==='choice'?{values:c.values.map(v=>Array.isArray(v)?{id:v[0],name:v[1]}:typeof v==='object'?v:{id:v,name:words(v)})}:{}),...(kind==='colour'?{on:c.on||(ON.find(([r])=>r.test(c.id))||[,'cloth'])[1],label:c.name,at:c.at??null,none:c.path==='skin.col'?null:'None'}:{}),
+ get:(s,side)=>{const v=values(s);return(side?v[c.id+'@'+side]:undefined)??v[c.id]??(side?undefined:v[c.id+'@l'])??(kind==='range'?limits(s)?.at??c.at??(c.free?null:0):c.at??null)},uneven:s=>{const v=values(s);return v[c.id+'@l']!=null||v[c.id+'@r']!=null},
  set:(s,v,side)=>v==null&&path?put(s,path,undefined):shapes.apply(s,{[side?c.id+'@'+side:c.id]:typeof v==='number'?round(v):v})};return BRINGS[c.id]?bring(k,...BRINGS[c.id]):k}
 const PLACE=[['eyes',/^(eye|lid|gaze|iris|lash)/],['nose',/^(nose|nostril)/],['mouth',/^(mouth|lip|teeth)/],['ears',/^ear/],['brows',/^brow/],['face',/^(expression|smile|look)/],['skin',/^(skin|mark|wrinkle|freckle|line|complexion|mole|scar|makeup)/],['body',FIG.BODY],['hair',/^(hair)/],['beard',/^beard/]],placeOf=id=>(PLACE.find(([,r])=>r.test(id))||['head'])[0]
 const same=(a,b)=>typeof a==='number'&&typeof b==='number'?Math.abs(a-b)<.02:a===b||a!=null&&typeof a==='object'&&JSON.stringify(a)===JSON.stringify(b)
@@ -34,7 +52,14 @@ const E=(id,name,key,o)=>{const p=P(id,name,['eyes',...[].concat(key)],{...o,pai
 const eyeCol=(id,name,key,o={})=>({...colour(id,name,['eyes',...key],'eyes',o.at??null),none:'As usual',...o})
 /* ---- everything else that the engine reads ---- */
 /* Hair that every hairdo shares: shown where the hairdo listens to it. */
-const grown=L=>L.map(c=>({...c,when:s=>{const p=CAT?.byId.get(s.hair?.style);return!!s.hair&&(!p?.options.length||p.options.some(o=>o.key===c.path[1]))}}))
+const grown=L=>L.map(c=>{
+ const roots=['high','temples'].includes(c.path[1])
+ return {...(roots?rootControl(c):c),when:s=>{
+  const h=s.hair,p=styleOf('hair',h?.style)
+  return !!h&&(!p?.options.length||p.options.some(o=>o.key===c.path[1])||
+   roots&&(p.id.startsWith('now-')||h.roots_l_mm||h.roots_r_mm))
+ }}
+})
 /* Grey hair hides the colour beneath it: that is said beside the colour, and shown in its square; whoever picks a colour for hair that is mostly grey wants to see it. */
 const hairy=(k,c)=>({...c,say:s=>{const g=s[k]?.grey||0;return g<.06?'':g<.35?', a little grey':g<.75?', half grey':', gone grey'},dye:s=>{const g=s[k]?.grey||0;return g<.06?null:[s[k].greyCol||'#bdb8ae',g]},set:(s,v)=>{const n=c.set(s,v);return v&&v!==s[k]?.col&&(n[k]?.grey||0)>=.5?put(n,[k,'grey'],0):n}})
 /* Covered or bare: offered for grown men and for nobody else. */
@@ -49,7 +74,7 @@ const whole=(s,move)=>{const{hands,with:_,seat,...r}=s,{turn=20,t=.1}=s.stance||
 const THRONE=[{id:'sit/throne',name:'What throne',kind:'choice',values:[['gilt','Gilt armchair'],['velvet','Red velvet'],['leather','Leather, brass nails'],['carved','Carved back, stems and beasts'],['posts','Four posts with knobs'],['turned','Turned posts'],['beasts','Lion heads'],['gems','Gold and stones'],['dragon','Dragon throne'],['flame','Pointed, with flames'],['nailed','Studded with brass'],['block','From one block'],['woven','Plaited reed'],['lion','Lion chair of Egypt'],['slab','Block of Egypt'],['post','High back, turned posts']].map(([id,name])=>({id,name})),at:'gilt',when:s=>s.with?.includes('throne'),get:s=>s.seat?.make||'gilt',set:(s,v)=>({...s,seat:{...s.seat,make:v}})},...[['col','Wood or gilding','leather'],['cloth','Its cloth','velvet']].map(([key,name,on])=>({id:'sit/throne-'+key,name,kind:'colour',on,none:'As usual',when:s=>s.with?.includes('throne'),get:s=>s.seat?.[key]||null,set:(s,v)=>{const seat={...s.seat};if(v)seat[key]=v;else delete seat[key];return{...s,seat}}}))]
 const own={
  clothes:[{id:'chest',name:'Chest',controls:[{id:'chest/bare',name:'Chest',kind:'choice',values:[{id:'covered',name:'Covered'},{id:'bare',name:'Bare'}],at:'covered',when:rules.mayBare,get:s=>s.bare==='chest'?'bare':'covered',set:(s,v)=>rules.setBare(s,v==='bare')},P('chest/hair','Hair on the chest',['skin','chestHair'],{at:null,unset:.3,free:true,ends:['None','Much'],when:bareChest})]}],
- body:[{id:'person',name:'Who',first:true,controls:[P('person/age','Age',['age'],{lo:2,hi:95,at:35,step:1,ends:['Child','Old'],scale:'age',words:v=>v<4?'Small child':v<13?'Child':v<18?'Youth':v<32?'Young':v<50?'Grown':v<65?'Middle-aged':v<80?'Old':'Very old'}),P('person/female','Figure',['female'],{lo:0,hi:1,at:s=>s.female>.5?1:0,ends:['Man','Woman'],words:(v,s)=>{const[m,w]=s?.age<14?['Boy','Girl']:['Man','Woman'];return v<.06?m:v>.94?w:v<.4?'More like a '+m.toLowerCase():v>.6?'More like a '+w.toLowerCase():'In between'},said:true})]}],
+ body:[{id:'person',name:'Who',first:true,controls:[P('person/age','Age',['age'],{lo:2,hi:120,at:35,step:1,ends:['Child','Old'],scale:'age',words:v=>v<4?'Small child':v<13?'Child':v<18?'Youth':v<32?'Young':v<50?'Grown':v<65?'Middle-aged':v<80?'Old':'Very old'}),P('person/female','Figure',['female'],{lo:0,hi:1,at:s=>s.female>.5?1:0,ends:['Man','Woman'],words:(v,s)=>{const[m,w]=s?.age<14?['Boy','Girl']:['Man','Woman'];return v<.06?m:v>.94?w:v<.4?'More like a '+m.toLowerCase():v>.6?'More like a '+w.toLowerCase():'In between'},said:true})]}],
  eyes:[{id:'iris',name:'Colour',first:true,controls:[{...colour('eyes/colour','Both eyes',['eyes','iris'],'eyes','#6f8290'),set:(s,v)=>{let n=put(s,['eyes','iris'],v);for(const q of['l','r'])if(at(n,['eyes',q,'iris']))n=put(n,['eyes',q,'iris'],undefined);return n}}]},{id:'irismore',name:'Finer colour',controls:[eyeCol('eyes/iris-l','Left eye alone',['l','iris'],{none:'As the other'}),eyeCol('eyes/iris-r','Right eye alone',['r','iris'],{none:'As the other'}),
    eyeCol('eyes/ring','Ring round the pupil',['ring']),bring(E('eyes/ring-wide','Width of that ring','ringWide',{at:.4,ends:['Narrow','Wide']}),['eyes','ring'],'#8a6a3c'),eyeCol('eyes/rim','Edge of the iris',['rim']),E('eyes/rim-dark','Darkness of the edge','rimDark',{at:.5,ends:['Soft','Dark']}),eyeCol('eyes/part','A part in another colour',['part'],{none:'None'}),bring(E('eyes/part-wide','Size of that part','partWide',{at:.25,ends:['Small','Large']}),['eyes','part'],'#7a5a34'),bring(E('eyes/part-at','Where that part lies','partAt',{at:.6,ends:['Above','Round again']}),['eyes','part'],'#7a5a34'),{...eyeCol('eyes/white','White of the eye',['white']),on:'skin'},E('eyes/red','Threads of blood','red',{ends:['None','Many']}),E('eyes/pupil','Pupil','pupil',{lo:.12,hi:.8,at:null,unset:.36,free:true,ends:['Small','Large']})]},
   {id:'lashes',name:'Lashes',controls:[{...eyeCol('lashes/col','Colour',['lash','col']),on:'hair'},P('lashes/len','Length',['eyes','lash','len'],{lo:0,hi:2,at:1,ends:['None','Long']}),P('lashes/thick','Thickness',['eyes','lash','thick'],{lo:0,hi:2,at:1,ends:['Fine','Dense']})]},
@@ -67,8 +92,17 @@ const own={
  hair:[{id:'haircolour',name:'Colours',controls:[hairy('hair',colour('hair/col','Hair',['hair','col'],'hair','#5b4632')),P('hair/grey','Grey',['hair','grey'],{ends:['None','All grey']}),bring(P('hair/grey-at','Where the grey sits',['hair','greyAt'],{ends:['Everywhere','At the temples']}),['hair','grey'],.4),{...bring(colour('hair/grey-col','Colour of the grey hair',['hair','greyCol'],'hair','#bdb8ae'),['hair','grey'],.4),none:'As usual'},{...colour('hair/roots','Roots',['hair','roots','col'],'hair',null),none:'As the hair'},bring(P('hair/roots-cm','Length of the roots',['hair','roots','cm'],{lo:.5,hi:20,at:3,step:.5,unit:'cm',ends:['Short','Long']}),['hair','roots','col'],'#3b2c20'),{...colour('hair/tips','Tips',['hair','tips','col'],'hair',null),none:'As the hair'},bring(P('hair/tips-cm','Length of the tips',['hair','tips','cm'],{lo:1,hi:40,at:null,unset:8,free:true,step:.5,unit:'cm',ends:['Short','Long']}),['hair','tips','col'],'#b08a5a'),{...colour('hair/streaks','Streaks',['hair','streaks','col'],'hair',null),none:'None'},bring(P('hair/streaks-amount','How many streaks',['hair','streaks','amount'],{at:.35,ends:['Few','Many']}),['hair','streaks','col'],'#b08a5a'),bring(P('hair/streaks-width','Width of the streaks',['hair','streaks','width'],{at:.25,ends:['Fine','Broad']}),['hair','streaks','col'],'#b08a5a'),{...bring(P('hair/streaks-where','Where the streaks are',['hair','streaks','where'],{kind:'choice',at:'all'}),['hair','streaks','col'],'#b08a5a'),values:[{id:'all',name:'Everywhere'},{id:'front',name:'In front'},{id:'top',name:'On top'},{id:'under',name:'Underneath'}]},P('hair/sun','Bleached by the sun',['hair','sun'],{at:.3,ends:['None','Much']})]},
   {id:'hairgrowth',name:'Growth',controls:grown([P('hair/high','Hairline',['hair','high'],{lo:0,hi:1,at:.1,ends:['Low','High']}),P('hair/temples','Temples',['hair','temples'],{lo:0,hi:1,at:.1,ends:['Full','Receding']}),P('hair/coil','Texture',['hair','coil'],{ends:['Straight','Tightly coiled'],words:v=>v<.08?'Straight':v<.28?'A little wavy':v<.5?'Wavy':v<.75?'Curly':'Tightly coiled'}),P('hair/curl','Curl',['hair','curl'],{ends:['None','Strong']}),P('hair/thick','Thickness',['hair','thick'],{at:.5,ends:['Thin','Thick']})])},
   {id:'hairmass',name:'Hair by measure',controls:[P('hair/above-mm','Height over the skull',['hair','above_mm'],{lo:2,hi:80,at:null,unset:16,free:true,step:1,unit:'mm',ends:['Flat','High']}),P('hair/beside-mm','Breadth at the temples',['hair','beside_mm'],{lo:2,hi:80,at:null,unset:14,free:true,step:1,unit:'mm',ends:['Close','Broad']}),P('hair/behind-mm','Depth at the back',['hair','behind_mm'],{lo:2,hi:80,at:null,unset:16,free:true,step:1,unit:'mm',ends:['Flat','Full']})].map(c=>({...c,soft:.3,when:s=>!!s.hair}))},
-  {id:'fringemeasure',name:'Fringe by measure',controls:[P('hair/fringe-mm','Its edge over the eyes',['hair','fringe_mm'],{lo:0,hi:90,at:null,unset:45,free:true,step:1,unit:'mm',ends:['To the lashes','High on the brow']}),...[P('hair/fringe-wide','Breadth',['hair','fringe_wide'],{lo:0,hi:1,at:.7,ends:['Middle of the brow','Ear to ear']}),P('hair/fringe-points','Edge',['hair','fringe_points'],{lo:0,hi:1,at:.4,ends:['One line','Pointed locks']}),P('hair/fringe-slant-mm','Slant',['hair','fringe_slant_mm'],{lo:-30,hi:30,at:0,step:1,unit:'mm',ends:['Lower at the left','Higher at the left']})].map(c=>bring(c,['hair','fringe_mm'],45))].map(c=>({...c,soft:.2,when:s=>!!s.hair}))},
-  {id:'hairline',name:'Hairline by measure',controls:[P('hair/line-mm','Whole edge',['hair','line_mm'],{lo:-15,hi:45,step:1,unit:'mm',ends:['Lower','Higher']}),P('hair/corner-l-mm','Left corner',['hair','corner_l_mm'],{lo:-15,hi:45,step:1,unit:'mm',ends:['Fuller','Further back']}),P('hair/corner-r-mm','Right corner',['hair','corner_r_mm'],{lo:-15,hi:45,step:1,unit:'mm',ends:['Fuller','Further back']}),P('hair/peak-mm','Point in the middle',['hair','peak_mm'],{lo:-6,hi:18,step:1,unit:'mm',ends:['Rounded back','Pointed']})].map(c=>({...c,soft:.3,when:s=>!!s.hair}))}],
+  {id:'fringemeasure',name:'Fringe by measure',controls:[P('hair/fringe-mm','Its edge over the eyes',['hair','fringe_mm'],{lo:0,hi:90,at:null,unset:45,free:true,step:1,unit:'mm',ends:['To the lashes','High on the brow']}),...[P('hair/fringe-wide','Breadth',['hair','fringe_wide'],{lo:0,hi:1,at:.7,ends:['Middle of the brow','Ear to ear']}),P('hair/fringe-density','Fringe density',['hair','fringe_density'],{lo:0,hi:1,at:1,ends:['None','Full']}),P('hair/fringe-points','Edge',['hair','fringe_points'],{lo:0,hi:1,at:.4,ends:['One line','Pointed locks']}),P('hair/fringe-slant-mm','Slant',['hair','fringe_slant_mm'],{lo:-30,hi:30,at:0,step:1,unit:'mm',ends:['Lower at the left','Higher at the left']})].map(c=>bring(c,['hair','fringe_mm'],45))].map(c=>({...c,soft:.2,when:s=>!!s.hair}))},
+  {id:'hairtemple',name:'Temple hairs',controls:[
+    P('hair/ear-under','Fine hair around the ear',['hair','ear_under'],{lo:0,hi:1,at:null,unset:.42,free:true,step:.01,ends:['Bare','Dense'],when:s=>/^(h_coily|now-(afro|coils|mohawk|buzz|crew|crop|pixie|side-part|slick|undercut|quiff|receding|ponytail|bun|messy-bun|claw-clip)|w-(ponytail|bun))$/.test(s.hair?.style)&&!s.hair.old&&s.hair.line!=='sharp'}),
+    P('hair/temple-curl','Curl of short temple hairs',['hair','temple_curl'],{lo:0,hi:1,at:null,unset:.3,free:true,step:.01,ends:['Straight','Curled'],when:s=>/^(now-(crew|crop|pixie|side-part|slick|undercut|quiff|receding|buzz|flow|long|lob|layers|shag|bob|curtain|ponytail|bun|messy-bun|claw-clip)|w-(ponytail|bun))$/.test(s.hair?.style)&&!s.hair.old}),
+    P('hair/temple-fade-mm','Depth of fine hairs at the temple',['hair','temple_fade_mm'],{lo:0,hi:38,at:null,unset:18,free:true,step:1,unit:'mm',ends:['Sharp','Gradual'],when:s=>/^(now-(ponytail|bun|messy-bun|claw-clip)|w-(ponytail|bun))$/.test(s.hair?.style)})
+  ]},
+  {id:'hairtips',name:'Hairline and ends',controls:[
+    P('hair/fine-mm','Depth of fine hairs at the forehead',['hair','fine_mm'],{lo:0,hi:18,at:null,unset:8,free:true,step:.5,unit:'mm',ends:['Sharp','Gradual']}),
+    P('hair/tufts-mm','Uneven tips on the crown',['hair','tufts_mm'],{lo:0,hi:14,at:null,unset:5,free:true,step:.5,unit:'mm',ends:['Even','Tufts']})
+  ].map(c=>({...c,soft:.3,when:s=>c.path[1]==='fine_mm'&&/^(now-(ponytail|bun|messy-bun|claw-clip|long|flow|bob|lob|layers|shag|curtain)|w-(ponytail|bun))$/.test(s.hair?.style)||/^(now-(crop|crew|pixie|side-part|quiff|slick|undercut|receding)|w-(pixie|short-grey)|short2010|textured|crop1995|top1965|eighties|undercut)$/.test(s.hair?.style)&&(!s.hair.old||c.path[1]==='fine_mm'&&/^now-(crew|crop)$/.test(s.hair.style))}))},
+  {id:'hairline',name:'Hairline by measure',controls:[P('hair/line-mm','Whole edge',['hair','line_mm'],{lo:-15,hi:45,step:1,unit:'mm',ends:['Lower','Higher']}),P('hair/corner-l-mm','Left corner',['hair','corner_l_mm'],{lo:-15,hi:45,step:1,unit:'mm',ends:['Fuller','Further back']}),P('hair/corner-r-mm','Right corner',['hair','corner_r_mm'],{lo:-15,hi:45,step:1,unit:'mm',ends:['Fuller','Further back']}),P('hair/peak-mm','Point in the middle',['hair','peak_mm'],{lo:-6,hi:18,step:1,unit:'mm',ends:['Rounded back','Pointed']})].map(rootControl)}],
  light:[{id:'lamp',name:'Lamp',controls:[{id:'light/side',name:'From',kind:'choice',values:[{id:-1,name:'Left'},{id:1,name:'Right'}],at:-1,get:s=>s.light?.side??-1,set:(s,v)=>put(s,['light','side'],v)},P('light/soft','Softness',['light','soft'],{at:s=>null,ends:['Hard shadows','Soft shadows'],unset:.4}),P('light/fill','Light in the shadows',['light','fill'],{at:s=>null,ends:['Dark','Bright'],unset:.34}),P('light/warm','Warmth',['light','warm'],{lo:-1,hi:1,ends:['Cool','Warm']}),P('light/deep','Depth of the shade',['light','deep'],{lo:0,hi:1.2,at:s=>null,unset:1,ends:['Faint','Deep'],when:s=>/shroud|silhouette|dusk|backlit/.test(s.light?.id||'')})]}],
  frame:[{id:'framing',name:'Framing',controls:[{id:'frame/cut',name:'How much is seen',kind:'choice',values:[{id:'none',name:'As usual'},{id:'head',name:'Head'},{id:'bust',name:'Shoulders'},{id:'half',name:'To the waist'},{id:'thigh',name:'To the thighs'},{id:'lap',name:'To the knees'},...WHOLE?[{id:'whole',name:'Head to foot'}]:[]],at:'none',when:studio,get:s=>s.stance?'whole':s.frame?.cut||'none',set:(s,v)=>{if(v==='whole')return s.stance?s:whole(s,'stand');if(s.stance){const{stance,limbs,frame,...r}=s;s=r}const{cut,head,top,camera,...f}=s.frame||{};return put(v==='lap'&&!s.hands?{...s,hands:'across'}:s,['frame'],v==='none'?Object.keys(f).length?f:undefined:{...f,cut:v,head:{head:.46,bust:.34,half:.25,thigh:.18,lap:.19}[v],top:.075})}},...[P('frame/head','Size of the head',['frame','head'],{lo:.13,hi:.62,at:.385,ends:['Further away','Closer']}),P('frame/x','Sideways',['frame','x'],{lo:-.25,hi:.25,ends:['Right','Left']}),P('frame/top','Room above',['frame','top'],{lo:0,hi:.4,at:.075,ends:['Little','Much']})].map(c=>({...c,when:s=>!s.stance}))]},{id:'whole',name:'Head to foot',controls:[{id:'stance/move',name:'What they do',kind:'choice',values:[['stand','Stand'],['sit','Sit'],['walk','Walk'],['run','Run'],['wave','Wave'],['own','A pose of its own']].map(([id,name])=>({id,name})),at:'stand',when:s=>!!s.stance,get:s=>s.stance?.move||'own',set:(s,v)=>v==='own'?s:whole(s,v)},P('stance/turn','Turned',['stance','turn'],{lo:-180,hi:180,step:1,unit:'°',ends:['To the left','To the right'],when:s=>!!s.stance}),P('stance/t','Moment',['stance','t'],{lo:0,hi:.99,ends:['Beginning','End'],when:s=>/^(walk|run|wave)$/.test(s.stance?.move||'')})]}]}
 const LIGHTS={window:['Window','The painter\'s room'],flat:['Even','Hardly a shadow'],overcast:['Grey day','Out of doors'],sun:['Sun','High and bright'],evening:['Evening sun','Low and golden'],candle:['Candle','One flame, dark room'],fire:['Fire','From low at one side'],lamp:['Lamp','Above, at one side'],skylight:['Glass roof','A photographer\'s studio'],spotlight:['Spotlight','Studio lamps'],split:['Half and half','One side in the dark'],backlit:['From behind','A bright room behind'],dusk:['Dusk','The face half in shade'],shroud:['In shadow','The face is not shown'],silhouette:['Outline','Only the shape']}
@@ -78,13 +112,13 @@ const BEFORE={key:'before',name:'Before it',at:'',values:[{id:'',name:'Nothing'}
 const GROUND_OPTIONS={glow:[BEFORE],sky:[BEFORE,{key:'storm',name:'Storm',lo:0,hi:1,at:0}],studio:[{key:'cloth',name:'Painted with',at:'',values:[{id:'',name:'As usual'},{id:'clouds',name:'Clouds'},{id:'garden',name:'Garden'},{id:'forest',name:'Edge of a wood'},{id:'park',name:'Park'},{id:'palace',name:'Palace'}]}],wall:[{key:'make',name:'Made of',at:'',values:[{id:'',name:'Plaster'},...['clay','adobe','ribbed','brick','slate','fitted','temple','stakes','laths','planks','logs','matting','lattice','plaited','thatch','hide','canvas','tiles','blocks','paper','panels'].map(id=>({id,name:({ribbed:'Ribbed clay',fitted:'Fitted stone',temple:'Temple stone',laths:'Palm laths',matting:'Split bamboo',lattice:'Tied cane',plaited:'Plaited leaf',hide:'Tent of hide',canvas:'Hung sheet',blocks:'Pierced concrete',paper:'Paper in a frame',panels:'Palace panels'})[id]||words(id)}))]},BEFORE,{key:'with',name:'On the wall',at:'',values:[{id:'',name:'Nothing'},{id:'bands',name:'Lower band'},{id:'bands+picture',name:'Picture'},{id:'window',name:'Window'},{id:'curtain',name:'Curtain'},{id:'window+curtain',name:'Window, curtain'},{id:'bands+shelf',name:'Shelf'},{id:'column',name:'Column'}]}],curtain:[{key:'where',name:'Where',values:['side','both','all']}],pattern:[{key:'motif',name:'Figure',values:['damask','stripe','lattice','sprig','medallion']},{key:'size',name:'Size',lo:.4,hi:2.5,at:1}],landscape:[{key:'land',name:'Land',values:['hills','plain','sea','mountains','desert','palms','savanna','downs','scrub','steppe','prairie','highland','forest','shore','snow','lake']},{key:'homes',name:'Houses',at:'',values:[{id:'',name:'None'},{id:'dome',name:'Domes of grass'},{id:'loaf',name:'Low, of clay'},{id:'cone',name:'Round, straw roofs'},{id:'tipi',name:'Tipis'},{id:'earth',name:'Earth lodges'},{id:'yurt',name:'Yurts'},{id:'tent',name:'Black tents'},{id:'pile',name:'On posts'}]},{key:'storm',name:'Storm',lo:0,hi:1,at:0},BEFORE]}
 const groundOf=s=>{const b=s.background;return!b?{id:'auto'}:typeof b==='string'?b[0]==='#'?{id:'plain',col:b}:{id:b}:b}
 /* One option of a garment, a style, a medium or a ground, as a control. get/set work on the piece itself; `into` puts the piece back into the spec. */
-const optionControl=(prefix,o,read,write)=>{const base={id:prefix+'/'+o.key,name:o.name||words(o.key),key:o.key,about:o.about};if(o.kind==='colour')return{...base,kind:'colour',on:o.on||'cloth',at:o.at||null,none:'As usual',get:s=>read(s,o.key)??o.at??null,set:(s,v)=>write(s,o.key,v||undefined)};if(o.kind==='switch')return{...base,kind:'switch',at:!!o.at,get:s=>read(s,o.key)??!!o.at,set:(s,v)=>write(s,o.key,v)};if(o.kind==='choice'||o.values)return{...base,kind:'choice',pictures:o.pictures,values:(o.values||[]).map(v=>typeof v==='object'?v:{id:v,name:words(v)}),at:o.at??(o.values?.[0]?.id??o.values?.[0]),get:s=>read(s,o.key)??o.at??null,set:(s,v)=>write(s,o.key,v===''?undefined:v)};if(o.kind==='text')return{...base,kind:'text',at:o.at||'',get:s=>read(s,o.key)??o.at??'',set:(s,v)=>write(s,o.key,v)}
- const cm=/_cm$|^cm$/.test(o.key),span=o.hi-o.lo,whole=Number.isInteger(o.lo)&&Number.isInteger(o.hi)&&span>=3&&!cm&&!/_d$/.test(o.key)&&(o.whole??/^(n|rows|rings|wraps|folds|buttons|pleats|tiers|turns|strands|chains|layers|pins|pairs|pipes|gores|tabs|tapes|bars|plaits|frogs|pockets|tucks|clasps|ridges|curls|frills|stripes|cartridges|braid_rows|frill_rows|side_rolls|brooches|rosettes|edge_bands|buttons_side)$/.test(o.key));return{...base,kind:'range',lo:o.lo,hi:o.hi,at:o.at,unset:o.unset,step:o.step&&o.step>=1?o.step:whole?1:span>8?.1:.01,ends:o.ends,...(o.childMost!=null?{limits:s=>({lo:o.lo,hi:s.age<14?Math.max(o.lo,o.childMost):o.hi,at:o.at})}:{}),unit:o.unit||(cm?'cm':/_deg$/.test(o.key)?'°':''),get:s=>{const v=read(s,o.key);return typeof v==='number'?v:o.at},set:(s,v)=>write(s,o.key,round(v,100))}}
+const optionControl=(prefix,o,read,write)=>{const base={id:prefix+'/'+o.key,name:o.name||words(o.key),key:o.key,about:o.about};if(o.kind==='colour')return{...base,kind:'colour',on:o.on||'cloth',at:o.at||null,none:'As usual',get:s=>read(s,o.key)??o.at??null,set:(s,v)=>write(s,o.key,v||undefined)};if(o.kind==='switch')return{...base,kind:'switch',at:!!o.at,get:s=>read(s,o.key)??!!o.at,set:(s,v)=>write(s,o.key,v)};if(o.kind==='choice'||o.values)return{...base,kind:'choice',pictures:o.pictures,values:[...(o.at===null?[{id:'',name:'As usual'}]:[]),...(o.values||[]).map(v=>typeof v==='object'?v:{id:v,name:words(v)})],at:o.at===null?'':o.at??(o.values?.[0]?.id??o.values?.[0]),get:s=>read(s,o.key)??o.at??'',set:(s,v)=>write(s,o.key,v===''?undefined:v)};if(o.kind==='text')return{...base,kind:'text',at:o.at||'',get:s=>read(s,o.key)??o.at??'',set:(s,v)=>write(s,o.key,v)}
+ const cm=/_cm$|^cm$/.test(o.key),span=o.hi-o.lo,whole=Number.isInteger(o.lo)&&Number.isInteger(o.hi)&&span>=3&&!cm&&!/_d$/.test(o.key)&&(o.whole??/^(n|rows|rings|wraps|folds|buttons|pleats|tiers|turns|strands|chains|layers|pins|pairs|pipes|gores|tabs|tapes|bars|plaits|frogs|pockets|tucks|clasps|ridges|curls|frills|stripes|cartridges|braid_rows|frill_rows|side_rolls|brooches|rosettes|edge_bands|buttons_side)$/.test(o.key));return{...base,kind:'range',lo:o.lo,hi:o.hi,at:o.at,unset:o.unset,free:o.at==null&&o.unset!=null,step:o.step??(whole?1:span>8?.1:.01),ends:o.ends,...(o.childMost!=null?{limits:s=>({lo:o.lo,hi:s.age<14?Math.max(o.lo,o.childMost):o.hi,at:o.at})}:{}),unit:o.unit||(cm?'cm':/_deg$/.test(o.key)?'°':''),get:s=>{const v=read(s,o.key);return typeof v==='number'?v:o.at},set:(s,v)=>write(s,o.key,v==null?undefined:round(v))}}
 /* The plain word for a value: what somebody would say, beside the exact number. */
-const plain=(c,v,s)=>{if(c.words)return c.words(v,s);if(v==null)return'As usual';const d=typeof c.at==='number'?c.at:(c.lo+c.hi)/2,up=v>=d,t=up?(v-d)/((c.hi-d)||1):(d-v)/((d-c.lo)||1);if(c.ends&&(c.lo===d||c.hi===d)){const[a,b]=c.ends;const q=(v-c.lo)/(c.hi-c.lo);return q<.03?a:q>.97?b:q<.25?'A little':q<.6?'Some':q<.85?'Much':'Very much'}
+const plain=(c,v,s)=>{if(c.words)return c.words(v,s);if(v==null)return'As usual';if(c.at==null&&c.unset!=null)return exact(c,v,s)+(c.unit?' '+c.unit:'');const d=typeof c.at==='number'?c.at:(c.lo+c.hi)/2,up=v>=d,t=up?(v-d)/((c.hi-d)||1):(d-v)/((d-c.lo)||1);if(c.ends&&(c.lo===d||c.hi===d)){const[a,b]=c.ends;const q=(v-c.lo)/(c.hi-c.lo);return q<.03?a:q>.97?b:q<.25?'A little':q<.6?'Some':q<.85?'Much':'Very much'}
  if(t<.05)return'Usual';if(!c.ends)return up?t<.35?'A little more':t<.75?'More':'Much more':t<.35?'A little less':t<.75?'Less':'Much less';const w=c.ends[up?1:0].toLowerCase().replace(/^very /,''),turned=/^(to|out|in|up|down|left|right|more|less)\b/.test(w);const far=/er( away)?$/.test(w)/* closer, further away: these grow by "much", not by "very" */;return t<.35?'A little '+w:t<.75||turned?w[0].toUpperCase()+w.slice(1):(far?'Much ':'Very ')+w}
 const asIs=c=>c.unit&&!c.real||c.step>=1||c.tone!=null,mid=c=>typeof c.at==='number'?c.at:c.lo
-const exact=(c,v,s)=>{if(v==null)return'';if(c.real)return String(c.real.to(v,s));if(asIs(c))return c.step>=1?String(Math.round(v)):c.step>=.1?(Math.round(v*10)/10).toFixed(1):(Math.round(v*100)/100).toFixed(2);const m=mid(c),n=Math.round((v-m)/((v<m?m-c.lo:c.hi-m)||1)*100);return m>c.lo+1e-9&&n>0?'+'+n:String(n).replace('-','−')}
+const exact=(c,v,s)=>{if(v==null)return'';if(c.real)return String(c.real.to(v,s));if(asIs(c))return c.step>=1?String(Math.round(v)):c.step>=.1?(Math.round(v*10)/10).toFixed(1):c.step<.01?(Math.round(v*1000)/1000).toFixed(3):(Math.round(v*100)/100).toFixed(2);const m=mid(c),n=Math.round((v-m)/((v<m?m-c.lo:c.hi-m)||1)*100);return m>c.lo+1e-9&&n>0?'+'+n:String(n).replace('-','−')}
 /* The other way round: what somebody typed. */
 const typed=(c,n,s)=>{if(c.real)return c.real.from(n,s);if(asIs(c))return n;const m=mid(c);return m+n/100*(n<0?m-c.lo:c.hi-m)}
 /* ---- the catalogue of parts comes from the mind once the page is up ---- */
@@ -92,12 +126,89 @@ let CAT=null
 /* Options the catalogue lists for a whole family but this piece does not listen to (built with and without them, 25 December 2026), and those that wait for another one. No slider here moves nothing. */
 const LIP=/^(chevron|handlebar|moustache|moustache1975|pencil|small1660|toothbrush|walrus)$/,DEAF={plain:['thick','mess'],h_coily:['mess'],h_cornrows:['mess'],h_braids_many:['mess'],h_threaded:['mess'],h_shaved:['mess'],chest_shirt:['buttons','sleeve'],head_court_cap:['finial_col']}
 const listens=(kind,id,key)=>!DEAF[id]?.includes(key)&&!(kind==='beard'&&(key==='wide'&&!/^(wreath|chinstrap)$/.test(id)||key==='curl'&&LIP.test(id)||key==='thick'&&/^b_/.test(id)))
-const WAITS={'head_turban/tail_cm':p=>(p.tail||'none')!=='none','head_kerchief/border_cm':p=>(p.border||'none')!=='none','outer_cardigan/spacing_cm':p=>p.buttons!==0};const waits=(id,key)=>WAITS[id+'/'+key]
+const WAITS={'head_turban/tail_cm':p=>(p.tail||'none')!=='none','head_kerchief/border_cm':p=>(p.border||'none')!=='none','outer_cardigan/spacing_cm':p=>p.buttons!==0};const waits=(id,key)=>{
+ if(id.startsWith('now-')&&['wave_pitch_mm','wave_start_mm','clumping','curl_frizz'].includes(key)){
+  const wave=styleOf('hair',id)?.options.find(o=>o.key==='wave')?.at
+  return p=>(p.wave??wave??0)>0||p.wave_diameter_mm>0||p.coil>.12
+ }
+ return WAITS[id+'/'+key]
+}
 const loadParts=(cat,extra)=>{CAT={...cat,...extra};for(const k of['wear','hair','beard'])CAT[k]=CAT[k].map(p=>({...p,options:(p.options||[]).filter(o=>listens(k,p.id,o.key))}));cat=CAT;CAT.media=require('./media.js').media(cat.media);CAT.byId=new Map([...cat.wear,...cat.hair,...cat.beard].map(p=>[p.id,p]));CAT.cloths=(cat.cloths||[]).map(c=>({...c,name:CLOTHS.nameOf(c),pattern:CLOTHS.patternOf(c.id)}));CAT.cloth=new Map(CAT.cloths.map(c=>[c.id,c]));grouped.clear();return CAT}
 /* What the engine can make and the catalogue does not list yet: its own menu of hair (SI.hairlist), and the bare names of the rest. */
-const NAMED={length_cm:'Length',volume:'Volume',wave:'Waves and curls',tidy:'Tidiness',thick:'Thickness',part:'Parting',fringe:'Fringe',fade:'Clipped sides',sides_mm:'Length of the sides',tie:'Tied',bald:'Bald'}
-const fromEngine=(kind,x)=>({id:x.id,name:x.name,where:kind,for:{women:'F',men:'M'}[x.for]||'any',from:x.from,to:x.to>=2026?2026:x.to,cultures:[],set:{},colours:[],options:Object.entries(x.set||{}).filter(([,v])=>Array.isArray(v)&&v.length).map(([key,v])=>{const start=x.start?.[key];return Array.isArray(v)&&v.length===2&&v.every(q=>typeof q==='number')?{key,name:NAMED[key]||words(key),kind:'range',lo:v[0],hi:v[1],at:start??(v[0]+v[1])/2,...(key==='length_cm'?{unit:'cm'}:key==='sides_mm'?{unit:'mm'}:{})}:{key,name:NAMED[key]||words(key),kind:'choice',values:v.map(q=>({id:q,name:words(q)})),at:start??v[0]}})})
-const learn=n=>{if(!CAT)return;const add=(kind,p)=>{if(CAT.byId.has(p.id))return;CAT[kind].push(p);CAT.byId.set(p.id,p)},bare=(kind,id)=>({id,name:words(id.replace(/^(now-|w-|[a-z]_|[a-z]+_)/,'').replace(/-/g,' ')),where:kind==='wear'?id.split('_')[0]:kind,for:'any',from:null,to:null,cultures:[],options:[],colours:[]});for(const x of n.hairlist||[])add('hair',fromEngine('hair',x));for(const x of n.beardlist||[])add('beard',fromEngine('beard',x));for(const k of['hair','beard','wear'])for(const id of n[k]||[])add(k,bare(k,id));for(const k of['hair','beard','wear'])if(n[k]?.length){const can=new Set(n[k]);CAT[k]=CAT[k].filter(p=>can.has(p.id))}}
+const {cut:fromEngine,unitOf}=require('../../world/part-options.cjs')
+// A style belongs to a list. Long hair and a long beard both use now-long.
+const styleOf=(kind,id)=>CAT?.[kind]?.find(p=>p.id===id)
+const learn=n=>{
+ if(!CAT)return
+ for(const kind of ['hair','beard','wear']){
+  const list=n[kind+'list']||[],known=new Map(CAT[kind].map(p=>[p.id,p]))
+  // Modern cuts register their names before the first sitter.
+  // Their drawing functions enter the older tables on first use.
+  for(const x of list)known.set(x.id,fromEngine(kind,x))
+  const ids=n[kind]||[]
+  for(const id of ids)if(!known.has(id))known.set(id,{
+   id,name:words(id.replace(/^(now-|w-|[a-z]_|[a-z]+_)/,'').replace(/-/g,' ')),
+   where:kind==='wear'?id.split('_')[0]:kind,for:'any',from:null,to:null,cultures:[],options:[],colours:[]
+  })
+  const can=new Set([...ids,...list.map(x=>x.id)])
+  CAT[kind]=[...known.values()].filter(p=>!ids.length||can.has(p.id))
+ }
+ // Keep the map shared with the dress rules. Look up cuts by kind.
+ CAT.byId.clear()
+ for(const p of [...CAT.hair,...CAT.beard,...CAT.wear])if(!CAT.byId.has(p.id))CAT.byId.set(p.id,p)
+}
+/* A missing field follows the sitter. Preserve that distinction even
+   when the number we would otherwise show happens to be zero. */
+const detail=(section,id,name,base,rows,when)=>{
+ const controls=rows.map(([key,label,lo=0,hi=1])=>{
+  const path=base+'.'+key,code=path.replaceAll('.','/'),unit=unitOf(key)
+  const opts={lo,hi,at:null,free:true,unset:(lo+hi)/2,step:unit?.1:.01,unit}
+  const c=lo==='colour'?colour(code,label,path.split('.'),'makeup',null):
+   base==='eyes'?E(code,label,key,opts):P(code,label,path.split('.'),opts)
+  return when?{...c,when,conditional:true}:c
+ })
+ const group={id,name,controls}
+ if(base==='neck')SHAPES.find(g=>g.id==='neck').controls.push(...controls)
+ else own[section].push(group)
+}
+detail('skin','texture','Skin texture','skin',[
+ ['mottle','Uneven pigment',-1],['fineGrain','Fine grain',-1],['cheekGrain','Cheek grain',-1],
+ ['chinGrain','Chin grain',-1],['foreheadGrain','Forehead grain',-1],['faceDown','Fine facial hair'],
+ ['lidDetail','Eyelid texture',0,2]
+],photo)
+detail('skin','brightness','Light and dark','skin',[
+ ['foreheadTone','Forehead'],['outerForeheadTone','Temples'],['noseTone','Nose'],['cheekTone','Cheeks'],['chinTone','Chin']
+].map(row=>[...row,-2.5,2.5]),photo)
+detail('skin','warmth','Local colour','skin',[
+ ['foreheadTint','Forehead'],['socketTint','Eye sockets'],['underEyeTint','Under the eyes'],['noseTint','Nose'],
+ ['cheekTint','Cheeks'],['mouthTint','Around the lips'],['jawTint','Jaw'],['earTint','Ears']
+].map(row=>[...row,-2.5,2.5]),photo)
+detail('skin','shine','Local shine','skin',[
+ ['foreheadShine','Forehead'],['glabellaShine','Between brows'],['cheekShine','Cheeks'],['chinShine','Chin'],['scalpShine','Scalp']
+].map(row=>[...row,-1,1]),photo)
+detail('body','neck','Neck','neck',[['pipe_mm','Windpipe',-3,3],['fold_depth','Neck creases',0,1.5]],s=>s.age>=14)
+detail('eyes','lidheight','Upper eyelid','eyes',[['fold_mm','Fold above lashes',1.5,9]])
+detail('eyes','waterline','Lower eyelid','eyes',[['waterline','Moist edge']],photo)
+detail('brows','browshape','Brow shape','brows',[['fill','Filled in'],['peak','Arch position',.35,.85]])
+detail('mouth','lipshine','Lip surface','lips',[
+ ['gloss','Lip shine'],['roughness','Soft reflections'],['upperGloss','Upper lip shine'],['lowerGloss','Lower lip shine']
+],photo)
+const cosmetics=s=>s.age>=18&&photo(s)
+detail('skin','lowerliner','Below the lashes','makeup.lower',[
+ ['amount','Lower liner'],['col','Liner colour','colour'],['start','Start along lid'],['width_mm','Liner width',.5,10],['extend_mm','Past corner',0,12]
+],cosmetics)
+detail('skin','concealer','Under the eyes','makeup.concealer',[
+ ['amount','Concealer'],['col','Concealer colour','colour']
+],cosmetics)
+detail('hair','finish','Hair finish','hair',[['gel','Hair gel']])
+detail('hair','tuck','Behind the ears','hair',[['tuck','Comb back'],['tuck_drop_mm','Lower at temples',0,45]],
+ s=>/^(now-(bob|lob|long|layers|shag|flow)|w-long|h_long)$/.test(s.hair?.style))
+detail('hair','bun','Bun','hair',[
+ ['bun_height_mm','Tie above eyes',-50,95],['bun_drop_mm','Drop below tie',-35,65],['bun_out_mm','Out from scalp',25,100],
+ ['bun_width_mm','Bun width',26,180],['bun_flat','Flatten bun'],['bun_lean_mm','Lean to the left',-40,40],
+ ['bun_ends_mm','Raise loose ends',-85,85],['bun_tail_cm','Tail length',0,60],['bun_tail_volume','Tail thickness',.05,1],
+ ['bun_shine','Bun shine'],['bun_gel','Bun gel']
+],s=>s.hair?.style==='w-bun')
 const SHORT=require('./short.js'),brief=section=>x=>{const s=SHORT[section]?.[x.name];return s?{...x,short:s}:x},grouped=new Map()
 /* Made once for each section: the panel is built again at every visit. */
 const groupsOf=section=>{if(grouped.has(section))return grouped.get(section);const mine=(own[section]||[]).map(g=>({...g,controls:g.controls.filter(c=>!has(section,c))})).filter(g=>g.controls.length),b=brief(section),made=g=>g.id==='teeth'?{...g,presets:[...require('./pierced.js').teeth(),...g.presets]}:g,out=[...mine.filter(g=>g.first),...SHAPES.filter(g=>placeOf(g.id)===section).map(made),...mine.filter(g=>!g.first)].map(g=>({...g,controls:g.controls.map(b),...(g.presets?{presets:g.presets.map(b)}:{})}));grouped.set(section,out);return out}
@@ -105,5 +216,5 @@ const groupsOf=section=>{if(grouped.has(section))return grouped.get(section);con
 const pages=new Map(),pageOf=section=>{if(section!=='body')return groupsOf(section);const now=groupsOf(section);if(pages.get('of')!==now){const said=SHORT.body||{},cut=n=>x=>said[x.name]?{...x,short:said[x.name]}:(t=>t===x.name?x:{...x,short:t})(FIG.short(x.name,n));pages.set('of',now);pages.set('body',FIG.page(now).map(g=>({...g,controls:g.controls.map(cut(g.name)),presets:g.presets?.map(cut(g.name))})))}return pages.get('body')}
 const SLOTS={clothes:['chest','neck','outer','waist','legs'],headwear:['head'],jewels:['extra','held']},slotOf=id=>CAT?.byId.get(id)?.where||id.split('_')[0]
 /* Is there anything to find under this name just now? For the search: a control that is not for this person is not named either. */
-const offered=(c,s)=>!(/^chest\//.test(c.id)||bound(c.id,s))||c.when(s)
-module.exports={lies,stands,waits,offered,AREAS,SECTIONS,SHAPES,LIGHTS,GROUNDS,GROUND_OPTIONS,SLOTS,groupsOf,pageOf,below:FIG.below,short:s=>!s.stance&&!(studio(s)&&/^(thigh|lap)$/.test(s.frame?.cut)),groundOf,optionControl,plain,exact,typed,words,clamp,round,loadParts,learn,slotOf,cat:()=>CAT,shapes,placeOf,pathOf,P,colour}
+const offered=(c,s)=>!(c.photo||c.conditional||/^chest\//.test(c.id)||bound(c.id,s))||c.when(s)
+module.exports={lies,stands,waits,offered,AREAS,SECTIONS,SHAPES,LIGHTS,GROUNDS,GROUND_OPTIONS,SLOTS,groupsOf,pageOf,below:FIG.below,short:s=>!s.stance&&!(studio(s)&&/^(thigh|lap)$/.test(s.frame?.cut)),groundOf,optionControl,plain,exact,typed,words,clamp,round,loadParts,learn,styleOf,slotOf,cat:()=>CAT,shapes,placeOf,pathOf,P,colour}

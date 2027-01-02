@@ -9,6 +9,6 @@ exports.nameOf=id=>({wearing:'Clothes',headwear:'Headwear',jewels:'Jewellery',ha
 /* A whole section is kept or let go at once. */
 const OWN={clothes:['wearing'],headwear:['headwear'],jewels:['jewels'],hair:['hairstyle'],beard:['beardstyle'],light:['lightkind'],background:['background'],medium:['medium']};exports.groupsOf=section=>[...new Set([...(OWN[section]||[]),...M.groupsOf(section).map(g=>g.id)])]
 /* The parts of somebody that stay together. A face is kept whole, to the last crooked tooth, with its skin and its age; only where it looks and how it is held belong to the moment. */
-const FACE=['age','female','body','bones','asymmetry','face','skin','makeup','eyes','brows','lids','lashes','lips','lipTone','cheeks','teeth','marks','body_art'];HOLD['@face']=(to,from)=>FACE.reduce((n,k)=>whole(k)(n,from),to)
+const FACE=['age','female','body','bones','asymmetry','face','skin','makeup','eyes','brows','lids','lashes','lips','lipTone','cheeks','nose','ears','jaw','neck','outline','teeth','marks','body_art'];HOLD['@face']=(to,from)=>FACE.reduce((n,k)=>whole(k)(n,from),to)
 const AREA={body:['body'],hair:['hair','beard'],dress:['clothes','headwear','jewels','bodyart'],style:['medium','light','background','frame']};exports.groupsOfArea=area=>area==='face'?['@face']:[...new Set((AREA[area]||[]).flatMap(exports.groupsOf))]
 exports.GROWTH=GROWTH

@@ -15,3 +15,76 @@ test('a fringe by measure: its edge lies as far over the eyes as it is told, wha
 test('the upper lip rises alone: the wings of the nose stay',()=>{const h=s=>clay.sitter(who({body:{weight:.5,muscle:.5,shapes:s}})).fig,a=h({}),b=h({'x-lip-lift':1}),c=h({'x-mouth-elevation':1}),R=a.rest,most=(f,on)=>{let m=0;for(let i=0;i<R.length;i+=3)if(on(Math.abs(R[i]),R[i+1],R[i+2]))m=Math.max(m,f.p[i+1]-a.p[i+1]);return m*100},lip=(x,y,z)=>x<.2&&y>6.58&&y<6.68&&z>1.3,wing=(x,y,z)=>x>.1&&x<.22&&y>6.86&&y<6.98&&z>1.2;assert.ok(most(b,lip)>3.5);assert.ok(most(b,wing)<1.5&&most(c,wing)>4)})
 test('teeth stay with the skull while the lip rises, and are as low, tall and wide as they are told',()=>{const of=(teeth,t={'expression/open':.2})=>{const g=clay.sitter({...S.apply(who({female:1,age:33}),t),...(teeth?{teeth}:{})}),f=g.fig,U=f.head.up,up=P=>i=>P[i*3]*U[0]+P[i*3+1]*U[1]+P[i*3+2]*U[2],m=g.meshes.filter(m=>m.tooth?.upper)[0],n=m.p.length/3,y=Array.from({length:n},(_,i)=>up(m.p)(i)),x=Array.from({length:n},(_,i)=>m.p[i*3]),wide=a=>Math.max(...a)-Math.min(...a);return{edge:Math.min(...y)*100,tall:wide(y)*100,wide:wide(x)*100,lip:f.mouth.lip[0]*100}},near=(a,b,e,s)=>assert.ok(Math.abs(a-b)<e,s+': '+a.toFixed(2)+' and '+b.toFixed(2))
  const a=of(),smile=of(null,{'expression/open':.2,'expression/smile':.6,'expression/lip-up':.8});assert.ok(smile.lip>2.5,'the lip rises '+smile.lip);near(a.edge,smile.edge,.8,'the edge of the teeth stays');near(of({show_mm:6}).edge-of({show_mm:1}).edge,-5,.2,'5 mm lower');near(of({tall_mm:12}).tall-of({tall_mm:8}).tall,4,.5,'4 mm taller');near(of({wide_mm:10}).wide-of({wide_mm:7}).wide,3,.6,'3 mm wider')})
+test('a measured Adam’s apple survives rounding the jaw',()=>{
+ const make=out=>clay.sitter(S.apply(who({jaw:{blend:.95,softness:1}}),{'neck/larynx-down':28,'neck/larynx-out':out})).fig
+ const a=make(0),b=make(9),jaw=a.near([0,6.15,1.20]).at[1]
+ let peak=0,below=0
+ for(let i=0;i<a.p.length;i+=3){
+  const shift=b.p[i+2]-a.p[i+2]
+  if(shift>peak){peak=shift;below=jaw-a.p[i+1]}
+ }
+ assert.ok(peak>.077&&peak<.092,peak)
+ assert.ok(Math.abs(below-.28)<.04,below)
+})
+test('the side wave bends locks and leaves the fine hairs intact',()=>{
+ const SI=still.engine()
+ const b=SI.build(who({hair:{style:'now-quiff',length_cm:6,sides_mm:23,nape_mm:22,wave:.7,side_wave_mm:26,lock_mm:5,separate:.9}}))
+ const sets=b.strands.filter(s=>s.mat?.id===3)
+ assert.ok(sets.length>=2)
+ for(const s of sets)assert.ok(s.P.every(Number.isFinite))
+})
+test('a clipped line trims just one temple, including the fine hairs',()=>{
+ const SI=still.engine(),make=clip=>SI.build(who({hair:{style:'now-quiff',length_cm:5,sides_mm:19,clip}}))
+ const a=make(),b=make({side:'r',width_mm:6,length_mm:32,up_mm:26,tilt_deg:15})
+ let cut=0
+ for(const [j,s] of a.strands.entries()){
+  if(s.mat?.id!==3)continue
+  const p=s.P,q=b.strands[j].P
+  for(let i=0;i<q.length;i+=4)if(q[i+3]!==p[i+3]){
+   assert.ok(p[i]<0)
+   assert.equal(q[i+3],0)
+   cut++
+  }
+ }
+ assert.ok(cut>10,cut)
+})
+test('the temple locks and fine hairs both run back above the ear',()=>{
+ const SI=still.engine()
+ for(const style of ['now-ponytail','now-slick']){
+  const b=SI.build(who({hair:{style,at:'top',col:'#594a35'}}))
+  const [,y,z]=b.ctx.fig.near([.8,7.35,.49]).at
+  for(const {P,K} of b.strands.filter(s=>s.mat?.id===3).slice(0,2)){
+   let count=0,back=0
+   for(let i=0;i<P.length;i+=4*K){
+    if(P[i+3]<=0||Math.abs(P[i])<.52||P[i+1]<y-.22||P[i+1]>y+.13||P[i+2]<z+.14||P[i+2]>z+.41)continue
+    // Compare the first 12 mm of the lock to the separate, short down.
+    let j=i+4,walk=0
+    for(;j<i+4*K-4;j+=4){
+     walk+=Math.hypot(P[j]-P[j-4],P[j+1]-P[j-3],P[j+2]-P[j-2])
+     if(walk>.12)break
+    }
+    if(P[j+3]<=0)continue
+    count++
+    if(P[i+2]-P[j+2]>Math.abs(P[j+1]-P[i+1]))back++
+   }
+   assert.ok(count>20&&back>.8*count,style+' ('+K+' points) '+back+' of '+count+' run back')
+  }
+ }
+})
+
+test('a sparse pointed fringe thins through the last part of each strand, including trimmed ends',()=>{
+ const SI=still.engine()
+ const hair={style:'now-crop',length_cm:5,col:'#644426',fringe_mm:34,fringe_density:.1,fringe_points:1,fringe_feather_mm:12}
+ const {P,K}=SI.build(who({hair})).strands.at(-1)
+ let thin=0,live=0
+ for(let i=0;i<P.length;i+=4*K){
+  let j=i+4*(K-1)
+  while(j>i&&!P[j+3])j-=4
+  if(j<i+16)continue
+  live++
+  const half=i+4*Math.floor((j-i)/8)
+  if(P[j+3]<.1*P[half+3]&&P[j-1]<.7*P[half+3])thin++
+  for(let p=j+4;p<i+4*K;p+=4)for(let k=0;k<3;k++)assert.equal(P[p+k],P[j+k])
+ }
+ assert.ok(live>100&&thin>.9*live,String([live,thin]))
+})

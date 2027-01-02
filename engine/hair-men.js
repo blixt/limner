@@ -153,11 +153,128 @@ const combed=(ctx,s)=>{const H=s.jaw?headOf(ctx).jaw:headOf(ctx),{fig}=ctx,r=ctx
 /* The hairline as a height for every direction around the head (0 = the middle of the forehead, PI/2 = the ear, PI = the nape).
    high 0..1 lifts the whole forehead, temples 0..1 recedes at the corners, burns: how low the hair runs before the ear (7.25 cut off .. 6.75 long), nape: how low behind,
    bald 0..4 (may be 1.5): 1 corners, 2 deep corners and a thin crown, 3 a thin top with a bald crown, 4 only a fringe round the back; thin 0..1 thins the top. */
-const LINE=[[0,7.93],[.28,7.935],[.50,7.855],[.68,7.705],[.86,7.53],[1.0,7.35],[1.10,0],[1.34,0],[1.42,7.42],[1.85,7.42],[1.98,7.08],[2.15,6.80],[2.5,6.62],[3.15,6.56]]
+const LINE=[[0,7.93],[.28,7.946],[.53,7.927],[.65,7.868],[.73,7.731],[.88,7.524],[1.0,7.35],[1.10,0],[1.34,0],[1.42,7.42],[1.85,7.42],[1.98,7.08],[2.15,6.80],[2.5,6.62],[3.15,6.56]]
 /* The forehead of one certain person, in millimetres as seen from the front and beside whatever the words above say; every style that grows from this line or from the women's (hair-women.js) follows it.
    line_mm -15..45 the whole edge higher, corner_mm -15..45 its corners further back (corner_l_mm, corner_r_mm: the sitter's left and right one by itself), peak_mm -6..18 the middle hangs down in a point. -> (x, z) -> dm, or null */
 SI.ownEdge=h=>{const n=(v,a,b)=>v==null||!Number.isFinite(+v)?0:clamp(+v,a,b)/100;if(!h)return null;const up=n(h.line_mm,-15,45),l=n(h.corner_l_mm??h.corner_mm,-15,45),r=n(h.corner_r_mm??h.corner_mm,-15,45),peak=n(h.peak_mm,-6,18);if(!up&&!l&&!r&&!peak)return null;return(x,z)=>{const az=Math.atan2(Math.abs(x),z-.50);return az>1.05?0:up*smooth(1.02,.80,az)+(x>0?l:r)*Math.exp(-(((az-.56)/.25)**2))*smooth(1.02,.86,az)-peak*Math.exp(-((az/.13)**2))}}
-const hairline=(o,noise)=>{const own=SI.ownEdge(o);if(own){const at=hairline({...o,line_mm:0,corner_mm:0,corner_l_mm:0,corner_r_mm:0,peak_mm:0},noise);return(x,y,z)=>at(x,y-own(x,z),z)}const high=o.high||0,temples=o.temples||0,bald=o.bald||0,thin=o.thin||0,burns=o.burns??7.06,nape=(o.nape??6.56)-6.56,A=Float64Array.from(LINE,l=>l[0]),Y=Float64Array.from(LINE,l=>l[1]||burns),N=LINE.length
+/* A hairline wraps around the temple, where a height for each longitude
+   cannot describe the point above the sideburn. Unroll the scalp and
+   measure radii from the brow instead. Angles run down from the midline.
+   Mean and four rotated principal components from 25 visible outlines
+   in DeBruine & Jones, Face Research Lab London Set (see NOTICES.md).
+   One unit is one standard deviation. Positions are in template mm. */
+const angles=[0,.15,.3,.45,.56,.65,.73,.81,.9,1,1.12,1.25,1.4,1.56,1.74]
+const contour=[58.9,59.8,63.7,70.6,76.8,81.1,85.7,87.7,87,82.8,77,75.2,80.7,86.6,92.4]
+const variation=[
+ [6.8,6.5,6.8,7.1,6,3.8,2.1,.5,0,-.4,.5,-.1,-.8,-1.2,-.4], // forehead
+ [3.4,4.2,6.3,9.5,12.2,13.7,13.2,11,6.7,3.6,1.9,1.6,.8,1.4,1.4], // corner
+ [.9,.3,-.4,-1.9,-2.3,.2,2.9,5.8,9,9.9,7.6,3.9,1.5,1.5,.8], // temple
+ [-1,-.8,-.2,-.1,.4,1.2,.9,.5,.3,-.4,.9,2,2.9,3,5.9] // sideburn
+]
+const curvedLine=(o,noise,back)=>{
+ const radii=contour.map((a,i)=>{
+  for(let j=0;j<4;j++)a+=variation[j][i]*clamp(Number(o.course[j])||0,-2.5,2.5)
+  return clamp(a,contour[i]*.66,Math.min(118,contour[i]*1.48))
+ })
+ const last=angles.length-1
+ const slopes=radii.map((r,i)=>{
+  if(!i||i===last)return 0
+  const a=(r-radii[i-1])/(angles[i]-angles[i-1]),b=(radii[i+1]-r)/(angles[i+1]-angles[i])
+  return a*b>0?2*a*b/(a+b):0
+ })
+ const thin=o.thin||0,burns=o.burns??7.06,bald=o.bald||0
+ return(x,y,z)=>{
+  if(z<.72||y<7.11)return back(x,y,z)
+  const az=Math.atan2(Math.abs(x),z-.50),s=90*az
+  const high=(6+(o.high||0)*36)*smooth(1.02,.80,az)
+  const corners=((o.temples||0)*34+clamp(bald)*30)*Math.exp(-(((az-.56)/.24)**2))
+  const v=(y-7.37)*100-high-corners,phi=Math.atan2(s,v)
+  const blend=smooth(1,.62,bald)*smooth(1.26,1.10,az)*smooth(1.88,1.71,phi)*smooth(7.11,7.21,y)*smooth(.72,.86,z)
+  if(!blend)return back(x,y,z)
+  let i=0
+  while(i<last-1&&angles[i+1]<phi)i++
+  const step=angles[i+1]-angles[i],t=clamp((phi-angles[i])/step)
+  const r=mix(radii[i],radii[i+1],t*t*(3-2*t))+step*t*(1-t)*mix(slopes[i],-slopes[i+1],t)
+  const drift=(noise(x*6+40,az*7+y*3)-.5)*4.5+(noise(x*17+9,az*23)-.5)*1.4
+  // The measured line crosses the transition band, a few mm past the first roots.
+  const d=smooth(-2,16+6*thin,Math.hypot(s,v)-r+4*smooth(1.03,.72,phi)-drift)
+  const side=mix(.42,1,smooth(burns-.02,burns+.42,y+.25*smooth(.95,.75,az)))
+  const density=d*side*(1-thin*.72*smooth(7.60,7.95,y))
+  return blend===1?density:mix(back(x,y,z),density,blend)
+ }
+}
+/* Move the two corners along the scalp, independently of the height of
+   the forehead. Measure down from this cut's own centre. Sampling the
+   line at a different longitude keeps the roots on the skin, including
+   the downward turn below a receding corner. */
+SI.templeLine=(h,at,density=false)=>{
+ const a=h?.temple_mm
+ if(!Array.isArray(a))return at
+ const d=[0,1,2,3,4].map(i=>clamp(+a[i]||0,-18,18))
+ // Keep neighbouring moves close enough for a continuous turn.
+ for(let i=1;i<5;i++)d[i]=clamp(d[i],d[i-1]-8,d[i-1]+8)
+ if(!d.some(Boolean))return at
+ let lo=7.45,hi=8.42
+ for(let j=0;j<10;j++){
+  const y=.5*(lo+hi)
+  if(at(0,y,1.26)>(density?.16:0))hi=y
+  else lo=y
+ }
+ const centre=(lo+hi)*.5
+ return(x,y,z)=>{
+  if(y<7.38||z<=.55)return at(x,y,z)
+  const dx=Math.abs(x),dz=z-.5,s=90*Math.atan2(dx,dz)
+  const w=smooth(7.38,7.60,y)*smooth(9,43,s)*smooth(126,81,s)
+  if(!w)return at(x,y,z)
+  // High on the forehead the line runs across the head. Move it
+  // mostly upwards there and increasingly sideways at the temple.
+  const depth=77*(centre-y)+.26*(s-40)
+  const t=clamp((depth-2)/8,0,4),i=Math.min(3,t|0)
+  const move=w*mix(d[i],d[i+1],t-i)
+  const angle=move*mix(.55,1,smooth(30,65,s))/90
+  const lift=.0065*move*smooth(82,34,s)
+  const c=Math.cos(angle),b=Math.sin(angle)
+  return at(Math.sign(x)*(dx*c-dz*b),y-lift,.5+dz*c+dx*b)
+ }
+}
+/* A free root line on the unrolled scalp. Above the bridge of the
+   nose, trace ten rays from vertical to horizontal in ten degree
+   steps. Each meets the boundary once, even at a receding temple.
+   Hermite interpolation with limited tangents avoids overshooting
+   the measured corners. Either side can keep its original cut. */
+SI.freeRoots=h=>Array.isArray(h?.roots_l_mm)||Array.isArray(h?.roots_r_mm)
+SI.rootLine=(h,at,noise,density=false)=>{
+ const read=a=>Array.isArray(a)&&a.length===10&&a.every(Number.isFinite)?
+  a.map(v=>clamp(v,35,130)):null
+ const l=read(h.roots_l_mm),r=read(h.roots_r_mm)
+ if(!l&&!r||h.bald>=1)return at
+ if(l&&r)l[0]=r[0]=(l[0]+r[0])*.5
+ const slope=a=>a&&a.map((v,i)=>{
+  if(!i||i===9)return 0
+  const p=v-a[i-1],q=a[i+1]-v
+  return p*q>0?2*p*q/(p+q):0
+ })
+ const dl=slope(l),dr=slope(r),fine=clamp(h.fine_mm??9,0,18)
+ return(x,y,z)=>{
+  const a=x<0?r:l
+  if(!a||z<.55||y<7.31)return at(x,y,z)
+  const u=85*Math.atan2(Math.abs(x),z-.5),v=100*(y-7.30)
+  const w=smooth(7.31,7.48,y)*smooth(122,104,u)*(l&&r?1:smooth(0,20,u))
+  if(!w)return at(x,y,z)
+  const k=Math.atan2(u,v)*18/Math.PI,i=Math.min(8,k|0),t=k-i,b=x<0?dr:dl
+  const radius=mix(a[i],a[i+1],t*t*(3-2*t))+t*(1-t)*mix(b[i],-b[i+1],t)
+  const ripple=(noise(x*6+40,y*5+z*6)-.5)*.49+(noise(x*18+9,y*22-z*13)-.5)*.24
+  const d=Math.hypot(u,v)-radius-fine*ripple
+  const edge=density?smooth(-4,12+fine*.45,d)*(1-.72*(h.thin||0)*smooth(7.60,7.95,y)):d*.01
+  return w===1?edge:mix(at(x,y,z),edge,w)
+ }
+}
+const hairline=(o,noise)=>{
+ if(SI.freeRoots(o))return SI.rootLine(o,hairline({...o,roots_l_mm:null,roots_r_mm:null},noise),noise,true)
+ if(Array.isArray(o.temple_mm))return SI.templeLine(o,hairline({...o,temple_mm:null},noise),true)
+ const own=SI.ownEdge(o);if(own){const at=hairline({...o,line_mm:0,corner_mm:0,corner_l_mm:0,corner_r_mm:0,peak_mm:0},noise);return(x,y,z)=>at(x,y-own(x,z),z)}
+ if(Array.isArray(o.course)&&(o.bald||0)<1)return curvedLine(o,noise,hairline({...o,course:null},noise))
+ const high=o.high||0,temples=o.temples||0,bald=o.bald||0,thin=o.thin||0,burns=o.burns??7.06,nape=(o.nape??6.56)-6.56,A=Float64Array.from(LINE,l=>l[0]),Y=Float64Array.from(LINE,l=>l[1]||burns),N=LINE.length
  return $('spot.hairline',{N,A,Y,nape,bald,high,temples,noise,thin,burns},(x,y,z)=>{const ax=Math.abs(x),az=Math.atan2(ax,z-.50);let i=0;while(i<N-2&&A[i+1]<az)i++;const f=clamp((az-A[i])/(A[i+1]-A[i]));let h=mix(Y[i],Y[i+1],f*f*(3-2*f)*.5+f*.5);if(az>1.9)h+=nape*smooth(1.9,2.4,az)
   const front=smooth(1.02,.80,az),corner=Math.exp(-(((az-.56)/.24)**2)),b=clamp(bald);h+=front*(high*.36+clamp(bald-1.2)*.20*smooth(.9,0,az))+corner*(temples*.34+b*.30+clamp(bald-1)*.16);h+=(noise(x*6+40,az*7+y*3)-.5)*.045+(noise(x*17+9,az*23)-.5)*.014
   let d=smooth(-.02,.18+.06*thin+.05*b,y-h);if(d<=0)return 0;if(az>1.38&&az<1.92&&y<7.42&&ax>.66)return 0
@@ -165,10 +282,27 @@ const hairline=(o,noise)=>{const own=SI.ownEdge(o);if(own){const at=hairline({..
  if(az<1.36)d*=mix(.42,1,smooth(burns-.02,burns+.42,y+.25*smooth(.95,.75,az)));
  const top=smooth(7.60,7.95,y+Math.max(0,.30-z)*.15);if(bald>1){const cr=Math.hypot(x,(z-.18)*.95),rr=mix(.10,.62,clamp((bald-1.2)/2.4));d*=1-clamp((bald-1)*.55)*smooth(rr+.16,rr-.16,cr)*smooth(7.7,8.0,y)}if(bald>2)d*=1-clamp((bald-2)*.80)*top*smooth(-.35,.45,z+.25*(bald-2));if(bald>3)d*=1-.995*smooth(0,1,bald-3)*smooth(7.48,7.86,y+.12*smooth(.2,-.3,z)+(noise(x*11+z*9,y*12)-.5)*.10);return d*(1-thin*.72*top)})}
 /* Balding and grey that belong to an age, when the spec says nothing. The sitter's own chance decides who keeps his hair. */
-const settled=(ctx,h)=>{const r=ctx.rnd('hairline'),luck=r(),luck2=r(),a=ctx.age,o={...h};if(h.bald===undefined&&h.temples===undefined&&h.high===undefined){const k=clamp((a-24)/50);o.temples=clamp(k*1.1-.25+luck*.5)*(a<20?0:1);o.high=k*luck*.35;o.bald=a<30?0:clamp((k*4.6*luck**1.5),0,4)}
+const settled=(ctx,h)=>{const r=ctx.rnd('hairline'),luck=r(),luck2=r(),a=ctx.age,o={...h};if(h.course===undefined&&h.line_mm==null&&h.corner_mm==null&&h.corner_l_mm==null&&h.corner_r_mm==null&&h.peak_mm==null&&!ctx.female&&a>=15&&/^now-(quiff|crop|slick|side-part|crew|buzz|undercut|coils|pixie)$/.test(h.style)){
+  const draw=ctx.rnd('scalp contour')
+  o.course=variation.map(()=>clamp(normal(draw),-2,2))
+ }
+ if(h.bald===undefined&&h.temples===undefined&&h.high===undefined){const k=clamp((a-24)/50);o.temples=clamp(k*1.1-.25+luck*.5)*(a<20?0:1);o.high=k*luck*.35;o.bald=a<30?0:clamp((k*4.6*luck**1.5),0,4)}
  if(o.bald===undefined)o.bald=ctx.female||a<30?0:clamp(((o.temples||0)-.42)/.5)*3.3*smooth(32,64,a);o.thin=h.thin??clamp((a-50)/60)*(.3+.7*luck2);o.grey=h.grey??clamp((a-36-luck2*14)/34)**1.2;o.thick=clamp((h.thick??.5)*(1-.25*o.thin)-.09*(o.bald||0));if(h.burns===undefined&&/wreath|chinstrap|whiskers|chops|burnsides|spade|pointed|full|trimmed|patriarch|short|stubble/.test(ctx.spec.beard?.style||''))o.burns=6.95;if(a<13)o.high=(o.high||0)-.26*smooth(13,4,a);const lad=smooth(34,18,a)*smooth(6,14,a);/* a lad's hairline is low and square */o.high=(o.high||0)-.12*lad;o.temples=(o.temples||0)-.34*lad;if(h.burns===undefined&&a<17)o.burns=mix(7.20,7.06,smooth(13,17,a));o.part=h.part??(luck2<.72?1:-1);o.mess=h.mess??.25;return o}
 /* Skin seen through short or thin hair takes some of its colour, as a scalp does. */
-const tintScalp=(ctx,region,o,k)=>{const m=ctx.skin;if(!m||!m.rest||o.tintLin)return;const n=m.p.length/3,c=m.c||(m.c=new Float32Array(n*3).fill(1)),h=linear(SI.ink.grown(o)),g=linear(o.greyCol||'#c4c0b8'),s=m.mat.col||[.7,.45,.35],gr=clamp(o.grey||0)*(1-.9*clamp(o.greyAt||0)),want=[0,1,2].map(i=>clamp(mix(h[i],g[i]*.8,gr)*1.6/s[i],.04,1));if(!region.here/* asked once for every point of the skin, here */&&SI.hairLoops?.scalp(m.rest,c,n,region,want,k,mix(1.55,1.05,smooth(.02,.22,h[1]))))return;for(let i=0;i<n;i++){if(m.rest[i*3+1]<6.3)continue;const x=m.rest[i*3],y=m.rest[i*3+1],z=m.rest[i*3+2],d=clamp(region([x,y,z])*.6+.5*region([x,y+.055,z-.06]))*k*mix(1.55,1.05,smooth(.02,.22,h[1]));if(d>0)for(let q=0;q<3;q++)c[i*3+q]*=mix(1,want[q],d)}}
+const tintScalp=(ctx,region,o,k,jaw=false)=>{const m=ctx.skin;if(!m||!m.rest||o.tintLin)return;const n=m.p.length/3,c=m.c||(m.c=new Float32Array(n*3).fill(1)),h=linear(SI.ink.grown(o)),g=linear(o.greyCol||'#c4c0b8'),s=m.mat.col||[.7,.45,.35],gr=clamp(o.grey||0)*(1-.9*clamp(o.greyAt||0)),want=[0,1,2].map(i=>clamp(mix(h[i],g[i]*.8,gr)*1.6/s[i],.04,1));// The short comb and the part already supply the local root density.
+ // An offset sample paints hair colour onto the forehead across the edge.
+ if(region.here&&!jaw){
+  const dark=mix(1.48,1.05,smooth(.02,.22,h[1]))
+  for(let i=0;i<n*3;i+=3){
+   if(m.rest[i+1]<6.3)continue
+   const density=clamp(region([m.rest[i],m.rest[i+1],m.rest[i+2]]))
+   if(!density)continue
+   const shade=k*dark*density*smooth(.06,.68,density)
+   for(let j=0;j<3;j++)c[i+j]*=mix(1,want[j],shade)
+  }
+  return
+ }
+ if(!region.here&&SI.hairLoops?.scalp(m.rest,c,n,region,want,k,mix(1.55,1.05,smooth(.02,.22,h[1])),jaw))return;for(let i=0;i<n;i++){if(m.rest[i*3+1]<(jaw?5.7:6.3))continue;const x=m.rest[i*3],y=m.rest[i*3+1],z=m.rest[i*3+2],d=clamp(region([x,y,z])*.6+.5*region([x,y+.055,z-.06]))*k*mix(1.55,1.05,smooth(.02,.22,h[1]));if(d>0)for(let q=0;q<3;q++)c[i*3+q]*=mix(1,want[q],d)}}
 /* ------------------------------------------------------------ ways of combing ------------------------------------------------------------ */
 const YC=7.62,ZC=.50
 // Tangents on a round head. across: over the top and down the sides, away from a parting. back: from the forehead over the crown to the nape. whorl: outwards from the swirl on the crown.
@@ -325,9 +459,20 @@ style('curtains',(ctx,o)=>({strands:[long(ctx,{...o,part:o.part??0},{px:.05*(o.p
 // 1990-2026: short, brushed forward or up.
 style('crop1995',(ctx,o)=>({strands:[natural(ctx,o,{height:.085,sides:.045,stand:.45,swirl:.5,down:.7,forward:.45,sweep:.2,tousle:.22,len:$('high.crop1995 len',{},r=>mix(.10,.24,smooth(7.55,8.05,r[1]))),burns:7.12,nape:6.70,lock:.35,locks:500,clump:.35,along:2.2,ragged:.4,wisps:5200,count:52000,K:9,wave:.05,scalp:.72,frizz:.15})]}))
 style('textured',(ctx,o)=>({strands:[natural(ctx,o,{high:$('high.textured',{},([x,y,z])=>mix(.03,.21,smooth(7.75,8.15,y))),stand:.80,swirl:.35,down:.8,forward:-.35,sweep:.5,tousle:.55,len:$('high.textured len',{},r=>mix(.08,.38,smooth(7.70,8.10,r[1]))),burns:7.12,nape:6.74,tousleTop:true,along:2.3,ragged:.4,lock:.8,lockAt:$('place.textured lockAt',{},r=>mix(.12,1,smooth(7.6,7.95,r[1]))),locks:230,clump:.62,wave:.3,waveSize:.4,scalp:.7,stiff:.6})]}))
-style('buzz',(ctx,o)=>({strands:[natural(ctx,o,{high:$('high.buzz',{},()=>1),stand:.72,swirl:.5,down:.6,forward:.4,len:$('high.buzz len',{},r=>.035),K:4,count:54000,wisps:13500,along:2.6,ragged:.6,lock:0,clump:0,spread:.045,wave:0,frizz:0,scalp:.80,burns:7.12,nape:6.68,width:.0019})]}))
+// The old buzz uses the same individual clipped shafts as modern cuts.
+style('buzz',(ctx,o)=>{
+ if(SI.stubble){
+  const line=hairline({burns:7.12,nape:6.68,...o},ctx.noise)
+  const crop=SI.stubble(ctx,{name:'buzz',region:r=>line(...r),
+   len:r=>(o.length||1)*mix(.019,.046,smooth(7.43,8.15,r[1])),
+   flow:r=>{const w=whorl(r,.1,1.3);return[w[0],w[1]-.92*smooth(8,7.53,r[1]),w[2]+.16]},
+   stand:.51,coil:o.coil||0,width:.00061,count:8700,fan:[.009,.010,.011,.26],swell:.0016,
+   tint:tintOf(o),tintSkin:.57})
+  return{strands:crop?[crop]:[]}
+ }
+ return {strands:[natural(ctx,o,{high:$('high.buzz',{},()=>1),stand:.72,swirl:.5,down:.6,forward:.4,len:$('high.buzz len',{},r=>.035),K:4,count:54000,wisps:13500,along:2.6,ragged:.6,lock:0,clump:0,spread:.045,wave:0,frizz:0,scalp:.80,burns:7.12,nape:6.68,width:.0019})]}})
 // 2000-2026: ordinary short cut, and hair grown to the collar.
-style('short2010',(ctx,o)=>parted(ctx,o,{over:.13,sides:.05,back:.35,backSmall:.4,sideBack:.35,open:.6,ears:7.38,burns:7.10,nape:6.68,wave:.25,quiff:.09,len:$('high.short2010 len',{},r=>mix(.20,.80,smooth(7.55,8.0,r[1]))),weight:7.1,scalp:.6,taper:.7,lock:.6,locks:260,clump:.65,frizz:.14}))
+style('short2010',(ctx,o)=>parted(ctx,o,{over:.13,spread:.023,stand:.24,sides:.029,back:.35,backSmall:.4,sideBack:.35,open:.6,ears:7.38,burns:7.10,nape:6.68,wave:.25,quiff:.09,len:$('high.short2010 len',{},r=>mix(.20,.80,smooth(7.55,8.0,r[1]))),weight:7.1,scalp:.42,taper:.7,lock:.36,locks:320,clump:.42,frizz:.08}))
 style('long2015',(ctx,o)=>({strands:[brushed(ctx,o,{over:.13,sides:.11,quiff:.04,ends:table([0,6.5],[1.2,6.35],[1.9,6.15],[3.1,5.95]),drop:.3,len:$('high.long2015 len',{},()=>3),wave:.75,waveSize:.8,rough:.32,taper:.85,lock:.7,locks:140,frizz:.28})]}))
 // 1963-1970, the young: a fringe to the eyebrows, combed down all round.
 style('fringe1966',(ctx,o)=>({strands:[natural(ctx,o,{high:$('high.fringe1966',{},([x,y,z])=>mix(.06,.12,smooth(7.1,7.7,y))*LID(y,z)),chunk:.08,stand:.35,swirl:.3,down:.9,forward:.35,sweep:.25,stiff:.45,cutAt:table([0,7.60],[.75,7.52],[1.05,7.15],[1.35,7.12],[1.9,6.92],[2.5,6.66],[3.1,6.60]),burns:7.05,len:$('high.fringe1966 len',{},r=>mix(.5,1.6,smooth(7.2,7.9,r[1]))),K:18,lock:.6,locks:190,clump:.6,wave:.3,rough:.12,taper:.25})]}))
@@ -338,7 +483,7 @@ style('shaved',(ctx,o)=>{const line=hairline(o,ctx.noise);const b=linear(o.col||
 // Small children under three, both sexes: thin, soft, short.
 style('infant',(ctx,o)=>({strands:[natural(ctx,{...o,bald:0,temples:0,high:o.high??.45,thin:mix(.55,.05,smooth(.8,2.2,ctx.age))},{height:.05,sides:.035,stand:.35,swirl:.7,down:.6,forward:.45,tousle:.2,len:$('high.infant len',{},r=>mix(.16,.42,smooth(7.5,8.1,r[1]))),lock:.30,locks:560,clump:.28,wave:.6,waveSize:.35,curl:.2,scalp:.18,burns:7.25,nape:6.75,width:.0017,count:17000,wisps:2400,spread:.07,frizz:.35})]}))
 // Boys. A bowl put on the head, and the damp comb before the photographer came.
-style('boybowl',(ctx,o)=>{const u=ctx.rnd('bowl')(),low=(u-.5)*.12;return{strands:[natural(ctx,o,{high:$('high.boybowl',{},r=>mix(.030,.058,smooth(7.0,7.75,r[1]))*LID(r[1],r[2])*TEMPLES(r)),strands:.25,stand:.20,swirl:.40,down:1.0,forward:.22,sweep:mix(-.25,.35,u),stiff:.40,cutAt:table([0,7.64],[.55,7.63],[.72,7.54],[.90,7.18+low],[1.05,7.10+low],[1.35,7.08+low],[1.9,6.98+low],[3.1,6.78]),burns:7.1,nape:6.66,len:$('high.boybowl len',{},r=>mix(.5,2,smooth(6.95,7.25,r[1]))),K:16,lock:.40,locks:300,clump:.50,spread:.034,wave:.35,waveSize:.9,curlSize:.8,rough:.10,taper:.10,frizz:.09,width:.0021,ragged:.07})]}})
+style('boybowl',(ctx,o)=>{const u=ctx.rnd('bowl')(),low=(u-.5)*.12;return{strands:[natural(ctx,o,{high:$('high.boybowl',{},r=>mix(.030,.058,smooth(7.0,7.75,r[1]))*LID(r[1],r[2])*TEMPLES(r)),strands:.165,stand:.075,rise:.053,swirl:.29,down:1.0,forward:.22,sweep:mix(-.25,.35,u),stiff:.19,cutAt:table([0,7.70],[.55,7.67],[.72,7.56],[.90,7.30+low],[1.05,7.25+low],[1.35,7.22+low],[1.9,6.98+low],[3.1,6.78]),burns:7.1,nape:6.66,len:$('high.boybowl len',{},r=>mix(.5,2,smooth(6.95,7.25,r[1]))),K:16,lock:.24,locks:430,clump:.40,spread:.026,wave:.18,waveSize:.9,curlSize:.8,rough:.10,taper:.10,frizz:.09,width:.0018,ragged:.12,chunk:.021})]}})
 /* Boys of 1760-1815 in town and gentry: hair left to grow, a soft fringe on the brow, loose waves to the collar or the shoulders. */
 style('boylong',(ctx,o)=>{const r=ctx.rnd('boylong'),u=r(),v=r(),w=r(),fall=mix(.95,1.45,v),behind=$('place.boylong',{},r=>smooth(.62,.18,r[2]+(r[1]-7.62)*.62));/* only what grows behind the temples is long: hair from the crown would hang before the eyes */return{strands:[natural(ctx,{...o,part:w<.5?-1:1},{name:'boylong',high:$('high.boylong',{},r=>mix(.075,.105,smooth(7.0,8.1,r[1]))*mix(1,.62,smooth(1.0,1.28,r[2]))),stand:.30,swirl:.55,down:.85,forward:mix(.12,.48,u),sideBack:.35,sweep:mix(-.75,.85,u),burns:7.14,nape:6.52,len:$('high.boylong len',{fall,behind},r=>mix(mix(.34,.60,smooth(7.4,8.1,r[1])),fall,behind(r))),K:22,lock:.84,locks:mix(150,230,u),clump:.80,curl:mix(.45,1.0,v),curlSize:.44,wave:.95,waveSize:mix(.42,.6,u),ragged:.6,frizz:.22,tousle:.42,loose:.34,life:1,fall:$('fall.boylong',{},r=>smooth(7.24,6.90,r[1])*.8*smooth(1.0,.8,r[2])),width:.0021})]}})
 /* And of 1795-1860, children of both sorts: cut short with the scissors and never laid, tufts that fall on the brow and turn up at the tips. */

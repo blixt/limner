@@ -112,18 +112,131 @@ function likeness(genes,{age=35,female=false,child,weather=.3,sun=0,year,rank}={
  // No face is the same on both sides.
  const a=.80*k*(1+.5*old);side('asym-brown-1',a*turn(.40,g.browS,2*g.brow));side('asym-brown-2',a*turn(.30,3*g.browH,g.w));side('asym-cheek-1',a*turn(.38,2*g.cheek,g.jaw));side('asym-cheek-2',a*turn(.24,3*g.bone,g.len));side('asym-eye-1',a*turn(.30,3*g.eye,g.gap));side('asym-eye-4',a*turn(.40,2*g.tilt,g.fold));side('asym-eye-8',a*turn(.40,2*g.fold,g.deep));side('asym-jaw-1',a*turn(.34,2*g.jaw,g.chin));side('asym-jaw-3',a*turn(.20,3*g.angle,g.chin));side('asym-mouth-1',a*turn(.48,3*g.mouth,g.lip));side('asym-mouth-2',a*turn(.34,2*g.lipS,g.philt));side('asym-nose-1',a*turn(.40,3*g.noseL,g.bridge));side('asym-nose-3',a*turn(.42,2*g.noseP,g.hump));side('asym-nose-4',a*turn(.30,3*g.tip,g.nostril));side('asym-ear-1',.7*turn(.45,3*g.ear,g.skull));side('asym-ear-4',turn(.30,2*g.ear,g.templ));side('asym-top-1',a*turn(.16,2*g.skull,g.templ));side('asym-temple-2',a*turn(.22,2*g.templ,g.w))
  // Colours.
- const red=clamp(raw.red||0),dark=clamp((raw.dark??.35)-(age<16?.20*smooth(16,3,age):0)-.02,-.1,1),sk=(raw.skin||0)-.35*red-(child?.25:0),w=clamp(weather),late1=6*smooth(.88,.97,raw.dark||0)/* where hair is black it greys later: under a third of it at 45 to 65 in Asia and Africa (Panhard and others 2012, Br J Dermatol 167, 865) */,greying=age>16?smooth(33+3*g.hairline-3*g.fold+late1,79+4*g.hairline-3*g.fold+late1*1.5,age+4*pos(w-.2)):0,hair=blend(scale(HAIR,dark),scale(RED,dark),smooth(.15,.8,red)),fr=clamp((.26*g.freckle-.16+.55*red+.20*pos(-sk-.4)-.7*pos((raw.dark||0)-.38))*mix(.75,1,w))*mix(1,.45,old)*mix(.15,1,smooth(2,11,age))
+ const red=clamp(raw.red||0),dark=clamp((raw.dark??.35)-(age<16?.20*smooth(16,3,age):0)-.02,-.1,1),sk=(raw.skin||0)-.35*red-(child?.25:0),w=clamp(weather),late1=6*smooth(.88,.97,raw.dark||0)/* where hair is black it greys later: under a third of it at 45 to 65 in Asia and Africa (Panhard and others 2012, Br J Dermatol 167, 865) */,
+ // A few scattered grey hairs can precede the broader change.
+ firstGrey=5*smooth(25,36,age)*smooth(55,38,age),
+ greying=age>16?smooth(33+3*g.hairline-3*g.fold+late1,79+4*g.hairline-3*g.fold+late1*1.5,age+firstGrey+4*pos(w-.2)):0,hair=blend(scale(HAIR,dark),scale(RED,dark),smooth(.15,.8,red)),fr=clamp((.26*g.freckle-.16+.55*red+.20*pos(-sk-.4)-.7*pos((raw.dark||0)-.38))*mix(.75,1,w))*mix(1,.45,old)*mix(.15,1,smooth(2,11,age))
  const out={body:{weight:Math.round(1e4*clamp(heavy((build-(usual.build||0)*ripe)*mix(.7,1,smooth(8,20,age))/.95,{age,year,rank}),.02,1.2))/1e4,muscle:clamp((man?.53:.49)+.05*g.angle+.35*pos(w-.25)-(child?.04:0),.2,.88),shapes:S},
-  skin:{...(at>12?{collar:Math.round(100*clamp((.22+.38*thin+.22*old*(1+thin)-.35*stout)*grown,0,.9))/100}:{}),col:hex(undertone(scale(SKIN,sk+tan(sk,Math.max(w,sun),sun>w)),+raw.gold||0)),ruddy:clamp(.44+.17*Math.tanh(.5*g.freckle-.6*g.skin+.5*build+.8*red)+.18*w-.08*late),weather:child?w*.4:w,freckles:fr,stubble:man&&age>16?clamp(.16+.55*(raw.dark??.35)):0},
-  eyes:{iris:hex(scale(IRIS,raw.eyes??-.6)),/* The upper lid stands 3.5 mm (spread .8) above the middle of the pupil in 760 eyes with a mean age of 58, alike in men and women, and higher in the young (Rana and others 2023, Int Ophthalmol 43). Here .33 is 4 mm and .45 is 3.5 mm; under 2 mm (.80) a physician calls it a drooping lid. */lid:clamp(.34+.03*ripe+.11*g.fold-.10*g.eye+.17*old+(luck(7)-.5)*.36-.05*(1-smooth(5,13,age))-.03*smooth(8.5,7,age)-.05*f,.05,.85),...(age<15?{size:Math.round(1e3*(1+.02*smooth(15,9,age)))/1e3}:{}),
+  skin:{...(at>12?{collar:Math.round(100*clamp((.22+.38*thin+.22*old*(1+thin)-.35*stout)*grown,0,.9))/100}:{}),col:hex(undertone(scale(SKIN,sk+tan(sk,Math.max(w,sun),sun>w)),+raw.gold||0)),ruddy:clamp(.44+.17*Math.tanh(.5*g.freckle-.6*g.skin+.5*build+.8*red)+.18*w-.08*late),weather:child?w*.4:w,freckles:fr,stubble:man&&age>=18?clamp(.16+.55*(raw.dark??.35)):0},
+  eyes:{iris:hex(scale(IRIS,raw.eyes??-.6)),/* The upper lid stands 3.5 mm (spread .8) above the middle of the pupil in 760 eyes with a mean age of 58, alike in men and women, and higher in the young (Rana and others 2023, Int Ophthalmol 43). In 102 adults of 18 to 54 it is 3.8 mm (spread .6). Here .33 is 4.3 mm and .5 is 3.7 mm; under 2 mm (.80) a physician calls it a drooping lid. */lid:clamp(.52+.03*ripe+.10*g.fold-.07*g.eye+.15*old+(luck(7)-.5)*.34-.05*(1-smooth(5,13,age))-.03*smooth(8.5,7,age)-.12*f,.05,.85),...(age<15?{size:Math.round(1e3*(1+.02*smooth(15,9,age)))/1e3}:{}),
    // Old lids: the skin above hangs over the fold, the outer end sinks, bags fill, the opening narrows; hardly two people alike in how much.
    ...(age>46?(a1=>({fold:clamp((.22+.55*late)*a1*(.35+1.2*luck(31))+.10*g.fold*a1,0,.95),sag:clamp((.25+.50*late)*a1*(.4+1.2*luck(32)),0,.95),bag:clamp((.12+.40*late)*a1*(.2+1.6*luck(33)),0,.9),squint:clamp(.34*late*(.3+1.2*luck(34)),0,.45)}))(smooth(46,66,age)):{})},
   // Brows: 1 is the usual for the sex and age (face.js makes women's and children's finer and fair ones fainter). Heavy ones stay rare.
   brows:{density:clamp(1+.24*g.brow-.22*old*(man?0:1)+.20*((raw.dark??.35)-.40),.55,1.45),thick:clamp(1+.20*g.brow-.08*old*(man?0:1)+(man?.22*late*(luck(35)+.3):0),.62,1.55),len:clamp(1+.10*g.brow+.12*old*m,.75,1.35),arch:clamp((female?.30:.14)+.34*g.browS-.12*g.brow,-.7,.9),slope:clamp(.30*g.browS+.10*g.tilt-.12*old,-.7,.7),high:clamp(.35*g.browH,-.6,.6),gap:clamp(.38*g.gap-.18*g.brow,-.7,.8),wild:man?clamp(.05+.50*old*(.6+.3*g.brow)):.03,grey:clamp(greying*.8-.1)},
   lipTone:clamp(.25*g.lip+.2*(f?1:0)-.3*old,-1,1),
-  /* the young have low foreheads; they rise with the years */hairline:{high:clamp(man?mix(.045,.13,smooth(20,42,age))+mix(.04,.13,smooth(20,42,age))*g.hairline+.26*old*clamp(.6+.4*g.hairline,0,1.4)-.03*young:mix(.02,.05,smooth(18,34,age))+mix(.045,.09,smooth(18,34,age))*g.hairline+.10*old-.03*young),temples:clamp((man?mix(.07,.13,smooth(20,36,age))+mix(.06,.13,smooth(20,36,age))*g.hairline:.03+.04*g.hairline)*late0+(man?.80*smooth(23,72,age)*clamp(.55+.52*g.hairline,.03,1.5):.10*old))},
+  /* the young have low foreheads; they rise with the years */hairline:{high:clamp(man?mix(.045,.13,smooth(20,42,age))+mix(.04,.13,smooth(20,42,age))*g.hairline+.26*old*clamp(.6+.4*g.hairline,0,1.4)-.03*young:mix(.02,.05,smooth(18,34,age))+mix(.045,.09,smooth(18,34,age))*g.hairline+.10*old-.03*young),temples:clamp((man?mix(.07,.13,smooth(20,36,age))+mix(.06,.13,smooth(20,36,age))*g.hairline:.03+.04*g.hairline)*smooth(20,25,age)+(man?.80*smooth(23,72,age)*clamp(.55+.52*g.hairline,.03,1.5):.10*old))},
   hair:{col:hex(blend(hair,lin('#8f877b'),.55*clamp(greying)*smooth(.02,.22,hair[1]))),grey:clamp(greying),curl:clamp(.12+.18*g.curl)}}
+ // Use the same small variations at every sitting. Dedicated salts leave
+ // the other draws, including the colour of the whole skin, undisturbed.
+ if(age>=18&&Object.keys(raw).length){
+  let salt=101
+  const next=()=>luck(salt++)
+  for(const key of ['foreheadTint','socketTint','underEyeTint','noseTint','cheekTint','mouthTint','jawTint','earTint'])
+   out.skin[key]=+clamp(1.04*normal(next),-2.5,2.5).toFixed(2)
+  // The face and neck tend to show similar grain. Oil changes
+  // separately and has a smaller spread. Keep the same draw with age.
+  const fine=normal(next),oil=normal(next),throat=normal(next)
+  const amount=v=>+clamp(v,-.88,.90).toFixed(2)
+  out.skin.fineGrain=amount((female?.07:-.21)+.38*fine)
+  out.skin.oilBreakup=amount((female?.06:-.07)+.26*oil)
+  out.skin.throatGrain=amount((female?.19:-.27)+.10*fine+.07*oil+.33*throat)
+  // Diffuse tone, after removing highlights and the sitter's
+  // overall complexion. The nose and chin tend to vary oppositely.
+  const tone=x=>+clamp(x,-2.5,2.5).toFixed(2)
+  const forehead=normal(next),nose=normal(next),cheek=normal(next)
+  out.skin.foreheadTone=tone(-.36+.73*forehead)
+  out.skin.noseTone=tone(-.29-.15*forehead+.35*nose)
+  out.skin.cheekTone=tone(.08-.06*forehead+.25*cheek)
+  out.skin.chinTone=tone(.21-.78*nose-.22*cheek+.88*normal(next))
+  out.skin.fields=complexion(next)
+  // The turn of the forehead and the hair cast their own shade.
+  // Keep the variation in pigment slight, and centred on the
+  // complexion. Draw after the fields to keep older seeds stable.
+  out.skin.outerForeheadTone=tone(.16*Math.tanh(normal(next)))
+  // Some complexions are almost clear, others show the small
+  // islands of colour beneath the surface. Keep pore size separate.
+  // Too much of the broad pigment competes with the warmer
+  // patches on a pale forehead. Leave more room at the clear end.
+  const mottle=amount(.42*normal(next))
+  out.skin.mottle=mottle>0?amount(.27*Math.tanh(mottle/.39)):mottle
+  // Light freckles can show even with dark hair. Keep the existing
+  // family tendency and give the more freckled faces a wider range.
+  const summer=clamp(.65*g.freckle-.12+.27*red+.15*pos(-sk-.4)-.21*pos(sk))
+  out.skin.freckles=Math.max(fr,summer*mix(.68,1,Math.max(w,clamp(sun))))
+ }
  return out}
+// Broad changes of hue left after the regional tints. Mean shifts in
+// a* and b*, outside to midline, from the forehead down to the chin.
+// Pool both sides so that no direction of light is built into a face.
+const fieldMeans=[
+ [-1.1,-.1, 0,.8, .7,.7, .9,.9],
+ [.2,1.2, -.3,.3, 0,-.1, 1,1],
+ [.1,.8, 0,0, -.5,0, .3,1],
+ [.2,-.1, -.7,1.2, .6,-.1, -.3,.3],
+ [.7,-.1, -.9,-.5, .3,1.1, .9,1.2],
+ [-.6,-.1, .3,0, 1.2,.4, -1.1,-.9],
+ [-.3,-.1, -.5,-.1, -.1,0, 0,.6],
+ [0,-.3, 0,.2, .9,1.2, .6,.1],
+ [-.1,-.1, -.7,-.7, -.4,-.2, -1.9,-.4]
+]
+// The first three principal components of the symmetric part of
+// the colour fields on 102 faces. Each row runs from the temple
+// to the midline, in tenths of a Lab unit per standard deviation.
+const fieldModes=[
+ [
+  [-3,-9, -7,-13, -3,-10, -4,-10],
+  [-5,-9, -7,-9, -3,-5, -2,-5],
+  [-4,-4, -3,-3, -5,-7, -4,-6],
+  [-7,-6, -1,-6, -5,-6, 1,-3],
+  [-6,-4, 3,5, -4,-7, -2,-4],
+  [-6,-9, 0,-2, -4,-7, -3,-3],
+  [-3,-7, -3,-5, -3,-5, -1,-2],
+  [-1,-4, -2,-7, -1,-7, -3,-2],
+  [0,0, -3,-10, -1,-9, 3,-4]
+ ],
+ [
+  [-3,3, -5,6, -8,5, -8,5],
+  [-5,2, -4,6, -6,3, -8,2],
+  [-5,0, -2,1, -4,1, -8,0],
+  [-3,3, -4,5, -6,2, -7,0],
+  [2,0, 2,1, -5,4, -1,5],
+  [-2,-2, 0,0, -8,2, -9,2],
+  [-4,-1, -7,4, -9,4, -8,1],
+  [-3,0, -8,4, -10,8, -7,3],
+  [0,-1, -7,-1, -7,0, -5,1]
+ ],
+ [
+  [-1,-2, -7,-6, -8,-5, -4,-3],
+  [-2,-3, -3,-4, -5,-1, -7,-4],
+  [1,4, 1,1, 2,3, 2,1],
+  [1,4, 2,4, -2,-1, -5,-1],
+  [2,4, -1,0, -4,0, -2,3],
+  [6,2, 4,-1, -2,3, 5,8],
+  [4,1, 7,2, 0,2, -2,1],
+  [2,0, 6,2, -1,1, -2,5],
+  [0,0, 4,2, 7,4, 8,1]
+ ]
+]
+function complexion(next){
+ // A shared draw for broad changes across the head. Only a
+ // quarter of the remaining variation survives as local noise.
+ const modes=fieldModes.map(()=>clamp(normal(next),-2,2))
+ const fields=[],step=x=>+clamp(x,-5,5).toFixed(1)
+ for(const [row,mean] of fieldMeans.entries()){
+  const first=fields.length
+  const base=mean.map((x,j)=>x+modes.reduce((t,v,k)=>t+v*fieldModes[k][row][j]*.1,0))
+  for(let i=0;i<4;i++){
+   const a=normal(next),b=.12*a+.993*normal(next)
+   const pair=(x,y)=>[step(base[2*i]+.28*x),step(base[2*i+1]+.32*y)]
+   fields[first+i]=pair(a,b)
+   if(i<3){
+    const c=normal(next),d=.12*c+.993*normal(next)
+    fields[first+6-i]=pair(.46*a+.888*c,.46*b+.888*d)
+   }
+  }
+ }
+ return fields
+}
 /* How a head grows. The figure this library stands on is a stylised child: at four its face is a quarter too short under a jaw as broad as a boy's of thirteen, its eyes stand too close and too long, its ears are a doll's.
    What the average head lacks of the lengths measured on real people of that age (young adults and children of North America, from the tables of Farkas; pupils from surveys of soldiers; jaws of grown people after frontal portraits, where the outline below the lip is .76 to .81 of the cheeks), as shapes: [age, boys and men, girls and women], fitted by least squares.
    The last two are the braincase, which was too small for everybody and most of all for the young: breadth and length of the head after soldiers (tools/looks, skull.json: 154 x 200 mm men, 147 x 189 women) and, rounded, after children of the United States (Snyder and others 1977: 140 x 177 at four, 145 x 187 at ten, boys). */

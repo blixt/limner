@@ -4,7 +4,7 @@ How a picture is taken with a lens and a sensor, and what `engine/photo-lens.js`
 
 **In one sentence.** Nothing of a photograph is painted on: the sitter is seen sixty-four times, each time from another point of the open lens, through another point of the pixel and in the light of other lamps, and what remains when one adds that up is depth of field, soft shadows and fine hair.
 
-Every sitter is invented, no picture taught a model anything, and nothing here is fitted to a face. Real portraits were looked at to see what a lens finds in skin, hair and cloth.
+Every sitter is invented, and no picture taught a model anything. The lamps and the tone curve of `headshot` and the small forms of the face rest on averages measured on the Face Research Lab London Set ([notices](../../NOTICES.md)). Otherwise real portraits were only looked at, to see what a lens finds in skin, hair and cloth.
 
 ## The two techniques
 
@@ -12,6 +12,7 @@ Every sitter is invented, no picture taught a model anything, and nothing here i
 |---|---|---|---|---|
 | `camera` | `window` | 85 mm, 1.8 | a tall window at one side | a plain wall or a room |
 | | `softbox` | 85 mm, 7.1 | one large soft lamp, a white board opposite, a strip for the hair | studio paper |
+| | `headshot` | 130 mm, 11 | one lamp over the lens, a weak one on each side, light thrown back from below, one behind the head | a tall, brightly lit white wall 2 m behind, its sheen on the edges of the sitter. Lamps and tone curve worked out from 102 portraits of volunteers taken in one room: Face Research Lab London Set, DeBruine and Jones, CC BY 4.0 (doi 10.6084/m9.figshare.5047666); no photo and nobody's measurements are kept here |
 | | `ring` | 70 mm, 8 | a ring round the lens | a white wall |
 | | `flash` | 50 mm, 8 | the bare flash above the lens | a white wall with his shadow |
 | | `garden`, `street` | 85 mm, 2 | open shade, a grey day | leaves, houses, far out of focus |

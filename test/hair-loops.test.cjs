@@ -21,3 +21,32 @@ test('a function without a name is combed in JavaScript, and a wrong list of wha
  const fs=require('node:fs'),path=require('node:path'),dir=path.join(__dirname,'../engine'),files=fs.readdirSync(dir).filter(f=>f.endsWith('.js')&&f!=='quick-bytes.js').sort().map(f=>path.join(dir,f)).filter(f=>/\$=SI\.small\b/.test(fs.readFileSync(f,'utf8')))
  const{bad,c}=JSON.parse(require('node:child_process').execFileSync(process.execPath,['--expose-internals',path.join(__dirname,'../tools/small-c.cjs'),'--json',...files],{maxBuffer:1<<28,encoding:'utf8'}));assert.deepEqual(bad,[],'functions with a name that cannot be put into C')
  assert.equal(require('node:crypto').createHash('sha1').update(c).digest('hex').slice(0,12),SI.smallText,'a small function was changed: node tools/build-kernel.cjs')})
+test('a haircut shorter than the regrowth leaves no dyed ends',()=>{
+ const colour=length=>{
+  const ink=SI.ink.book(1)
+  SI.ink.note(ink,0,0,0,0,.7,length,0)
+  return SI.ink.fill({ink,mat:{}},{col:'#f7d097',roots:{cm:3,col:'#231915'},sun:0},{}).col
+ }
+ for(const length of [.08,.24,.8]){
+  const packed=colour(length)
+  assert.deepEqual(packed,plain(()=>colour(length)))
+  const root=packed[0]>>>16,middle=(packed[0]>>>8)&255
+  if(length===.08)assert.equal(root,middle)
+  else assert.ok(middle>root)
+ }
+})
+test('fine roots keep some reflected light without picking up the full skin colour',()=>{
+ const skin=[.64,.34,.19],ink=SI.ink.book(1)
+ const dye=(id,col,pale)=>{
+  SI.ink.note(ink,0,0,0,0,.7,1,0,0,pale)
+  return SI.ink.fill({ink,mat:{id}},{col,sun:0},{skin}).col
+ }
+ const hair='#131828',fine=dye(3,hair,.45)
+ assert.deepEqual(fine,plain(()=>dye(3,hair,.45)))
+ const red=c=>c[0]>>>16,blue=c=>c[2]>>>16
+ assert.ok(blue(fine)>blue(dye(3,hair,0)))
+ assert.ok(red(fine)<red(dye(4,hair,.45)))
+ assert.deepEqual(dye(3,hair,0),dye(4,hair,0))
+ assert.deepEqual(dye(3,'#ead88a',.45),dye(4,'#ead88a',.45))
+ assert.deepEqual(skin,[.64,.34,.19])
+})

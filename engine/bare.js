@@ -20,7 +20,7 @@ const people=new WeakMap()
 const person=(fig,spec)=>{const L=fig.long;if(!L?.hung||!L.hands)return null;const f=spec.female||0,made=SI.hand.build(fig,spec),size=SI.hand.sizeOf(fig,spec),key=JSON.stringify([f,spec.age,size,made]);let l=people.get(L);if(!l)people.set(L,l=new Map());let q=l.get(key);if(q)return q
  const K=SI.hand.joints({side:'l',size,female:f,age:spec.age??35,...made}).K,man=SI.bones.of(L.nude,{C:K.C,size,wrist:made.wrist,cage:{l:L.hands.l.cage,r:L.hands.r.cage}}),high=L.high.slice()
  /* sinews and veins of the arm pass into those of the hand */for(const k of'lr'){const{map}=L.hands[k];for(let i=0;i<map.length;i++){const w=smooth(-.62,-.20,K.P[i*3+1]);if(w>0)high[map[i]]=mix(L.high[map[i]],K.high[i]*size,w)}}
- if(l.size>3)l.clear();l.set(key,q={L,man,high,size,her:f});return q}
+ if(l.size>3)l.clear();l.set(key,q={L,man,high,size,made,her:f});return q}
 /* his figure is turned on its stool before anybody poses it; the bones know him looking straight ahead */
 const space=(fig,P)=>{const t=fig.seat.pose.turn;return{in_:q=>rotate(q,UP,-t,AT),dir:v=>rotate(v,UP,-t),out:q=>P.sway(rotate(q,UP,t,AT),1),turn:v=>rotate(v,UP,t)}}
 /* Whoever wears short sleeves has the same arms as everybody: his own body is made once more with its whole net, and arms and shoulders of that are shown. */
@@ -52,7 +52,10 @@ const ride=(who,m,to,t)=>{const{man,L}=who,I=SI.bones.kit.leg,P=man.P,R=L.cage.r
  const p=m.p.slice();for(let i=0;i<p.length;i++)p[i]+=G[i];return p}
 /* the coarse net made fine, with what stands on it */const fine=(L,O,high)=>{SI.flesh.laid(O,L.cage.rest);/* an arm that is raised draws the skin of the breast along: not the tight rings at its tip */const p=SI.figure.apply(L.level[1],SI.figure.apply(L.level[0],O)),N=SI.meshNormals({p,idx:L.whole});for(let i=0;i<high.length;i++){const h=high[i];if(h)for(let e=0;e<3;e++)p[i*3+e]+=N[i*3+e]*h}return{p,n:SI.meshNormals({p,idx:L.whole})}}
 /* The points of the net next to a place of the standard body, and how much each says. It depends on nothing but the net and the places, and a garment is cut from the same places whatever else is changed: so what was found is kept by what they are, for the last few garments. */
-const NIL=new Float32Array(0),nears=new WeakMap(),known=new Map(),sum=A=>{const B=new Uint32Array(A.buffer,A.byteOffset,A.length);let a=2166136261,b=A.length|0;for(let i=0;i<B.length;i++){a=Math.imul(a^B[i],16777619);b=Math.imul(b,31)+B[i]^b>>>13}return(a>>>0)*2097152+(b>>>11)}
+const NIL=new Float32Array(0),nears=new WeakMap(),known=new Map()
+/* The same bits as signed words: each multiply and xor keeps the low 32 bits. */
+const mark=SI.loop('bareMark',{B:'i32'},B=>{let a=-2128831035,b=B.length|0;for(let i=0;i<B.length;i++){a=Math.imul(a^B[i],16777619);b=Math.imul(b,31)+B[i]^b>>>13}return(a>>>0)*2097152+(b>>>11)})
+const sum=A=>mark(new Int32Array(A.buffer,A.byteOffset,A.length))
 const gridOf=(Q,C)=>{const n=Q.length/3,lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<Q.length;i++){const e=i%3,v=Math.floor(Q[i]/C);if(v<lo[e])lo[e]=v;if(v>hi[e])hi[e]=v}const N=lo.map((v,e)=>hi[e]-v+1),at=i=>((Math.floor(Q[i*3]/C)-lo[0])*N[1]+Math.floor(Q[i*3+1]/C)-lo[1])*N[2]+Math.floor(Q[i*3+2]/C)-lo[2],from=new Int32Array(N[0]*N[1]*N[2]+1),all=new Int32Array(n),P=new Float32Array(n*3);for(let i=0;i<n;i++)from[at(i)+1]++;for(let i=1;i<from.length;i++)from[i]+=from[i-1];const put=from.slice();for(let i=0;i<n;i++){const k=put[at(i)]++;all[k]=i;P[k*3]=Q[i*3];P[k*3+1]=Q[i*3+1];P[k*3+2]=Q[i*3+2]}return{lo,N,from,all,P}}
 /* for each of n places the K nearest points, by a grid of cells C wide that is searched further and further out until there are enough */
 const nearK=SI.loop('bareNear',{R:'f32',P:'f32',all:'i32',from:'i32',l0:'int',l1:'int',l2:'int',NX:'int',NY:'int',NZ:'int',C:'num',K:'int',n:'int',at:'i32 out',by:'f32 out',d:'f64 room'},(R,P,all,from,l0,l1,l2,NX,NY,NZ,C,K,n,at,by,d)=>{for(let i=0;i<n*K;i++)at[i]=0;for(let i=0;i<n;i++){const x=R[i*3],y=R[i*3+1],z=R[i*3+2],a=Math.floor(x/C)-l0,b=Math.floor(y/C)-l1,c=Math.floor(z/C)-l2,o=i*K;let m=0;for(let j=0;j<K;j++)d[j]=9;for(let r=1;r<5&&m<K;r++){m=0;for(let j=0;j<K;j++)d[j]=9;const u0=Math.max(0,a-r),u1=Math.min(NX-1,a+r),v0=Math.max(0,b-r),v1=Math.min(NY-1,b+r),w0=Math.max(0,c-r),w1=Math.min(NZ-1,c+r);if(w0>w1)continue;for(let u=u0;u<=u1;u++)for(let v=v0;v<=v1;v++){const q=(u*NY+v)*NZ,e1=from[q+w1+1];for(let g=from[q+w0];g<e1;g++){const p=g*3,X=P[p]-x,Y=P[p+1]-y,Z=P[p+2]-z,e=X*X+Y*Y+Z*Z;if(e>=d[K-1])continue;let j=K-1;while(j>0&&d[j-1]>e){d[j]=d[j-1];at[o+j]=at[o+j-1];j--}d[j]=e;at[o+j]=all[g];m++}}}
@@ -91,10 +94,20 @@ const pose=(b,P,grips)=>{const fig=figOf(b),spec=b.ctx.spec,who=person(fig,spec)
  return body}
 /* CLOTH LIES ON THE BODY AS IT WAS LAID. pose.js moves clothes by simple shares of the arm, the skin goes by its bones: by what the two differ round the shoulder and down the upper arm, the cloth there is moved as well. field(raw, by) spreads that
    in the room: raw: where points of the skin lay when the clothes were cut, by: how far each goes beyond what the clothes know. follow(m, p, F): the cloth m, which pose.js moved to p. */
-const CELL=.2,OUT=5/* so many cells round the body it is still felt, ever less */,field=(raw,by)=>{if(!raw.length)return{still:true};const lo=[9e9,9e9,9e9],hi=[-9e9,-9e9,-9e9];for(let i=0;i<raw.length;i++){const e=i%3;if(raw[i]<lo[e])lo[e]=raw[i];if(raw[i]>hi[e])hi[e]=raw[i]}const N=lo.map((v,e)=>{lo[e]=v-(OUT+1)*CELL;return Math.ceil((hi[e]-lo[e])/CELL)+OUT+3}),[A,B,C]=N,at=(x,y,z)=>x+A*(y+B*z);let V=new Float32Array(A*B*C*4)
+/* Spread a shoulder's displacement through six neighbouring cells. Only the interior changes, and only cells with a neighbour or their own weight can change. */
+const driftOut=SI.loop('bareDriftOut',{V:'f32 inout',A:'int',B:'int',C:'int',passes:'int',Q:'f32 raw'},(V,A,B,C,passes,Q)=>{
+ const offsets=[4,-4,4*A,-4*A,4*A*B,-4*A*B]
+ for(let r=0;r<passes;r++){
+  for(let i=0;i<V.length;i++)Q[i]=V[i]
+  for(let z=1;z<C-1;z++)for(let y=1;y<B-1;y++)for(let x=1;x<A-1;x++){const o=(x+A*(y+B*z))*4,own=Q[o+3]?2:0
+   let a=Q[o]*own,b=Q[o+1]*own,c=Q[o+2]*own,w=own
+   for(let j=0;j<6;j++){const h=o+offsets[j];if(Q[h+3]){a+=Q[h];b+=Q[h+1];c+=Q[h+2];w++}}
+   if(!w)continue;const f=own?1/w:.84/w;V[o]=a*f;V[o+1]=b*f;V[o+2]=c*f;V[o+3]=1}}
+ return 0})
+const CELL=.2,OUT=5/* so many cells round the body it is still felt, ever less */,field=(raw,by)=>{if(!raw.length)return{still:true};const lo=[9e9,9e9,9e9],hi=[-9e9,-9e9,-9e9];for(let i=0;i<raw.length;i++){const e=i%3;if(raw[i]<lo[e])lo[e]=raw[i];if(raw[i]>hi[e])hi[e]=raw[i]}const N=lo.map((v,e)=>{lo[e]=v-(OUT+1)*CELL;return Math.ceil((hi[e]-lo[e])/CELL)+OUT+3}),[A,B,C]=N,at=(x,y,z)=>x+A*(y+B*z);const V=new Float32Array(A*B*C*4)
  for(let i=0;i<raw.length;i+=3){const x=(raw[i]-lo[0])/CELL,y=(raw[i+1]-lo[1])/CELL,z=(raw[i+2]-lo[2])/CELL,X=x|0,Y=y|0,Z=z|0;for(let k=0;k<8;k++){const w=(k&1?x-X:1-x+X)*(k&2?y-Y:1-y+Y)*(k&4?z-Z:1-z+Z),o=at(X+(k&1),Y+(k>>1&1),Z+(k>>2))*4;V[o]+=by[i]*w;V[o+1]+=by[i+1]*w;V[o+2]+=by[i+2]*w;V[o+3]+=w}}
  for(let i=0;i<V.length;i+=4){const w=V[i+3];if(w>.02){V[i]/=w;V[i+1]/=w;V[i+2]/=w;V[i+3]=1}else V[i]=V[i+1]=V[i+2]=V[i+3]=0}
- /* evened out where there is skin, and carried on outwards from there */for(let r=0;r<OUT+1;r++){const Q=V.slice();for(let z=1;z<C-1;z++)for(let y=1;y<B-1;y++)for(let x=1;x<A-1;x++){const o=at(x,y,z)*4,own=V[o+3]?2:0;let a=V[o]*own,b=V[o+1]*own,c=V[o+2]*own,w=own;for(const d of[4,-4,4*A,-4*A,4*A*B,-4*A*B])if(V[o+d+3]){a+=V[o+d];b+=V[o+d+1];c+=V[o+d+2];w++}if(!w)continue;const f=own?1/w:.84/w;Q[o]=a*f;Q[o+1]=b*f;Q[o+2]=c*f;Q[o+3]=1}V=Q}return{lo,N,V,at}}
+ driftOut(V,A,B,C,OUT+1,V.length);return{lo,N,V,at}}
 const follow=(m,p,{lo,N,V,at,still},step=3)=>{if(still)return null;const R=m.p;let o=null;for(let i=0;i<R.length;i+=step){const x=(R[i]-lo[0])/CELL,y=(R[i+1]-lo[1])/CELL,z=(R[i+2]-lo[2])/CELL;if(!(x>=0&&y>=0&&z>=0&&x<N[0]-1&&y<N[1]-1&&z<N[2]-1))continue;const X=x|0,Y=y|0,Z=z|0;let a=0,b=0,c=0;for(let k=0;k<8;k++){const j=at(X+(k&1),Y+(k>>1&1),Z+(k>>2))*4;if(!V[j+3])continue;const w=(k&1?x-X:1-x+X)*(k&2?y-Y:1-y+Y)*(k&4?z-Z:1-z+Z);a+=V[j]*w;b+=V[j+1]*w;c+=V[j+2]*w}if(a*a+b*b+c*c<1e-6)continue;o??=p.slice();o[i]+=a;o[i+1]+=b;o[i+2]+=c}return o}
 /* Most cloth here is a sheet with two sides, the points of the one in the same order as those of the other. sides(p): whether it is one. */
 const sides=P=>{const n=P.length/3,H=n>>1;if(n%2||!H)return false;for(let i=0;i<H;i+=1+(H>>7)){const a=i*3,b=a+H*3;if((P[a]-P[b])**2+(P[a+1]-P[b+1])**2+(P[a+2]-P[b+2])**2>.0225)return false}return true}

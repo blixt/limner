@@ -192,4 +192,5 @@ const card=(q,job,o)=>{const c=camera(q,job,o),P=page(q,job,{...c,map:true}),nam
 Object.assign(C,{page,camera,card,rimOf,leafOf,backOf})
 /* everybody else, and whoever asks for no scene */
 SI.media.codex=(B,spec)=>C.sitter(B,spec)
+SI.media.codex.before=SI.study.plainBeard
 }

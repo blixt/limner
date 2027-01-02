@@ -10,3 +10,12 @@ test('the shares are those of the street: mostly plain, some prints, few hats',(
  between(share(x=>x.wear.some(w=>w.picture&&w.picture!=='none')),.05,.2,'a print');between(share(x=>x.wear.some(w=>w.pattern==='hoops'||/bands|stripe/.test(w.cloth?.name))),.02,.12,'stripes and bands');between(share(x=>has(x,/^outer_/)),.2,.45,'a jacket or cardigan');between(share(x=>has(x,/^head_/)),.01,.1,'something on the head');between(share(x=>has(x,/^neck_scarf/)),.01,.1,'a scarf')
  between(share(x=>x.wear.some(w=>w.cloth?.name==='denim'&&/^waist/.test(w.id))),.2,.5,'jeans');between(share(x=>has(x,/^chest_knit/)),.05,.25,'a jumper');assert(new Set(all.map(x=>JSON.stringify(x.wear))).size>5700)})
 test('what a place has of its own turns up there and nowhere else',()=>{const of=(culture,hot,lat,re)=>{let n=0;for(let i=0;i<800;i++)if(re.test(JSON.stringify(T.wear([],{year:2020,sex:i%2?'F':'M',age:20+i%50,spot:[lat,10],hot,culture},rnd(i*17)))))n++;return n/800};assert(of('yoruba',2,7,/wax-print/)>.15);assert.equal(of('sweden',0,59,/wax-print|batik|leaves-tropic/),0);assert(of('java',2,-7,/batik/)>.12);assert(of('samoa',2,-14,/leaves-tropic/)>.15);assert(of('iceland',0,64,/round_yoke/)>.1);assert(of('hindustan',0,28,/chest_tunic/)>.1)})
+test('a chain fits the neckline without changing chosen jewellery or the rest of the outfit',()=>{
+ const chain={id:'extra_necklace',kind:'chain',metal:{name:'silver'}},shirt={id:'chest_shirt'},knit={id:'chest_knit'}
+ const kept=[{...chain,width_mm:2},{...chain,strands:2},{...chain,kind:'pearls'}]
+ assert.deepEqual(T.chains([knit,chain,...kept],()=>0),[knit,...kept])
+ const [,short]=T.chains([shirt,chain],()=>0),[,long]=T.chains([shirt,chain],()=>.95)
+ assert(short.drop_cm<long.drop_cm&&short.width_mm<long.width_mm)
+ assert.deepEqual(short.metal,chain.metal)
+ assert.equal(chain.width_mm,undefined)
+})

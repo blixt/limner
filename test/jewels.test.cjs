@@ -27,3 +27,13 @@ test('jewels: over a wrap the broad collar is whole',()=>{const b=SI.build(plain
 test('jewels: outlines for the workshops that build nobody',()=>{const J=SI.jewelled;let drawn=0;for(const w of KINDS)for(const f in J.FRAMES){const s=plain([w]),L=J.outlines(s,f);if(!L)continue;drawn+=L.length>0;for(const q of L){assert.ok(Array.isArray(q.col)&&q.col.length===3||/^#/.test(q.col),JSON.stringify(w)+' a colour');for(const v of[q.area,q.line,q.dot].filter(Boolean).flat(3))assert.ok(Number.isFinite(v)&&Math.abs(v)<6,JSON.stringify([w,f,v]))}assert.deepStrictEqual(J.outlines(s,f),L)}assert.ok(drawn>200,'drawn: '+drawn);assert.strictEqual(J.outlines(plain([{id:'chest_tunic'}]),'front'),null)
  for(const m of J.lines({spec:plain([KINDS[8]]),head:{view:0,at:{mouth:[100,70],chin:[100,90]}}})){assert.match(m.ink,/^#[0-9a-f]{6}$/i);assert.strictEqual(m.make,'jewel')}assert.throws(()=>J.lines({spec:plain([KINDS[8]]),head:{at:{}}}))
  for(const id of['codex','court']){const s={...plain([{id:'chest_tunic'},{id:'neck_strings',n:3}],{year:1600}),medium:{id}},px=z=>Buffer.from(SI.atelier.paint(z,{square:160}).data).toString('base64');let a;try{a=px(s)}catch{continue}assert.strictEqual(px({...s}),a);assert.notStrictEqual(px({...s,wear:s.wear.slice(0,1)}),a,id+' shows the strings')}})
+test('a small hoop can turn and rise on either wing, leaving the septum alone',()=>{
+ for(const side of ['left','right','centre']){
+  const ring=more=>SI.build(plain([{id:'extra_nose_ring',kind:'ring',d_cm:1,side,...more}])).meshes.find(m=>m.mat?.id===54).p
+  const P=ring({}),Q=ring({up_mm:4}),R=ring({turn_deg:40})
+  if(side==='centre'){assert.deepStrictEqual(P,Q);assert.deepStrictEqual(P,R);continue}
+  assert.ok(R.every(Number.isFinite))
+  assert.ok(R.some((v,i)=>Math.abs(v-P[i])>.01))
+  for(let i=0;i<P.length;i+=3)assert.ok(Math.abs(Math.hypot(Q[i]-P[i],Q[i+1]-P[i+1],Q[i+2]-P[i+2])-.04)<1e-5)
+ }
+})

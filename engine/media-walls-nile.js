@@ -34,7 +34,7 @@ function hair(F,x,o){const{S,u}=F,{pull:pull_,runsOf,fill,lab}=N(),/* a line for
 /* Beads, buttons and stones one by one, each a dab in its own colour. o.least: no dab is smaller than the tool, so small beads become fewer and larger ones. */
 function small(F,x,o){const{S,u,B,w}=F,A=B.alb,{fill,pull,lab}=N(),at=[];for(const t of S.cloth?.trims||[]){if(!t.ring||t.kind==='bit'&&t.r<.4*u)continue;const X=t.x|0,Y=t.y|0;if(X<1||Y<1||X>=w-1||Y>=F.h-1)continue;const i=(Y*w+X)*3,c=o.pot(lab([0,1,2].map(k=>SI.toSRGB(A[i+k])))),l=lab(c)[0],big=o.least&&t.r<o.least?o.least/Math.max(.5,t.r):1;if(big>1&&at.some(([a,b])=>hyp(a-t.x,b-t.y)<2.3*o.least))continue;at.push([t.x,t.y]);const fine=o.least&&t.r*big<4.5*o.w,R=big>1?Array.from(t.ring,(v,i)=>i&1?t.y+(v-t.y)*big:t.x+(v-t.x)*big):t.ring;fill(x,R,fine&&at.length&1?F.tint([l+(l>60?-9:9),...lab(c).slice(1)]):c);if(t.r*big>.75*u&&!fine)pull(x,Array.from(R).concat(R[0],R[1]),o.w*.5,l<34?o.pale:o.ink,{ends:1,a:.85})}}
 function wallEgypt(B,spec){const f=N(),{flat,sheets,borders,overlaps,inked,pull,blend,lab}=f,m=spec.medium||{},{w,h}=B,seed=spec.seed>>>0,r=random(seed^0x7E6B),pick=L=>L[r()*L.length|0],style=m.style||'egypt'
- const open=f.fringe(B),eyes=sideEyes(B,open),chest=SI.pots.for(spec),F=flat(B,spec,{open,shifted:eyes.length>0,chest,most:8,mark:2*h/600}),{S,u}=F,skin=F.pots.find(p=>p?.q.kind==='skin')?.rgb||hex('#a5643f'),sl=lab(skin)[0]
+ const open=f.fringe(B),eyes=sideEyes(B,open),chest=SI.pots.for(spec),F=flat(B,spec,{open,shifted:eyes.length>0,chest,most:8,skin:l=>{/* gypsum takes more from the colour of dark skin than of fair */const k=mix(1.06,1,smooth(36,56,l[0]));return[l[0],l[1]*k,l[2]*k]},mark:2*h/600}),{S,u}=F,skin=F.pots.find(p=>p?.q.kind==='skin')?.rgb||hex('#a5643f'),sl=lab(skin)[0]
  const pot=c=>F.tint(lab(typeof c==='string'?hex(c):c)),ink=pot(style==='mesopotamia'?'#33241d':sl>43?'#74301d':'#1d1613'),pale=pot('#b79a72'),black=pot('#241f1c'),lw=Math.max(.95,.40*u),main=k=>k?pale:ink
  const[P,D]=sheets(F,(q,p)=>q.kind==='skin'?[PI/2+.12,.36,.86]:/hair|beard/.test(q.kind)?[PI/2,.12,.86]:q.kind==='hard'?[0,.10,.9]:[PI/2+((q.id*.37)%.3)-.15,lab(p.rgb)[0]<42?.20:.33,.82])
  // ---- the wall and what stands on it round the sitter
@@ -58,6 +58,12 @@ function wallEgypt(B,spec){const f=N(),{flat,sheets,borders,overlaps,inked,pull,
   /* what sits on the nose or hangs over the brow lies before the eye */const M=new ImageData(w,h);for(let i=0;i<F.n;i++){const p=F.pots[F.P[i]];if(!p||p.q.kind!=='skin'&&p.q.kind!=='beard')M.data[i*4+3]=255}const k=new OffscreenCanvas(w,h);k.getContext('2d').putImageData(M,0,0);y.globalCompositeOperation='destination-out';y.drawImage(k,0,0);x.drawImage(c,0,0)}
  const thin=q=>{const z=F.list[q],a=z.area||1;return z.kind==='hard'&&a<90*u*u?.5:1};for(const b of borders(F,q=>!(q.kind==='hard'&&q.area<14*u*u)))inked(F,x,b.P,lw*thin(b.of),main,{dim:sl>43?33:27})
  f.strips(F,x,{w:lw,ink:l=>l<30?pale:ink});
+ // A thin wire can be narrower than a patch of pigment. Give
+ // the visible rim and the arm a single line of the contour ink.
+ if(!S.hidden&&S.ctx.parts?.extra_glasses)for(const p of S.outline.paths){
+  const t=S.things[p.of]
+  if(t?.kind==='hard'&&(t.part===54||t.part===55))pull(x,p.P,lw*.78,ink,{a:.90})
+ }
  small(F,x,{w:lw,ink,pale,pot:F.tint})
  // ---- the ground line and the band under it, over the hem of the picture
  if(framed){rect(-4,foot,w+4,foot+bandH*.22,'#3d3833',{way:0,thin:.35});rect(-4,foot+bandH*.22,w+4,foot+bandH*1.35,cols[0],{way:0,thin:.5});rect(-4,foot+bandH*1.35,w+4,foot+bandH*1.52,INKS.white,{way:0,thin:.4});rect(-4,foot+bandH*1.52,w+4,foot+bandH*1.72,'#3d3833',{way:0,thin:.35});rect(-4,foot+bandH*1.72,w+4,h+4,cols[1],{way:0,thin:.5})}

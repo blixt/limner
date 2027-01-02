@@ -162,7 +162,7 @@ const cloth=(P,R0,who,net,bust=0)=>{const{rows,on,ang:angs,up,n:N,mid:mid0}=clad
 /* ---- What bone and muscle draw on the skin ----
    Every mark is a height over the skin at strength 1, dm, for the left side; [from, to] in height on the standard body. u: the way round the neck from the middle of the throat; F, B: 1 where the skin looks forward, back. */
 const along=(L,x,y)=>{let best=9,k=0,up=0;for(let i=0;i<L.length-1;i++){const[a,b,s]=L[i],[c,d,t]=L[i+1],ux=c-a,uy=d-b,q=clamp(((x-a)*ux+(y-b)*uy)/(ux*ux+uy*uy)),e=Math.hypot(x-a-ux*q,y-b-uy*q);if(e<best){best=e;k=mix(s,t,q);up=ux*(y-b)-uy*(x-a)>0?1:-1}}return[best,k,up]}
-const BONE=[[.10,5.255,.5],[.24,5.335,1],[.50,5.405,1],[.80,5.455,.95],[1.06,5.535,.85],[1.30,5.60,.45],[1.46,5.60,0]],GROOVE=[[1.02,5.36,.2],[1.20,5.20,1],[1.33,4.98,1],[1.40,4.76,.7],[1.42,4.60,0]],FOLD=[[.14,3.62,0],[.34,3.47,.7],[.70,3.38,1],[1.00,3.46,.9],[1.24,3.80,.4],[1.34,4.10,0]]
+const BONE=[[.10,5.31,.38],[.24,5.401,.82],[.50,5.526,1],[.80,5.63,.93],[1.06,5.65,.71],[1.30,5.63,.37],[1.46,5.60,0]],GROOVE=[[1.02,5.36,.2],[1.20,5.20,1],[1.33,4.98,1],[1.40,4.76,.7],[1.42,4.60,0]],FOLD=[[.14,3.62,0],[.34,3.47,.7],[.70,3.38,1],[1.00,3.46,.9],[1.24,3.80,.4],[1.34,4.10,0]]
 /* The cord from the breast bone up behind the ear, its flat half from the collar bone, the blade of the shoulder: its inner edge, its lower tip, and the ridge across it out to the shoulder's tip. */
 const CORD=[[.10,5.30,.35],[.17,5.48,.7],[.36,5.78,.95],[.66,6.12,.7],[.96,6.45,.25],[1.06,6.60,0]],FLAT=[[.42,5.44,.5],[.50,5.62,.9],[.62,5.90,.8],[.78,6.12,0]],INNER=[[.56,5.02,0],[.59,4.80,.7],[.63,4.50,1],[.72,4.18,1],[.86,3.95,1],[1.00,3.94,.7],[1.12,4.12,.35],[1.24,4.40,0]],RIDGE=[[.60,4.88,.5],[.86,5.04,1],[1.16,5.24,.9],[1.42,5.50,.5],[1.52,5.62,0]],BACKROLL=[[.22,3.42,0],[.60,3.34,.38],[1.05,3.18,.95],[1.45,2.96,.7]],LOWROLL=[[.34,2.50,0],[.66,2.42,.5],[1.04,2.28,1],[1.42,2.16,.75]]
 /* A fold of fat: wide and shallow, with a line at its bottom where it closes, and full above and below it. Each lies at one of two heights a little apart; every sitter has his own mixture of the two (seen), so that no two backs fold alike. */
@@ -177,9 +177,9 @@ const MARKS={
  thigh_end:[-3.9,-.6,leg((a,h,F)=>F*(.055*bell(Math.hypot((a+.40)/.24,(h-.62)/.42))+.040*bell(Math.hypot((a-.40)/.24,(h-1.05)/.60))-.022*bell(a/.12)*smooth(.35,.65,h)*smooth(1.7,1.0,h)))],
  calf:[-6.6,-3.9,leg((a,h,F,B)=>B*(.055*bell(Math.hypot((a+.22)/.24,(h+1.25)/.62))+.042*bell(Math.hypot((a-.24)/.22,(h+1.05)/.55))-.030*bell(a/.08)*smooth(-.35,-.7,h)*smooth(-1.9,-1.4,h)-.026*bell(Math.hypot(a/.34,(h+1.98)/.16))))],
  knee_back:[-4.6,-2.9,leg((a,h,F,B)=>B*(-.045*bell(Math.hypot(a/.22,(h-.02)/.42))+.026*(bell((a-.34)/.09)+bell((a+.34)/.09))*smooth(.75,.35,h)*smooth(-.35,-.05,h)))],
- collar:[4.8,6,(x,y,z,u,F)=>{const[e,k]=along(BONE,x,y);return F*k*.062*bell(e/.085)}],
- salt:[4.8,6.1,(x,y,z,u,F)=>{const[e,k,up]=along(BONE,x,y);return-F*k*(up>0?.060*bell((e-.19)/.13)*smooth(.1,.35,x):.030*bell((e-.20)/.15)*smooth(.2,.6,x))}],
- pit:[5,5.6,(x,y,z,u,F)=>-.034*F*bell(Math.hypot(x/.09,(y-5.27)/.09))],
+ collar:[4.8,6,(x,y,z,u,F)=>{const[e,k]=along(BONE,x,y);return F*k*.031*bell(e/.128)}],
+ salt:[4.8,6.1,(x,y,z,u,F)=>{const[e,k,up]=along(BONE,x,y);return-F*k*(up>0?.011*bell((e-.19)/.19)*smooth(.1,.35,x):.019*bell((e-.18)/.15)*smooth(.2,.6,x))}],
+ pit:[5,5.6,(x,y,z,u,F)=>-.035*F*bell(Math.hypot(x/.116,(y-5.31)/.107))],
  cord:[5.2,6.6,(x,y,z,u)=>{if(u>1.3)return 0;const[e,k,up]=along(CORD,u,y),[f,h]=along(FLAT,u,y);return k*(.028*bell(e/.085)-(up>0?.016*bell((e-.15)/.10)*smooth(6.2,5.9,y):0))+h*.012*bell(f/.10)}],
  seventh:[5.1,6.2,(x,y,z,u,F,B)=>B*(.036*bell(Math.hypot(x/.085,(y-5.80)/.10))+.022*bell(Math.hypot(x/.07,(y-5.52)/.09)))],
  groove:[4.3,5.8,(x,y,z,u,F)=>{const[e,k]=along(GROOVE,x,y);return F*(-k*.050*bell(e/.11)+.030*bell(Math.hypot((x-1.60)/.24,(y-4.98)/.42)))}],

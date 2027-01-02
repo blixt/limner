@@ -53,8 +53,9 @@ const forms=T=>{const{clear:c,might:g,plump:p,old:o}=T,soft=mix(.30,1,c),M=g*sof
   // the wrist: the head of the ulna on the back of the hand, the edge of the radius on the thumb side, flat between the tendons and the bones
   if(v>1.6)k+=mix(1,.55,p)*bone*(.125*hill(a,138,26,v,1.945,.040,.036)+.045*hill(a,18,24,v,1.975,.05,.05)-.035*hill(a,78,28,v,1.93,.09,.09))-.025*hill(a,-128,20,v,1.93,.10,.10);return k}}
 /* What is too fine for the coarse net, dm out from the skin: the edges of the muscles, tendons, veins. On whoever is neither lean nor strong nor old hardly anything of it is left. */
-const ridge=(d,w)=>Math.exp(-d*d/(w*w)),fine=T=>{const{clear:c,might:g,plump:p,old:o}=T,M=clamp(g*c*.9,0,1.15),cord=clamp(.75*c*smooth(.75,1.5,g)+.75*o*(1-p)+.35*c*c,0,1.1),U=T.mid/6.283,F=T.fore/6.283,rad=(v)=>v<1?U:mix(F,T.wrist/6.283,smooth(1.2,1.9,v)),off=(a,b,v)=>away(a,b)*DEG*rad(v),on=(v,a,b,c,d)=>smooth(a,b,v)*smooth(d,c,v)
- return(a,v)=>{let k=0;if(M>.03&&v<1){
+const relief=SI.loop('armRelief',{p:'f32 inout',n:'f32',rest:'f32',frame:'f64',M:'num',cord:'num',U:'num',F:'num',W:'num',mine:'f64 raw',lo:'f32 raw',hi:'f32 raw'},(p,n,rest,frame,M,cord,U,F,W,mine,lo,hi)=>{
+ const DEG=Math.PI/180,ridge=(d,w)=>Math.exp(-d*d/(w*w)),rad=v=>v<1?U:mix(F,W,smooth(1.2,1.9,v)),off=(a,b,v)=>{let d=a-b;while(d>180)d-=360;while(d<-180)d+=360;return d*DEG*rad(v)},on=(v,a,b,c,d)=>smooth(a,b,v)*smooth(d,c,v)
+ const f=(a,v)=>{let k=0;if(M>.03&&v<1){
    // the two edges of the shoulder muscle, the furrows between biceps, triceps and what lies beneath them, the edge of the tendon
    k-=.022*M*(ridge(off(a,mix(12,92,smooth(.10,.56,v)),v),.13)*on(v,.12,.22,.46,.58)+ridge(off(a,mix(176,104,smooth(.14,.56,v)),v),.13)*on(v,.16,.26,.46,.58))
    k-=.020*M*(ridge(off(a,mix(88,66,smooth(.55,.95,v)),v),.10)*on(v,.52,.62,.82,.96)+ridge(off(a,-84,v),.10)*on(v,.28,.42,.80,.94))
@@ -62,7 +63,14 @@ const ridge=(d,w)=>Math.exp(-d*d/(w*w)),fine=T=>{const{clear:c,might:g,plump:p,o
   if(v>.9&&v<1.75&&M>.03)k-=.018*M*(ridge(off(a,mix(98,54,smooth(1.02,1.7,v)),v),.09)*on(v,1.02,1.14,1.45,1.7)+ridge(off(a,mix(-22,-42,smooth(1,1.5,v)),v),.10)*on(v,.98,1.08,1.35,1.6)+.9*ridge(off(a,170,v),.09)*on(v,1.08,1.2,1.6,1.75));
   if(cord>.03&&v>1.55&&v<2.05){/* the cords of the benders on the inside of the wrist, one hollow between them; the long ones of the thumb */const w=on(v,1.60,1.78,2,2.1);k+=cord*w*(.022*ridge(off(a,-82,v),.055)+.017*ridge(off(a,-106,v),.055)-.012*ridge(off(a,-94,v),.05)-.012*ridge(off(a,-62,v),.07)+.010*ridge(off(a,48,v),.07))}
   if(cord>.03){/* veins: one up the outside of the biceps, one inside, a branch across the hollow of the elbow, two on the forearm that wander */const x=cord*.0105,wa=Math.sin(v*17)*4+Math.sin(v*31+1)*2;k+=x*(ridge(off(a,mix(46,30,v)+wa,v),.048)*on(v,.45,.6,1.8,1.95)+.8*ridge(off(a,mix(-58,-50,v)-wa,v),.048)*on(v,.62,.75,1.7,1.9)+.9*ridge(off(a,mix(34,-54,smooth(1.12,.90,v)),v),.05)*on(v,.88,.92,1.08,1.14)+.8*ridge(off(a,mix(86,120,smooth(1.3,1.9,v))+wa*1.3,v),.05)*on(v,1.2,1.35,1.95,2.1))}
-  return k}}
+  return k}
+ /* In each arm's own frame find the middle of each cross-section, then the angle of every point about it. */
+ const B=lo.length>>1,V0=.1,DV=.09
+ for(let r=0;r<frame.length;r+=14){const sg=r===0?1:-1,L=frame[r+12],low=frame[r+13];let end=0
+  for(let i=0;i<lo.length;i++){lo[i]=1e9;hi[i]=-1e9}
+  for(let i=0;i<rest.length;i+=3){const x=rest[i]*sg,y=rest[i+1];if(x<1.7||y<.2&&x<2.75)continue;const w=smooth(.25,.45,x-1.38-Math.max(0,4.6-y)*.62);if(w<=0)continue;const a=p[i]-frame[r+0],b=p[i+1]-frame[r+1],c=p[i+2]-frame[r+2],h=a*frame[r+3]+b*frame[r+4]+c*frame[r+5],v=h<L?h/L:1+(h-L)/low;if(v<.08||v>2.04)continue;const X=a*frame[r+6]+b*frame[r+7]+c*frame[r+8],Z=a*frame[r+9]+b*frame[r+10]+c*frame[r+11],j=Math.round((v-V0)/DV);mine[end]=i;mine[end+1]=w;mine[end+2]=v;mine[end+3]=X;mine[end+4]=Z;end+=5;if(j>=0&&j<B){if(X<lo[j*2])lo[j*2]=X;if(X>hi[j*2])hi[j*2]=X;if(Z<lo[j*2+1])lo[j*2+1]=Z;if(Z>hi[j*2+1])hi[j*2+1]=Z}}
+ for(let q=0;q<end;q+=5){const i=mine[q]|0,v=mine[q+2],y=clamp((v-V0)/DV,1,B-1.001),j=y|0,m=(j,c)=>hi[j*2+c]>lo[j*2+c]?(hi[j*2+c]+lo[j*2+c])/2:0,X=mine[q+3]-mix(m(j,0),m(j+1,0),y-j),Z=mine[q+4]-mix(m(j,1),m(j+1,1),y-j),h=mine[q+1]*f(Math.atan2(X,Z)/DEG,v);if(h)for(let e=0;e<3;e++)p[i+e]+=n[i+e]*h}}
+ return 0})
 /* how thick at every height, as girths */
 /* (the skin is a little smaller than the coarse net it is made from) */
 const along=T=>{const p=T.plump,E=T.elbow*1.03,F=T.fore*1.085,W=T.wrist*1.03,M=T.mid*1.02,q=(1-.5*p)*mix(.55,1,T.clear),up=curve([[0,1.09*M],[.15,(1.105+.03*(T.might-1))*M],[.30,(1.06+.02*p)*M],[.44,M],[.60,mix(.975,.985,p)*M],[.72,mix(M,E,.40-.12*p)],[.84,mix(M,E,.80-.28*p-.06*T.old)],[.93,mix(M,E,1.0-.22*p)-.018*E*q],[1.0,E],[1.10,mix(E,F,.72)],[1.18,F],[1.26,mix(W,F,.88)],[1.35,mix(W,F,.69)],[1.45,mix(W,F,.48)],[1.55,mix(W,F,.31)],[1.65,mix(W,F,.17)],[1.76,mix(W,F,.06)],[1.88,W],[2.1,W]]);return up}
@@ -89,8 +97,11 @@ const shape=(P,R0,who)=>{const{fem,age,weight,muscle,spec,body,armOf,joints}=who
   /* the joints go along */
   const go=(ids,v)=>{if(ids)for(const i of ids)for(let e=0;e<3;e++)P[i*3+e]+=v[e]};go(joints[k+'-elbow'],sub(E1,E));if(Q){const u=rotate(Q,axis||d,bend,E),y=lay(u),to=[0,1,2].map(e=>S[e]+d[e]*y[2]);go(joints[k+'-hand'],sub(axis?rotate(to,axis,-bend,E1):to,Q))}}}
 /* The fine forms, on the finished skin of a hanging arm: p moves along n. */
-const lines=(p,n,rest,T,J,chest)=>{if(!T)return p;const f=fine(T);if(T.clear*T.might<.03&&T.old<.05)return p;for(const[k,sg]of[['l',1],['r',-1]]){const S=J[k+'-shoulder'],E=J[k+'-elbow'],d=unit(sub(E,S)),F=unit(sub(chest.front,mul(d,dot(d,chest.front)))),O=mul(cross(F,d),sg),L=len(sub(E,S)),low=L*.9386*T.ratio,B=22,V0=.1,DV=.09,lo=new Float32Array(B*2).fill(1e9),hi=new Float32Array(B*2).fill(-1e9),mine=[];for(let i=0;i<rest.length;i+=3){const x=rest[i]*sg,y=rest[i+1];if(x<1.7||y<.2&&x<2.75)continue;const w=smooth(.25,.45,x-1.38-Math.max(0,4.6-y)*.62);if(w<=0)continue;const a=p[i]-S[0],b=p[i+1]-S[1],c=p[i+2]-S[2],h=a*d[0]+b*d[1]+c*d[2],v=h<L?h/L:1+(h-L)/low;if(v<.08||v>2.04)continue;const X=a*O[0]+b*O[1]+c*O[2],Z=a*F[0]+b*F[1]+c*F[2],j=Math.round((v-V0)/DV);mine.push(i,w,v,X,Z);if(j>=0&&j<B){if(X<lo[j*2])lo[j*2]=X;if(X>hi[j*2])hi[j*2]=X;if(Z<lo[j*2+1])lo[j*2+1]=Z;if(Z>hi[j*2+1])hi[j*2+1]=Z}}
- for(let q=0;q<mine.length;q+=5){const i=mine[q],v=mine[q+2],y=clamp((v-V0)/DV,1,B-1.001),j=y|0,m=(j,c)=>hi[j*2+c]>lo[j*2+c]?(hi[j*2+c]+lo[j*2+c])/2:0,X=mine[q+3]-mix(m(j,0),m(j+1,0),y-j),Z=mine[q+4]-mix(m(j,1),m(j+1,1),y-j),h=mine[q+1]*f(Math.atan2(X,Z)/DEG,v);if(h)for(let e=0;e<3;e++)p[i+e]+=n[i+e]*h}}return p}
+const lines=(p,n,rest,T,J,chest)=>{if(!T||T.clear*T.might<.03&&T.old<.05)return p
+ const frame=new Float64Array(28),B=22
+ for(const[k,sg]of[['l',1],['r',-1]]){const S=J[k+'-shoulder'],E=J[k+'-elbow'],d=unit(sub(E,S)),F=unit(sub(chest.front,mul(d,dot(d,chest.front)))),O=mul(cross(F,d),sg),L=len(sub(E,S));frame.set([...S,...d,...O,...F,L,L*.9386*T.ratio],sg>0?0:14)}
+ const c=T.clear,g=T.might,M=clamp(g*c*.9,0,1.15),cord=clamp(.75*c*smooth(.75,1.5,g)+.75*T.old*(1-T.plump)+.35*c*c,0,1.1)
+ relief(p,n,rest,frame,M,cord,T.mid/6.283,T.fore/6.283,T.wrist/6.283,rest.length/3*5,B*2,B*2);return p}
 /* Runs after the shapes of the trunk, whatever the order of the files: the arm hangs from the shoulder. */
 ;(SI.forms??=[]).push(shape)
 SI.arms={table,ratio,words,forms,along,lines,bmiOf,of:P=>TABLES.get(P)||null}

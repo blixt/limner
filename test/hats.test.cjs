@@ -27,7 +27,7 @@ const WAYS=[['head_turban','form',{barrel:[{folds:'lobes',cap:'ribbed'},{jewel:'
  ['head_beast_helm','beast',{lion:['knotted','tied','crossed','cape','none'].map(paws=>({make:'skin_over',paws})),bear:[{make:'skin_over'}],wolf:[{make:'skin_over'}],jaguar:[{make:'open_jaws',tuft:'quetzal',spot_cm:2}],coyote:[{make:'open_jaws',tuft:'quetzal'}]}],['head_strip_back','way',{studded:[{}],scarf:[{side:'right',width_cm:20,cloth:{name:'muslin-fine',col:'#f1ede2',col2:'#a8382a'}},{side:'left',fringe_cm:0}]}],['head_war_helmet','make',{szyszak:[{guard:'bar',ribbed:true},{guard:'plate'},{guard:'none',strap:true}]}],['head_back_cap','make',{peak:[{over:'hood'}],tied:[{ribbon:true}]}]]
 test('each word of the catalogue is something',()=>{for(const[id,k,of]of WAYS)for(const[v,L]of Object.entries(of))for(const o of L){const what=[id,v,JSON.stringify(o)].join(' ');let b;try{b=put({id,[k]:v,...o})}catch(e){assert.fail(what+': '+e.message)}sound(b,what)}})
 test('true to size, in centimetres',()=>{const of=w=>size(put(w)),is=(v,want,tol,what)=>assert.ok(Math.abs(v-want)<=tol,`${what}: ${v.toFixed(1)} cm, asked for ${want}`),wide=s=>s.hi[0]-s.lo[0],deep=s=>s.hi[2]-s.lo[2]
- for(const[form,H,W]of[['barrel',28,31],['barrel',32,34],['ball',25,32],['ball',22,28],['isala',25,37]])is(wide(of({id:'head_turban',form,height_cm:H,width_cm:W,cap:'none',jewel:'none',tail:'none',end:'none'})),W,W*.12,`${form} ${W} wide`)
+ for(const[form,H,W]of[['barrel',28,31],['barrel',32,34],['ball',25,32],['ball',22,28],['isala',25,37]])is(wide(of({id:'head_turban',form,height_cm:H,width_cm:W,cap:'none',jewel:'none',tail:'none',end:'none'})),W,W*(form==='ball'?.06:.12),`${form} ${W} wide`)
  const barrel=of({id:'head_turban',form:'barrel',height_cm:33,width_cm:32,cap:'none',jewel:'none'}),less=of({id:'head_turban',form:'barrel',height_cm:27,width_cm:32,cap:'none',jewel:'none'});is(barrel.hi[1]-less.hi[1],6,1.2,'the barrel grows by what is asked')
  for(const brim of[14,17])is(wide(of({id:'head_court_cap',kind:'gat',brim_cm:brim,height_cm:13,strap:'none'})),brim*2+17,8,`gat with a brim of ${brim}`)
  const qing=of({id:'head_court_cap',kind:'qing_winter',width_cm:26,brim_cm:8.4,finial:'none'});is(wide(qing),26,4,'winter hat of the Qing 26 wide')
@@ -40,6 +40,10 @@ test('true to size, in centimetres',()=>{const of=w=>size(put(w)),is=(v,want,tol
 test('in the proportions of the records',()=>{const of=(w,keep=()=>true)=>{const b=put(w),f=frame(b);let lo=1e9,hi=-1e9,up=-1e9,out=-1e9;for(const m of mine(b))for(let i=0;i<m.p.length;i+=3){const q=f(m.p[i],m.p[i+1],m.p[i+2]).map(v=>v*10);if(keep(q)){lo=Math.min(lo,q[0]);hi=Math.max(hi,q[0]);up=Math.max(up,q[1]);out=Math.max(out,q[2])}}return{wide:hi-lo,up,out}},bare={jewel:'none',tail:'none',cap:'none',end:'none'}
  // wound turbans are as broad outside as is asked, however many turns lie on each other
  for(const[form,W,H,n]of[['safavid',26,12,8],['safavid',26,12,14],['omani',25,11,9]])assert.ok(Math.abs(of({id:'head_turban',form,width_cm:W,height_cm:H,wraps:n,fringe_cm:0,...bare}).wide-W)<=3.4,form+' '+n+' turns')
+ // The front roll is part of the outside width. More turns pack closer on the same head.
+ const omani=(width_cm,wraps)=>of({id:'head_turban',form:'omani',width_cm,height_cm:11,wraps,fringe_cm:0,...bare}).wide
+ assert.ok(omani(30,9)-omani(23,9)>4,'the finished wrap grows with the requested width')
+ assert.ok(Math.abs(omani(25,11)-omani(25,7))<1.5,'four extra turns still fit the same width')
  // the leaf of the i-sala lies on its cloth: it makes the turban no broader and stands off by less than a hand
  const plainly=of({id:'head_turban',form:'isala',...bare}),knot=of({id:'head_turban',form:'isala',...bare,end:'rosette'});assert.ok(knot.wide-plainly.wide<4&&knot.out-plainly.out<4,'the leaf stands off '+(knot.wide-plainly.wide).toFixed(1)+' '+(knot.out-plainly.out).toFixed(1))
  // the lambskin hat of 1861 is narrower above by a third

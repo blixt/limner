@@ -28,7 +28,7 @@
    under clear cloth and lace the hair is pressed flat but stays to be seen. */
 {
 const {add,sub,mul,dot,cross,unit,len,lerp,clamp,mix,smooth}=SI
-const PI=Math.PI,TAU=2*PI,{Sheet,pleats,fit,seat,onHead,blockAt,covers,hang,wrap,tails,mantle,fall,dome}=SI.caps
+const PI=Math.PI,TAU=2*PI,{Sheet,pleats,fit,seat,onHead,blockAt,covers,hang,wrap,tails,mantle,fall,dome,scarfFinish}=SI.caps
 const rad=v=>v*PI/180
 // A smooth line through [az, value] pairs. One-sided pairs (0..180) are the same left and right; pairs that run from -180 to 180 may differ.
 const around=pairs=>{const two=pairs[0][0]<0,f=SI.curve(pairs),T=[...Array(361).keys()].map(i=>f(i/360));return az=>{const a=two?az:Math.min(179.999,Math.abs(az));let i=0;while(i<359&&T[i+1][0]<=a)i++;const u=clamp((a-T[i][0])/((T[i+1][0]-T[i][0])||1));return mix(T[i][1],T[i+1][1],u)}}
@@ -256,6 +256,31 @@ const fleshed=(ctx,rows,solid,put)=>{const F=fit(ctx),k=F.size,P=rows.map(r=>r.m
  let H=D.map(r=>r.map(d=>d[0]));const at=(i,j)=>H[clamp(i,0,H.length-1)][clamp(j,0,H[0].length-1)];for(let t=0;t<5;t++)H=H.map((r,i)=>r.map((v,j)=>Math.max(v,(at(i-1,j)+at(i+1,j)+at(i,j-1)+at(i,j+1)+2*v)/6)));return P.map((r,i)=>r.map((p,j)=>{if(H[i][j]<.004)return p;const q=rows[i][j],c=F.map([0,q[1],.15]);return add(p,unit([p[0]-c[0],0,p[2]-c[2]]),H[i][j]*k)}))}
 function sit(ctx,rows,{gap=.02,near=.55,cling=()=>1,solid}){const F=fit(ctx),S=F.D.S,k=F.size,out=sweeper(ctx,solid),ear=q=>.040*smooth(5,.2,((Math.abs(q[0])-.80)/.20)**2+((q[1]-7.02)/.40)**2+((q[2]-.50)/.30)**2);const base=fleshed(ctx,rows,solid,q=>{const a=smooth(1.05,1.40,Math.abs(q[0]))*smooth(5.75,5.40,q[1]);return a>=1?F.plain(q):a?lerp(F.map(q),F.plain(q),a):F.map(q)});return rows.map((r,i)=>r.map((q,j)=>{let p=base[i][j];if(q[1]<6.35)p=out(p,gap+ear(q));
  const want=S.at(q[0],q[1],q[2]),pull=(1-smooth(.12,near,want))*cling(q),room=gap+ear(q),aim=Math.max(room,want*k);for(let n=0;n<3;n++){const d=solid.at(...p);if(d<aim||pull>0){const w=d<room?1:pull;p=add(p,solid.out(...p),Math.max(room,mix(d,aim,w))-d)}}return p}))}
+/* A few threads that caught behind the lobe or the rim of an ear hang on by a spike. They are let go:
+   the net closes over the place as its surroundings lie, and is laid out over what is under it along its own face. */
+function unsnag(m,sol,gap){const{R,C,closed}=m,W=closed?C-1:C,J=j=>closed?(j+W)%W:clamp(j,0,W-1),k=m.k||1
+ // the mean of the four neighbours of a point of the net, one coordinate at a time
+ const mid=(p,i,j,c)=>{const o=(i*C+j)*3+c;return(p[o-C*3]+p[o+C*3]+p[(i*C+J(j-1))*3+c]+p[(i*C+J(j+1))*3+c])/4}
+ const near=(i,j)=>{const o=(i*C+j)*3,q=m.q;return((Math.abs(q[o])-.95)/.5)**2+((q[o+1]-6.85)/.75)**2+((q[o+2]-.25)/.8)**2<1}
+ for(let pass=0;pass<4;pass++){
+  const p=m.p,hit=new Uint8Array(R*C);let any=false
+  for(let i=1;i<R-1;i++)for(let j=0;j<W;j++){
+   if(!near(i,j))continue
+   let e=0;for(let c=0;c<3;c++)e+=(p[(i*C+j)*3+c]-mid(p,i,j,c))**2
+   if(e<(.014*k)**2)continue
+   any=true;for(let a=-6;a<7;a++)for(let b=-6;b<7;b++)if(a*a+b*b<40&&i+a>0&&i+a<R-1)hit[(i+a)*C+J(j+b)]=1
+  }
+  if(!any)return m
+  const close=()=>{if(closed)for(let i=0;i<R;i++)for(let c=0;c<3;c++)p[(i*C+C-1)*3+c]=p[i*C*3+c];m.n=null}
+  const ease=(times,w)=>{for(let n=0;n<times;n++)for(let i=1;i<R-1;i++)for(let j=0;j<W;j++)if(hit[i*C+j]&&(closed||j&&j<W-1))for(let c=0;c<3;c++){const o=(i*C+j)*3+c;p[o]=mix(p[o],mid(p,i,j,c),w)}close()}
+  ease(240,1)
+  for(let n=0;n<3;n++){
+   const out=m.normals()
+   for(let i=1;i<R-1;i++)for(let j=0;j<W;j++)if(hit[i*C+j]){const o=(i*C+j)*3,h=Math.min(.02*k,gap-sol.at(p[o],p[o+1],p[o+2]));if(h>0)for(let c=0;c<3;c++)p[o+c]+=out[o+c]*h}
+   ease(5,.6)
+  }
+ }
+ return m}
 function draped(ctx,rest,{M=ctx.solid,gap=.05,cr=36,cc=81,R=108,C=289,closed=false,cling=q=>smooth(6.2,6.7,q[1]),near=.45,big=()=>0,small=()=>0,held,steps:st=18,weight=.0035,crisp=.35,room=()=>0,tautAt=()=>0,taut=0,pin=null,edge=0}={}){const F=fit(ctx),k=F.size,out=sweeper(ctx,M),over=q=>smooth(7.0,7.5,q[1]+.35*(.55-q[2]))*smooth(1.32,1.05,Math.hypot(q[0],q[1]-7.45,q[2]-.55))
  const world=sit(ctx,rest,{solid:M,gap,near,cling}),net=Sheet.from(world,rest,cr,cc,{closed});net.about=F.map([0,6.9,.2]);net.carve(big,k)
  const W=closed?cc-1:cc,at=(i,j)=>net.at(i,j%W),rows=[...Array(cr).keys()].map(i=>[...Array(cc).keys()].map(j=>at(i,j))),qs=rows.map((l,i)=>l.map((_,j)=>{const z=(i*cc+j%W)*3;return[net.q[z],net.q[z+1],net.q[z+2]]})),gp=rows.map((l,i)=>l.map((_,j)=>gap+.050*k*over(qs[i][j])*smooth(0,2,i)+room(qs[i][j],j/(cc-1),i/(cr-1))*k))
@@ -268,7 +293,7 @@ function draped(ctx,rest,{M=ctx.solid,gap=.05,cr=36,cc=81,R=108,C=289,closed=fal
  if(closed)for(const l of f)l[0]=l[cc-1]=lerp(l[0],l[cc-1],.5)
  for(let n=0;n<6;n++){const o=f.map(l=>l.slice()),J=j=>closed?(j+W)%W:clamp(j,0,cc-1),mean=(i,j)=>mul(add(add(o[Math.max(0,i-1)][j],o[Math.min(cr-1,i+1)][j]),add(o[i][J(j-1)],o[i][J(j+1)])),.25);for(let i=Math.round(cr*.35);i<cr-1;i++)for(let j=closed?0:1;j<(closed?W:cc-1);j++){const e=mean(i,j),d=len(sub(o[i][j],e));if(d>.035&&!(fast&&fast[i][j])){let p=lerp(o[i][j],e,.8*smooth(.035,.075,d));f[i][j]=p}}
   const E=(get,set,N,wrap)=>{const l=[...Array(N).keys()].map(get);for(let i=wrap?0:1;i<(wrap?N:N-1);i++)set(i,lerp(l[i],lerp(l[(i+N-1)%N],l[(i+1)%N],.5),.45))};E(j=>f[cr-1][j],(j,v)=>f[cr-1][j]=v,W,closed);if(!closed)for(const c of[0,cc-1])E(i=>f[i][c],(i,v)=>{if(i>cr*.2)f[i][c]=v},cr,false);if(closed)for(const l of f)l[cc-1]=l[0];for(let i=1;i<cr;i++)for(let j=0;j<cc;j++)if(!(fast&&fast[i][j]))f[i][j]=out(f[i][j],gap*.8)}
- const cutE=l=>closed?l.slice(0,W):l,m=Sheet.from(f.map(cutE),qs.map(cutE),R,C,{closed});m.about=net.about;m.k=k;m.carve(small,k);for(let i=0;i<m.p.length;i+=3){const p=[m.p[i],m.p[i+1],m.p[i+2]],q=out(p,gap*.7);if(q!==p){m.p[i]=q[0];m.p[i+1]=q[1];m.p[i+2]=q[2]}}m.n=null;m.clear(M,gap*.6);m.soften(6,.6,q=>smooth(1.4,.4,((Math.abs(q[0])-.95)/.35)**2+((q[1]-7.15)/.5)**2+((q[2]-.42)/.5)**2));m.uv=null;return m}
+ const cutE=l=>closed?l.slice(0,W):l,m=Sheet.from(f.map(cutE),qs.map(cutE),R,C,{closed});m.about=net.about;m.k=k;m.carve(small,k);for(let i=0;i<m.p.length;i+=3){const p=[m.p[i],m.p[i+1],m.p[i+2]],q=out(p,gap*.7);if(q!==p){m.p[i]=q[0];m.p[i+1]=q[1];m.p[i+2]=q[2]}}m.n=null;m.clear(M,gap*.6);m.soften(6,.6,q=>smooth(1.4,.4,((Math.abs(q[0])-.95)/.35)**2+((q[1]-7.15)/.5)**2+((q[2]-.42)/.5)**2));unsnag(m,M,gap*.5);m.uv=null;return m}
 /* A strip of another cloth lying on the edge of a sheet: side 'face' (first row), 'hem' (last row), 'left' and 'right' (first and last column). wide in dm; from: where it begins, measured in from the edge. */
 function strip(m,side,wide,{rise=.007,from=0,rows=Math.max(7,Math.round(wide/.026))}={}){const n=m.n||m.normals(),{R,C}=m,vert=side==='face'||side==='hem',N=vert?C:R,L=vert?R:C,b=new Sheet(rows,N,false),id=(a,l)=>vert?(side==='hem'?R-1-l:l)*C+a:a*C+(side==='right'?C-1-l:l),P=i=>[m.p[i*3],m.p[i*3+1],m.p[i*3+2]],uv=new Float32Array(rows*N*2);let run=0,last=null
  for(let a=0;a<N;a++){let l=0,d=0,q=P(id(a,0)),nx=P(id(a,1)),e=len(sub(nx,q));for(let i=0;i<rows;i++){const v=i/(rows-1),t=from+wide*v;while(d+e<t&&l<L-2){d+=e;l++;q=nx;nx=P(id(a,l+1));e=len(sub(nx,q))}const f=clamp((t-d)/(e||1)),o=(i*N+a)*3,z=id(a,l)*3,z2=id(a,l+1)*3;for(let c=0;c<3;c++)b.p[o+c]=mix(m.p[z+c],m.p[z2+c],f)+mix(n[z+c],n[z2+c],f)*rise*(from?Math.sin(PI*clamp(v,.02,.98))**.4:v<.98?1:.4);if(i===0){const p=[b.p[o],b.p[o+1],b.p[o+2]];if(last)run+=len(sub(p,last));last=p}uv[(i*N+a)*2]=run;uv[(i*N+a)*2+1]=wide*v}}
@@ -278,7 +303,7 @@ const upTo=cm=>.055+cm*.1/.98
 const LAID={open:1,two_ends_front:1,triangular:1,over_shoulder:1,wrapped_close:0,pinned:0}
 SI.wear.head_drape=(ctx,o)=>{const F=fit(ctx),D=F.D,k=F.size,form=o.form in LAID?o.form:'open',r=ctx.rnd('drape'),N=ctx.noise3,seed=r()*50,hand=r()<.6?1:-1,gapCm=clamp(o.brow_gap_cm??(LAID[form]?form==='open'?4:2.5:2),0,9.5),fallTo=o.fall||'shoulder',worn0=has(ctx,/^head_/)&&!has(ctx,HATS)?crest(ctx):{up:0,wide:0},rise=worn0.up,stands=rise>.10,tall=stands?'worn':o.over_tall&&o.over_tall!=='none'?o.over_tall:null,sheer=o.sheer>.12?o.sheer<.4?.25:o.sheer<.72?.5:.75:0,meshes=[],strands=[]
  // A lace that is made as an edging is worn as the border of a net.
- const edging=EDGING.test(o.cloth?.name||'')||tall==='comb'&&!o.cloth,ask=edging?{...o.cloth,name:'net-dotted',col:o.cloth?.col||'#1b1918'}:o.cloth;let mat=pick(ctx,ask,sheer?['muslin-fine','lawn']:['cotton-plain','shirting'],{col:'#d8cdb8'});mat=mat.kind==='lace'?mat:sheer?{...mat,sheer,shadow:false}:solid(mat)
+ const edging=EDGING.test(o.cloth?.name||'')||tall==='comb'&&!o.cloth,ask=edging?{...o.cloth,name:'net-dotted',col:o.cloth?.col||'#1b1918'}:o.cloth;let mat=scarfFinish(pick(ctx,ask,sheer?['muslin-fine','lawn']:['cotton-plain','shirting'],{col:'#d8cdb8'}),ask);mat=mat.kind==='lace'?mat:sheer?{...mat,sheer,shadow:false}:solid(mat)
  let ridge=null;const worn=clean(ctx),rest0={solid:worn.clone(),height:ctx.height};let under=null
  // under it: a close band or cap, a comb, a tall cap, a knot of hair
  if(o.under_band_cm>0){const w=o.under_band_cm*.1,ye=7.45+Math.sin(upTo(Math.max(.2,gapCm-o.under_band_cm)))*1.0,ed=LAID[form]?around([[0,ye],[28,ye-.03],[52,mix(ye,7.40,.4)],[70,7.34],[90,7.20],[130,7.0],[180,6.95]]):around([[0,ye],[28,ye-.03],[50,mix(ye,7.3,.45)],[64,7.18],[76,6.92],[95,6.75],[180,6.75]]),c=dome(ctx,{edge:ed,pole:[180,8.3],lift:()=>.04,R:44,C:161,gap:.020});c.carve((s,t,q)=>.018*(N(q[0]*3+3,q[1]*3,q[2]*3)-.5)*smooth(0,.2,t),k);under=c.mesh(solid(pick(ctx,o.linen||o.lining,['cotton-plain','linen'],{col:'#e4ddcc'})),{first:{r:.008*k,deep:.06}});meshes.push(under)}
@@ -286,21 +311,56 @@ SI.wear.head_drape=(ctx,o)=>{const F=fit(ctx),D=F.D,k=F.size,form=o.form in LAID
  if(under)SI.wearOn(rest0,under)
  const veil=o.lower_face&&o.lower_face!=='none',shut=!LAID[form];if(veil&&!shut){const v=faceVeil(ctx,o,mat,k,o.lower_face==='sheer');meshes.push(v);SI.wearOn(rest0,v)}
  const inner=SI.aside(ctx,{solid:rest0.solid}),hem={shoulder:5.0,chest:3.9,long:2.3}[fallTo]??5,M=mantle({...inner,parts:{...ctx.parts}},.85)
+ // A separate kerchief may sit just inside the outer scarf.
+ // Include its rolled front edge in the surface the cloth hangs on.
+ const kerchief=ctx.parts.head_kerchief?.meshes
+ if(kerchief)SI.wearOn({solid:M,height:ctx.height},...kerchief)
  if(tall||under||veil&&!shut){/* the mantle is made from the pieces worn; add what was just put under the cloth */const a=M.f,b=rest0.solid.f;for(let i=0;i<a.length;i++)if(b[i]<a[i])a[i]=b[i]}
  beads(ctx,rest0.solid,M)
  const lay=(LAID[form]?laid:closedDrape)(inner,{o,form,gapCm:stands?mix(gapCm,Math.max(gapCm,7.5),smooth(.10,.22,rise)):gapCm,hem,M,mat,tall,rise:stands?rise+.05:{comb:1.15,cap:.55}[tall]||0,girth:stands?worn0.wide:0,hand,k,N,seed,fallTo,sheer,ridge});meshes.push(...lay.meshes)
  if(veil&&shut){/* over a closed scarf the veil is tied on last */const c={solid:rest0.solid.clone(),height:ctx.height};SI.wearOn(c,...lay.meshes);meshes.push(faceVeil(SI.aside(ctx,{solid:c.solid}),o,mat,k,o.lower_face==='sheer',true))}
  if(LAID[form]&&(ctx.spec.wear||[]).some(w=>w.id==='head_hood'&&w.state!=='down')){/* under a hood only what crosses the brow and the temples is there to be seen */const y=F.map([0,7.0,.6])[1];for(const x of lay.meshes){const q=[];for(let i=0;i<x.idx.length;i+=3){const a=x.idx[i],b=x.idx[i+1],c=x.idx[i+2];if(x.p[a*3+1]>y&&x.p[b*3+1]>y&&x.p[c*3+1]>y)q.push(a,b,c)}x.idx=new Uint32Array(q)}lay.edges=lay.edges.filter(e=>e==='face')}
  const m=lay.sheet,cord=o.cord&&o.cord!=='none'?o.cord:null,trim=cord?null:o.trim/* with a cord the trimming is the cord */,bw=(o.border_cm??(edging?tall==='comb'?9:6:trim?1:0))*.1*k
+ // The turned face edge of an unbound scarf. A second thickness
+ // catches a sliver of light above the shadow of the rolled lip.
+ if(!shut&&!sheer&&mat.kind!=='lace'&&!mat.square&&!cord&&!(bw>.01&&(trim||o.cloth?.col2))){
+  const turn=strip(m,'face',.097*k,{rise:.012*k,rows:9})
+  turn.carve((s,t,q,i)=>.005*Math.sin(PI*i/8)-(i===6?.006:0),k)
+  meshes.push(turn.mesh(mat,{first:{r:.015*k,deep:.057*k}}))
+ }
  for(const x of lay.meshes)spread(x,mat,true)
  if(bw>.01&&(edging||trim||o.cloth?.col2||mat.kind!=='lace'&&!mat.square)){const at=edging&&!trim?{name:EDGING.test(o.cloth?.name||'')?o.cloth.name:ctx.year>=1865?'machine-lace':'bobbin-lace',col:o.cloth?.col||'#1b1918'}:trim||(o.cloth?.col2?{...o.cloth,name:mat.map&&/plain|muslin|gauze|silk|satin|linen|wool|lawn/.test(o.cloth.name)?o.cloth.name:'satin',col:o.cloth.col2}:null)
-  if(at){const tm0=pick(ctx,at,['satin'],{}),tm=tm0.kind==='lace'?tm0:sheer?{...tm0,sheer:0,shadow:false}:solid(tm0);const jewelled=o.border_on==='face'/* a French hood: the stiff edge goes over the head from ear to ear, the cloth behind it is plain */;for(const[on,side]of jewelled?[[m,'face']]:[...lay.edges.map(e=>[m,e]),...(lay.flap?[[lay.flap,'hem']]:[])]){const b=strip(on,side,bw,{rise:jewelled?.030:bw>.25*k?.013:.008});if(tm.kind==='lace')for(let i=0;i<b.uv.length;i+=2){b.uv[i]*=tm.tile[1]/bw*.9;b.uv[i+1]*=tm.tile[1]*.985/bw}const e=b.mesh(tm);if(jewelled){const y=F.map([0,6.75,.6])[1],q=[];for(let i=0;i<e.idx.length;i+=3)if([0,1,2].some(c=>e.p[e.idx[i+c]*3+1]>y))q.push(e.idx[i],e.idx[i+1],e.idx[i+2]);e.idx=new Uint32Array(q)}meshes.push(e)}}}
+  if(at){const tm0=scarfFinish(pick(ctx,at,['satin'],{}),at),tm=tm0.kind==='lace'?tm0:sheer?{...tm0,sheer:0,shadow:false}:solid(tm0);const jewelled=o.border_on==='face'/* a French hood: the stiff edge goes over the head from ear to ear, the cloth behind it is plain */;for(const[on,side]of jewelled?[[m,'face']]:[...lay.edges.map(e=>[m,e]),...(lay.flap?[[lay.flap,'hem']]:[])]){const b=strip(on,side,bw,{rise:jewelled?.030:bw>.25*k?.013:.008});if(tm.kind==='lace')for(let i=0;i<b.uv.length;i+=2){b.uv[i]*=tm.tile[1]/bw*.9;b.uv[i+1]*=tm.tile[1]*.985/bw}const bind=form==='over_shoulder'&&!sheer&&tm.kind!=='lace'&&(side==='face'||side==='hem')
+   const e=b.mesh(tm,bind?{first:{r:.014*k,deep:.048*k}}:{});if(jewelled){const y=F.map([0,6.75,.6])[1],q=[];for(let i=0;i<e.idx.length;i+=3)if([0,1,2].some(c=>e.p[e.idx[i+c]*3+1]>y))q.push(e.idx[i],e.idx[i+1],e.idx[i+2]);e.idx=new Uint32Array(q)}meshes.push(e)}}}
  if(cord)meshes.push(...headCord(ctx,m,cord,o,k,hand))
  {/* hair that would stand out through the cloth lies under it too */const n=m.n||m.normals(),p=m.p.map((v,i)=>v+n[i]*.30*k),q=[];for(let i=0;i<m.p.length;i+=3)if(ctx.bare.at(m.p[i],m.p[i+1],m.p[i+2])<(tall?9:.45))q.push(p[i],p[i+1],p[i+2]);/* under a clear cloth the hair is seen: it is pressed flat, never cut */const c=sheer||mat.kind==='lace'?SI.aside(ctx,{cover:f=>ctx.cover(p=>Math.min(.019,f(p)))}):ctx;covers(c,under?[{p:q},under]:[{p:q}],{reach:9})}
- {/* a kerchief on the shoulders gives way under the cloth, or it would show in its deepest folds */const soft=Object.entries(ctx.parts).filter(([k])=>/^neck_(shoulder_kerchief|cloth)/.test(k));if(!LAID[form]&&!sheer&&mat.kind!=='lace'&&soft.length)SI.tuckUnder?.(SI.aside(ctx,{parts:Object.fromEntries(soft),shift:null}),[m.mesh(mat)],.05)}
+ // Soft layers on the shoulders give way under an opaque scarf.
+ if(!sheer&&mat.kind!=='lace'){
+  const soft=Object.entries(ctx.parts).filter(([id])=>
+   (!LAID[form]&&/^neck_(shoulder_kerchief|cloth)/.test(id))||(ctx.year>=1950&&id==='chest_knit'))
+  if(soft.length)SI.tuckUnder?.(SI.aside(ctx,{parts:Object.fromEntries(soft),shift:null}),[m.mesh(mat)],.05)
+ }
  tuck(ctx,m,LAID[form]&&form!=='over_shoulder',!!sheer||mat.kind==='lace',!LAID[form]);pressed(ctx,meshes)
- return{meshes,strands,solid:[m.mesh(mat)]}}
-SI.wear.head_drape.layer=(o,ctx)=>has(ctx,HATS)?78:84
+ const tucked=insideHood(o,ctx)
+ if(tucked){
+  // Gather the hanging cloth at the throat before the sweatshirt goes on.
+  const centre=F.map([0,5.86,.24]),jaw=F.map([0,6.43,.58])[1]
+  for(const g of meshes){
+   const P=g.p
+   for(let i=0;i<P.length;i+=3){
+    const t=smooth(jaw,centre[1]-.34*k,P[i+1])
+    if(!t)continue
+    const x=P[i]-centre[0],z=P[i+2]-centre[2],r=Math.hypot(x,z)||1
+    const draw=t*Math.max(0,1-.56*k/r)
+    P[i]-=x*draw;P[i+2]-=z*draw
+   }
+   g.n=SI.normals(P,g.idx)
+  }
+ }
+ return{meshes,strands,solid:tucked?[]:[m.mesh(mat)]}}
+// A hood lying on the shoulders is outside an everyday scarf.
+const insideHood=(o,ctx)=>ctx.year>=1950&&(ctx.spec.wear||[]).some(w=>w.id==='outer_hoodie'&&w.hood!=='up')&&(!o.over_tall||o.over_tall==='none')&&!has(ctx,HATS)
+SI.wear.head_drape.layer=(o,ctx)=>has(ctx,HATS)?78:insideHood(o,ctx)?39:84
 /* Beads, chains and ruffs do not count as solid for other clothes; a cloth that falls over them must know them, or they come through. */
 const beads=(ctx,...solids)=>{for(const id in ctx.parts){if(!/^(neck|extra)_/.test(id)||/ear|nose|hair/.test(id))continue;const o=ctx.parts[id];if(!/bead|torc|necklace|pendant|ruff/.test(id))continue;for(const m of(Array.isArray(o)?o:o.meshes||[]).flat())if(m?.p){const step=3*Math.max(1,Math.floor(m.p.length/3/9000));for(const S of solids){const{f,s,o:O,d:[X,Y,Z]}=S,ax=id==='neck_ruff'&&fit(ctx).map([0,6.0,.35]);for(let i=0;i<m.p.length;i+=step){if(ax)/* a ruff is a full disc to whatever lies on it */for(let t=0;t<1;t+=.05){const x=Math.round((mix(ax[0],m.p[i],t)-O[0])/s),y=Math.round((mix(ax[1],m.p[i+1],t)-O[1])/s),z=Math.round((mix(ax[2],m.p[i+2],t)-O[2])/s);if(x<0||y<0||z<0||x>=X||y>=Y||z>=Z)continue;const q=x+X*(y+Y*z);f[q]=Math.min(f[q],-.05-.10*(1-t))}const a=(m.p[i]-O[0])/s,b=(m.p[i+1]-O[1])/s,c=(m.p[i+2]-O[2])/s,x0=Math.floor(a),y0=Math.floor(b),z0=Math.floor(c);if(x0<1||y0<1||z0<1||x0>X-3||y0>Y-3||z0>Z-3)continue;for(let z=z0-1;z<z0+3;z++)for(let y=y0-1;y<y0+3;y++)for(let x=x0-1;x<x0+3;x++){const q=x+X*(y+Y*z),h=Math.hypot(x-a,y-b,z-c)*s-.025;if(h<f[q])f[q]=h}}}}}}
 /* Over a wide head-dress the net is widened, so that the cloth starts outside it. */
@@ -336,46 +396,91 @@ function laid(ctx,{o,form,gapCm,hem,M,mat,tall,rise,girth,hand,k,N,seed,fallTo,s
   [[.70,6.02,1.10],[.84,5.94,1.10],[1.0,5.84,1.0],[1.14,5.72,.84],[1.27,5.62,.66],[1.40,5.56,.50],[1.50,5.50-d*.3,.42],[1.58,5.42-d*.7,.38]],
   [[.30,5.70,1.22],[.42,5.52,1.30],[.56,5.32,1.36],[.72,5.12,1.36],[.90,4.95-d*.2,1.30],[1.08,4.84-d*.5,1.20],[1.24,4.78-d*.8,1.10],[1.38,4.75-d,1.02]],
   [[-.20,5.60,1.22],[-.17,5.38,1.33],[-.12,5.14,1.46],[-.05,4.90,1.56],[.04,4.68-d*.2,1.60],[.14,4.50-d*.5,1.62],[.24,4.36-d*.8,1.62],[.34,4.24-d,1.62]],
-  [[-.68,5.84,1.08],[-.72,5.60,1.18],[-.77,5.34,1.28],[-.82,5.10,1.36],[-.86,4.90-d*.2,1.42],[-.89,4.74-d*.5,1.45],[-.91,4.60-d*.8,1.46],[-.92,4.48-d,1.46]],
-  [[-.96,5.98,.40],[-1.08,5.84,.52],[-1.20,5.72,.64],[-1.30,5.60,.76],[-1.38,5.46-d*.1,.86],[-1.44,5.32-d*.3,.92],[-1.48,5.18-d*.5,.95],[-1.50,5.05-d*.7,.96]],
-  [[-1.0,5.92,-.12],[-1.13,5.82,-.06],[-1.25,5.74,.02],[-1.36,5.66,.10],[-1.46,5.58,.18],[-1.54,5.50,.24],[-1.60,5.42,.28],[-1.64,5.34,.30]],
+  [[-.72,5.85,1.43],[-.77,5.62,1.44],[-.81,5.34,1.43],[-.84,5.10,1.42],[-.86,4.90-d*.2,1.42],[-.89,4.74-d*.5,1.45],[-.91,4.60-d*.8,1.46],[-.92,4.48-d,1.46]],
+  [[-1.26,6.04,1.14],[-1.30,5.85,1.13],[-1.34,5.72,1.12],[-1.38,5.60,1.11],[-1.42,5.46-d*.1,1.10],[-1.46,5.32-d*.3,1.09],[-1.50,5.18-d*.5,1.08],[-1.54,5.05-d*.7,1.08]],
+  [[-1.47,6.00,.14],[-1.50,5.83,.18],[-1.51,5.74,.22],[-1.54,5.66,.24],[-1.57,5.58,.26],[-1.60,5.50,.28],[-1.64,5.42,.30],[-1.68,5.34,.32]],
   [[-.92,5.50,-.62],[-1.05,5.46,-.60],[-1.18,5.42,-.56],[-1.30,5.38,-.50],[-1.41,5.34,-.44],[-1.50,5.30,-.38],[-1.57,5.26,-.33],[-1.62,5.22,-.30]]]
- /* the end that hangs lies under the one thrown over it */if(thrown)for(const i of[5,6,7])ribs[i]=ribs[i].map(q=>[q[0],q[1],q[2]-.36*smooth(6.25,5.70,q[1])]);
+ /* the end that hangs lies under the one thrown over it */if(thrown)for(const i of[5,6,7])ribs[i]=ribs[i].map((q,j)=>{
+  const tuck=smooth(6.36,5.78,q[1])*smooth(3,0,j)
+  return [q[0]-.12*tuck,q[1],q[2]-.36*smooth(6.25,5.70,q[1])-.08*tuck]
+ });
  const flip=l=>l.map(q=>[-q[0],q[1],q[2]]),all=thrown?(hand>0?[...ribs.slice(1).reverse().map(flip),ribs[0],...far]:[...far.slice().reverse().map(flip),ribs[0],...ribs.slice(1)]):null,rest=roomy(thrown?spreadRibs(all,15,2):halves(ribs,15,2),girth)
  // where along the sheet a rib lies: 0 in the middle .. 1 at the end of the ordinary side
- const mid=thrown?(hand>0?7:11)/18:.5,side=s=>(s-mid)/(7/(thrown?18:14)),g1=runs(ctx,'dr1',6,.34,{crease:.03,drift:.14}),g2=runs(ctx,'dr2',6,.34,{crease:.03,drift:.14}),m1=runs(ctx,'dm1',12,.085,{crease:.02,drift:.08}),m2=runs(ctx,'dm2',12,.085,{crease:.02,drift:.08}),f1=runs(ctx,'df1',17,.026,{crease:.024,drift:.05}),f2=runs(ctx,'df2',17,.026,{crease:.024,drift:.05})
- const m=draped(ctx,rest,{M,pin:ridge&&((t,s,dt)=>{const x=side(s)/.20;return Math.abs(t-1/7)<dt*.55&&Math.abs(x)<=1?ridge(x):null}),cc:thrown?95:81,C:thrown?337:289,gap:.045,edge:tall==='worn'?40:0,taut:tall?70:14,tautAt:q=>smooth(6.7,7.3,q[1])*.8,cling:q=>tall&&q[1]>7.6?0:smooth(6.2,6.7,q[1]),room:thrown?(q,s)=>.19*smooth(.75,1.1,side(s)*hand)*smooth(1.35,1.6,side(s)*hand+.35):()=>0,
-  big:(s,t,q)=>{const x=side(s),a=Math.abs(x);return(x<0?g1:g2)(t*2-1+.10*Math.sin(a*5),a*160)*smooth(.26,.68,a)*(.55+.45*smooth(0,.12,t))*mix(1,.8,b)*(a>1.02?.62:1)*(sh?mix(1,.38,smooth(.35,.85,t)*smooth(.40,.65,a)):1)+.06*(N(q[0]*1.6+seed,q[1]*1.1,q[2]*1.6)-.5)*smooth(.35,.6,Math.max(t,a))},
-  small:(s,t,q)=>{const x=side(s),a=Math.abs(x),free=smooth(.30,.62,a),w=mix(.10,1,Math.max(free,.7*smooth(.45,.7,t)))*smooth(0,.05,t)*(sh?mix(1,.45,smooth(.4,.9,t)*smooth(.35,.6,a)):1);return((x<0?f1:f2)(t*2-1,a*200)+(x<0?m1:m2)(t*2-1,a*170)*smooth(.35,.8,a))*w},
+ const mid=thrown?(hand>0?7:11)/18:.5,side=s=>(s-mid)/(7/(thrown?18:14)),g1=runs(ctx,'dr1',4,.26,{crease:.03,drift:.14}),g2=runs(ctx,'dr2',4,.26,{crease:.03,drift:.14}),m1=runs(ctx,'dm1',8,.043,{crease:.02,drift:.08}),m2=runs(ctx,'dm2',8,.043,{crease:.02,drift:.08}),f1=runs(ctx,'df1',13,.012,{crease:.024,drift:.05}),f2=runs(ctx,'df2',13,.012,{crease:.024,drift:.05})
+ const m=draped(ctx,rest,{M,pin:ridge&&((t,s,dt)=>{const x=side(s)/.20;return Math.abs(t-1/7)<dt*.55&&Math.abs(x)<=1?ridge(x):null}),cc:thrown?95:81,C:thrown?337:289,gap:ctx.parts.head_kerchief ? .079 : .045,edge:tall==='worn'?40:0,taut:tall?70:14,tautAt:q=>smooth(6.7,7.3,q[1])*.8,cling:q=>tall&&q[1]>7.6?0:smooth(6.2,6.7,q[1]),room:thrown?(q,s)=>.19*smooth(.75,1.1,side(s)*hand)*smooth(1.35,1.6,side(s)*hand+.35):()=>0,
+  big:(s,t,q)=>{const x=side(s),a=Math.abs(x)
+   const free=thrown?smooth(.78,1.08,x*hand):0
+   // A shallow diagonal fold over the hair becomes fuller near the temples.
+   const crease=(t-.085-hand*x*.22)/.054
+   const brow=ctx.year>=1950&&!tall?.046*Math.exp(-crease*crease)*smooth(.55,.20,a)*smooth(0,.05,t):0
+   return brow+(x<0?g1:g2)(t*2-1+.10*Math.sin(a*5),a*160)*smooth(.26,.68,a)*(.55+.45*smooth(0,.12,t))*mix(1,.8,b)*(1-free*(.44+.48*smooth(.24,.02,Math.min(t,1-t))))*(sh?mix(1,.38,smooth(.35,.85,t)*smooth(.40,.65,a)):1)+.06*(N(q[0]*1.6+seed,q[1]*1.1,q[2]*1.6)-.5)*smooth(.35,.6,Math.max(t,a))},
+  small:(s,t,q)=>{const x=side(s),a=Math.abs(x),free=smooth(.30,.62,a),w=mix(.10,1,Math.max(free,.7*smooth(.45,.7,t)))*smooth(0,.05,t)*(sh?mix(1,.45,smooth(.4,.9,t)*smooth(.35,.6,a)):1);return (thrown?1-.73*smooth(.88,1.14,x*hand):1)*((x<0?f1:f2)(t*2-1,a*200)+(x<0?m1:m2)(t*2-1,a*170)*smooth(.35,.8,a))*w},
   held:(s,t,q)=>{const a=Math.abs(side(s));if(a>1.45)return a>2.0?.9:.25;return a<.42&&t<.04?1:Math.max(.9*smooth(.55,.30,a)*smooth(.55,.25,t),.30*smooth(.6,.0,t)*smooth(1,.6,a))}})
+ // The short upper edge is pulled taut where it turns the shoulder.
+ if(thrown)m.soften(22,.74,q=>smooth(.4,.96,-hand*q[0])*smooth(5.34,5.78,q[1])*smooth(6.32,6.08,q[1]))
+ // At the nape, the hanging cloth bridges the knot instead of
+ // following each small turn of the folded cloth underneath.
+ if(ctx.parts.head_kerchief)m.soften(50,.8,q=>smooth(.06,-.45,q[2])*smooth(7.23,6.85,q[1])*smooth(5.35,5.9,q[1]))
  const meshes=[m.mesh(mat,{first:{r:.008*k,deep:.04},last:{r:.008*k,deep:.04}})],edges=['face','hem','left','right']
  return{sheet:m,meshes,edges}}
 /* Closed round the face: a scarf whose edge runs from the brow past the cheeks to below the chin. The sheet is a ring round the face; its middle column runs down from the chin over the breast, its seam from the brow over the crown. */
 function closedDrape(ctx,{o,form,gapCm,hem,M,mat,tall,rise,girth,hand,k,N,seed,fallTo,sheer}){const F=fit(ctx),D=F.D,e0=upTo(gapCm),up=(d,x=0)=>blockAt(D,unit(d),.05+x),ray=(az,el)=>[Math.sin(rad(az))*Math.cos(el),Math.sin(el),Math.cos(rad(az))*Math.cos(el)],mid=mix(4.85,hem,.5),U=rise,bun=tall==='bun'?1:0,wrapd=form==='wrapped_close',ease=wrapd?.05:.0
  const ribs=[
-  [[0,6.03,1.28],[0,5.95,1.24],[0,5.84,1.22+ease],[0,5.70,1.24+ease],[0,5.50,1.32+ease],[0,5.2,1.44],[0,4.85,1.54],[0,mid,1.62],[0,hem,1.66]],
-  [[.33,6.17,1.15],[.41,6.07,1.11],[.46,5.95,1.10+ease],[.51,5.80,1.12+ease],[.58,5.60,1.18+ease],[.68,5.3,1.30],[.78,4.92,1.42],[.86,mid,1.5],[.92,hem,1.54]],
-  [[.60,6.50,.99],[.73,6.42,.85],[.79,6.22,.74],[.84,6.0,.71],[.95,5.76,.74],[1.14,5.5,.84],[1.34,5.12,.98],[1.48,mid+.1,1.06],[1.56,hem+.06,1.1]],
-  [[.735,6.92,.93],[.89,6.90,.67],[.94,6.68,.43],[.96,6.36,.29],[1.04,6.04,.23],[1.30,5.76,.24],[1.60,5.42,.30],[1.80,mid+.2,.36],[1.90,hem+.1,.38]],
-  [[.785,7.34,.96],[.95,7.36,.58],[.99,7.18,.18],[.96,6.86,-.05],[.96,6.45,-.17],[1.12,6.02,-.27],[1.40,5.62,-.34],[1.64,mid+.25,-.38],[1.74,hem+.1,-.40]],
+  [[0,wrapd?6.13:6.17,1.23],[0,6.03,1.19],[0,5.84,1.22+ease],[0,5.70,1.24+ease],[0,5.50,1.32+ease],[0,5.2,1.44],[0,4.85,1.54],[0,mid,1.62],[0,hem,1.66]],
+  [[.295,6.24,1.13],[.39,6.11,1.08],[.46,5.95,1.10+ease],[.51,5.80,1.12+ease],[.58,5.60,1.18+ease],[.68,5.3,1.30],[.78,4.92,1.42],[.86,mid,1.5],[.92,hem,1.54]],
+  [[.54,6.49,1.055],[.68,6.42,.86],[.79,6.22,.74],[.84,6.0,.71],[.95,5.76,.74],[1.14,5.5,.84],[1.34,5.12,.98],[1.48,mid+.1,1.06],[1.56,hem+.06,1.1]],
+  [[.678,6.92,.98],[.85,6.90,.67],[.94,6.68,.43],[.96,6.36,.29],[1.04,6.04,.23],[1.30,5.76,.24],[1.60,5.42,.30],[1.80,mid+.2,.36],[1.90,hem+.1,.38]],
+  [[.73,7.34,1.015],[.92,7.36,.58],[.99,7.18,.18],[.96,6.86,-.05],[.96,6.45,-.17],[1.12,6.02,-.27],[1.40,5.62,-.34],[1.64,mid+.25,-.38],[1.74,hem+.1,-.40]],
   [up(ray(56,e0-.17),.0),add(up([.86,.50,.10],.03),[0,1,0],U*.45),add(up([.84,.32,-.42],.05),[0,.7,-.1],U*.4),[.84,7.0,-.30],[.84,6.5,-.44],[.96,5.98,-.58],[1.10,5.50,-.72],[1.2,mid+.1,-.82],[1.25,hem,-.88]],
   [up(ray(29,e0-.04),.0),add(up([.46,.92,.16],.02),[0,1,0],U*.85),add(up([.46,.70,-.50],.05+bun*.05),[0,1,-.1],U*.62),[.52,7.10,-.50-.1*U],[.54,6.55,-.58],[.60,5.95,-.80],[.68,5.4,-.98],[.72,mid+.05,-1.08],[.74,hem,-1.12]],
   [up(ray(0,e0),.0),add(up([0,1,.22],.02),[0,1,0],U),add(up([0,.76,-.62],.05+bun*.1),[0,1,-.1],U*.75),[0,7.12,-.58-.1*U],[0,6.55,-.64],[0,5.95,-.90],[0,5.38,-1.08],[0,mid+.05,-1.18],[0,hem,-1.22]]]
  if(fallTo==='shoulder'){const e=(i,l)=>ribs[i].splice(6,3,...l);e(0,[[0,5.0,1.50],[0,4.78,1.56],[0,4.62,1.60]]);e(1,[[.76,5.05,1.38],[.84,4.86,1.44],[.90,4.72,1.48]]);e(2,[[1.28,5.28,.92],[1.38,5.14,.98],[1.46,5.02,1.02]]);e(3,[[1.46,5.64,.26],[1.58,5.54,.28],[1.66,5.44,.30]]);e(4,[[1.30,5.74,-.33],[1.42,5.54,-.38],[1.50,5.36,-.42]])}
- const rest=roomy(ringed(ribs,17,48),girth),g=runs(ctx,'cl1',7,wrapd?.17:.13,{crease:.02,drift:.22}),fine=runs(ctx,'cl2',17,.028,{crease:.024,drift:.07}),loose=pleats(ctx.rnd('cl3'),11,{uneven:.6,low:.2,sharp:1}),fan=pleats(ctx.rnd('cl4'),13,{uneven:.6,low:.25,sharp:1})
- const m=draped(ctx,rest,{M,closed:true,cc:73,C:301,gap:.035,near:.25,taut:tall?60:10,tautAt:q=>smooth(6.8,7.4,q[1])*.8,
+ const rest=roomy(ringed(ribs,17,48),girth),g=runs(ctx,'cl1',7,wrapd?.17:.13,{crease:.02,drift:.22}),fine=runs(ctx,'cl2',17,.028,{crease:.024,drift:.07}),loose=pleats(ctx.rnd('cl3'),11,{uneven:.6,low:.2,sharp:1})
+ // In the pinned square the surplus fabric leaves the fastening in
+ // two unequal fans. The folds spread quickly and then hang almost
+ // straight. A narrow hollow lies beside the soft roll of each fold.
+ const pull=ctx.rnd('cl4'),slant=hand*(2+5*pull()),span=.87+.24*pull()
+ const fan=(d,t)=>{
+  if(t<.055||Math.abs(d)>102)return 0
+  const u=clamp((t-.055)/.945),open=u*2.6/(1+1.6*u),x=d*hand-slant*u
+  const fold=(start,end,width,depth,lean)=>{
+   const w=width*(.42+.58*open),v=(x-mix(start,end*span,open))/w
+   return depth*(Math.exp(-v*v)-.62*Math.exp(-(((v-lean)*2.1)**2)))
+  }
+  return smooth(.055,.31,t)*smooth(102,76,Math.abs(d))*(
+   fold(-4,-15,7,.080,-.92)+fold(-10,-40,10,.126,.92)+
+   fold(3,10,6,.067,.88)+fold(6,29,8,.112,-.94)+fold(24,56,12,.088,-.98))
+ }
+ const m=draped(ctx,rest,{M,closed:true,cc:73,C:301,gap:.029,near:.25,room:q=>.053*smooth(6.4,5.75,q[1]),taut:tall?60:10,tautAt:q=>smooth(6.8,7.4,q[1])*.8,
   big:(s,t,q)=>{const d=azs(s),a=Math.abs(d),neck=smooth(.06,.16,t)*smooth(150,95,a),low=smooth(.42,.62,t);
    // round the neck the folds run with the edge of the face; pinned, they run out from the pin instead; lower down they fall
-   const ring=wrapd?g(t*3.0-1+.10*(d*hand)/90,d+200)*neck*smooth(.60,.40,t)*mix(.35,1,smooth(.24,.36,t)):(fan((clamp((d+118)/236)+.015*(N(t*4+seed,d/40,1)-.5)))-.4)*.26*smooth(.07,.22,t)*smooth(100,72,a)*mix(1,.75,smooth(.4,.8,t))+g(t*3.2-1,d+200)*.22*smooth(.05,.12,t)*smooth(.42,.25,t)*smooth(78,105,a)*smooth(150,125,a);
-   return ring+(loose((((s+.02*(N(q[0]*1.3+seed,q[1]*1.1,q[2]*1.3)-.5)+(wrapd?.05*hand*(1-t):0))%1)+1)%1)-.4)*.22*low+.06*(N(q[0]*1.6+seed,q[1]*1.3,q[2]*1.6)-.5)*smooth(.08,.25,t)*smooth(165,120,a)},
-  small:(s,t,q)=>{const d=azs(s),a=Math.abs(d);return(wrapd?1:smooth(.45,.2,t))*fine(t*2-1,d+200)*smooth(0,.04,t)*mix(1,.15,smooth(120,165,a))*mix(1,.4,smooth(.5,.8,t))},
+   const ring=wrapd?g(t*2.6-1+.16*(d*hand)/90,d+200)*neck*smooth(.60,.40,t)*mix(.35,1,smooth(.24,.36,t)):.63*fan(d,t)+g(t*3.2-1,d+200)*.22*smooth(.05,.12,t)*smooth(.42,.25,t)*smooth(78,105,a)*smooth(150,125,a);
+   // A bias fold sweeps from the temple across the brow. Let it
+   // flatten into the edge, with the longer end high on one side.
+   const bias=t+.082*hand*Math.sin(rad(d)),brow=smooth(65,145,a)
+   const ridge=(c,w)=>Math.exp(-(((bias-c)/w)**2))
+   const gather=brow*smooth(0,.045,t)*(.052*ridge(.094,.052)-.014*ridge(.145,.028)+.025*ridge(.188,.054))
+   return ring+gather+(loose((((s+.02*(N(q[0]*1.3+seed,q[1]*1.1,q[2]*1.3)-.5)+(wrapd?.05*hand*(1-t):0))%1)+1)%1)-.4)*.22*low*(wrapd?1:smooth(62,95,a))+.06*(N(q[0]*1.6+seed,q[1]*1.3,q[2]*1.6)-.5)*smooth(.08,.25,t)*smooth(165,120,a)},
+  small:(s,t,q)=>{const d=azs(s),a=Math.abs(d);const side=wrapd?.38:smooth(57,106,a)*smooth(.45,.2,t)
+   return (wrapd?0:.46*fan(d,t))+side*fine(t*2-1,d+200)*smooth(0,.04,t)*mix(1,.15,smooth(120,165,a))*mix(1,.4,smooth(.5,.8,t))},
   held:(s,t)=>{const a=Math.abs(azs(s));return t<.04?1:Math.max(.85*smooth(80,125,a)*smooth(.62,.35,t),.5*smooth(.22,.05,t))}})
  m.normals();{/* the weave lies true at the chin and at the brow; what does not fit is lost at the sides */const uv=m.measure(),C=m.C,h=C>>1,L0=[0,C-1].map(j=>uv[(Math.round(m.R*.12)*C+j)*2]);for(let i=0;i<m.R;i++){const ends=[uv[i*C*2],uv[(i*C+C-1)*2]];for(let j=0;j<C;j++){const e=j<h?0:1,o=(i*C+j)*2;uv[o]+=(L0[e]-ends[e])*smooth(.30,.75,Math.abs(j-h)/h)}}}
- const meshes=[m.mesh(mat,{first:{r:.010*k,deep:.06},last:{r:.008*k,deep:.04}})],edges=['hem'];let flap=null
+ const meshes=[m.mesh(mat,{first:{r:.006*k,deep:.032},last:{r:.008*k,deep:.04}})],edges=['hem'];let flap=null
  if(wrapd){/* the long end goes once more round: from the crown past one cheek, loose under the chin, up the other side and over the head to the temple, where it is pinned */
-  const calm=new Sheet(m.R,m.C,true);calm.p=m.p.slice();calm.q=m.q;calm.S=m.S;calm.T=m.T;calm.about=m.about;calm.k=k;blur(calm,5,3);calm.normals();const w=new Winding(ctx,calm);{/* what the smoothing took off the folds has to be covered all the same */const C=m.C;for(let i=0;i<m.R;i++)for(let j=0;j<w.A;j++){const o=(i*C+j)*3;w.H[i*w.A+j]=Math.max(0,(m.p[o]-calm.p[o])*calm.n[o]+(m.p[o+1]-calm.p[o+1])*calm.n[o+1]+(m.p[o+2]-calm.p[o+2])*calm.n[o+2])}}const L=d=>w.L[Math.round((wrapDeg(d*hand)+180)/360*w.A)%w.A]/k,under=d=>Math.exp(-((wrapDeg(d)/60)**2)),f=runs(ctx,'long',5,.060,{crease:.030,drift:.16}),hf=d=>(.27+.16*under(d))*smooth(262,205,d)+.10*smooth(205,262,d),off=d=>.07+.10*under(d)+.10*smooth(120,250,d)
-  let lay=w.lay({from:hand>0?-168:-256,to:hand>0?256:168,rows:33,step:2,lag:150,mid:d=>(hf(d*hand)+off(d*hand))/L(d*hand),half:d=>hf(d*hand),high:d=>.045+.05*under(d*hand),fold:(v,d)=>f(v,d)*mix(.55,1.5,under(d*hand)),sink:d=>-.045*smooth(-150,-168,d*hand)-.02*smooth(235,256,d*hand)});meshes.push(lay.mesh(mat))
-  const x=(wrapDeg(250*hand)+180)/360*w.A,y=(hf(250)+off(250))/L(250)*(w.R-1),p=w.at(x,y,w.h(x,y)+.01*k),n=unit(sub(p,w.at(x,y,0)));meshes.push(facing(SI.button(p,n,.030*k,.9,pick(ctx,o.metal,['silver'],{col:'#d8d4cc'})),add(p,n,-.5)))}
+  const calm=new Sheet(m.R,m.C,true);calm.p=m.p.slice();calm.q=m.q;calm.S=m.S;calm.T=m.T;calm.about=m.about;calm.k=k;blur(calm,5,3);calm.normals();const w=new Winding(ctx,calm);{/* what the smoothing took off the folds has to be covered all the same */const C=m.C;for(let i=0;i<m.R;i++)for(let j=0;j<w.A;j++){const o=(i*C+j)*3;w.H[i*w.A+j]=Math.max(0,(m.p[o]-calm.p[o])*calm.n[o]+(m.p[o+1]-calm.p[o+1])*calm.n[o+1]+(m.p[o+2]-calm.p[o+2])*calm.n[o+2])}}const L=d=>w.L[Math.round((wrapDeg(d*hand)+180)/360*w.A)%w.A]/k,under=d=>Math.exp(-((wrapDeg(d)/60)**2)),f=runs(ctx,'long',4,.064,{crease:.027,drift:.24}),hf=d=>(.27+.145*under(d)+.068*Math.sin(rad(d*2)))*smooth(262,205,d)+.10*smooth(205,262,d),off=d=>.065+.085*under(d)+.075*smooth(105,225,d)+.052*Math.sin(rad(d))
+  // Start the hidden end below the temple. The second pass lies
+  // over it, leaving the forehead free of a cut edge.
+  const tuck=d=>smooth(-94,-124,d)*.12+smooth(230,256,d)*.046
+  const lay=w.lay({from:hand>0?-124:-256,to:hand>0?256:124,rows:33,step:2,lag:150,
+   mid:d=>(hf(d*hand)+off(d*hand))/L(d*hand),half:d=>hf(d*hand),
+   high:d=>.029+.061*under(d*hand),
+   // Switch bias as the long end crosses the short one at the throat.
+   fold:(v,d)=>f(v+.28*(1-v*v)*Math.sin(rad(d*hand*2)),d)*mix(.44,1.35,under(d*hand)),
+   sink:d=>-k*tuck(d*hand)});meshes.push(lay.mesh(mat))
+  // The pin rests on the actual fold, just before the end tucks in.
+  const j=hand>0?lay.C-10:9,i=lay.R>>1,z=3*(i*lay.C+j)
+  const p=lay.at(i,j),n=lay.n.subarray(z,z+3)
+  meshes.push(facing(SI.button(p,n,.030*k,.9,pick(ctx,o.metal,['silver'],{col:'#d8d4cc'})),add(p,n,-.5)))}
  else{/* one edge lies over the other from the pin down */
   const{R,C}=m,r0=Math.round(R*.07),n=m.n,W=Math.round(C*.17),j0=(C>>1)-(hand>0?3:W-3),lap=new Sheet(R-r0,W+1,false),wob=ctx.rnd('lap')()*9;for(let i=r0;i<R;i++)for(let j=0;j<=W;j++){const e=hand>0?j/W:1-j/W,shift=(ctx.noise(i/R*3+wob,2)-.5)*5*smooth(.1,.5,i/R)*(1-e)*(hand>0?1:1),x=clamp(j0+j+shift,0,C-1.01),a=Math.floor(x),u=x-a,o1=(i*C+a)*3,z=((i-r0)*(W+1)+j)*3,h=(.034*smooth(1,.72,e)*smooth(0,.10,(i-r0)/(R-r0))+.002-.02*smooth(.9,1,e))*k;for(let c=0;c<3;c++)lap.p[z+c]=mix(m.p[o1+c],m.p[o1+3+c],u)+mix(n[o1+c],n[o1+3+c],u)*h}
   lap.about=m.about;flap=lap;meshes.push(lap.mesh(mat,{last:{r:.007*k,deep:.03}}));const jp=C>>1,z=(r0*C+jp)*3,q=[n[z],n[z+1],n[z+2]],p=add(m.at(r0,jp),q,.03*k);meshes.push(facing(SI.button(p,q,.045*k,.8,pick(ctx,o.metal,['silver'],{col:'#d8d4cc'})),add(p,q,-.5)))}
